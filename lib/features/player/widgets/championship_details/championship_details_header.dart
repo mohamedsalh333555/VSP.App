@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../core/constants/egypt_governorates.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../data/models.dart';
@@ -82,9 +84,12 @@ class ChampionshipDetailsHeader extends StatelessWidget {
       margin: const EdgeInsets.all(VSPSpacing.md),
       padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
-        color: VSPColors.surface,
+        gradient: VSPDSGamification.arenaCardGradient,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPColors.divider, width: 0.5),
+        border: Border.all(
+          color: VSPDSGamification.podiumGold.withValues(alpha: 0.25),
+        ),
+        boxShadow: const [VSPDSElevation.subtle],
       ),
       child: Column(
         children: [
@@ -96,7 +101,10 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                       height: 50,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: VSPColors.accent, width: 1.5),
+                        border: Border.all(
+                          color: VSPDSGamification.podiumGold,
+                          width: 1.5,
+                        ),
                       ),
                       child: ClipOval(
                         child: CachedNetworkImage(
@@ -106,7 +114,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorWidget: (_, __, ___) => const VSPIconBadge(
                             icon: Iconsax.cup_copy,
-                            color: VSPColors.accent,
+                            color: VSPDSGamification.podiumGold,
                             size: 50,
                             iconSize: 24,
                             hasBorder: true,
@@ -116,7 +124,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                     )
                   : const VSPIconBadge(
                       icon: Iconsax.cup_copy,
-                      color: VSPColors.accent,
+                      color: VSPDSGamification.podiumGold,
                       size: 50,
                       iconSize: 24,
                       hasBorder: true,
@@ -128,7 +136,10 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                   children: [
                     Text(
                       championship.name,
-                      style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 18),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: VSPColors.textPrimary,
+                            fontWeight: FontWeight.w900,
+                          ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -139,7 +150,10 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           championship.governorate.isNotEmpty
-                              ? championship.governorate
+                              ? EgyptGovernorates.getLocalizedName(
+                                  championship.governorate,
+                                  isArabic,
+                                )
                               : (isArabic ? 'مصر' : 'Egypt'),
                           style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
                         ),

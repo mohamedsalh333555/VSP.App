@@ -697,3 +697,80 @@ abstract final class VSPDSGradients {
     end: Alignment.bottomRight,
   );
 }
+
+/// Centralized visual tokens for VSP Competitive Gamification (Phase V2).
+/// Strictly dark metallic athletic surfaces, zero decorative green outside Home,
+/// and semantic Gold / Silver / Bronze podium metals.
+abstract final class VSPDSGamification {
+  // Podium Metallic Palette (#1 Gold, #2 Silver, #3 Bronze)
+  static const Color podiumGold = Color(0xFFF59E0B);
+  static const Color podiumGoldLight = Color(0xFFFDE68A);
+  static const Color podiumGoldSurface = Color(0xFF1F190D);
+
+  static const Color podiumSilver = Color(0xFFCBD5E1);
+  static const Color podiumSilverLight = Color(0xFFF1F5F9);
+  static const Color podiumSilverSurface = Color(0xFF171A21);
+
+  static const Color podiumBronze = Color(0xFFD97706);
+  static const Color podiumBronzeLight = Color(0xFFFDBA74);
+  static const Color podiumBronzeSurface = Color(0xFF1D150F);
+
+  // Dark Metallic Campaign Surfaces
+  static const Color arenaDark = Color(0xFF101116);
+  static const Color arenaSurface = Color(0xFF161820);
+  static const Color arenaElevated = Color(0xFF1F222D);
+  static const Color metallicHairline = Color(0x24FFFFFF);
+  static const Color xpTrackBg = Color(0xFF232632);
+
+  static const LinearGradient campaignBannerGradient = LinearGradient(
+    colors: <Color>[Color(0xFF191C26), Color(0xFF111218)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient arenaCardGradient = LinearGradient(
+    colors: <Color>[Color(0xFF1A1C24), Color(0xFF121319)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient platinumTrackFill = LinearGradient(
+    colors: <Color>[Color(0xFF94A3B8), Color(0xFFE2E8F0)],
+  );
+
+  static const LinearGradient completedBlueFill = LinearGradient(
+    colors: <Color>[Color(0xFF2563EB), Color(0xFF3B82F6)],
+  );
+
+  static Color podiumColor(int rank) => switch (rank) {
+    1 => podiumGold,
+    2 => podiumSilver,
+    _ => podiumBronze,
+  };
+
+  static Color podiumSurface(int rank) => switch (rank) {
+    1 => podiumGoldSurface,
+    2 => podiumSilverSurface,
+    _ => podiumBronzeSurface,
+  };
+
+  static LinearGradient podiumGradient(int rank) {
+    final tint = podiumSurface(rank);
+    return LinearGradient(
+      colors: <Color>[tint, arenaDark],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    );
+  }
+
+  static LinearGradient shieldSurfaceGradient(Color tierColor) {
+    return LinearGradient(
+      colors: <Color>[
+        Color.alphaBlend(tierColor.withValues(alpha: 0.14), arenaSurface),
+        arenaDark,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+}

@@ -1378,7 +1378,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ovrLabel => 'التقييم';
 
   @override
-  String get gldLabel => 'ذهب';
+  String get gldLabel => 'البطولات';
 
   @override
   String get winRateLabel => 'فوز %';

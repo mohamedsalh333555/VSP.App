@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/egypt_governorates.dart';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/utils/vsp_launcher_utils.dart';
 import 'champion_screen.dart';
@@ -77,15 +78,20 @@ class _TournamentRegistrationSuccessScreenState
       curve: Curves.elasticOut,
     );
 
-    _badgeAnimController.forward();
-
-    // 3. تشغيل الكونفيتي والاهتزاز بعد نصف ثانية
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted) {
+    final reduceMotion = WidgetsBinding
+        .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+    if (reduceMotion) {
+      _badgeAnimController.value = 1.0;
+    } else {
+      _badgeAnimController.forward();
+      // تشغيل الكونفيتي والاهتزاز بعد 300 مللي ثانية (ما لم يكن تقليل الحركة مفعّلاً)
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (!mounted) return;
+        if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
         _confettiController.play();
         HapticFeedback.heavyImpact();
-      }
-    });
+      });
+    }
 
     // 4. جلب البيانات اللحظية من السيرفر
     _fetchLiveTournamentDetails();
@@ -272,11 +278,11 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية نيونية خافتة ناعمة
+            // خلفية رياضية معدنية داكنة
             Positioned.fill(
               child: Container(
                 decoration: const BoxDecoration(
-                  gradient: VSPColors.backgroundAura,
+                  gradient: VSPDSGamification.campaignBannerGradient,
                 ),
               ),
             ),
@@ -291,9 +297,9 @@ class _TournamentRegistrationSuccessScreenState
                 numberOfParticles: 12,
                 gravity: 0.18,
                 colors: const [
-                  VSPColors.accent,
+                  VSPDSGamification.podiumGold,
                   VSPColors.white,
-                  VSPColors.medalGold,
+                  VSPDSGamification.podiumSilver,
                 ],
               ),
             ),
@@ -301,13 +307,23 @@ class _TournamentRegistrationSuccessScreenState
             SafeArea(
               child: Column(
                 children: [
-                  // شريط علوي بسيط بزر إغلاق
+                  // شريط علوي بزر تخطي وإغلاق
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const SizedBox(width: 40),
+                        TextButton(
+                          onPressed: _returnHome,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 40),
+                            foregroundColor: VSPColors.textSecondary,
+                          ),
+                          child: const Text(
+                            'تخطي',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
                         const Text(
                           'تأكيد الاشتراك',
                           style: TextStyle(
@@ -334,7 +350,7 @@ class _TournamentRegistrationSuccessScreenState
                         children: [
                           const SizedBox(height: 12),
 
-                          // شارة الكأس الاحتفالية المتحركة
+                          // شارة الكأس الاحتفالية المعدنية
                           ScaleTransition(
                             scale: _scaleAnimation,
                             child: Container(
@@ -342,23 +358,26 @@ class _TournamentRegistrationSuccessScreenState
                               height: 104,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: VSPColors.surfaceAlt,
+                                gradient: VSPDSGamification.shieldSurfaceGradient(
+                                  VSPDSGamification.podiumGold,
+                                ),
                                 border: Border.all(
-                                  color: VSPColors.accent,
+                                  color: VSPDSGamification.podiumGold,
                                   width: 2.5,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: VSPColors.accent.withValues(alpha: 0.35),
-                                    blurRadius: 32,
-                                    spreadRadius: 4,
+                                    color: VSPDSGamification.podiumGold
+                                        .withValues(alpha: 0.25),
+                                    blurRadius: 24,
+                                    spreadRadius: 2,
                                   ),
                                 ],
                               ),
                               child: const Center(
                                 child: Icon(
                                   Iconsax.cup_copy,
-                                  color: VSPColors.accent,
+                                  color: VSPDSGamification.podiumGold,
                                   size: 52,
                                 ),
                               ),

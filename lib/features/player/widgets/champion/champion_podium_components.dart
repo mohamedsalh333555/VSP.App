@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/egypt_governorates.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 
 /// Translates filter items (governorates and sports) according to current locale.
 String championTranslateItem(BuildContext context, String item, {bool isSport = false}) {
@@ -19,7 +20,7 @@ String championTranslateItem(BuildContext context, String item, {bool isSport = 
   return EgyptGovernorates.getLocalizedName(item, true);
 }
 
-/// Initial letter badge displayed when image is unavailable.
+/// Shared initial monogram badge displayed when a team logo is unavailable.
 class ChampionInitialBadge extends StatelessWidget {
   final String letter;
   final Color accentColor;
@@ -33,21 +34,35 @@ class ChampionInitialBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: VSPColors.surfaceAlt,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(
+              accentColor.withValues(alpha: 0.16),
+              VSPDSGamification.arenaElevated,
+            ),
+            VSPDSGamification.arenaDark,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
       alignment: Alignment.center,
       child: Text(
         letter,
         style: TextStyle(
           color: accentColor,
           fontWeight: FontWeight.w900,
-          fontSize: 18,
+          fontSize: 16,
+          height: 1.0,
         ),
       ),
     );
   }
 }
 
-/// Podium item widget for Top 3 ranks in Teams and 1v1 leaderboards.
+/// Architectural Metallic Gold / Silver / Bronze podium card for Top 3 competitive teams.
+/// Strictly avoids green glow outside Home and emphasizes clear rank hierarchy without bloat.
 class ChampionPodiumItem extends StatelessWidget {
   final int rank;
   final String name;
@@ -59,6 +74,7 @@ class ChampionPodiumItem extends StatelessWidget {
   final bool isCenter;
   final String? pointsLabel;
   final bool isMyTeam;
+  final VoidCallback? onTap;
 
   const ChampionPodiumItem({
     super.key,
@@ -72,142 +88,158 @@ class ChampionPodiumItem extends StatelessWidget {
     this.isCenter = false,
     this.pointsLabel,
     this.isMyTeam = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final height = isCenter ? 260.0 : 210.0;
-    final cleanName = name.trim().replaceAll(RegExp(r'^[^a-zA-Z\u0600-\u06FF0-9]+'), '');
-    final initialLetter = cleanName.isNotEmpty
-        ? cleanName.substring(0, 1).toUpperCase()
-        : 'V';
-    final cleanLogo = logo.trim();
-    final hasValidLogo = cleanLogo.isNotEmpty && cleanLogo.toLowerCase() != 'null';
-    final ptsText = pointsLabel ?? AppLocalizations.of(context)!.pts;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final metalColor = VSPDSGamification.podiumColor(rank);
+    final height = isCenter ? 236.0 : 196.0;
+    final ptsText = pointsLabel ?? AppLocalizations.of(context)!.pts;
+    final displayName = name.replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
 
-    return Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      decoration: BoxDecoration(
-        color: bgColor,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
-        border: Border.all(
-          color: isMyTeam
-              ? VSPColors.accent
-              : borderColor.withValues(alpha: isCenter ? 0.9 : 0.4),
-          width: isMyTeam || isCenter ? 2 : 1,
-        ),
-        boxShadow: (isCenter || isMyTeam)
-            ? [
-                VSPShadow.strong,
-                BoxShadow(
-                  color: VSPColors.accent.withValues(alpha: isMyTeam ? 0.4 : 0.25),
-                  blurRadius: 16,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 4),
-                )
-              ]
-            : const [VSPShadow.subtle],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Top Crown / Medal Icon & Optional My Team Badge
-          Column(
-            mainAxisSize: MainAxisSize.min,
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          decoration: BoxDecoration(
+            gradient: VSPDSGamification.podiumGradient(rank),
+            borderRadius: BorderRadius.circular(VSPRadius.lg),
+            border: Border.all(
+              color: metalColor.withValues(
+                alpha: isCenter ? 0.85 : (isMyTeam ? 0.75 : 0.42),
+              ),
+              width: isCenter || isMyTeam ? 1.6 : 1.0,
+            ),
+            boxShadow: isCenter
+                ? [
+                    VSPDSElevation.strong,
+                    BoxShadow(
+                      color: metalColor.withValues(alpha: 0.16),
+                      blurRadius: 18,
+                      spreadRadius: 0,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : const [VSPShadow.subtle],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(badgeIcon, color: isMyTeam ? VSPColors.accent : borderColor, size: isCenter ? 24 : 18),
-              if (isMyTeam) ...[
-                const SizedBox(height: 2),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                  decoration: BoxDecoration(
-                    color: VSPColors.accent,
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
+              // 1. Metallic Rank Crest + Your Team pill
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        badgeIcon,
+                        color: metalColor,
+                        size: isCenter ? 20 : 16,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '#$rank',
+                        style: VSPTypography.numericStyle.copyWith(
+                          color: metalColor,
+                          fontWeight: FontWeight.w900,
+                          fontSize: isCenter ? 14 : 12,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    isArabic ? 'فريقك' : 'Your Team',
-                    style: const TextStyle(color: Colors.black, fontSize: 8.5, fontWeight: FontWeight.w900),
-                  ),
+                  if (isMyTeam) ...[
+                    const SizedBox(height: 3),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 1.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: metalColor.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(VSPRadius.full),
+                        border: Border.all(
+                          color: metalColor.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: Text(
+                        isArabic ? 'فريقك' : 'Your Team',
+                        style: TextStyle(
+                          color: metalColor,
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+
+              // 2. Sculpted Team Monogram / Crest
+              VspTeamMonogram(
+                teamName: displayName,
+                logoUrl: logo,
+                size: isCenter ? 58 : 46,
+                accentColor: metalColor,
+                borderWidth: isCenter ? 2.0 : 1.5,
+              ),
+
+              // 3. Team Name (2 lines max so long Arabic names don't clip mid-word)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(
+                  displayName.isNotEmpty ? displayName : name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                        fontSize: isCenter ? 12.5 : 11,
+                      ),
                 ),
-              ],
+              ),
+
+              // 4. Prominent Ranking Points Pill + Rank Pedestal Base
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: VSPDSGamification.arenaDark.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(VSPRadius.full),
+                      border: Border.all(
+                        color: metalColor.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$points $ptsText',
+                        style: VSPTypography.numericStyle.copyWith(
+                          color: metalColor,
+                          fontSize: isCenter ? 11.5 : 10.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
-
-          // Logo / Initial Avatar
-          Container(
-            width: isCenter ? 62 : 48,
-            height: isCenter ? 62 : 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: VSPColors.surfaceAlt,
-              border: Border.all(color: borderColor, width: 2),
-            ),
-            child: ClipOval(
-              child: hasValidLogo
-                  ? CachedNetworkImage(
-                      imageUrl: cleanLogo,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          ChampionInitialBadge(letter: initialLetter, accentColor: borderColor),
-                    )
-                  : ChampionInitialBadge(letter: initialLetter, accentColor: borderColor),
-            ),
-          ),
-
-          // Name
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: isCenter ? 13 : 11,
-                  ),
-            ),
-          ),
-
-          // Points Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: borderColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(VSPRadius.sm),
-            ),
-            child: Text(
-              '$points $ptsText',
-              style: VSPTypography.numericStyle.copyWith(
-                color: isCenter ? VSPColors.accent : Colors.white70,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-
-          // Rank Pill Badge at Bottom
-          Container(
-            width: isCenter ? 36 : 28,
-            height: isCenter ? 36 : 28,
-            decoration: BoxDecoration(
-              color: isCenter ? VSPColors.accent : VSPColors.surfaceAlt,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$rank',
-              style: VSPTypography.numericStyle.copyWith(
-                color: isCenter ? Colors.black : Colors.white,
-                fontWeight: FontWeight.w900,
-                fontSize: isCenter ? 18 : 13,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

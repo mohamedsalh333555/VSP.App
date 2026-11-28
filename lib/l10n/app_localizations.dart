@@ -2651,7 +2651,7 @@ abstract class AppLocalizations {
   /// No description provided for @gldLabel.
   ///
   /// In en, this message translates to:
-  /// **'GLD'**
+  /// **'Trophies'**
   String get gldLabel;
 
   /// No description provided for @winRateLabel.

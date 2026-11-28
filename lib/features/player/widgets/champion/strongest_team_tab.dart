@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/repositories/user_repository.dart';
 import '../../../../core/services/paymob_service.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../data/models/team_models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_error_state.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 import '../../screens/paymob_web_view_screen.dart';
 
 /// Official VSP Strongest Team Championship Tab (Replaces legacy 1vs1 tab).
@@ -343,39 +347,111 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   }
 
   Widget _buildOfficialHeader(bool isArabic) {
+    final xpTiers = [
+      ('#1', '1,400 XP', VSPDSGamification.podiumGold),
+      ('#2', '1,100 XP', VSPDSGamification.podiumSilver),
+      ('#3', '800 XP', VSPDSGamification.podiumBronze),
+      ('#4', '600 XP', VSPColors.textSecondary),
+    ];
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            VSPColors.accent.withValues(alpha: 0.16),
-            VSPColors.surfaceAlt,
-          ],
-        ),
+        gradient: VSPDSGamification.campaignBannerGradient,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPColors.accent.withValues(alpha: 0.45)),
+        border: Border.all(
+          color: VSPDSGamification.podiumGold.withValues(alpha: 0.42),
+        ),
+        boxShadow: const [VSPDSElevation.subtle],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Iconsax.crown_1_copy, color: VSPColors.accent, size: 22),
-              const SizedBox(width: 8),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: VSPDSGamification.shieldSurfaceGradient(
+                    VSPDSGamification.podiumGold,
+                  ),
+                  border: Border.all(
+                    color: VSPDSGamification.podiumGold.withValues(alpha: 0.55),
+                  ),
+                ),
+                child: const Icon(
+                  Iconsax.crown_1_copy,
+                  color: VSPDSGamification.podiumGold,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  isArabic ? 'بطولة أقوى فريق — VSP الرسمية' : 'Strongest Team — Official VSP Event',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15.5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? 'بطولة أقوى فريق — VSP الرسمية'
+                          : 'Strongest Team — Official VSP Event',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            color: VSPColors.textPrimary,
+                            fontWeight: FontWeight.w900,
+                          ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isArabic
+                          ? '4 فرق • 5 لاعبين (مع حارس) • 5 اختبارات مهارية ميدانية'
+                          : '4 Teams • 5 Players (incl. GK) • 5 Live Skill Tests',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: VSPColors.textSecondary,
+                          ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            isArabic
-                ? '4 فرق • 5 لاعبين لكل فريق (منهم حارس مرمى) • 5 اختبارات مهارية على أرض الواقع.\nالمكافآت: الأول 1,400 • الثاني 1,100 • الثالث 800 • الرابع 600 XP.'
-                : '4 Teams • 5 Players/team (incl. GK) • 5 Live Skill Tests.\nXP Rewards: 1st 1,400 • 2nd 1,100 • 3rd 800 • 4th 600 XP.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.5),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: xpTiers.map((tier) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: VSPDSGamification.arenaDark,
+                  borderRadius: BorderRadius.circular(VSPRadius.md),
+                  border: Border.all(
+                    color: tier.$3.withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      tier.$1,
+                      style: VSPTypography.numericStyle.copyWith(
+                        color: tier.$3,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      tier.$2,
+                      style: VSPTypography.numericStyle.copyWith(
+                        color: VSPColors.textPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
@@ -384,20 +460,40 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
 
   Widget _buildNoActiveCard(bool isArabic) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: VSPColors.surface,
+        gradient: VSPDSGamification.arenaCardGradient,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPColors.divider),
+        border: Border.all(color: VSPDSColors.white10),
       ),
       child: Column(
         children: [
-          const Icon(Iconsax.medal_star_copy, color: VSPColors.accent, size: 42),
-          const SizedBox(height: 10),
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: VSPDSGamification.arenaDark,
+              border: Border.all(
+                color: VSPDSGamification.podiumGold.withValues(alpha: 0.4),
+              ),
+            ),
+            child: const Icon(
+              Iconsax.medal_star_copy,
+              color: VSPDSGamification.podiumGold,
+              size: 28,
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
-            isArabic ? 'لا توجد بطولة أقوى فريق مفتوحة حالياً في هذه المحافظة' : 'No active Strongest Team event in this governorate',
+            isArabic
+                ? 'لا توجد بطولة أقوى فريق مفتوحة حالياً في هذه المحافظة'
+                : 'No active Strongest Team event in this governorate',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: VSPColors.textPrimary,
+                  fontWeight: FontWeight.w900,
+                ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -405,7 +501,10 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 ? 'الاختبارات الخمسة: السرعة • التسديد والكرة متحركة • ركلات الجزاء • التحكم بالكرة • المواجهة النهائية 1 ضد 1.'
                 : '5 Tests: Speed • Moving Ball Shooting • Penalties • First Touch Control • Final 1v1.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: VSPColors.textSecondary,
+                  height: 1.5,
+                ),
           ),
         ],
       ),
@@ -428,15 +527,33 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       _ => event.status,
     };
 
+    final Color statusColor = switch (event.status) {
+      'registration_open' => VSPColors.success,
+      'ongoing' => VSPDSGamification.podiumGold,
+      'completed' => VSPDSSemanticColors.info,
+      'cancelled' => VSPColors.error,
+      _ => VSPColors.textSecondary,
+    };
+
     final sortedParts = [...event.participants]
       ..sort((a, b) => ((a['final_rank'] as num?) ?? 99).compareTo((b['final_rank'] as num?) ?? 99));
+
+    final locale = isArabic ? 'ar' : 'en';
+    final localDt = event.eventDate.toLocal();
+    final dateStr =
+        '${AppDateFormatter.formatDayMonth(localDt, locale)} • ${AppDateFormatter.formatTime(localDt, locale)}';
+    final localizedGov = EgyptGovernorates.getLocalizedName(
+      event.governorate,
+      isArabic,
+    );
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: VSPColors.surface,
+        gradient: VSPDSGamification.arenaCardGradient,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPColors.divider),
+        border: Border.all(color: VSPDSColors.white10),
+        boxShadow: const [VSPDSElevation.subtle],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,42 +564,82 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               Expanded(
                 child: Text(
                   isArabic ? event.titleAr : event.titleEn,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: VSPColors.textPrimary,
+                        fontWeight: FontWeight.w900,
+                      ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: VSPColors.accent.withValues(alpha: 0.15),
+                  color: statusColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(VSPRadius.full),
+                  border: Border.all(
+                    color: statusColor.withValues(alpha: 0.45),
+                  ),
                 ),
-                child: Text(statusLabel, style: const TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.bold)),
+                child: Text(
+                  statusLabel,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            '${event.governorate} • ${event.venueName} • ${event.eventDate.toLocal().toString().substring(0, 16)}',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            '$localizedGov • ${event.venueName} • $dateStr',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: VSPColors.textSecondary,
+                ),
           ),
           const SizedBox(height: 6),
           Text(
             isArabic
                 ? 'الفرق المسجلة: $confirmedCount / 4  •  الرسوم: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} ج.م للفريق' : 'مجانية'}'
                 : 'Registered: $confirmedCount / 4  •  Fee: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} EGP/team' : 'Free'}',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
+            style: VSPTypography.numericStyle.copyWith(
+              color: VSPColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12.5,
+            ),
           ),
           if (isRegistered) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: VSPColors.success.withValues(alpha: 0.15),
+                color: VSPColors.success.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(VSPRadius.md),
+                border: Border.all(
+                  color: VSPColors.success.withValues(alpha: 0.4),
+                ),
               ),
-              child: Text(
-                isArabic ? '✅ فريقك مسجل ومؤكد في هذه البطولة' : '✅ Your team is confirmed in this event',
-                style: const TextStyle(color: VSPColors.success, fontWeight: FontWeight.bold, fontSize: 12),
+              child: Row(
+                children: [
+                  const Icon(
+                    Iconsax.tick_circle_copy,
+                    color: VSPColors.success,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      isArabic
+                          ? 'فريقك مسجل ومؤكد في هذه البطولة'
+                          : 'Your team is confirmed in this event',
+                      style: const TextStyle(
+                        color: VSPColors.success,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -490,30 +647,84 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             const SizedBox(height: 10),
             Text(
               (isArabic ? event.prizeDescriptionAr : event.prizeDescriptionEn)!,
-              style: const TextStyle(color: VSPColors.warning, fontSize: 12, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: VSPDSGamification.podiumGold,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ],
           if (sortedParts.isNotEmpty) ...[
             const Divider(color: VSPColors.divider, height: 24),
             Text(
               isArabic ? 'الفرق والترتيب' : 'Teams & Standings',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: VSPColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
             ),
             const SizedBox(height: 8),
             ...sortedParts.map((p) {
               final t = p['teams'] as Map<String, dynamic>?;
-              final rank = p['final_rank'];
+              final teamName = (t?['name'] ?? 'Team').toString();
+              final logoUrl = (t?['logo_url'] ?? '').toString();
+              final rank = p['final_rank'] as int?;
               final score = (p['total_weighted_score'] as num?)?.toStringAsFixed(1) ?? '0';
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+              final rankColor = rank != null && rank <= 3
+                  ? VSPDSGamification.podiumColor(rank)
+                  : VSPColors.textSecondary;
+              return Container(
+                margin: const EdgeInsets.only(bottom: 7),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: VSPDSGamification.arenaDark,
+                  borderRadius: BorderRadius.circular(VSPRadius.md),
+                  border: Border.all(
+                    color: rank != null && rank <= 3
+                        ? rankColor.withValues(alpha: 0.4)
+                        : VSPDSColors.white10,
+                  ),
+                ),
                 child: Row(
                   children: [
-                    Text(rank != null ? '#$rank' : '•', style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text((t?['name'] ?? 'Team').toString(), style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    SizedBox(
+                      width: 28,
+                      child: Text(
+                        rank != null ? '#$rank' : '•',
+                        style: VSPTypography.numericStyle.copyWith(
+                          color: rankColor,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
-                    Text('$score pts', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+                    VspTeamMonogram(
+                      teamName: teamName,
+                      logoUrl: logoUrl,
+                      size: 30,
+                      accentColor: rankColor,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        teamName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: VSPColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      isArabic ? '$score نقطة' : '$score pts',
+                      style: VSPTypography.numericStyle.copyWith(
+                        color: rankColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -529,16 +740,27 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
+        gradient: VSPDSGamification.arenaCardGradient,
         borderRadius: BorderRadius.circular(VSPRadius.md),
+        border: Border.all(color: VSPDSColors.white10),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(isArabic ? e.titleAr : e.titleEn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: Text(
+              isArabic ? e.titleAr : e.titleEn,
+              style: const TextStyle(
+                color: VSPColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          Text(e.governorate, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+          const SizedBox(width: 8),
+          Text(
+            EgyptGovernorates.getLocalizedName(e.governorate, isArabic),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+          ),
         ],
       ),
     );

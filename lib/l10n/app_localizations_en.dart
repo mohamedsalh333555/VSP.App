@@ -1391,7 +1391,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ovrLabel => 'OVR';
 
   @override
-  String get gldLabel => 'GLD';
+  String get gldLabel => 'Trophies';
 
   @override
   String get winRateLabel => 'WIN%';

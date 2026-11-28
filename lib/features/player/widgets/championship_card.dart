@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
+import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/services/sharing_service.dart';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../data/models.dart';
@@ -32,19 +34,13 @@ class ChampionshipCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         margin: margin ?? EdgeInsets.zero,
         decoration: BoxDecoration(
-          color: VSPColors.surface,
+          gradient: VSPDSGamification.arenaCardGradient,
           borderRadius: BorderRadius.circular(VSPRadius.xl),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-            width: 0.8,
+            color: VSPDSColors.white12,
+            width: 1.0,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          boxShadow: const [VSPDSComponentEffects.cardShadow],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -72,7 +68,10 @@ class ChampionshipCard extends StatelessWidget {
                             const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 10),
                             const SizedBox(width: 3),
                             Text(
-                              championship.governorate,
+                              EgyptGovernorates.getLocalizedName(
+                                championship.governorate,
+                                Localizations.localeOf(context).languageCode == 'ar',
+                              ),
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
                                 fontSize: 10,
@@ -115,12 +114,19 @@ class ChampionshipCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: VSPColors.iconBadgeBg,
+                    color: VSPDSGamification.podiumGold.withValues(alpha: 0.14),
                     shape: BoxShape.circle,
-                    border: Border.all(color: VSPColors.accent.withValues(alpha: 0.4), width: 1.5),
+                    border: Border.all(
+                      color: VSPDSGamification.podiumGold.withValues(alpha: 0.45),
+                      width: 1.4,
+                    ),
                   ),
                   child: const Center(
-                    child: Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22),
+                    child: Icon(
+                      Iconsax.cup_copy,
+                      color: VSPDSGamification.podiumGold,
+                      size: 22,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -128,11 +134,20 @@ class ChampionshipCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(championship.name,
-                          style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 0.5),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis),
+                      Text(
+                        championship.name,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17.5,
+                          letterSpacing:
+                              Localizations.localeOf(context).languageCode == 'ar'
+                                  ? 0.0
+                                  : 0.3,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       Text(championship.type,
                           style: const TextStyle(
                               color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12)),

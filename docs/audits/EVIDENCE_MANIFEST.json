@@ -137,6 +137,30 @@
         "Secondary Admin pages: BannersManagementPage, CRMSettingsPage, OwnerSubscriptionsPage, League1v1Page",
         "App AddStadiumWizard step-by-step submit, ChatScreen, and live NoShow dispute upload"
       ]
+    },
+    "gamification_visual_redesign_v2": {
+      "status": "DONE",
+      "independent_rubric_score": "93/100",
+      "logic_or_schema_modified": false,
+      "before_screenshots": 11,
+      "after_screenshots": 26,
+      "after_breakdown": {
+        "android_pixel_9_staging": 12,
+        "website_desktop_tablet_mobile": 11,
+        "admin_panel_staging": 3
+      },
+      "reports": [
+        "docs/audits/gamification-visual-redesign-v2/01_INVENTORY_AND_ART_DIRECTION.md",
+        "docs/audits/gamification-visual-redesign-v2/02_BEFORE_AFTER_COMPARISON.md",
+        "docs/audits/gamification-visual-redesign-v2/03_INDEPENDENT_100PT_REVIEW.md",
+        "docs/audits/gamification-visual-redesign-v2/04_TEST_AND_REGRESSION_REPORT.md"
+      ],
+      "staging_qa_residue": {
+        "leftover_qa_auth": 0,
+        "leftover_qa_users": 0,
+        "leftover_qa_teams": 0,
+        "leftover_qa_events": 0
+      }
     }
   }
 }

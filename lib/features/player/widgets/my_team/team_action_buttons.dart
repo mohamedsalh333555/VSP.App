@@ -56,17 +56,17 @@ class TeamActionButtons extends StatelessWidget {
                 await VSPLauncherUtils.openWhatsApp(context, phone: '', message: message);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: VSPColors.whatsApp,
-                foregroundColor: Colors.white,
+                backgroundColor: VSPColors.accent,
+                foregroundColor: Colors.black,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
                 elevation: 0,
               ),
-              icon: const Icon(Iconsax.messages_3_copy, color: Colors.white, size: 20),
+              icon: const Icon(Iconsax.messages_3_copy, color: Colors.black, size: 20),
               label: Text(
                 Localizations.localeOf(context).languageCode == 'ar'
                     ? 'دعوة لاعبين للفريق عبر واتساب'
                     : 'Invite Players via WhatsApp',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 14),
               ),
             ),
           ),

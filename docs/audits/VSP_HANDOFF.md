@@ -40,6 +40,16 @@
 
 ---
 
+## 4. حزمة إعادة التصميم البصري لمنظومة التحفيز (`T6-GAMIF-VISUAL-V2`)
+- **النطاق والانضباط المعماري (`Visual Redesign Only`):** تم تطوير المظهر البصري لمنظومة Gamification عبر المستودعات الثلاثة (`VSP.App`, `vsp_website`, `vsp-admin-panel`) مع صفر تعديل في قواعد XP أو الترتيب الشهري (3/1/0) أو الجوائز أو قاعدة البيانات أو RLS أو إضافة عملات افتراضية.
+- **التحسينات المنفذة (`docs/audits/gamification-visual-redesign-v2/`):**
+  1. توحيد التدرجات المعدنية ومنصات التتويج (`Gold / Silver / Bronze`) داخل [`vsp_design_tokens.dart`](../../lib/core/ui/tokens/vsp_design_tokens.dart) وإعادة توليد درع الذهب [`shield_gold.png`](../../assets/images/shields/shield_gold.png) بشفافية `512x512` دون هالات حواف.
+  2. مكونات مركزية مشتركة (`VspTeamMonogram`, `VspXpProgressBar`, `VspAchievementCard`, `VspRewardRevealOverlay`) مع احترام إعدادات تقليل الحركة `Reduce Motion` وزر `"تخطي"` / أهداف لمس `48dp`.
+  3. حل عرض `TeamCardHero` بقراءة بيانات `GamificationRepository` الحية، ومواءمة صفحات الويب (`/ranking`, `/teams`, `/teams/[id]`, `/championships`, `/#ranking`) بقراءة آمنة من دوال RPC العامة عند تصفح `anon`، مع إبقاء لوحة الإدارة عملية دون تحويلها لواجهة لعب.
+  4. التوثيق بالصور والتحقق الفعلي (`11 Before + 26 After` مفحوصة بالعين)، التقييم المستقل **93/100** في [`03_INDEPENDENT_100PT_REVIEW.md`](gamification-visual-redesign-v2/03_INDEPENDENT_100PT_REVIEW.md)، واجتياز `flutter analyze` (`0` أخطاء) و`next lint/build` و`vite build` وتنظيف Staging (`leftover_qa_auth=0`, `QA_USERS=0`, `QA_TEAMS=0`).
+
+---
+
 ## 2. حدود لم تُفحص بصريًا (موثقة بشفافية)
 - بوابة الدفع المستضافة الفعلية (`Paymob Iframe`) لعدم تنفيذ سداد فعلي ولغياب نشر الدوال السحابية للدفع على Staging.
 - تطبيق `iOS Native` لغياب بيئة macOS/Xcode.

@@ -24,7 +24,9 @@ import '../../../core/ui/components/vsp_menu_item.dart';
 import '../../../shared/widgets/team_card_hero.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../../shared/widgets/primary_button.dart';
+import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/team_repository.dart';
+import '../../../data/models/team_gamification_models.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/stadium_provider.dart';
@@ -281,12 +283,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  RepaintBoundary(
  key: _teamCardKey,
- child: GestureDetector(
+ child: FutureBuilder<TeamGamificationProfile?>(
+ future: GamificationRepository.instance.getTeamGamificationProfile(team.id),
+ builder: (context, gamifSnap) {
+ return GestureDetector(
  onTap: () async {
  await Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTeamScreen()));
  if (mounted) setState(() {});
  },
- child: TeamCardHero(team: team),
+ child: TeamCardHero(
+ team: team,
+ gamificationProfile: gamifSnap.data,
+ ),
+ );
+ },
  ),
  ),
  const SizedBox(height: VSPSpacing.md),
