@@ -270,7 +270,6 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isSlotSelected = _selectedTimeSlots.isNotEmpty;
     final hasBallOption = widget.stadium.hasBall || _ballPrice > 0;
-    final deposit = widget.stadium.depositAmount;
     final maxPlayers = widget.stadium.totalFieldCapacity > 1
         ? widget.stadium.totalFieldCapacity - 1
         : 1;
@@ -399,8 +398,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         onBallRentedChanged: (val) => setState(() => _isBallRented = val),
         ballPrice: _ballPrice,
         totalPrice: _totalPrice,
-        depositAmount: deposit,
-        needsDeposit: widget.stadium.needsDeposit,
+        depositAmount: 0.0,
+        needsDeposit: false,
         isSlotSelected: isSlotSelected,
         isLoading: _isLoading,
         onConfirmPressed: _handleBookingConfirmation,

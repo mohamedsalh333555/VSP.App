@@ -319,7 +319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tournament => 'TOURNAMENT';
 
   @override
-  String get egCurrency => 'eg';
+  String get egCurrency => 'EGP';
 
   @override
   String get spotsLeft => 'SPOTS LEFT';
@@ -2317,7 +2317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get refundDeposit => 'deposit';
+  String get refundDeposit => 'paid amount';
 
   @override
   String get refundFullPayment => 'payment';
@@ -2421,7 +2421,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the Add New Stadium flow to upload stadium photos, set the hourly rate, optionally add breaks, and define daily operating hours.';
 
   @override
-  String get ownerFaq2_q => 'How do I receive booking payments and deposits?';
+  String get ownerFaq2_q => 'How do I receive booking payments?';
 
   @override
   String get ownerFaq2_a =>

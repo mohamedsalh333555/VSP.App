@@ -17,6 +17,7 @@ class SelectRoleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return VSPScaffold(
       backgroundColor: VSPColors.background,
       body: SafeArea(
@@ -46,7 +47,7 @@ class SelectRoleScreen extends StatelessWidget {
 
               // العنوان
               Text(
-                'أنت هنا عشان إيه؟',
+                isAr ? 'أنت هنا عشان إيه؟' : 'How will you use VSP?',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -55,7 +56,7 @@ class SelectRoleScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'اختار نوع حسابك عشان نكمّل معاك',
+                isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: VSPColors.textSecondary,
                       fontSize: 15,
@@ -66,8 +67,8 @@ class SelectRoleScreen extends StatelessWidget {
               // بطاقة لاعب
               _RoleCard(
                 icon: Iconsax.cup_copy,
-                title: 'لاعب',
-                subtitle: 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك',
+                title: isAr ? 'لاعب' : 'Player',
+                subtitle: isAr ? 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك' : 'Book pitches, join matches, and track your stats',
                 onTap: () => _selectRole(context, 'player'),
               ),
               const SizedBox(height: 16),
@@ -75,8 +76,8 @@ class SelectRoleScreen extends StatelessWidget {
               // بطاقة صاحب ملعب
               _RoleCard(
                 icon: Iconsax.building_3_copy,
-                title: 'صاحب ملعب',
-                subtitle: 'سجّل ملعبك وابدأ استقبال الحجوزات',
+                title: isAr ? 'صاحب ملعب' : 'Stadium Owner',
+                subtitle: isAr ? 'سجّل ملعبك وابدأ استقبال الحجوزات' : 'Register your pitch and start receiving bookings',
                 onTap: () => _selectRole(context, 'owner'),
               ),
 
@@ -84,8 +85,9 @@ class SelectRoleScreen extends StatelessWidget {
 
               // رابط تسجيل دخول لو عنده حساب تاني
               Center(
-                child: GestureDetector(
-                  onTap: () {
+                child: TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () {
                     context.read<AuthProvider>().signOut();
                     context.go('/login');
                   },
@@ -95,11 +97,11 @@ class SelectRoleScreen extends StatelessWidget {
                             color: VSPColors.textSecondary,
                             fontSize: 14,
                           ),
-                      children: const [
-                        TextSpan(text: 'عندك حساب تاني؟ '),
+                      children: [
+                        TextSpan(text: isAr ? 'لديك حساب آخر؟ ' : 'Have another account? '),
                         TextSpan(
-                          text: 'سجّل دخولك',
-                          style: TextStyle(
+                          text: isAr ? 'تسجيل الدخول' : 'Log in',
+                          style: const TextStyle(
                             color: VSPColors.accent,
                             fontWeight: FontWeight.bold,
                           ),

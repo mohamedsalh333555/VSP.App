@@ -21,72 +21,82 @@ void main() {
     );
   }
 
-  testWidgets('TournamentDashboardDialogs.showUnpaidTeamsWarning displays properly', (tester) async {
-    bool? result;
+  testWidgets(
+    'TournamentDashboardDialogs.showUnpaidTeamsWarning displays properly',
+    (tester) async {
+      bool? result;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async {
-              result = await TournamentDashboardDialogs.showUnpaidTeamsWarning(
-                context,
-                unpaidNames: 'Team A, Team B',
-                entryFee: 100.0,
-              );
-            },
-            child: const Text('Open Dialog'),
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result =
+                    await TournamentDashboardDialogs.showUnpaidTeamsWarning(
+                      context,
+                      unpaidNames: 'Team A, Team B',
+                      entryFee: 100.0,
+                    );
+              },
+              child: const Text('Open Dialog'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open Dialog'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Dialog'));
+      await tester.pumpAndSettle();
 
-    expect(find.textContaining('Team A, Team B'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Understood'), findsOneWidget);
+      expect(find.textContaining('Team A, Team B'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Understood'), findsOneWidget);
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
 
-    expect(result, isFalse);
-  });
+      expect(result, isFalse);
+    },
+  );
 
-  testWidgets('TournamentDashboardDialogs.showForceStartConfirmation displays properly', (tester) async {
-    bool? result;
+  testWidgets(
+    'TournamentDashboardDialogs.showForceStartConfirmation displays properly',
+    (tester) async {
+      bool? result;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async {
-              result = await TournamentDashboardDialogs.showForceStartConfirmation(
-                context,
-                teamCount: 4,
-                maxTeams: 8,
-              );
-            },
-            child: const Text('Open Force Start'),
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result =
+                    await TournamentDashboardDialogs.showForceStartConfirmation(
+                      context,
+                      teamCount: 4,
+                      maxTeams: 8,
+                    );
+              },
+              child: const Text('Open Force Start'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open Force Start'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Force Start'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
 
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
 
-    expect(result, isFalse);
-  });
+      expect(result, isFalse);
+    },
+  );
 
-  testWidgets('TournamentDashboardBottomBar shows generate draw when open', (tester) async {
+  testWidgets('TournamentDashboardBottomBar shows generate draw when open', (
+    tester,
+  ) async {
     final champ = Championship(
       id: 'c1',
       ownerId: 'o1',
@@ -122,73 +132,80 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('TournamentDashboardDialogs.showCancelTournamentConfirmation displays warning and refund alert', (tester) async {
-    bool? result;
+  testWidgets(
+    'TournamentDashboardDialogs.showCancelTournamentConfirmation displays warning and refund alert',
+    (tester) async {
+      bool? result;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async {
-              result = await TournamentDashboardDialogs.showCancelTournamentConfirmation(
-                context,
-                tournamentName: 'Ramadan Cup',
-                teamsCount: 4,
-                paidTeamsCount: 2,
-              );
-            },
-            child: const Text('Open Cancel Dialog'),
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result =
+                    await TournamentDashboardDialogs.showCancelTournamentConfirmation(
+                      context,
+                      tournamentName: 'Ramadan Cup',
+                      teamsCount: 4,
+                      paidTeamsCount: 2,
+                    );
+              },
+              child: const Text('Open Cancel Dialog'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open Cancel Dialog'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Cancel Dialog'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.textContaining('Ramadan Cup'), findsOneWidget);
-    expect(find.textContaining('2'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Confirm Cancel'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('Ramadan Cup'), findsOneWidget);
+      expect(find.textContaining('2'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Confirm Cancel'), findsOneWidget);
 
-    await tester.tap(find.text('Confirm Cancel'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Confirm Cancel'));
+      await tester.pumpAndSettle();
 
-    expect(result, isTrue);
-  });
+      expect(result, isTrue);
+    },
+  );
 
-  testWidgets('TournamentDashboardDialogs.showDeleteTournamentConfirmation displays delete dialog', (tester) async {
-    bool? result;
+  testWidgets(
+    'TournamentDashboardDialogs.showDeleteTournamentConfirmation displays delete dialog',
+    (tester) async {
+      bool? result;
 
-    await tester.pumpWidget(
-      buildTestApp(
-        Builder(
-          builder: (context) => ElevatedButton(
-            onPressed: () async {
-              result = await TournamentDashboardDialogs.showDeleteTournamentConfirmation(
-                context,
-                tournamentName: 'Empty Cup',
-              );
-            },
-            child: const Text('Open Delete Dialog'),
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result =
+                    await TournamentDashboardDialogs.showDeleteTournamentConfirmation(
+                      context,
+                      tournamentName: 'Empty Cup',
+                    );
+              },
+              child: const Text('Open Delete Dialog'),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Open Delete Dialog'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Open Delete Dialog'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.textContaining('Empty Cup'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Delete'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('Empty Cup'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Delete'), findsOneWidget);
 
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
 
-    expect(result, isTrue);
-  });
+      expect(result, isTrue);
+    },
+  );
 }
-

@@ -230,10 +230,10 @@ class OwnerSlotCard extends StatelessWidget {
                                 : 'Rem. ${remaining.toStringAsFixed(0)} EGP');
                         badgeColor = isCompleted ? VSPColors.warning : VSPColors.info;
                       } else if (isCompleted) {
-                        badgeLabel = isAr ? 'تحصيل متأخر' : 'Collection overdue';
+                        badgeLabel = isAr ? 'مكتمل (قيد المراجعة)' : 'Completed (Pending)';
                         badgeColor = VSPColors.warning;
                       } else {
-                        badgeLabel = isAr ? 'كاش مطلوب تحصيله' : 'Cash Pending';
+                        badgeLabel = isAr ? 'بانتظار الدفع الإلكتروني' : 'Awaiting Payment';
                         badgeColor = VSPColors.warning;
                       }
 
@@ -278,7 +278,11 @@ class OwnerSlotCard extends StatelessWidget {
               ),
             );
           }),
-          const Icon(Iconsax.arrow_right_1_copy, color: VSPColors.textSecondary, size: 14),
+          Icon(
+            isAr ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_1_copy,
+            color: VSPColors.textSecondary,
+            size: 14,
+          ),
         ],
       ),
     );

@@ -707,7 +707,7 @@ abstract class AppLocalizations {
   /// No description provided for @egCurrency.
   ///
   /// In en, this message translates to:
-  /// **'eg'**
+  /// **'EGP'**
   String get egCurrency;
 
   /// No description provided for @spotsLeft.
@@ -4355,7 +4355,7 @@ abstract class AppLocalizations {
   /// No description provided for @refundDeposit.
   ///
   /// In en, this message translates to:
-  /// **'deposit'**
+  /// **'paid amount'**
   String get refundDeposit;
 
   /// No description provided for @refundFullPayment.
@@ -4535,7 +4535,7 @@ abstract class AppLocalizations {
   /// No description provided for @ownerFaq2_q.
   ///
   /// In en, this message translates to:
-  /// **'How do I receive booking payments and deposits?'**
+  /// **'How do I receive booking payments?'**
   String get ownerFaq2_q;
 
   /// No description provided for @ownerFaq2_a.

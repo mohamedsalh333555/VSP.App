@@ -283,19 +283,23 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                 icon: Iconsax.calendar_1_copy,
                 value: '$totalBookingsToday',
                 label: isArabic ? 'حجوزات $periodLabel' : 'Bookings ($periodLabel)',
-                subtext: isArabic
-                    ? '$onlinePaidCount أونلاين • ${totalBookingsToday - onlinePaidCount} كاش'
-                    : '$onlinePaidCount online • ${totalBookingsToday - onlinePaidCount} cash',
+                subtext: (totalBookingsToday - onlinePaidCount) > 0
+                    ? (isArabic
+                        ? '$onlinePaidCount إلكتروني • ${totalBookingsToday - onlinePaidCount} سابق'
+                        : '$onlinePaidCount online • ${totalBookingsToday - onlinePaidCount} legacy')
+                    : (isArabic
+                        ? '$onlinePaidCount حجز إلكتروني'
+                        : '$onlinePaidCount online bookings'),
                 onTap: () => showKpiExplanationSheet(
                   context,
                   title: isArabic ? 'حجوزات $periodLabel' : 'Bookings ($periodLabel)',
                   value: isArabic
-                      ? '${ArabicPluralUtils.formatBookingCount(totalBookingsToday, isArabic: true)} ($onlinePaidCount أونلاين • ${totalBookingsToday - onlinePaidCount} كاش)'
-                      : '$totalBookingsToday bookings ($onlinePaidCount online • ${totalBookingsToday - onlinePaidCount} cash)',
+                      ? '${ArabicPluralUtils.formatBookingCount(totalBookingsToday, isArabic: true)} ($onlinePaidCount حجز إلكتروني)'
+                      : '$totalBookingsToday bookings ($onlinePaidCount online)',
                   icon: Iconsax.calendar_1_copy,
                   explanation: isArabic
-                      ? 'يمثل إجمالي عدد الحجوزات المؤكدة لملعبك خلال فترة ($periodLabel)، مع تصنيف فوري للحجوزات المدفوعة إلكترونياً (أونلاين) والحجوزات النقدية (كاش) لتسهيل مراجعة الخزينة.'
-                      : 'Represents the total confirmed bookings for your venue during ($periodLabel), with a breakdown between digital online payments and cash collections.',
+                      ? 'يمثل إجمالي عدد الحجوزات المؤكدة لملعبك خلال فترة ($periodLabel) والمدفوعة إلكترونياً عبر بوابة Paymob المعتمدة.'
+                      : 'Represents the total confirmed bookings for your venue during ($periodLabel) settled electronically via Paymob.',
                   isArabic: isArabic,
                 ),
               ),

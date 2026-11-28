@@ -36,7 +36,7 @@ class SignupDateOfBirthField extends StatelessWidget {
             decoration: BoxDecoration(
               color: VSPColors.surface,
               borderRadius: BorderRadius.circular(VSPRadius.input),
-              border: Border.all(color: VSPColors.accent.withValues(alpha: 0.1)),
+              border: Border.all(color: VSPColors.divider),
             ),
             child: Row(
               children: [

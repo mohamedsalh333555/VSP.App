@@ -156,22 +156,34 @@ class StadiumInformationTab extends StatelessWidget {
                   borderRadius: BorderRadius.circular(VSPRadius.md),
                   border: Border.all(color: VSPColors.divider.withValues(alpha: 0.5)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Iconsax.star_copy, color: VSPColors.accent, size: 14),
-                    const SizedBox(width: 5),
-                    Text(
-                      stadium.rating.toStringAsFixed(1),
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '(${stadium.reviewsCount})',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
-                    ),
-                  ],
-                ),
+                child: stadium.reviewsCount > 0
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Iconsax.star_copy, color: VSPColors.accent, size: 14),
+                          const SizedBox(width: 5),
+                          Text(
+                            stadium.rating.toStringAsFixed(1),
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '(${stadium.reviewsCount})',
+                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                          ),
+                        ],
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Iconsax.star_copy, color: VSPColors.accent, size: 13),
+                          const SizedBox(width: 4),
+                          Text(
+                            isArabic ? 'ملعب جديد' : 'New Pitch',
+                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
               ),
             ],
           ),

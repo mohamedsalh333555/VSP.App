@@ -1,6 +1,5 @@
 import '../../../shared/widgets/vsp_auth_header.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'dart:ui';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
@@ -97,24 +96,6 @@ class _LoginScreenState extends State<LoginScreen> {
  backgroundColor: VSPColors.background,
  body: Stack(
  children: [
- // 1. Subtle Background Elements
- Positioned(
- top: -80,
- left: -80,
- child: Container(
- width: 250,
- height: 250,
- decoration: const BoxDecoration(
- shape: BoxShape.circle,
- color: VSPColors.accentGlow,
- ),
- child: BackdropFilter(
- filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
- child: Container(color: Colors.transparent),
- ),
- ),
- ),
-
  SafeArea(
  child: SingleChildScrollView(
  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -195,6 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
  },
  prefixIcon: Iconsax.lock_copy,
  suffixIcon: IconButton(
+ tooltip: _obscurePassword ? 'Show password' : 'Hide password',
  icon: Icon(
  _obscurePassword ? Iconsax.eye_slash_copy : Iconsax.eye_copy,
  color: VSPColors.textSecondary,

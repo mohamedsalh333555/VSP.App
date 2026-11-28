@@ -31,6 +31,15 @@
 
 ---
 
+## 3. حزمة الإصلاحات النهائية ومقارنة ما قبل/ما بعد (`T5-REMEDIATION`)
+- **الإصلاحات المنفّذة عبر الـ 3 مستودعات (`PR #47`, `PR #5` @ `533e7f1`, `PR #11` @ `882e1b4`):**
+  1. **Staging Backend & Edge Functions:** تطبيق الهجرة [`20261128100000_phase2_public_teams_rpc_and_financial_view_fix.sql`](../../supabase/migrations/20261128100000_phase2_public_teams_rpc_and_financial_view_fix.sql) لتشغيل `/teams` و`/teams/[id]` بدوال عامة محدودة بدون بيانات شخصية، وإصلاح مفاتيح `v_financial_reconciliation` لتعكس الأرقام الحقيقية بدل `0 ج.م`، ونشر 4 دوال Edge نشطة على Staging (`create_paymob_intention`, `paymob_webhook`, `process_paymob_refund`, `fcm_push`).
+  2. **الواجهة والموقع ولوحة الإدارة:** الالتزام الحصري باللون الأخضر `#9FDF02` مع إزالة كل درجات `emerald-*` / `#22C55E` والتوهج خارج الرئيسية، إزالة خيارات الكاش/العربون/باقات الملاك/1v1 القديمة من التدفقات النشطة مع بقاء السجلات التاريخية للقراءة فقط، توحيد أرقام الدفع (`325.82 ج.م` / `EGP`) وتعريب المحافظات والدروع ومصفوفات الجوائز وتصحيح الترحيب الإنجليزي، ورفع أهداف اللمس (`48dp`) وملصقات الوصول، وإضافة `--flavor prod` لبناء الـ APK في `.github/workflows/ci.yml`.
+  3. **إعادة التحقق البصري الحية:** موثقة في [`23_BEFORE_AFTER_VISUAL_REGRESSION_REPORT.md`](visual-design-audit/23_BEFORE_AFTER_VISUAL_REGRESSION_REPORT.md) بـ **33 لقطة After** (`19` Android + `7` Web + `7` Admin) مع نظافة Staging (`leftover_qa_auth = 0`, `leftover_qa_public = 0`).
+  4. **البنود المحجوبة بشفافية (`BLOCKED`):** اختبار Paymob Sandbox الفعلي وFCM Push على Staging بانتظار تزويد أسرار Paymob/Firebase في Staging، وتفعيل HIBP يتطلب خطة Supabase Pro+.
+
+---
+
 ## 2. حدود لم تُفحص بصريًا (موثقة بشفافية)
 - بوابة الدفع المستضافة الفعلية (`Paymob Iframe`) لعدم تنفيذ سداد فعلي ولغياب نشر الدوال السحابية للدفع على Staging.
 - تطبيق `iOS Native` لغياب بيئة macOS/Xcode.

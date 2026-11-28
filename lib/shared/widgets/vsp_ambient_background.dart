@@ -14,7 +14,7 @@ class VSPAmbientBackground extends StatelessWidget {
   const VSPAmbientBackground({
     super.key,
     required this.child,
-    this.showTopGlow = true,
+    this.showTopGlow = false,
     this.showBottomGlow = false,
     this.glowColor,
     this.backgroundColor = VSPColors.background,

@@ -24,6 +24,7 @@ class OwnerOnboardingLocationSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     const govs = EgyptGovernorates.allGovernorates;
 
     return Column(
@@ -34,11 +35,13 @@ class OwnerOnboardingLocationSection extends StatelessWidget {
             Text(l10n.governorate, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500)),
             const Spacer(),
             if (isFetchingLocation)
-              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))
+              const SizedBox(width: 48, height: 48, child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))))
             else
-              GestureDetector(
-                onTap: onAutoDetectTapped,
-                child: const Icon(Iconsax.gps_copy, color: VSPColors.accent, size: 18),
+              IconButton(
+                onPressed: onAutoDetectTapped,
+                tooltip: isArabic ? 'تحديد الموقع تلقائياً' : 'Detect location',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Iconsax.gps_copy, color: VSPColors.accent, size: 18),
               ),
           ],
         ),

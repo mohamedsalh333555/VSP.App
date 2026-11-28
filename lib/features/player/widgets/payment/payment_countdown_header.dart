@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// Renders the 5-minute atomic hold countdown banner and the large checkout amount header card.
 class PaymentCountdownHeader extends StatelessWidget {
@@ -32,9 +33,10 @@ class PaymentCountdownHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double displayAmount = totalAmountWithFees ?? amountToPay;
-    final String formattedAmount = (displayAmount % 1 == 0)
-        ? displayAmount.toInt().toString()
-        : displayAmount.toStringAsFixed(1);
+    final String formattedCurrencyAmount = VSPFinancialFormatter.formatCurrency(
+      displayAmount,
+      isArabic: isArabic,
+    );
 
     return Column(
       children: [
@@ -114,12 +116,11 @@ class PaymentCountdownHeader extends StatelessWidget {
               ),
               const SizedBox(height: VSPSpacing.xs),
               Text(
-                '$formattedAmount $currency',
+                formattedCurrencyAmount,
                 style: VSPTypography.numericStyle.copyWith(
                   color: VSPColors.accent,
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
                 ),
               ),
             ],

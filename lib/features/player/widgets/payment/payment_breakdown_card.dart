@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/services/paymob_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../../../data/models.dart';
 
 /// Card showing the full transparent financial breakdown, stadium timing details, and service fees.
@@ -116,7 +117,6 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
     final isArabic = widget.isArabic;
     final amountToPay = widget.amountToPay;
     final isChampionship = widget.isChampionship;
-    final hasDeposit = widget.hasDeposit;
 
     final String displayStadiumName =
         (widget.bookingDraft.stadiumName.trim().isEmpty || widget.bookingDraft.stadiumName.trim() == 'Mo')
@@ -158,14 +158,17 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                   const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 14),
                   const SizedBox(width: 8),
                   Text(
-                    DateFormat('yyyy/MM/dd').format(widget.bookingDraft.startTime),
+                    DateFormat('yyyy/MM/dd', 'en').format(widget.bookingDraft.startTime),
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
                   ),
                   const SizedBox(width: 14),
                   const Icon(Iconsax.clock_copy, color: VSPColors.textSecondary, size: 14),
                   const SizedBox(width: 6),
                   Text(
-                    DateFormat('hh:mm a').format(widget.bookingDraft.startTime),
+                    DateFormat('hh:mm', 'en').format(widget.bookingDraft.startTime) +
+                        (widget.bookingDraft.startTime.hour < 12
+                            ? (isArabic ? ' ص' : ' AM')
+                            : (isArabic ? ' م' : ' PM')),
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
                   ),
                 ],
@@ -174,10 +177,8 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
               _buildFeeRow(
                 label: isChampionship
                     ? (isArabic ? 'رسوم اشتراك البطولة' : 'Championship Entry Fee')
-                    : (hasDeposit
-                        ? (isArabic ? 'عربون حجز الملعب' : 'Stadium Deposit')
-                        : (isArabic ? 'إجمالي سعر حجز الملعب' : 'Stadium Total Price')),
-                value: '${amountToPay.toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
+                    : (isArabic ? 'إجمالي سعر حجز الملعب' : 'Stadium Total Price'),
+                value: VSPFinancialFormatter.formatCurrency(amountToPay, isArabic: isArabic),
                 isBold: false,
               ),
               const SizedBox(height: 8),
@@ -230,28 +231,33 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
               else ...[
                 _buildFeeRow(
                   label: isArabic ? 'عمولة المنصة (5%)' : 'Platform Fee (5%)',
-                  value: '${policy!.platformFee(amountToPay).toStringAsFixed(2)} ${isArabic ? 'ج.م' : 'EGP'}',
+                  value: VSPFinancialFormatter.formatCurrency(
+                    policy!.platformFee(amountToPay),
+                    isArabic: isArabic,
+                    decimals: 2,
+                  ),
                   isBold: false,
                   onInfoTap: () => PaymentBreakdownCard.showFeeTransparencyModal(context, isArabic),
                 ),
                 const SizedBox(height: 6),
                 _buildFeeRow(
                   label: isArabic ? 'رسوم بوابة الدفع البنكية' : 'Payment Gateway Fee',
-                  value: '${policy.gatewayFee(amountToPay).toStringAsFixed(2)} ${isArabic ? 'ج.م' : 'EGP'}',
+                  value: VSPFinancialFormatter.formatCurrency(
+                    policy.gatewayFee(amountToPay),
+                    isArabic: isArabic,
+                    decimals: 2,
+                  ),
                   isBold: false,
                 ),
                 const SizedBox(height: 6),
                 _buildFeeRow(
                   label: isArabic ? 'إجمالي المطلوب دفعه الآن' : 'Total Amount Due Now',
-                  value: '${policy.total(amountToPay).toStringAsFixed(2)} ${isArabic ? 'ج.م' : 'EGP'}',
+                  value: VSPFinancialFormatter.formatCurrency(
+                    policy.total(amountToPay),
+                    isArabic: isArabic,
+                    decimals: 2,
+                  ),
                   isBold: true,
-                ),
-              ],
-              if (hasDeposit && (widget.bookingDraft.totalPrice - amountToPay) > 0) ...[
-                const SizedBox(height: 6),
-                _buildFeeRow(
-                  label: isArabic ? 'المتبقي وسداده كاش بالملعب' : 'Remaining Pay at Pitch',
-                  value: '${(widget.bookingDraft.totalPrice - amountToPay).toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
                 ),
               ],
             ],

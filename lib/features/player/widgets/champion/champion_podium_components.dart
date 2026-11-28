@@ -77,9 +77,12 @@ class ChampionPodiumItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = isCenter ? 260.0 : 210.0;
-    final initialLetter = name.trim().isNotEmpty
-        ? name.trim().split(' ').last.substring(0, 1).toUpperCase()
+    final cleanName = name.trim().replaceAll(RegExp(r'^[^a-zA-Z\u0600-\u06FF0-9]+'), '');
+    final initialLetter = cleanName.isNotEmpty
+        ? cleanName.substring(0, 1).toUpperCase()
         : 'V';
+    final cleanLogo = logo.trim();
+    final hasValidLogo = cleanLogo.isNotEmpty && cleanLogo.toLowerCase() != 'null';
     final ptsText = pointsLabel ?? AppLocalizations.of(context)!.pts;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
@@ -142,9 +145,9 @@ class ChampionPodiumItem extends StatelessWidget {
               border: Border.all(color: borderColor, width: 2),
             ),
             child: ClipOval(
-              child: logo.isNotEmpty
+              child: hasValidLogo
                   ? CachedNetworkImage(
-                      imageUrl: logo,
+                      imageUrl: cleanLogo,
                       fit: BoxFit.cover,
                       errorWidget: (_, __, ___) =>
                           ChampionInitialBadge(letter: initialLetter, accentColor: borderColor),

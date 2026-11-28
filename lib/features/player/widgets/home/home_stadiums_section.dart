@@ -45,7 +45,7 @@ class HomeStadiumsSection extends StatelessWidget {
               : rawCityName;
 
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: VSPColors.surface,
@@ -55,27 +55,27 @@ class HomeStadiumsSection extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Iconsax.location_copy, color: VSPColors.accent.withValues(alpha: 0.3), size: 64),
-                const SizedBox(height: 16),
+                Icon(Iconsax.location_copy, color: VSPColors.accent.withValues(alpha: 0.45), size: 36),
+                const SizedBox(height: 10),
                 Text(
                   isAr ? 'لم نصل إلى $cityName بعد! ' : 'We haven\'t reached $cityName yet! ',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontSize: 16,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   isAr ? 'ولكننا نتوسع بسرعة في جميع المحافظات.' : 'But we are expanding rapidly to all governorates.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: VSPColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: 12.5,
                       ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
                 PrimaryButton(
                   text: isAr ? 'اقترح ملعباً في منطقتك ' : 'Suggest a stadium in your area ',
                   onPressed: () async {

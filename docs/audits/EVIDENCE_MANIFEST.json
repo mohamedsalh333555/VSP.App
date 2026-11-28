@@ -13,9 +13,12 @@
       "region": "eu-west-2",
       "migrations_applied": [
         "supabase/migrations/20261128080000_pdpl_and_security_advisor_remediation.sql",
-        "supabase/migrations/20261128090000_p0_security_definer_auth_hardening.sql"
+        "supabase/migrations/20261128090000_p0_security_definer_auth_hardening.sql",
+        "supabase/migrations/20261128100000_phase2_public_teams_rpc_and_financial_view_fix.sql"
       ],
-      "qa_fixtures_cleaned_up": true
+      "qa_fixtures_cleaned_up": true,
+      "leftover_qa_auth": 0,
+      "leftover_qa_public": 0
     }
   },
   "repositories": {
@@ -23,19 +26,21 @@
       "branch": "feat/vsp-recovery-gamification-ds",
       "pr": "#47 (Draft)",
       "merged_to_main": false,
-      "prior_verified_commit": "1ee04c05"
+      "baseline_tag": "baseline-pr47-8f3c8927"
     },
     "vsp_website": {
       "branch": "feat/unify-commission-paymob-fees",
       "pr": "#5",
       "merged_to_main": false,
-      "head_commit": "5c63969"
+      "baseline_tag": "baseline-pr5-5c63969",
+      "head_commit": "533e7f1"
     },
     "vsp-admin-panel": {
       "branch": "feat/unify-commission-paymob-fees",
       "pr": "#11",
       "merged_to_main": false,
-      "head_commit": "978c452"
+      "baseline_tag": "baseline-pr11-978c452",
+      "head_commit": "882e1b4"
     }
   },
   "verification": {
@@ -57,39 +62,53 @@
       "auth_leaked_password_protection_blocker": "entitlement_required: Pro Plans and up"
     },
     "staging_edge_functions_parity": {
-      "status": "PARTIAL_DEPLOYMENT_GAP",
+      "status": "BLOCKED_MISSING_SANDBOX_SECRETS",
       "deployed_on_staging": [
         "create_owner_web_checkout",
         "get_owner_web_checkout_status",
-        "process_tournament_refund"
-      ],
-      "in_repo_only_not_deployed_on_staging": [
+        "process_tournament_refund",
         "create_paymob_intention",
         "paymob_webhook",
         "process_paymob_refund",
-        "fcm_push",
-        "fcm_queue_worker"
+        "fcm_push"
+      ],
+      "missing_staging_secrets": [
+        "PAYMOB_SECRET_KEY",
+        "PAYMOB_PUBLIC_KEY",
+        "PAYMOB_HMAC_SECRET",
+        "PAYMOB_INTEGRATION_ID_CARD",
+        "PAYMOB_INTEGRATION_ID_WALLET",
+        "FIREBASE_JSON"
       ],
       "evidence_file": "docs/audits/evidence/production_readiness_reconciliation.md"
     },
     "flutter_analyze": {
-      "command": "flutter analyze --no-pub",
+      "command": "flutter analyze --no-fatal-infos",
       "issues_found": 0
     },
+    "flutter_build_prod_debug": {
+      "command": "flutter build apk --flavor prod --debug --target-platform android-x64",
+      "exit_code": 0
+    },
     "flutter_test_local_windows": {
-      "command": "flutter test --no-pub --reporter expanded",
+      "command": "flutter test --no-pub",
       "passed": 724,
       "failed": 2,
-      "failure_details": "Windows font-pixel golden diff (2.28%, 1.75%) in test/unit/design_system_and_formatter_test.dart",
-      "github_actions_run_46117217355": {
-        "analyze": "success",
-        "test": "success",
-        "build_android_debug_apk": "failure"
-      }
+      "failure_details": "Windows FreeType font-pixel golden diff only in test/unit/design_system_and_formatter_test.dart (LTR breakdown + PrimaryButton/VSPStateView)"
     },
     "web_builds": {
-      "vsp_website": "next build exit 0 (17 routes)",
-      "vsp_admin_panel": "vite build exit 0 (1109 modules)"
+      "vsp_website": "next lint exit 0 (0 errors, 1 pre-existing img warning) + next build exit 0 (17 routes)",
+      "vsp_admin_panel": "vite build exit 0 (1108 modules)"
+    },
+    "remediation_and_visual_regression": {
+      "backlog_file": "docs/audits/MASTER_REMEDIATION_BACKLOG.md",
+      "regression_report": "docs/audits/visual-design-audit/23_BEFORE_AFTER_VISUAL_REGRESSION_REPORT.md",
+      "after_screenshots_total": 33,
+      "after_screenshots_breakdown": {
+        "android_pixel_9_staging": 19,
+        "website_chrome_devtools": 7,
+        "admin_panel_chrome_devtools_staging": 7
+      }
     },
     "pdpl_compliance_pack": {
       "docs_count": 23,

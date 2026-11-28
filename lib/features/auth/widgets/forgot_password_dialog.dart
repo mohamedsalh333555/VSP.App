@@ -90,9 +90,8 @@ class ForgotPasswordDialog {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: VSPColors.accent,
                           foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(VSPRadius.md),
-                          ),
+                          minimumSize: const Size(0, 48),
+                          shape: const StadiumBorder(),
                         ),
                         child: isLoading
                             ? const SizedBox(

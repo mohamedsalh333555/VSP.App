@@ -79,16 +79,9 @@ class OwnerDashboardHeader extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: VSPColors.surfaceAlt,
                         border: Border.all(
-                          color: VSPColors.accent.withValues(alpha: 0.35),
-                          width: 1.5,
+                          color: VSPColors.divider,
+                          width: 1.2,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: VSPColors.accent.withValues(alpha: 0.15),
-                            blurRadius: 8,
-                            spreadRadius: 1,
-                          ),
-                        ],
                       ),
                       padding: const EdgeInsets.all(0),
                       child: Container(

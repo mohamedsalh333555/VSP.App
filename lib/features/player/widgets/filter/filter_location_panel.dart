@@ -59,7 +59,7 @@ class FilterLocationPanel extends StatelessWidget {
                   return DropdownMenuItem<String>(
                     value: gov,
                     child: Text(
-                      gov,
+                      EgyptGovernorates.getLocalizedName(gov, isArabic),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 13),
                     ),
                   );

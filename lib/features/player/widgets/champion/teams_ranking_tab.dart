@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
@@ -17,7 +18,8 @@ import 'champion_podium_components.dart';
 /// Monthly Competitive Ranking Tab (3/1/0 football points per governorate).
 /// Strictly separated from Annual Team XP and Tournament placements.
 class TeamsRankingTab extends StatefulWidget {
-  final dynamic teamsStream; // Kept optional for backward widget test compatibility
+  final dynamic
+  teamsStream; // Kept optional for backward widget test compatibility
   final String selectedLocation;
   final String selectedSport;
   final VoidCallback onRetry;
@@ -43,7 +45,6 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
 
   bool _isLoading = true;
   String? _error;
-  String _monthKey = '';
   List<MonthlyRankingEntry> _entries = const [];
   Set<String> _myTeamIds = const {};
 
@@ -72,13 +73,13 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
-      final res = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
-        governorate: widget.selectedLocation,
-      );
+      final res = await GamificationRepository.instance
+          .getMonthlyCompetitiveRanking(governorate: widget.selectedLocation);
 
       final Set<String> myIds = {};
       if (uid != null && uid.isNotEmpty) {
-        final myTeams = await (widget.teamRepository ?? TeamRepository()).getTeamsForUser(uid);
+        final myTeams = await (widget.teamRepository ?? TeamRepository())
+            .getTeamsForUser(uid);
         myIds.addAll(myTeams.map((t) => t.id));
       }
 
@@ -86,11 +87,14 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       final filtered = widget.selectedSport == 'All'
           ? res.teams
           : res.teams
-              .where((t) => t.sportType.toLowerCase() == widget.selectedSport.toLowerCase())
-              .toList();
+                .where(
+                  (t) =>
+                      t.sportType.toLowerCase() ==
+                      widget.selectedSport.toLowerCase(),
+                )
+                .toList();
 
       setState(() {
-        _monthKey = res.monthKey;
         _entries = filtered;
         _myTeamIds = myIds;
         _isLoading = false;
@@ -140,25 +144,44 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    isArabic ? 'الفرق الأكثر نشاطاً (التصنيف السنوي)' : 'Most Active Teams (Annual)',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                    isArabic
+                        ? 'الفرق الأكثر نشاطاً (التصنيف السنوي)'
+                        : 'Most Active Teams (Annual)',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     isArabic
                         ? 'يعتمد على العدد الفعلي للتحديات المعتمدة خلال الموسم (مستقل عن ترتيب الشهر وعن الـ XP).'
                         : 'Ranked by verified completed challenges this season (independent of monthly rank and XP).',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(
+                      color: VSPColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   if (snap.connectionState == ConnectionState.waiting)
-                    const Expanded(child: Center(child: CircularProgressIndicator(color: VSPColors.accent)))
+                    const Expanded(
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: VSPColors.accent,
+                        ),
+                      ),
+                    )
                   else if (rows.isEmpty)
                     Expanded(
                       child: Center(
                         child: Text(
-                          isArabic ? 'لا توجد تحديات مكتملة في هذا الموسم حتى الآن.' : 'No completed challenges recorded yet.',
-                          style: const TextStyle(color: VSPColors.textSecondary),
+                          isArabic
+                              ? 'لا توجد تحديات مكتملة في هذا الموسم حتى الآن.'
+                              : 'No completed challenges recorded yet.',
+                          style: const TextStyle(
+                            color: VSPColors.textSecondary,
+                          ),
                         ),
                       ),
                     )
@@ -172,31 +195,62 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                           final r = rows[i];
                           return ListTile(
                             tileColor: VSPColors.surfaceAlt,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(VSPRadius.md),
+                            ),
                             leading: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('#${r.activityRank}',
-                                    style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900)),
+                                Text(
+                                  '#${r.activityRank}',
+                                  style: const TextStyle(
+                                    color: VSPColors.accent,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
                                 const SizedBox(width: 8),
-                                VspShieldBadge(tier: r.currentShield, size: 32, isArabic: isArabic),
+                                VspShieldBadge(
+                                  tier: r.currentShield,
+                                  size: 32,
+                                  isArabic: isArabic,
+                                ),
                               ],
                             ),
-                            title: Text(r.teamName,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5)),
-                            subtitle: Text('${r.governorate} • ${r.seasonYear}',
-                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+                            title: Text(
+                              r.teamName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${r.governorate} • ${r.seasonYear}',
+                              style: const TextStyle(
+                                color: VSPColors.textSecondary,
+                                fontSize: 11,
+                              ),
+                            ),
                             trailing: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  isArabic ? '${r.approvedChallenges} تحدٍ' : '${r.approvedChallenges} ch',
-                                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 13),
+                                  isArabic
+                                      ? '${r.approvedChallenges} تحدٍ'
+                                      : '${r.approvedChallenges} ch',
+                                  style: const TextStyle(
+                                    color: VSPColors.accent,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 13,
+                                  ),
                                 ),
                                 Text(
                                   '${r.seasonXp.toStringAsFixed(0)} XP',
-                                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10),
+                                  style: const TextStyle(
+                                    color: VSPColors.textSecondary,
+                                    fontSize: 10,
+                                  ),
                                 ),
                               ],
                             ),
@@ -219,7 +273,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: VSPColors.accent));
+      return const Center(
+        child: CircularProgressIndicator(color: VSPColors.accent),
+      );
     }
     if (_error != null) {
       return VSPErrorState(
@@ -244,7 +300,11 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
             ),
             child: Row(
               children: [
-                const Icon(Iconsax.cup_copy, color: VSPColors.medalGold, size: 20),
+                const Icon(
+                  Iconsax.cup_copy,
+                  color: VSPColors.medalGold,
+                  size: 20,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -252,16 +312,23 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     children: [
                       Text(
                         isArabic
-                            ? 'الموسم التنافسي (${_monthKey.isNotEmpty ? _monthKey : 'شهرين'}) • جوائز الترتيب'
-                            : '2-Month Season (${_monthKey.isNotEmpty ? _monthKey : 'Current'}) • Rank Rewards',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
+                            ? 'الموسم التنافسي (شهرين) • جوائز الترتيب'
+                            : '2-Month Competitive Season • Rank Rewards',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         isArabic
-                            ? '1-5: جوائز كاش 1,500 ج.م • 6-10: ساعة مجانية • الفوز 3 / التعادل 1'
-                            : 'Top 1-5: 1,500 EGP Cash • 6-10: Free 1h • Win 3 / Draw 1',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                            ? '1-5: جوائز نقدية 1,500 ج.م • 6-10: ساعة مجانية • الفوز 3 / التعادل 1'
+                            : 'Top 1-5: 1,500 EGP Rewards • 6-10: Free 1h • Win 3 / Draw 1',
+                        style: const TextStyle(
+                          color: VSPColors.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -270,7 +337,11 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   onPressed: () => _showMostActiveModal(context, isArabic),
                   child: Text(
                     isArabic ? 'الأكثر نشاطاً' : 'Most Active',
-                    style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 11.5),
+                    style: const TextStyle(
+                      color: VSPColors.accent,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ),
               ],
@@ -282,7 +353,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               Expanded(
                 child: _buildZonePill(
                   icon: Iconsax.money_recive_copy,
-                  label: isArabic ? '1-5: كاش (500–180 ج.م)' : '1-5: 500–180 EGP',
+                  label: isArabic ? '1-5: جوائز مالية' : '1-5: Cash Pool',
                   color: VSPColors.medalGold,
                 ),
               ),
@@ -319,29 +390,43 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
 
     final top3 = _entries.take(3).toList();
     final rest = _entries.skip(3).toList();
-    final myEntryIndex = _entries.indexWhere((e) => _myTeamIds.contains(e.teamId));
+    final myEntryIndex = _entries.indexWhere(
+      (e) => _myTeamIds.contains(e.teamId),
+    );
     final myEntry = myEntryIndex != -1 ? _entries[myEntryIndex] : null;
 
     Widget content;
     if (_entries.length < 3) {
       content = ListView.builder(
-        padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(context).padding.bottom + (myEntry != null ? 90 : 24)),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          MediaQuery.of(context).padding.bottom + (myEntry != null ? 90 : 24),
+        ),
         physics: const BouncingScrollPhysics(),
         itemCount: _entries.length,
         itemBuilder: (ctx, i) => VSPFadeInItem(
           index: i,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _buildRankListItem(context, _entries[i], isMyTeam: _myTeamIds.contains(_entries[i].teamId), isArabic: isArabic),
+            child: _buildRankListItem(
+              context,
+              _entries[i],
+              isMyTeam: _myTeamIds.contains(_entries[i].teamId),
+              isArabic: isArabic,
+            ),
           ),
         ),
       );
     } else {
       content = SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: VSPScrollPadding.forList(context, hasFloatingNavBar: true, top: 4).copyWith(
-          bottom: myEntry != null ? 96.0 : 40.0,
-        ),
+        padding: VSPScrollPadding.forList(
+          context,
+          hasFloatingNavBar: true,
+          top: 4,
+        ).copyWith(bottom: myEntry != null ? 96.0 : 40.0),
         child: Column(
           children: [
             SizedBox(
@@ -404,14 +489,17 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
             const SizedBox(height: 20),
             _buildZoneHeader(
               icon: Iconsax.money_recive_copy,
-              title: isArabic ? 'منطقة الجوائز النقدية (المراكز 1–5)' : 'Cash Rewards Zone (Ranks 1–5)',
+              title: isArabic
+                  ? 'منطقة الجوائز النقدية (المراكز 1–5)'
+                  : 'Cash Rewards Zone (Ranks 1–5)',
               color: VSPColors.medalGold,
             ),
             const SizedBox(height: 8),
             ...List.generate(rest.length, (index) {
               final entry = rest[index];
               final prevRank = index == 0 ? 3 : rest[index - 1].rank;
-              final showFreeZoneHeader = prevRank <= 5 && entry.rank >= 6 && entry.rank <= 10;
+              final showFreeZoneHeader =
+                  prevRank <= 5 && entry.rank >= 6 && entry.rank <= 10;
               final showCompZoneHeader = prevRank <= 10 && entry.rank >= 11;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -420,7 +508,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     const SizedBox(height: 8),
                     _buildZoneHeader(
                       icon: Iconsax.ticket_discount_copy,
-                      title: isArabic ? 'منطقة الساعة المجانية (المراكز 6–10)' : 'Free Booking Zone (Ranks 6–10)',
+                      title: isArabic
+                          ? 'منطقة الساعة المجانية (المراكز 6–10)'
+                          : 'Free Booking Zone (Ranks 6–10)',
                       color: VSPColors.medalSilver,
                     ),
                     const SizedBox(height: 8),
@@ -429,7 +519,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     const SizedBox(height: 8),
                     _buildZoneHeader(
                       icon: Iconsax.ranking_1_copy,
-                      title: isArabic ? 'منطقة المنافسة (11 فأكثر)' : 'Competition Zone (Ranks 11+)',
+                      title: isArabic
+                          ? 'منطقة المنافسة (11 فأكثر)'
+                          : 'Competition Zone (Ranks 11+)',
                       color: VSPColors.textSecondary,
                     ),
                     const SizedBox(height: 8),
@@ -467,15 +559,25 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       left: 16,
                       right: 16,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: VSPColors.surfaceAlt.withValues(alpha: 0.96),
                           borderRadius: BorderRadius.circular(VSPRadius.lg),
-                          border: Border.all(color: VSPColors.divider, width: 1.5),
+                          border: Border.all(
+                            color: VSPColors.divider,
+                            width: 1.5,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            VspShieldBadge(tier: myEntry.currentShield, size: 34, isArabic: isArabic),
+                            VspShieldBadge(
+                              tier: myEntry.currentShield,
+                              size: 34,
+                              isArabic: isArabic,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
@@ -484,14 +586,26 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                                 children: [
                                   Text(
                                     '${myEntry.teamName} • ${isArabic ? 'المركز #${myEntry.rank}' : 'Rank #${myEntry.rank}'}',
-                                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    VspSeasonRewards.nextTargetSummary(myEntry, _entries, isArabic: isArabic),
-                                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                                    VspSeasonRewards.nextTargetSummary(
+                                      myEntry,
+                                      _entries,
+                                      isArabic: isArabic,
+                                    ),
+                                    style: const TextStyle(
+                                      color: VSPColors.textSecondary,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -499,14 +613,25 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: VSPColors.accent,
-                                borderRadius: BorderRadius.circular(VSPRadius.full),
+                                borderRadius: BorderRadius.circular(
+                                  VSPRadius.full,
+                                ),
                               ),
                               child: Text(
-                                isArabic ? '${myEntry.rankingPoints} نقطة ترتيب' : '${myEntry.rankingPoints} pts',
-                                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12),
+                                isArabic
+                                    ? '${myEntry.rankingPoints} نقطة ترتيب'
+                                    : '${myEntry.rankingPoints} pts',
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -539,11 +664,17 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 4),
           Flexible(
-            child: Text(
-              label,
-              style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w700),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+              ),
             ),
           ),
         ],
@@ -570,7 +701,11 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           Expanded(
             child: Text(
               title,
-              style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: color,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -584,15 +719,28 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     required bool isMyTeam,
     required bool isArabic,
   }) {
-    final initialLetter =
-        entry.teamName.trim().isNotEmpty ? entry.teamName.trim().split(' ').last.substring(0, 1).toUpperCase() : 'T';
+    final cleanTeamName = entry.teamName.trim().replaceAll(
+      RegExp(r'^[^a-zA-Z\u0600-\u06FF0-9]+'),
+      '',
+    );
+    final initialLetter = cleanTeamName.isNotEmpty
+        ? cleanTeamName.substring(0, 1).toUpperCase()
+        : 'T';
+    final cleanLogo = entry.logoUrl.trim();
+    final hasValidLogo =
+        cleanLogo.isNotEmpty && cleanLogo.toLowerCase() != 'null';
     final zone = VspSeasonRewards.zoneForRank(entry.rank);
-    final rewardLabel = VspSeasonRewards.rewardBadgeLabel(entry.rank, isArabic: isArabic);
+    final rewardLabel = VspSeasonRewards.rewardBadgeLabel(
+      entry.rank,
+      isArabic: isArabic,
+    );
 
     return InkWell(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => TeamProfileScreen(teamId: entry.teamId)),
+        MaterialPageRoute(
+          builder: (_) => TeamProfileScreen(teamId: entry.teamId),
+        ),
       ),
       borderRadius: BorderRadius.circular(VSPRadius.lg),
       child: Container(
@@ -601,7 +749,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           color: isMyTeam ? VSPColors.surfaceAlt : VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
           border: Border.all(
-            color: isMyTeam ? VSPColors.medalGold : VSPColors.divider.withValues(alpha: 0.35),
+            color: isMyTeam
+                ? VSPColors.medalGold
+                : VSPColors.divider.withValues(alpha: 0.35),
             width: isMyTeam ? 1.5 : 1.0,
           ),
         ),
@@ -612,10 +762,12 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               child: Text(
                 '#${entry.rank}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: entry.rank <= 3 ? VSPColors.accent : VSPColors.textSecondary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13,
-                    ),
+                  color: entry.rank <= 3
+                      ? VSPColors.accent
+                      : VSPColors.textSecondary,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                ),
               ),
             ),
             Container(
@@ -627,13 +779,19 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                 border: Border.all(color: VSPColors.divider, width: 1),
               ),
               child: ClipOval(
-                child: entry.logoUrl.isNotEmpty
+                child: hasValidLogo
                     ? CachedNetworkImage(
-                        imageUrl: entry.logoUrl,
+                        imageUrl: cleanLogo,
                         fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => ChampionInitialBadge(letter: initialLetter, accentColor: VSPColors.accent),
+                        errorWidget: (_, __, ___) => ChampionInitialBadge(
+                          letter: initialLetter,
+                          accentColor: VSPColors.accent,
+                        ),
                       )
-                    : ChampionInitialBadge(letter: initialLetter, accentColor: VSPColors.accent),
+                    : ChampionInitialBadge(
+                        letter: initialLetter,
+                        accentColor: VSPColors.accent,
+                      ),
               ),
             ),
             const SizedBox(width: 10),
@@ -646,9 +804,12 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       Flexible(
                         child: Text(
                           entry.teamName,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: isMyTeam ? VSPColors.accent : VSPColors.textPrimary,
+                                color: isMyTeam
+                                    ? VSPColors.accent
+                                    : VSPColors.textPrimary,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -656,16 +817,22 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       ),
                       if (entry.currentShield != TeamShieldTier.none) ...[
                         const SizedBox(width: 6),
-                        VspShieldBadge(tier: entry.currentShield, size: 20, isArabic: isArabic),
+                        VspShieldBadge(
+                          tier: entry.currentShield,
+                          size: 20,
+                          isArabic: isArabic,
+                        ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isArabic
-                        ? '${entry.governorate} • لعب ${entry.matchesPlayed} • ف ${entry.wins} • ت ${entry.draws} • خ ${entry.losses}'
-                        : '${entry.governorate} • P ${entry.matchesPlayed} • W ${entry.wins} • D ${entry.draws} • L ${entry.losses}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary),
+                        ? '${EgyptGovernorates.getLocalizedName(entry.governorate, true)} • لعب ${entry.matchesPlayed} • ف ${entry.wins} • ت ${entry.draws} • خ ${entry.losses}'
+                        : '${EgyptGovernorates.getLocalizedName(entry.governorate, false)} • P ${entry.matchesPlayed} • W ${entry.wins} • D ${entry.draws} • L ${entry.losses}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: VSPColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -711,11 +878,19 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(color: VSPColors.divider.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: VSPColors.divider.withValues(alpha: 0.4),
+                ),
               ),
               child: Text(
-                isArabic ? '${entry.rankingPoints} نقطة' : '${entry.rankingPoints} pts',
-                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 12),
+                isArabic
+                    ? '${entry.rankingPoints} نقطة'
+                    : '${entry.rankingPoints} pts',
+                style: const TextStyle(
+                  color: VSPColors.accent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],

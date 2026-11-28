@@ -65,35 +65,38 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Widget _buildNextFAB() {
-    return ScaleAnimatedButton(
-      onPressed: () {
-        if (_currentPage < 2) {
-          _pageController.nextPage(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        }
-      },
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: BoxDecoration(
-          color: VSPColors.accent,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: VSPColors.accent.withValues(alpha: 0.35),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Icon(
-          Localizations.localeOf(context).languageCode == 'ar'
-              ? Iconsax.arrow_left_2_copy
-              : Iconsax.arrow_right_3_copy,
-          color: Colors.black,
-          size: 20,
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    return Semantics(
+      button: true,
+      label: isAr ? 'التالي' : 'Next',
+      child: ScaleAnimatedButton(
+        onPressed: () {
+          if (_currentPage < 2) {
+            _pageController.nextPage(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+            );
+          }
+        },
+        child: Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            color: VSPColors.accent,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: VSPColors.accent.withValues(alpha: 0.35),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(
+            isAr ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_3_copy,
+            color: Colors.black,
+            size: 20,
+          ),
         ),
       ),
     );
@@ -169,9 +172,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ),
                       style: TextButton.styleFrom(
                         foregroundColor: VSPColors.textSecondary.withValues(alpha: 0.7),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        minimumSize: const Size(48, 48),
                       ),
                       child: Text(
                         l10n.skipButton,

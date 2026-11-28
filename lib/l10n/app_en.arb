@@ -108,7 +108,7 @@
  "hi": "Hi",
  "playerDefaultName": "Player",
  "tournament": "TOURNAMENT",
- "egCurrency": "eg",
+ "egCurrency": "EGP",
  "spotsLeft": "SPOTS LEFT",
  "teamsJoined": "{joinedCount}/{maxCount} TEAMS JOINED",
  "@teamsJoined": {
@@ -1090,7 +1090,7 @@
  }
  }
  },
- "refundDeposit": "deposit",
+ "refundDeposit": "paid amount",
  "refundFullPayment": "payment",
  "paymentGatewayUnavailable": "Failed to connect to payment gateway. Please try again later.",
  "verifyPaymentNow": "Verify Payment Status Now",
@@ -1154,7 +1154,7 @@
   "supportPlayerFaqHeading": "Frequently Asked Questions:",
   "ownerFaq1_q": "How do I add my stadium and manage pricing & working hours?",
   "ownerFaq1_a": "Use the Add New Stadium flow to upload stadium photos, set the hourly rate, optionally add breaks, and define daily operating hours.",
-  "ownerFaq2_q": "How do I receive booking payments and deposits?",
+  "ownerFaq2_q": "How do I receive booking payments?",
   "ownerFaq2_a": "Set your payout details in Account Settings. Booking collection follows the configured payment and settlement flow.",
   "ownerFaq3_q": "How do I manage my schedule and block unavailable slots?",
   "ownerFaq3_a": "Use the Stadium Schedule and Operations views to block unavailable time, review incoming bookings, and manage the calendar.",

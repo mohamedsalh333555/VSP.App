@@ -126,14 +126,16 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
             color: VSPColors.textPrimary,
             isArabic: isArabic,
           ),
-          const SizedBox(height: 14),
-          FramedMetricProgressBar(
-            title: isArabic ? 'تحصيل كاش ونقدي' : 'Cash on Arrival',
-            amount: cashRevenue,
-            percentage: cashPct,
-            color: VSPColors.textSecondary,
-            isArabic: isArabic,
-          ),
+          if (cashRevenue > 0.009) ...[
+            const SizedBox(height: 14),
+            FramedMetricProgressBar(
+              title: isArabic ? 'تحصيلات نقدية سابقة (أرشيف)' : 'Historical Cash (Archive)',
+              amount: cashRevenue,
+              percentage: cashPct,
+              color: VSPColors.textSecondary,
+              isArabic: isArabic,
+            ),
+          ],
         ],
       ),
     );

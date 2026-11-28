@@ -864,9 +864,9 @@ serve(async (req: Request) => {
       const { data: bookingPricing } = attemptRow
         ? { data: null }
         : await supabase.rpc("calculate_booking_pricing_v2", {
-            p_base_price: remainingBefore,
-            p_channel: resolvedPaymentMethod === "wallet" ? "wallet" : "local_card",
-          });
+          p_base_price: remainingBefore,
+          p_channel: resolvedPaymentMethod === "wallet" ? "wallet" : "local_card",
+        });
 
       const principalAmount = attemptRow
         ? Math.round(Number(attemptRow.base_price_piasters)) / 100

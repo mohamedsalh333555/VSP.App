@@ -184,9 +184,9 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                               Text('•', style: TextStyle(color: Colors.white.withValues(alpha: 0.2))),
                               const SizedBox(width: 6),
                               Text(
-                                b.isPaid ? (isArabic ? 'مدفوع' : 'Paid') : (isArabic ? 'كاش' : 'Cash'),
+                                b.isPaid ? (isArabic ? 'مدفوع' : 'Paid') : (isArabic ? 'بانتظار الدفع' : 'Pending'),
                                 style: TextStyle(
-                                  color: b.isPaid ? VSPColors.accent : VSPColors.textMuted,
+                                  color: b.isPaid ? VSPColors.accent : VSPColors.warning,
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
                                 ),

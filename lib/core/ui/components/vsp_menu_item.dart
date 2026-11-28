@@ -63,7 +63,9 @@ class VSPMenuItem extends StatelessWidget {
                     title,
                     style: VSPDSTypography.titleLarge.copyWith(
                       fontSize: 16,
-                      color: accent,
+                      color: isLogout
+                          ? VSPDSSemanticColors.error
+                          : VSPDSSemanticColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: VSPDSSpacing.xxs),

@@ -122,9 +122,9 @@ class InsightsRadialHeroCard extends StatelessWidget {
                           children: [
                             Text(
                               isPositive
-                                  ? '+${revenueChange.toStringAsFixed(1)}% ${isArabic ? "نمو" : "Growth"}'
+                                  ? '\u2066+${revenueChange.toStringAsFixed(1)}%\u2069 ${isArabic ? "نمو" : "Growth"}'
                                   : (isNegative
-                                      ? '-${revenueChange.abs().toStringAsFixed(1)}% ${isArabic ? "تراجع" : "Drop"}'
+                                      ? '\u2066-${revenueChange.abs().toStringAsFixed(1)}%\u2069 ${isArabic ? "تراجع" : "Drop"}'
                                       : (isArabic ? 'أداء مستقر' : 'Stable')),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
