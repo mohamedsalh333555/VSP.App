@@ -30,6 +30,8 @@ jobs:
       - name: Analyze
         run: flutter analyze
       - name: Full test suite including design guardrails and goldens
+        env:
+          VSP_CAPTURE_UI: '1'
         run: flutter test --coverage
       - name: Upload Golden Failure Artifacts
         if: failure()
@@ -38,3 +40,12 @@ jobs:
           name: arena-review-golden-failures
           path: test/**/failures/*.png
           if-no-files-found: ignore
+      - name: Upload rendered component evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-component-visual-evidence
+          path: |
+            visual-evidence/components/*.png
+            docs/audits/gamification-v3.2/flutter_renders/*.png
+          if-no-files-found: warn
