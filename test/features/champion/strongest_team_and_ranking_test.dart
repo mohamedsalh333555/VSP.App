@@ -132,7 +132,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة خاصة من VSP'), findsOneWidget);
-    expect(find.textContaining('المهام الشهرية المتدرجة'), findsOneWidget);
+    expect(find.text('أهداف الشهر التنافسية'), findsOneWidget);
+    expect(find.text('التحديات المكتملة'), findsOneWidget);
+    expect(find.text('مواجهة فرق مختلفة'), findsOneWidget);
     expect(find.textContaining('جوائز بطل الشهر'), findsOneWidget);
     expect(find.textContaining('61.5 / 60'), findsOneWidget);
     expect(find.textContaining('إجمالي التحديات: 74'), findsOneWidget);
@@ -153,7 +155,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة خاصة من VSP'), findsNothing);
-    expect(find.textContaining('المهام الشهرية المتدرجة'), findsNothing);
+    expect(find.text('أهداف الشهر التنافسية'), findsNothing);
+    expect(find.text('التحديات المكتملة'), findsNothing);
+    expect(find.text('مواجهة فرق مختلفة'), findsNothing);
     expect(find.textContaining('جوائز بطل الشهر'), findsNothing);
     expect(find.textContaining('الخالدون'), findsOneWidget);
     expect(find.textContaining('أقوى فريق أسوان'), findsOneWidget);
