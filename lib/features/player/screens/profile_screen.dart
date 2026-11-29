@@ -234,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  height: 42,
  decoration: BoxDecoration(
  shape: BoxShape.circle,
- border: Border.all(color: VSPColors.accent, width: 1.5),
+ border: Border.all(color: VSPColors.divider, width: 1.5),
  image: (userProfileUrl != null && userProfileUrl.isNotEmpty) 
  ? DecorationImage(
  image: CachedNetworkImageProvider(userProfileUrl),
@@ -271,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  userPosition.isNotEmpty ? l10n.positionLabel(userPosition) : (isArabic ? 'المركز غير محدد' : 'Position not set'),
  style: const TextStyle(
  fontSize: 12,
- color: VSPColors.accent,
+ color: VSPColors.textSecondary,
  fontWeight: FontWeight.w600,
  ),
  ),
@@ -303,8 +303,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
  PrimaryButton(
  text: l10n.shareTeamCard,
  icon: Iconsax.share_copy,
- color: VSPColors.accent.withValues(alpha: 0.15),
- textColor: VSPColors.accent,
+ color: VSPColors.surfaceAlt,
+ textColor: VSPColors.textPrimary,
  isLoading: _isSharing,
  onPressed: () => _shareTeamCard(team.name),
  ),
@@ -315,8 +315,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
  width: double.infinity,
  decoration: BoxDecoration(
  color: VSPColors.surface,
- borderRadius: BorderRadius.circular(VSPRadius.xl),
- border: Border.all(color: VSPColors.accent.withValues(alpha: 0.5), width: 2),
+ borderRadius: BorderRadius.circular(VSPRadius.card),
+ border: Border.all(color: VSPColors.divider),
  ),
  padding: const EdgeInsets.all(VSPSpacing.xl),
  child: Column(
@@ -332,7 +332,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  style: const TextStyle(
  color: VSPColors.textSecondary,
  fontWeight: FontWeight.w900,
- letterSpacing: 2,
  fontSize: 12,
  ),
  ),
@@ -370,7 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  Text(
  l10n.positionLabel(userPosition),
- style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.accent),
+ style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.textSecondary),
  ),
  const SizedBox(height: VSPSpacing.lg),
  Text(
