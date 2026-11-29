@@ -49,7 +49,11 @@ class WelcomeOnboardingSlide extends StatelessWidget {
       imagePath = "assets/images/welcome_onboarding_1.jpg";
     }
 
-    final double imageHeight = (screenHeight * 0.52).clamp(300.0, 480.0);
+    final compact = screenHeight < 700;
+    final imageFraction = index == 2 ? (compact ? 0.37 : 0.46) : 0.52;
+    final imageHeight = (screenHeight * imageFraction).clamp(160.0, 480.0);
+    final bottomPadding =
+        MediaQuery.paddingOf(context).bottom + (index == 2 ? 16.0 : 86.0);
 
     return Column(
       children: [
@@ -86,14 +90,19 @@ class WelcomeOnboardingSlide extends StatelessWidget {
 
         // 2. Centered Onboarding Content
         Expanded(
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            color: VSPColors.background,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(flex: 1),
+          child: LayoutBuilder(
+            builder: (context, constraints) => ColoredBox(
+              color: VSPColors.background,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(24, 8, 24, bottomPadding),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - bottomPadding - 8)
+                        .clamp(0.0, double.infinity),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
 
                 if (index == 2) ...[
                   // VSP Logo
@@ -101,8 +110,8 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                     tag: 'app_logo',
                     child: Image.asset(
                       'assets/images/logo.png',
-                      width: 64,
-                      height: 64,
+                      width: compact ? 48 : 64,
+                      height: compact ? 48 : 64,
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -140,7 +149,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                 ),
 
                 if (index == 2) ...[
-                  const SizedBox(height: 24),
+                  SizedBox(height: compact ? 16 : 24),
                   // Dual CTA Action Buttons for Player / Owner
                   Row(
                     children: [
@@ -217,8 +226,11 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   const SizedBox(height: 16),
 
                   // Login Link
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
                     children: [
                       Text(
                         l10n.alreadyHaveAccount,
@@ -227,7 +239,6 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                           fontSize: 14,
                         ),
                       ),
-                      const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () {
                           context.push('/login');
@@ -245,8 +256,10 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   ),
                 ],
 
-                const Spacer(flex: 2),
-              ],
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
