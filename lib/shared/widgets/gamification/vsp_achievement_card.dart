@@ -81,11 +81,11 @@ class VspAchievementSpotlight extends StatelessWidget {
         accentColor: accentColor,
         isArabic: isArabic,
       ),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(VSPDSRadius.lg),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(VSPDSSpacing.md),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(VSPDSRadius.lg),
           gradient: RadialGradient(
             center: const AlignmentDirectional(-0.7, 0.0),
             radius: 1.2,
@@ -107,7 +107,7 @@ class VspAchievementSpotlight extends StatelessWidget {
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
             ),
-            const SizedBox(width: 13),
+            const SizedBox(width: VSPDSSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,10 +231,10 @@ class VspAchievementCard extends StatelessWidget {
           accentColor: isUnlocked ? accentColor : VSPDSColors.blue500,
           isArabic: isArabic,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(VSPDSRadius.md),
         child: Container(
           width: width,
-          padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+          padding: const EdgeInsets.fromLTRB(VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -248,11 +248,11 @@ class VspAchievementCard extends StatelessWidget {
                       VSPDSGamification.arenaDark,
                     ]
                   : [
-                      const Color(0xFF14171F),
+                      VSPDSGamification.arenaPanel,
                       VSPDSGamification.arenaDark,
                     ],
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(VSPDSRadius.md),
             border: Border.all(
               color: isUnlocked
                   ? accentColor.withValues(alpha: 0.34)
