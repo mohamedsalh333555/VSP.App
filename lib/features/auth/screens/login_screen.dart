@@ -84,6 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
  @override
  Widget build(BuildContext context) {
+ final compact = MediaQuery.sizeOf(context).height < 700;
  return AnnotatedRegion<SystemUiOverlayStyle>(
  value: const SystemUiOverlayStyle(
  statusBarColor: Colors.transparent,
@@ -114,12 +115,12 @@ class _LoginScreenState extends State<LoginScreen> {
  // Header Nav
               const VSPAuthHeader(showLogo: true),
 
- const SizedBox(height: 32),
+ SizedBox(height: compact ? 16 : 32),
 
  Text(
  AppLocalizations.of(context)!.login,
  style: Theme.of(context).textTheme.displayLarge?.copyWith(
- fontSize: 48,
+ fontSize: compact ? 38 : 48,
  height: 1.0,
  ),
  ),
@@ -132,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
  ),
  ),
 
- const SizedBox(height: 48),
+ SizedBox(height: compact ? 24 : 48),
 
  // Login Fields with Header
  Row(
@@ -156,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
  ],
  ),
 
- const SizedBox(height: 24),
+ SizedBox(height: compact ? 12 : 24),
 
  CustomTextField(
  controller: _emailController,
@@ -165,7 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
  textInputAction: TextInputAction.next,
  prefixIcon: Iconsax.sms_copy,
  ),
- const SizedBox(height: 16),
+ SizedBox(height: compact ? 12 : 16),
  CustomTextField(
  controller: _passwordController,
  hintText: AppLocalizations.of(context)!.password,
@@ -193,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
  
   const SizedBox(height: 12),
   Align(
-  alignment: Alignment.centerRight,
+  alignment: AlignmentDirectional.centerEnd,
   child: TextButton(
   onPressed: () => ForgotPasswordDialog.show(context),
   child: Text(
@@ -206,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
   ),
   ),
 
- const SizedBox(height: 32),
+ SizedBox(height: compact ? 12 : 32),
 
   VSPAnimatedButton(
     text: AppLocalizations.of(context)!.login,
@@ -217,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
     isLoading: _isLoading,
   ),
 
-  const SizedBox(height: 30),
+  SizedBox(height: compact ? 16 : 30),
 
   // ── Divider ──
   Row(
@@ -236,18 +237,18 @@ class _LoginScreenState extends State<LoginScreen> {
     ],
   ),
 
-  const SizedBox(height: 20),
+  SizedBox(height: compact ? 12 : 20),
 
   LoginSocialAuthRow(
     isLoading: _isLoading,
     onLoadingChanged: (val) => setState(() => _isLoading = val),
   ),
 
-  const SizedBox(height: 32),
+  SizedBox(height: compact ? 16 : 32),
 
   const LoginFooter(),
 
-  const SizedBox(height: 40),
+  SizedBox(height: compact ? 16 : 40),
 ],
 ),
 ),
