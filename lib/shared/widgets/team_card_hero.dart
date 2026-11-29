@@ -54,7 +54,7 @@ class TeamCardHero extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0C0F15),
+                  color: VSPDSGamification.arenaSurface,
                   border: Border.all(
                     color: shieldTier == TeamShieldTier.none
                         ? VSPDSColors.white15
@@ -84,9 +84,9 @@ class TeamCardHero extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              const Color(0xFF090C12).withValues(alpha: 0.30),
-                              const Color(0xFF090C12).withValues(alpha: 0.92),
-                              const Color(0xFF0B0E14),
+                              VSPDSGamification.arenaDeep.withValues(alpha: 0.30),
+                              VSPDSGamification.arenaDeep.withValues(alpha: 0.92),
+                              VSPDSGamification.arenaDark,
                             ],
                             stops: const [0.0, 0.65, 1.0],
                           ),
@@ -223,7 +223,7 @@ class TeamCardHero extends StatelessWidget {
                           // 4-cell borderless tonal telemetry strip
                           Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF07090D).withValues(alpha: 0.74),
+                              color: VSPDSGamification.arenaDark.withValues(alpha: 0.74),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 7),
@@ -422,8 +422,8 @@ class _TierLadderRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: isCur
                   ? t.primaryColor.withValues(alpha: 0.12)
-                  : const Color(0xFF0F1219).withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(8),
+                  : VSPDSGamification.arenaPanel.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(VSPDSRadius.sm),
               border: Border.all(
                 color: isCur ? t.primaryColor : Colors.transparent,
               ),
