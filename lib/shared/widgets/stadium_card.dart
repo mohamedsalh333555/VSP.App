@@ -37,15 +37,9 @@ class StadiumCard extends StatelessWidget {
  child: Container(
  height: isOwnerView ? 260 : 210,
  decoration: BoxDecoration(
- borderRadius: BorderRadius.circular(VSPRadius.xl),
- border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
- boxShadow: [
- BoxShadow(
- color: Colors.black.withValues(alpha: 0.35),
- blurRadius: 16,
- offset: const Offset(0, 6),
- ),
- ],
+ borderRadius: BorderRadius.circular(VSPRadius.card),
+ border: Border.all(color: VSPColors.divider, width: 1),
+ boxShadow: const [VSPShadow.subtle],
  ),
  child: ClipRRect(
  borderRadius: BorderRadius.circular(VSPRadius.xl),
@@ -125,7 +119,7 @@ class StadiumCard extends StatelessWidget {
  child: Row(
  mainAxisSize: MainAxisSize.min,
  children: [
- const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 14),
+ const Icon(Iconsax.location_copy, color: VSPColors.textPrimary, size: 14),
  const SizedBox(width: 4),
  Flexible(
  child: Text(
@@ -185,7 +179,7 @@ class StadiumCard extends StatelessWidget {
  ),
  child: const Icon(
  Iconsax.edit_copy,
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  size: 20,
  ),
  ),
@@ -202,8 +196,8 @@ class StadiumCard extends StatelessWidget {
  auth.toggleFavoriteStadium(stadium.id);
  },
  child: Container(
- width: 36,
- height: 36,
+ width: 44,
+ height: 44,
  decoration: BoxDecoration(
  color: VSPColors.background.withValues(alpha: 0.7),
  shape: BoxShape.circle,
@@ -211,7 +205,7 @@ class StadiumCard extends StatelessWidget {
  ),
  child: Icon(
  isFav ? Iconsax.heart : Iconsax.heart_copy,
- color: VSPColors.accent,
+ color: isFav ? VSPColors.error : VSPColors.textPrimary,
  size: 22,
  ),
  ),
@@ -250,7 +244,7 @@ class StadiumCard extends StatelessWidget {
  ? 'ساعات العمل: ${stadium.openingTime} - ${stadium.closingTime}'
  : 'Working Hours: ${stadium.openingTime} - ${stadium.closingTime}',
  style: Theme.of(context).textTheme.bodySmall?.copyWith(
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  fontWeight: FontWeight.bold,
  fontSize: 12,
  ),
@@ -273,17 +267,17 @@ class StadiumCard extends StatelessWidget {
  crossAxisAlignment: WrapCrossAlignment.center,
  children: [
  if (hasBaths) ...[
- const Icon(Iconsax.drop, color: VSPColors.accent, size: 14),
+ const Icon(Iconsax.drop, color: VSPColors.textPrimary, size: 14),
  const SizedBox(width: 4),
- Text(isArabic ? 'حمامات ' : 'Baths ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+ Text(isArabic ? 'حمامات ' : 'Baths ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
  ],
  if (hasCafe) ...[
- const Icon(Iconsax.coffee_copy, color: VSPColors.accent, size: 14),
+ const Icon(Iconsax.coffee_copy, color: VSPColors.textPrimary, size: 14),
  const SizedBox(width: 4),
  Text(isArabic ? 'كافتيريا ' : 'Cafeteria ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
  ],
  if (hasGarage) ...[
- const Icon(Iconsax.car_copy, color: VSPColors.accent, size: 14),
+ const Icon(Iconsax.car_copy, color: VSPColors.textPrimary, size: 14),
  const SizedBox(width: 4),
  Text(isArabic ? 'جراج ' : 'Garage ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
  ],
@@ -302,7 +296,7 @@ class StadiumCard extends StatelessWidget {
  ? 'السعر ${stadium.pricePerHour.toInt()} ج.م'
  : 'Price ${stadium.pricePerHour.toInt()} EGP',
  style: Theme.of(context).textTheme.titleMedium?.copyWith(
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
  fontSize: 16,
  ),
@@ -332,8 +326,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.titleLarge?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
- fontSize: 20,
- letterSpacing: 0.5,
+ fontSize: 18,
  ),
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
@@ -362,7 +355,7 @@ class StadiumCard extends StatelessWidget {
  Text(
  '${stadium.pricePerHour.toInt()} ${AppLocalizations.of(context)!.egCurrency}',
  style: Theme.of(context).textTheme.titleMedium?.copyWith(
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
  fontSize: 18,
  ),
@@ -371,7 +364,7 @@ class StadiumCard extends StatelessWidget {
                             AppLocalizations.of(context)!.perHour,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: VSPColors.textSecondary,
-                              fontSize: 9,
+                              fontSize: 11,
                             ),
                           ),
                         ],
