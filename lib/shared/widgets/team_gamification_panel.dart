@@ -1120,7 +1120,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           title: isArabic ? featured.titleAr : featured.titleEn,
           description: isArabic ? featured.descriptionAr : featured.descriptionEn,
           assetPath: resolveAchievementAsset(
-            code: featured.category,
+            code: featured.code,
+            category: featured.category,
             isUnlocked: true,
           ),
           accentColor: colorForCategory(featured.category),
@@ -1142,7 +1143,12 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                     title: isArabic ? a.titleAr : a.titleEn,
                     description: isArabic ? a.descriptionAr : a.descriptionEn,
                     icon: iconForCategory(a.category),
-                    achievementCode: a.category,
+                    achievementCode: a.code,
+                    assetPath: resolveAchievementAsset(
+                      code: a.code,
+                      category: a.category,
+                      isUnlocked: true,
+                    ),
                     accentColor: colorForCategory(a.category),
                     isUnlocked: true,
                     isArabic: isArabic,
