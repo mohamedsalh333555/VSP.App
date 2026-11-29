@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 /// تبويب ترتيب هدافي البطولة مع تكريم المراتب الثلاث الأولى
@@ -48,25 +49,22 @@ class ChampionshipTopScorersTab extends StatelessWidget {
             final int goals = item['goals'] as int? ?? 0;
 
             Color rankColor = VSPColors.surfaceAlt;
-            String rankEmoji = '#';
-            if (rank == 1) {
-              rankColor = VSPColors.accent;
-              rankEmoji = '#1';
-            } else if (rank == 2) {
-              rankColor = VSPColors.accent.withValues(alpha: 0.7);
-              rankEmoji = '#2';
-            } else if (rank == 3) {
-              rankColor = VSPColors.accent.withValues(alpha: 0.5);
-              rankEmoji = '#3';
+            String rankEmoji = '#$rank';
+            if (rank <= 3) {
+              rankColor = VSPDSGamification.podiumColor(rank);
             }
 
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: VSPColors.surface,
+                gradient: VSPDSGamification.arenaCardGradient,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(color: VSPColors.divider, width: 0.5),
+                border: Border.all(
+                  color: rank <= 3
+                      ? rankColor.withValues(alpha: 0.45)
+                      : VSPDSColors.white10,
+                ),
               ),
               child: Row(
                 children: [

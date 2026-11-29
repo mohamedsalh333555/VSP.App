@@ -251,7 +251,9 @@ class BookingBottomBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Column(
+              Expanded(
+                flex: 5,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -265,42 +267,40 @@ class BookingBottomBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Text(
-                        '${totalPrice.toInt()} ${isArabic ? "ج.م" : "eg"}',
-                        style: TextStyle(
-                          color: isSlotSelected ? VSPColors.accent : VSPColors.textPrimary,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.5,
-                        ).merge(VSPTypography.numericStyle),
-                      ),
-                    ],
+                  Text(
+                    '${totalPrice.toInt()} ${isArabic ? "ج.م" : "EGP"}',
+                    style: VSPTypography.numericStyle.copyWith(
+                      color: VSPColors.textPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                   if (totalPrice > 0)
                     Text(
                       isArabic
-                          ? '+ 5% خدمة ومصاريف الدفع'
-                          : '+ 5% fee & payment gateway',
+                          ? '+ 5% عمولة المنصة ورسوم الدفع الإلكتروني'
+                          : '+ 5% VSP fee & online payment fees',
                       style: const TextStyle(
-                        color: VSPColors.textMuted,
-                        fontSize: 10,
+                        color: VSPColors.textSecondary,
+                        fontSize: 11,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                 ],
+                ),
               ),
-              const SizedBox(width: VSPSpacing.lg),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
+                flex: 5,
                 child: SizedBox(
-                  height: 52,
+                  height: VSPSize.buttonHeight,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isSlotSelected ? VSPColors.accent : VSPColors.surfaceAlt,
                       foregroundColor: isSlotSelected ? Colors.black : VSPColors.textMuted,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(VSPRadius.button),
                       ),
@@ -315,11 +315,12 @@ class BookingBottomBar extends StatelessWidget {
                           )
                         : Text(
                             isSlotSelected
-                                ? (isArabic ? 'تأكيد الحجز' : 'Booking Confirmation')
+                                ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
                                 : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isSlotSelected ? Colors.black : VSPColors.textMuted,
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

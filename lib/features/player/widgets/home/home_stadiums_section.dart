@@ -45,37 +45,58 @@ class HomeStadiumsSection extends StatelessWidget {
               : rawCityName;
 
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.all(VSPSpacing.grid2),
+            margin: const EdgeInsets.symmetric(horizontal: VSPSpacing.page),
             decoration: BoxDecoration(
               color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.xl),
+              borderRadius: BorderRadius.circular(VSPRadius.card),
               border: Border.all(color: VSPColors.divider),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Iconsax.location_copy, color: VSPColors.accent.withValues(alpha: 0.3), size: 64),
-                const SizedBox(height: 16),
-                Text(
-                  isAr ? 'لم نصل إلى $cityName بعد! ' : 'We haven\'t reached $cityName yet! ',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: VSPColors.iconBadgeBg,
+                        borderRadius: BorderRadius.circular(VSPRadius.md),
                       ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  isAr ? 'ولكننا نتوسع بسرعة في جميع المحافظات.' : 'But we are expanding rapidly to all governorates.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      child: const Icon(
+                        Iconsax.location_copy,
                         color: VSPColors.textSecondary,
-                        fontSize: 13,
+                        size: 24,
                       ),
+                    ),
+                    const SizedBox(width: VSPSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isAr ? 'لم نصل إلى $cityName بعد!' : "We haven't reached $cityName yet!",
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: VSPColors.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: VSPSpacing.xs),
+                          Text(
+                            isAr ? 'ولكننا نتوسع بسرعة في جميع المحافظات.' : 'But we are expanding rapidly to all governorates.',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: VSPColors.textSecondary,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: VSPSpacing.grid2),
                 PrimaryButton(
                   text: isAr ? 'اقترح ملعباً في منطقتك ' : 'Suggest a stadium in your area ',
                   onPressed: () async {
@@ -102,19 +123,19 @@ class HomeStadiumsSection extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: VSPColors.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
+                  color: VSPColors.surface,
+                  borderRadius: BorderRadius.circular(VSPRadius.md),
+                  border: Border.all(color: VSPColors.divider),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
+                    const Icon(Iconsax.info_circle_copy, color: VSPColors.info, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         AppLocalizations.of(context)!.geographicFallbackBanner,
                         style: const TextStyle(
-                          color: VSPColors.accent,
+                          color: VSPColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),

@@ -109,42 +109,55 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
   Widget _buildCircularIcon({
     required IconData icon,
     required VoidCallback onTap,
+    required String semanticLabel,
     Color color = VSPColors.textPrimary,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: VSPColors.background.withValues(alpha: 0.6),
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.12),
-            width: 1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Tooltip(
+        message: semanticLabel,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: VSPColors.background.withValues(alpha: 0.6),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
             ),
-          ],
+          ),
         ),
-        child: Icon(icon, color: color, size: 20),
       ),
     );
   }
 
   Widget _buildVspLogoBackground() => Container(
         color: VSPColors.surface,
-        child: Center(
-          child: Image.asset(
-            'assets/images/logo.png',
-            width: 80,
-            height: 80,
-            color: VSPColors.textPrimary.withValues(alpha: 0.06),
-            colorBlendMode: BlendMode.modulate,
+        child: const Center(
+          child: Icon(
+            Icons.image_outlined,
+            size: 36,
+            color: VSPColors.textSecondary,
           ),
         ),
       );
@@ -153,13 +166,16 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final hasImages = widget.displayImages.isNotEmpty && widget.displayImages.first.isNotEmpty;
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.35).clamp(250.0, 450.0),
+      height: hasImages
+          ? (MediaQuery.of(context).size.height * 0.30).clamp(220.0, 280.0)
+          : 152.0,
       child: Stack(
         children: [
           // 1. Full Bleed Image Carousel with Touch Swipe
           Positioned.fill(
-            child: widget.displayImages.isNotEmpty && widget.displayImages.first.isNotEmpty
+            child: hasImages
                 ? PageView.builder(
                     controller: _pageController,
                     itemCount: widget.displayImages.length,
@@ -189,7 +205,7 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
           ),
 
           // 2. Subtle Gradient Overlay for Top & Bottom Controls Readability
-          Positioned.fill(
+          if (hasImages) Positioned.fill(
             child: IgnorePointer(
               child: Container(
                 decoration: BoxDecoration(
@@ -228,16 +244,20 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
                       children: [
                         _buildCircularIcon(
                           icon: Iconsax.share_copy,
+                          semanticLabel: l10n.localeName == 'ar' ? 'مشاركة الملعب' : 'Share pitch',
                           onTap: () => SharePlus.instance.share(
                             ShareParams(text: l10n.shareStadiumText(widget.stadium.name, widget.stadium.location)),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 8),
                         Consumer<AuthProvider>(
                           builder: (context, auth, _) {
                             final isFav = auth.userModel?.favoriteStadiums.contains(widget.stadium.id) ?? false;
                             return _buildCircularIcon(
                               icon: isFav ? Iconsax.heart : Iconsax.heart_copy,
+                              semanticLabel: l10n.localeName == 'ar'
+                                  ? (isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة')
+                                  : (isFav ? 'Remove from favorites' : 'Add to favorites'),
                               color: VSPColors.accent,
                               onTap: () => auth.toggleFavoriteStadium(widget.stadium.id),
                             );

@@ -16,6 +16,7 @@ import 'faq_and_support_screen.dart';
 import 'profile_subscreens/language_screen.dart';
 import 'profile_subscreens/edit_profile_screen.dart';
 import 'profile_subscreens/favorites_screen.dart';
+import 'profile_subscreens/blocked_users_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -23,7 +24,9 @@ import '../../../core/ui/components/vsp_menu_item.dart';
 import '../../../shared/widgets/team_card_hero.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../../shared/widgets/primary_button.dart';
+import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/team_repository.dart';
+import '../../../data/models/team_gamification_models.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/stadium_provider.dart';
@@ -231,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  height: 42,
  decoration: BoxDecoration(
  shape: BoxShape.circle,
- border: Border.all(color: VSPColors.accent, width: 1.5),
+ border: Border.all(color: VSPColors.divider, width: 1.5),
  image: (userProfileUrl != null && userProfileUrl.isNotEmpty) 
  ? DecorationImage(
  image: CachedNetworkImageProvider(userProfileUrl),
@@ -268,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  userPosition.isNotEmpty ? l10n.positionLabel(userPosition) : (isArabic ? 'المركز غير محدد' : 'Position not set'),
  style: const TextStyle(
  fontSize: 12,
- color: VSPColors.accent,
+ color: VSPColors.textSecondary,
  fontWeight: FontWeight.w600,
  ),
  ),
@@ -280,20 +283,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  RepaintBoundary(
  key: _teamCardKey,
- child: GestureDetector(
+ child: FutureBuilder<TeamGamificationProfile?>(
+ future: GamificationRepository.instance.getTeamGamificationProfile(team.id),
+ builder: (context, gamifSnap) {
+ return GestureDetector(
  onTap: () async {
  await Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTeamScreen()));
  if (mounted) setState(() {});
  },
- child: TeamCardHero(team: team),
+ child: TeamCardHero(
+ team: team,
+ gamificationProfile: gamifSnap.data,
+ ),
+ );
+ },
  ),
  ),
  const SizedBox(height: VSPSpacing.md),
  PrimaryButton(
  text: l10n.shareTeamCard,
  icon: Iconsax.share_copy,
- color: VSPColors.accent.withValues(alpha: 0.15),
- textColor: VSPColors.accent,
+ color: VSPColors.surfaceAlt,
+ textColor: VSPColors.textPrimary,
  isLoading: _isSharing,
  onPressed: () => _shareTeamCard(team.name),
  ),
@@ -304,8 +315,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
  width: double.infinity,
  decoration: BoxDecoration(
  color: VSPColors.surface,
- borderRadius: BorderRadius.circular(VSPRadius.xl),
- border: Border.all(color: VSPColors.accent.withValues(alpha: 0.5), width: 2),
+ borderRadius: BorderRadius.circular(VSPRadius.card),
+ border: Border.all(color: VSPColors.divider),
  ),
  padding: const EdgeInsets.all(VSPSpacing.xl),
  child: Column(
@@ -321,7 +332,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  style: const TextStyle(
  color: VSPColors.textSecondary,
  fontWeight: FontWeight.w900,
- letterSpacing: 2,
  fontSize: 12,
  ),
  ),
@@ -359,7 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  Text(
  l10n.positionLabel(userPosition),
- style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.accent),
+ style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.textSecondary),
  ),
  const SizedBox(height: VSPSpacing.lg),
  Text(
@@ -419,6 +429,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
  title: l10n.favoriteStadiums,
  subtitle: l10n.viewLikedFacilities,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen())),
+ ),
+ ),
+ VSPFadeInItem(
+ index: 3,
+ child: VSPMenuItem(
+ icon: Iconsax.slash_copy,
+ title: isArabic ? 'المستخدمون المحظورون' : 'Blocked Users',
+ subtitle: isArabic ? 'إدارة قائمة الحظر وإلغائه' : 'Manage and unblock users',
+ onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BlockedUsersScreen())),
  ),
  ),
 

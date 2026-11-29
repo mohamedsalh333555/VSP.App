@@ -72,8 +72,8 @@ class OwnerSlotCard extends StatelessWidget {
       final Color badgeColor = isBreak
           ? VSPColors.textSecondary
           : (isNowSlot
-              ? VSPColors.accent
-              : (isPast ? VSPColors.textSecondary.withValues(alpha: 0.35) : VSPColors.accent));
+              ? VSPColors.info
+              : (isPast ? VSPColors.textMuted : VSPColors.info));
 
       final String badgeText = isBreak
           ? l10n.closedBadge
@@ -83,11 +83,11 @@ class OwnerSlotCard extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: isNowSlot ? VSPColors.accent.withValues(alpha: 0.08) : Colors.transparent,
+          color: isNowSlot ? VSPColors.info.withValues(alpha: 0.08) : Colors.transparent,
           borderRadius: BorderRadius.circular(VSPRadius.md),
           border: Border.all(
             color: isNowSlot
-                ? VSPColors.accent.withValues(alpha: 0.5)
+                ? VSPColors.info.withValues(alpha: 0.5)
                 : (isPast ? VSPColors.divider.withValues(alpha: 0.2) : VSPColors.divider),
             width: isNowSlot ? 1.5 : 1,
           ),
@@ -97,8 +97,8 @@ class OwnerSlotCard extends StatelessWidget {
             Icon(
               isBreak ? Iconsax.close_circle_copy : (isPast ? Iconsax.clock_copy : Iconsax.add_circle_copy),
               color: isPast
-                  ? VSPColors.textSecondary.withValues(alpha: 0.35)
-                  : (isNowSlot ? VSPColors.accent : VSPColors.textSecondary),
+                  ? VSPColors.textMuted
+                  : (isNowSlot ? VSPColors.info : VSPColors.textSecondary),
               size: 22,
             ),
             const SizedBox(width: 12),
@@ -107,7 +107,7 @@ class OwnerSlotCard extends StatelessWidget {
                   ? l10n.breakTime
                   : (isPast ? (isAr ? 'موعد منقضي' : 'Expired Slot') : (isAr ? 'متاح للحجز' : 'Available')),
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isPast ? VSPColors.textSecondary.withValues(alpha: 0.35) : VSPColors.textSecondary,
+                    color: isPast ? VSPColors.textMuted : VSPColors.textSecondary,
                     fontWeight: isNowSlot ? FontWeight.bold : FontWeight.w600,
                   ),
             ),
@@ -117,7 +117,7 @@ class OwnerSlotCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: badgeColor.withValues(alpha: isPast ? 0.08 : 0.15),
                 borderRadius: BorderRadius.circular(VSPRadius.sm),
-                border: isNowSlot ? Border.all(color: VSPColors.accent.withValues(alpha: 0.4)) : null,
+                border: isNowSlot ? Border.all(color: VSPColors.info.withValues(alpha: 0.4)) : null,
               ),
               child: Text(
                 badgeText,
@@ -146,7 +146,7 @@ class OwnerSlotCard extends StatelessWidget {
         color: isManual ? VSPColors.surface : VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(
-          color: isManual ? VSPColors.accent.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08),
+          color: isManual ? VSPColors.info.withValues(alpha: 0.25) : VSPColors.divider,
           width: 1,
         ),
       ),
@@ -174,13 +174,13 @@ class OwnerSlotCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: VSPColors.accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
+                          color: VSPColors.info.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(VSPRadius.xs),
                         ),
                         child: Text(
                           durationLabel,
                           style: const TextStyle(
-                            color: VSPColors.accent,
+                            color: VSPColors.info,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -230,10 +230,10 @@ class OwnerSlotCard extends StatelessWidget {
                                 : 'Rem. ${remaining.toStringAsFixed(0)} EGP');
                         badgeColor = isCompleted ? VSPColors.warning : VSPColors.info;
                       } else if (isCompleted) {
-                        badgeLabel = isAr ? 'تحصيل متأخر' : 'Collection overdue';
+                        badgeLabel = isAr ? 'مكتمل (قيد المراجعة)' : 'Completed (Pending)';
                         badgeColor = VSPColors.warning;
                       } else {
-                        badgeLabel = isAr ? 'كاش مطلوب تحصيله' : 'Cash Pending';
+                        badgeLabel = isAr ? 'بانتظار الدفع الإلكتروني' : 'Awaiting Payment';
                         badgeColor = VSPColors.warning;
                       }
 
@@ -271,14 +271,18 @@ class OwnerSlotCard extends StatelessWidget {
               child: Text(
                 '${cardPrice.toInt()} ${isAr ? "ج.م" : "EGP"}',
                 style: const TextStyle(
-                  color: VSPColors.accent,
+                  color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),
               ),
             );
           }),
-          const Icon(Iconsax.arrow_right_1_copy, color: VSPColors.textSecondary, size: 14),
+          Icon(
+            isAr ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_1_copy,
+            color: VSPColors.textSecondary,
+            size: 14,
+          ),
         ],
       ),
     );

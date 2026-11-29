@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
@@ -57,6 +56,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isUserOwner = widget.isOwner;
+    final compact = MediaQuery.sizeOf(context).height < 700;
 
     final String greeting = !isUserOwner
         ? AppLocalizations.of(context)!.hiSporty
@@ -78,24 +78,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // Subtle Background Glow
-            Positioned(
-              top: -100,
-              right: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: VSPColors.accentGlow,
-                ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
-                  child: Container(color: VSPColors.background.withValues(alpha: 0)),
-                ),
-              ),
-            ),
-
             // Main Content
             SafeArea(
               child: SingleChildScrollView(
@@ -110,7 +92,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     // Header Nav
                     const VSPAuthHeader(showLogo: true),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: compact ? 16 : 24),
 
                     // Greeting Section
                     VSPFadeInItem(
@@ -139,7 +121,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: compact ? 16 : 24),
 
                     // Subtitle
                     VSPFadeInItem(
@@ -154,21 +136,21 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: compact ? 20 : 32),
 
                     // Action Button: Continue with email
                     VSPFadeInItem(
                       index: 3,
                       child: PrimaryButton(
                         text: AppLocalizations.of(context)!.continueWithEmail,
-                        height: 60,
+                        height: compact ? 52 : 60,
                         onPressed: () {
                           context.push(isUserOwner ? '/signup-owner' : '/signup-player');
                         },
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    SizedBox(height: compact ? 16 : 28),
 
                     // Divider Or
                     VSPFadeInItem(
@@ -190,7 +172,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    SizedBox(height: compact ? 16 : 28),
 
                     // Social Sign-In Buttons (Google & Apple)
                     VSPFadeInItem(
@@ -198,13 +180,16 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       child: SocialAuthButtonsRow(isOwner: isUserOwner),
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: compact ? 20 : 32),
 
                     // Already have an account? Sign in
                     VSPFadeInItem(
                       index: 6,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
                           Text(
                             AppLocalizations.of(context)!.alreadyHaveAccount,
@@ -213,7 +198,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                   fontSize: 14,
                                 ),
                           ),
-                          const SizedBox(width: 6),
                           GestureDetector(
                             onTap: () {
                               context.push('/login');
@@ -231,7 +215,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    SizedBox(height: compact ? 20 : 32),
 
                     // Footer Links
                     VSPFadeInItem(
@@ -241,7 +225,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           textAlign: TextAlign.center,
                           text: TextSpan(
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: VSPColors.textSecondary.withValues(alpha: 0.75),
+                                  color: VSPColors.textSecondary,
                                   height: 1.5,
                                 ),
                             children: [
@@ -270,7 +254,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 40),
+                    SizedBox(height: compact ? 16 : 40),
                   ],
                 ),
               ),

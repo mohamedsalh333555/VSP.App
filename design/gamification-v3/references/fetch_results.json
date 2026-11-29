@@ -1,0 +1,71 @@
+[
+  {
+    "name": "ref_stitch_google",
+    "url": "https://stitch.withgoogle.com/",
+    "finalUrl": "https://stitch.google.com/",
+    "status": 200,
+    "title": "Stitch - Design with AI",
+    "blocked": false,
+    "file": "ref_stitch_google.png"
+  },
+  {
+    "name": "ref_antigravity_mcp",
+    "url": "https://antigravity.google/docs/mcp",
+    "finalUrl": "https://antigravity.google/docs/mcp",
+    "status": 200,
+    "title": "MCP | Google Antigravity Docs",
+    "blocked": false,
+    "file": "ref_antigravity_mcp.png"
+  },
+  {
+    "name": "ref_efootball_official",
+    "url": "https://www.konami.com/efootball/en/",
+    "finalUrl": "https://www.konami.com/efootball/en/",
+    "status": 200,
+    "title": "TOP | eFootball™ Official Site",
+    "blocked": false,
+    "file": "ref_efootball_official.png"
+  },
+  {
+    "name": "ref_eafc_ut",
+    "url": "https://www.ea.com/games/ea-sports-fc/fc-25/ultimate-team",
+    "finalUrl": "https://www.ea.com/games/ea-sports-fc/fc-25/ultimate-team",
+    "status": 404,
+    "title": "404 - Official EA Site",
+    "blocked": true
+  },
+  {
+    "name": "ref_lol_ranked_wiki",
+    "url": "https://wiki.leagueoflegends.com/en-us/Rank_(League_of_Legends)",
+    "finalUrl": "https://wiki.leagueoflegends.com/en-us/Rank",
+    "status": 200,
+    "title": "Rank | League of Legends Wiki",
+    "blocked": false,
+    "file": "ref_lol_ranked_wiki.png"
+  },
+  {
+    "name": "ref_ps_trophies",
+    "url": "https://www.playstation.com/en-us/support/games/trophies/",
+    "finalUrl": "https://www.playstation.com/en-us/support/games/trophies/",
+    "status": 404,
+    "title": "404 (US)",
+    "blocked": true
+  },
+  {
+    "name": "ref_blender_org",
+    "url": "https://www.blender.org/",
+    "finalUrl": "https://www.blender.org/",
+    "status": 403,
+    "title": "Just a moment...",
+    "blocked": true
+  },
+  {
+    "name": "ref_flutter_dev",
+    "url": "https://docs.flutter.dev/",
+    "finalUrl": "https://docs.flutter.dev/",
+    "status": 200,
+    "title": "Flutter documentation",
+    "blocked": false,
+    "file": "ref_flutter_dev.png"
+  }
+]

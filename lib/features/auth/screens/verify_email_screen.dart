@@ -247,16 +247,19 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                     offset: Offset(_shakeAnim.value, 0),
                     child: child,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      6,
-                      (i) => OtpBox(
-                        controller: _controllers[i],
-                        focusNode: _focusNodes[i],
-                        hasError: _errorMessage != null,
-                        onChanged: (v) => _onDigitChanged(i, v),
-                        onKey: (e) => _onKeyDown(i, e),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        6,
+                        (i) => OtpBox(
+                          controller: _controllers[i],
+                          focusNode: _focusNodes[i],
+                          hasError: _errorMessage != null,
+                          onChanged: (v) => _onDigitChanged(i, v),
+                          onKey: (e) => _onKeyDown(i, e),
+                        ),
                       ),
                     ),
                   ),

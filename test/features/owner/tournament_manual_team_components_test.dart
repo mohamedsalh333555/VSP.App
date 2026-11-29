@@ -31,10 +31,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Paid '), findsOneWidget);
-      expect(find.text('Pending '), findsOneWidget);
+      expect(find.text('Paid'), findsOneWidget);
+      expect(find.text('Pending'), findsOneWidget);
 
-      await tester.tap(find.text('Pending '));
+      await tester.tap(find.text('Pending'));
       await tester.pump();
       expect(updatedStatus, isFalse);
 

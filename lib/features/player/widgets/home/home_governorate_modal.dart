@@ -35,6 +35,7 @@ void showLocationPickerHelper(BuildContext context, AuthProvider auth) {
                 itemCount: governorates.length,
                 itemBuilder: (context, index) {
                   final gov = governorates[index];
+                  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
                   final isSelected = auth.userModel?.governorate == gov;
                   return ListTile(
                     leading: Icon(
@@ -42,7 +43,7 @@ void showLocationPickerHelper(BuildContext context, AuthProvider auth) {
                       color: isSelected ? VSPColors.accent : VSPColors.textSecondary,
                     ),
                     title: Text(
-                      gov,
+                      EgyptGovernorates.getLocalizedName(gov, isArabic),
                       style: TextStyle(
                         color: isSelected ? VSPColors.accent : Colors.white,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,

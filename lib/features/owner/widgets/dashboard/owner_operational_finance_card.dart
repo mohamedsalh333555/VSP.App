@@ -49,7 +49,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(VSPSpacing.grid2),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -70,30 +70,36 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   ),
                 ),
               ),
-              GestureDetector(
+              InkWell(
                 onTap: () {
                   HapticFeedback.lightImpact();
                   onOpenLedger();
                 },
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      isArabic ? 'كشف الحساب' : 'Statement',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
+                borderRadius: BorderRadius.circular(VSPRadius.sm),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          isArabic ? 'كشف الحساب' : 'Statement',
+                          style: const TextStyle(
+                            color: VSPColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          isArabic ? Icons.arrow_back : Icons.arrow_forward,
+                          size: 14,
+                          color: VSPColors.textSecondary,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      isArabic ? Icons.arrow_back : Icons.arrow_forward,
-                      size: 14,
-                      color: VSPColors.textSecondary,
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -108,7 +114,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 38,
                   fontWeight: FontWeight.w900,
-                  color: VSPColors.accent,
+                  color: VSPColors.textPrimary,
                   letterSpacing: -1.2,
                   height: 1,
                 ),
@@ -119,7 +125,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: VSPColors.accent,
+                  color: VSPColors.textSecondary,
                 ),
               ),
             ],
@@ -141,88 +147,84 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             dueTotal: dueTotal,
             hasDueMoney: hasDueMoney,
           ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(
-              color: VSPColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(VSPRadius.md),
-              border: Border.all(color: VSPColors.divider),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Iconsax.wallet_3_copy,
-                  size: 18,
-                  color: VSPColors.accent,
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isArabic
-                            ? 'جاهز للسحب الآن'
-                            : 'Available for withdrawal',
-                        style: const TextStyle(
-                          color: VSPColors.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+          const SizedBox(height: 12),
+          const Divider(color: VSPColors.divider, height: 1),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(
+                Iconsax.wallet_3_copy,
+                size: 18,
+                color: VSPColors.textSecondary,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? 'جاهز للسحب الآن'
+                          : 'Available for withdrawal',
+                      style: const TextStyle(
+                        color: VSPColors.textSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${availableBalance.toStringAsFixed(0)} $currency',
-                        style: const TextStyle(
-                          color: VSPColors.textPrimary,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    if (hasBalance) {
-                      onRequestPayout();
-                    } else {
-                      VSPFeedback.showWarning(
-                        context,
-                        isArabic
-                            ? 'لا يوجد رصيد متاح للسحب حالياً'
-                            : 'No balance is currently available for withdrawal',
-                      );
-                    }
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 13,
-                      vertical: 8,
                     ),
-                    decoration: BoxDecoration(
-                      color: hasBalance
-                          ? VSPColors.accent
-                          : Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(VSPRadius.sm),
-                    ),
-                    child: Text(
-                      isArabic ? 'سحب' : 'Withdraw',
-                      style: TextStyle(
-                        color: hasBalance
-                            ? Colors.black
-                            : VSPColors.textSecondary,
-                        fontSize: 12,
+                    const SizedBox(height: 2),
+                    Text(
+                      '${availableBalance.toStringAsFixed(0)} $currency',
+                      style: const TextStyle(
+                        color: VSPColors.textPrimary,
+                        fontSize: 17,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
+                  ],
+                ),
+              ),
+              InkWell(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  if (hasBalance) {
+                    onRequestPayout();
+                  } else {
+                    VSPFeedback.showWarning(
+                      context,
+                      isArabic
+                          ? 'لا يوجد رصيد متاح للسحب حالياً'
+                          : 'No balance is currently available for withdrawal',
+                    );
+                  }
+                },
+                borderRadius: BorderRadius.circular(VSPRadius.sm),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: hasBalance
+                        ? VSPColors.accent
+                        : Colors.white.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(VSPRadius.sm),
+                  ),
+                  child: Text(
+                    isArabic ? 'سحب' : 'Withdraw',
+                    style: TextStyle(
+                      color: hasBalance
+                          ? Colors.black
+                          : VSPColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (onOpenPayoutHistory != null) ...[
             const SizedBox(height: 9),
@@ -356,51 +358,36 @@ class _MoneySplit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(
-          color: highlight
-              ? VSPColors.warning.withValues(alpha: 0.40)
-              : VSPColors.divider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: highlight ? VSPColors.warning : VSPColors.textSecondary,
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: VSPColors.textSecondary,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+          Icon(
+            icon,
+            size: 16,
+            color: highlight ? VSPColors.warning : VSPColors.textSecondary,
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${value.toStringAsFixed(0)} $currency',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: VSPColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
+          const SizedBox(width: VSPSpacing.sm),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: VSPSpacing.sm),
+          Flexible(
+            child: Text(
+              '${value.toStringAsFixed(0)} $currency',
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: VSPColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],

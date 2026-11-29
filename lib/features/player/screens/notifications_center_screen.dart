@@ -7,8 +7,6 @@ import '../../../shared/widgets/vsp_animated_button.dart';
 import '../../../shared/widgets/vsp_empty_state.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
-import 'package:go_router/go_router.dart';
-import '../../owner/screens/owner_ledger_screen.dart';
 import '../../../core/services/notification/notification_ui_helper.dart';
 import '../../../data/models.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -20,7 +18,8 @@ class NotificationsCenterScreen extends StatefulWidget {
   const NotificationsCenterScreen({super.key});
 
   @override
-  State<NotificationsCenterScreen> createState() => _NotificationsCenterScreenState();
+  State<NotificationsCenterScreen> createState() =>
+      _NotificationsCenterScreenState();
 }
 
 class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
@@ -31,7 +30,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
   void initState() {
     super.initState();
     _userId = context.read<AuthProvider>().currentUser?.uid ?? '';
-    _notificationsStream = NotificationRepository().getUserNotifications(_userId);
+    _notificationsStream = NotificationRepository().getUserNotifications(
+      _userId,
+    );
   }
 
   @override
@@ -50,7 +51,10 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         actions: [
           TextButton(
             onPressed: () => NotificationRepository().markAllAsRead(_userId),
-            child: Text(AppLocalizations.of(context)!.markAll, style: const TextStyle(color: VSPColors.accent, fontSize: 13)),
+            child: Text(
+              AppLocalizations.of(context)!.markAll,
+              style: const TextStyle(color: VSPColors.accent, fontSize: 13),
+            ),
           ),
           const SizedBox(width: 8),
         ],
@@ -59,11 +63,16 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         stream: _notificationsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+            final isArabic =
+                Localizations.localeOf(context).languageCode == 'ar';
             return VSPStateView(
               state: VSPUiState.loading,
-              title: isArabic ? 'جاري تحميل الإشعارات' : 'Loading notifications',
-              message: isArabic ? 'بنجهّز آخر التنبيهات والإجراءات المطلوبة.' : 'Refreshing your latest alerts and required actions.',
+              title: isArabic
+                  ? 'جاري تحميل الإشعارات'
+                  : 'Loading notifications',
+              message: isArabic
+                  ? 'بنجهّز آخر التنبيهات والإجراءات المطلوبة.'
+                  : 'Refreshing your latest alerts and required actions.',
             );
           }
 
@@ -71,7 +80,8 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 
           if (notifications.isEmpty) {
             final auth = Provider.of<AuthProvider>(context, listen: false);
-            final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+            final isArabic =
+                Localizations.localeOf(context).languageCode == 'ar';
             return VSPEmptyState(
               icon: Iconsax.notification_copy,
               title: AppLocalizations.of(context)!.noNotificationsTitle,
@@ -84,7 +94,12 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
           }
 
           return ListView.separated(
-            padding: EdgeInsets.fromLTRB(VSPSpacing.md, VSPSpacing.md, VSPSpacing.md, MediaQuery.of(context).padding.bottom + 24),
+            padding: EdgeInsets.fromLTRB(
+              VSPSpacing.md,
+              VSPSpacing.md,
+              VSPSpacing.md,
+              MediaQuery.of(context).padding.bottom + 24,
+            ),
             physics: const BouncingScrollPhysics(),
             itemCount: notifications.length,
             separatorBuilder: (_, __) => const SizedBox(height: 0),
@@ -96,19 +111,27 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                   key: ValueKey(notification.id),
                   direction: DismissDirection.endToStart,
                   background: Container(
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
+                    alignment: AlignmentDirectional.centerEnd,
+                    padding: const EdgeInsetsDirectional.only(end: 20),
                     margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
                     decoration: BoxDecoration(
                       color: VSPColors.error.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(VSPRadius.lg),
                     ),
-                    child: const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 24),
+                    child: const Icon(
+                      Iconsax.trash_copy,
+                      color: VSPColors.error,
+                      size: 24,
+                    ),
                   ),
                   onDismissed: (_) {
                     final deletedItem = notification;
-                    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-                    NotificationRepository().deleteNotification(_userId, deletedItem.id);
+                    final isArabic =
+                        Localizations.localeOf(context).languageCode == 'ar';
+                    NotificationRepository().deleteNotification(
+                      _userId,
+                      deletedItem.id,
+                    );
                     ScaffoldMessenger.of(context).clearSnackBars();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -118,19 +141,27 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                         ),
                         backgroundColor: VSPColors.surface,
                         behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(VSPRadius.md),
+                        ),
                         action: SnackBarAction(
                           label: isArabic ? 'تراجع' : 'Undo',
                           textColor: VSPColors.accent,
                           onPressed: () {
-                            NotificationRepository().sendNotification(_userId, deletedItem);
+                            NotificationRepository().sendNotification(
+                              _userId,
+                              deletedItem,
+                            );
                           },
                         ),
                         duration: const Duration(seconds: 4),
                       ),
                     );
                   },
-                  child: _NotificationCard(notification: notification, userId: _userId),
+                  child: _NotificationCard(
+                    notification: notification,
+                    userId: _userId,
+                  ),
                 ),
               );
             },
@@ -157,10 +188,14 @@ class _NotificationCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
         padding: const EdgeInsets.all(VSPSpacing.md),
         decoration: BoxDecoration(
-          color: notification.isRead ? VSPColors.surface.withValues(alpha: 0.5) : VSPColors.surfaceAlt,
+          color: notification.isRead
+              ? VSPColors.surface.withValues(alpha: 0.5)
+              : VSPColors.surfaceAlt,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
           border: Border.all(
-            color: notification.isRead ? VSPColors.divider.withValues(alpha: 0.1) : VSPColors.accent.withValues(alpha: 0.3),
+            color: notification.isRead
+                ? VSPColors.divider.withValues(alpha: 0.1)
+                : VSPColors.accent.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -172,7 +207,9 @@ class _NotificationCard extends StatelessWidget {
                 color: _getIconColor(notification.type).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: _getIconColor(notification.type).withValues(alpha: 0.3),
+                  color: _getIconColor(
+                    notification.type,
+                  ).withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -193,17 +230,23 @@ class _NotificationCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           _localizeText(context, notification.title),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: notification.isRead ? FontWeight.normal : FontWeight.bold,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: VSPColors.textPrimary,
+                                fontWeight: notification.isRead
+                                    ? FontWeight.w600
+                                    : FontWeight.bold,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         _formatTime(context, notification.createdAt),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary.withValues(alpha: 0.5)),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: VSPColors.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -211,19 +254,32 @@ class _NotificationCard extends StatelessWidget {
                   Text(
                     _localizeText(context, notification.body),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: notification.isRead ? VSPColors.textSecondary.withValues(alpha: 0.6) : VSPColors.textSecondary,
+                      color: notification.isRead
+                          ? VSPColors.textSecondary
+                          : VSPColors.textPrimary,
+                      height: 1.4,
                     ),
                   ),
-  
+
                   // Secure interactive action for challenges
-                  if ((notification.type == 'challenge' || notification.type == 'challenge_confirmed') && notification.bookingId != null) ...[
+                  if ((notification.type == 'challenge' ||
+                          notification.type == 'challenge_confirmed') &&
+                      notification.bookingId != null) ...[
                     const SizedBox(height: VSPSpacing.md),
                     VSPAnimatedButton(
-                      text: isArabic ? 'عرض تفاصيل التحدي' : 'View Challenge Details',
+                      text: isArabic
+                          ? 'عرض تفاصيل التحدي'
+                          : 'View Challenge Details',
                       height: 44,
                       onPressed: () {
-                        NotificationRepository().markNotificationAsRead(userId, notification.id);
-                        NotificationUiHelper.navigateToBooking(context, notification.bookingId!);
+                        NotificationRepository().markNotificationAsRead(
+                          userId,
+                          notification.id,
+                        );
+                        NotificationUiHelper.navigateToBooking(
+                          context,
+                          notification.bookingId!,
+                        );
                       },
                     ),
                   ],
@@ -255,28 +311,20 @@ class _NotificationCard extends StatelessWidget {
       return;
     }
 
-    if (type == 'subscription') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const OwnerLedgerScreen()),
-      );
+    if (type == 'payout' ||
+        type == 'debt_warning' ||
+        type == 'debt_grace' ||
+        type == 'account_blocked') {
+      NotificationUiHelper.navigateToOwnerLedger(context);
       return;
     }
 
-    if (type == 'payout' || type == 'debt_warning' || type == 'debt_grace' || type == 'account_blocked') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const OwnerLedgerScreen()),
-      );
-      return;
-    }
-
-    final tournamentId = (metadata['tournament_id'] ?? metadata['championship_id'])?.toString();
+    // Historical 'subscription' notifications fall through safely to the informational dialog.
+    final tournamentId =
+        (metadata['tournament_id'] ?? metadata['championship_id'])?.toString();
     if (tournamentId != null && tournamentId.isNotEmpty) {
-      try {
-        GoRouter.of(context).push('/championship/$tournamentId');
-        return;
-      } catch (_) {}
+      NotificationUiHelper.navigateToChampionship(context, tournamentId);
+      return;
     }
 
     // Default announcement dialog for system / informational notifications
@@ -284,27 +332,44 @@ class _NotificationCard extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.card)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.card),
+        ),
         title: Row(
           children: [
-            Icon(_getIcon(notification.type), color: _getIconColor(notification.type), size: 22),
+            Icon(
+              _getIcon(notification.type),
+              color: _getIconColor(notification.type),
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 _localizeText(context, notification.title),
-                style: const TextStyle(color: VSPColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: VSPColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
         ),
         content: Text(
           _localizeText(context, notification.body),
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13.5, height: 1.5),
+          style: const TextStyle(
+            color: VSPColors.textSecondary,
+            fontSize: 13.5,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(isArabic ? 'حسناً' : 'OK', style: const TextStyle(color: VSPColors.accent)),
+            child: Text(
+              isArabic ? 'حسناً' : 'OK',
+              style: const TextStyle(color: VSPColors.accent),
+            ),
           ),
         ],
       ),
@@ -395,8 +460,12 @@ class _NotificationCard extends StatelessWidget {
     final diff = now.difference(dt);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    if (diff.inMinutes < 60) return AppLocalizations.of(context)!.minutesAgo(diff.inMinutes);
-    if (diff.inHours < 24) return AppLocalizations.of(context)!.hoursAgo(diff.inHours);
+    if (diff.inMinutes < 60) {
+      return AppLocalizations.of(context)!.minutesAgo(diff.inMinutes);
+    }
+    if (diff.inHours < 24) {
+      return AppLocalizations.of(context)!.hoursAgo(diff.inHours);
+    }
     return AppDateFormatter.formatDayMonth(dt, isArabic ? 'ar' : 'en');
   }
 
@@ -431,4 +500,3 @@ class _NotificationCard extends StatelessWidget {
     return result;
   }
 }
-

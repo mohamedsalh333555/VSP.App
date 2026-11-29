@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../core/constants/egypt_governorates.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 
+/// Public Team Profile hero banner combining team crest, localized location/sport, and 3D shield prestige.
 class TeamProfileHeroHeader extends StatelessWidget {
   final Team team;
   final TeamShieldTier? currentShield;
@@ -21,63 +24,112 @@ class TeamProfileHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final effectiveShield = currentShield ?? TeamShieldTier.fromCode(team.currentShield);
-    return Center(
+    final effectiveShield =
+        currentShield ?? TeamShieldTier.fromCode(team.currentShield);
+    final tierColor = effectiveShield.primaryColor;
+    final govLabel =
+        EgyptGovernorates.getLocalizedName(team.governorate, isArabic);
+    final sportLabel =
+        EgyptGovernorates.getLocalizedSport(team.sportType, isArabic);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(VSPSpacing.lg),
+      decoration: BoxDecoration(
+        gradient: VSPDSGamification.shieldSurfaceGradient(tierColor),
+        borderRadius: BorderRadius.circular(VSPRadius.xl),
+        border: Border.all(
+          color: effectiveShield == TeamShieldTier.none
+              ? VSPDSColors.white12
+              : tierColor.withValues(alpha: 0.42),
+        ),
+      ),
       child: Column(
         children: [
-          ShimmerImage(
-            imageUrl: team.logoUrl,
-            width: 100,
-            height: 100,
-            borderRadius: 50,
-            errorWidget: const CircleAvatar(
-              radius: 50,
-              backgroundColor: VSPColors.surface,
-              child: Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 40),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              VspTeamMonogram(
+                teamName: team.name,
+                logoUrl: team.logoUrl,
+                size: 84,
+                accentColor: tierColor,
+                borderWidth: 2,
+              ),
+              if (effectiveShield != TeamShieldTier.none) ...[
+                const SizedBox(width: 14),
+                VspShieldBadge(
+                  tier: effectiveShield,
+                  size: 72,
+                  showGlow: true,
+                  isArabic: isArabic,
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: VSPSpacing.md),
           Text(
             team.name,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: VSPColors.white,
+                ),
           ),
-          const SizedBox(height: VSPSpacing.xs),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 14),
-              const SizedBox(width: 4),
+              const Icon(
+                Iconsax.location_copy,
+                color: VSPColors.textSecondary,
+                size: 14,
+              ),
+              const SizedBox(width: 5),
               Text(
-                '${team.governorate} • ${team.sportType}',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                '$govLabel • $sportLabel',
+                style: const TextStyle(
+                  color: VSPColors.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: VSPSpacing.xs),
+          const SizedBox(height: VSPSpacing.sm),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: effectiveShield.primaryColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: effectiveShield.primaryColor.withValues(alpha: 0.55)),
+              color: tierColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(VSPRadius.full),
+              border: Border.all(
+                color: tierColor.withValues(alpha: 0.45),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                VspShieldBadge(tier: effectiveShield, size: 22),
+                VspShieldBadge(
+                  tier: effectiveShield,
+                  size: 20,
+                  showGlow: false,
+                  isArabic: isArabic,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   effectiveShield.label(isArabic),
                   style: TextStyle(
-                    color: effectiveShield.primaryColor,
+                    color: tierColor,
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (monthlyRank != null) ...[
                   const SizedBox(width: 8),
                   Text(
-                    isArabic ? '• الترتيب الشهري #$monthlyRank' : '• Monthly #$monthlyRank',
+                    isArabic
+                        ? '• الترتيب الشهري #$monthlyRank'
+                        : '• Monthly #$monthlyRank',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
                       fontSize: 11.5,

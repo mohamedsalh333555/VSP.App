@@ -392,7 +392,10 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
           items: govs
               .map<DropdownMenuItem<String>>((v) => DropdownMenuItem<String>(
                     value: v,
-                    child: Text(v, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white)),
+                    child: Text(
+                      EgyptGovernorates.getLocalizedName(v, Localizations.localeOf(context).languageCode == 'ar'),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
+                    ),
                   ))
               .toList(),
         ),

@@ -32,11 +32,18 @@ abstract final class VSPDSColors {
   static const Color amber500 = Color(0xFFF59E0B);
   static const Color blue500 = Color(0xFF3B82F6);
 
-  static const Color whatsappGreen = Color(0xFF25D366);
-
   static const Color gold = Color(0xFFFFD700);
   static const Color silver = Color(0xFFC0C0C0);
   static const Color bronze = Color(0xFFCD7F32);
+
+  // Team shield tier palette (moved from domain model into canonical tokens — zero green).
+  static const Color tierNone = gray500;
+  static const Color tierSilver = Color(0xFFE2E8F0);
+  static const Color tierGold = Color(0xFFFFC107);
+  static const Color tierDiamond = Color(0xFF38BDF8);
+  static const Color tierElite = Color(0xFFA855F7);
+  static const Color tierLegendary = Color(0xFFF97316);
+  static const Color tierImmortal = Color(0xFFFFE082);
 
   // Alpha primitives derived from the same palette.
   static const Color voltGreenSoft = Color(0x1F9FDF02);
@@ -76,18 +83,19 @@ abstract final class VSPDSSemanticColors {
   static const Color textMuted = VSPDSColors.gray500;
 
   static const Color border = Color(0xFF262626);
+  static const Color borderMedium = Color(0x33262626);
   static const Color borderSubtle = VSPDSColors.white05;
 
   static const Color error = VSPDSColors.red500;
   static const Color warning = VSPDSColors.amber500;
   static const Color info = VSPDSColors.blue500;
-  static const Color success = VSPDSColors.voltGreen;
+  static const Color success = VSPDSColors.blue500;
 
   static const Color iconBadge = VSPDSColors.zinc800;
   static const Color iconBadgeElevated = VSPDSColors.zinc750;
 
   static const Color overlay = VSPDSColors.black80;
-  static const Color focusRing = VSPDSColors.voltGreen;
+  static const Color focusRing = VSPDSColors.zinc400;
 }
 
 abstract final class VSPDSSpacing {
@@ -550,6 +558,30 @@ abstract final class VSPDSTypography {
       FontFeature.tabularFigures(),
     ],
   );
+
+  static const TextStyle priceHero = TextStyle(
+    fontFamily: latinFont,
+    fontFamilyFallback: fallback,
+    fontSize: 20.0,
+    fontWeight: FontWeight.w900,
+    height: 1.20,
+    color: VSPDSSemanticColors.textPrimary,
+    fontFeatures: <FontFeature>[
+      FontFeature.tabularFigures(),
+    ],
+  );
+
+  static const TextStyle priceCompact = TextStyle(
+    fontFamily: latinFont,
+    fontFamilyFallback: fallback,
+    fontSize: 14.0,
+    fontWeight: FontWeight.w800,
+    height: 1.20,
+    color: VSPDSSemanticColors.accent,
+    fontFeatures: <FontFeature>[
+      FontFeature.tabularFigures(),
+    ],
+  );
 }
 
 abstract final class VSPDSMotion {
@@ -664,4 +696,160 @@ abstract final class VSPDSGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+}
+
+/// Centralized visual tokens for VSP Competitive Gamification (Phase V2).
+/// Strictly dark metallic athletic surfaces, zero decorative green outside Home,
+/// and semantic Gold / Silver / Bronze podium metals.
+abstract final class VSPDSGamification {
+  // Podium Metallic Palette (#1 Gold, #2 Silver, #3 Bronze)
+  static const Color podiumGold = Color(0xFFF59E0B);
+  static const Color podiumGoldLight = Color(0xFFFDE68A);
+  static const Color podiumGoldSurface = Color(0xFF1F190D);
+
+  static const Color podiumSilver = Color(0xFFCBD5E1);
+  static const Color podiumSilverLight = Color(0xFFF1F5F9);
+  static const Color podiumSilverSurface = Color(0xFF171A21);
+
+  static const Color podiumBronze = Color(0xFFD97706);
+  static const Color podiumBronzeLight = Color(0xFFFDBA74);
+  static const Color podiumBronzeSurface = Color(0xFF1D150F);
+
+  // Dark Metallic Campaign Surfaces (Arena Prestige V3.2)
+  static const Color arenaDeep = Color(0xFF050608);
+  static const Color arenaDark = Color(0xFF07080B);
+  static const Color arenaSurface = Color(0xFF0D1017);
+  static const Color arenaPanel = Color(0xFF111419);
+  static const Color arenaElevated = Color(0xFF1A1E2A);
+  static const Color arenaTextSecondary = Color(0xFFB4BCCB);
+  static const Color arenaTextMuted = Color(0xFF8E97A8);
+  static const Color metallicHairline = Color(0x14FFFFFF);
+  static const Color xpTrackBg = Color(0xFF1A1F2B);
+
+  // Mission Segmented Bar Palette
+  static const Color missionCyan = Color(0xFF38BDF8);
+  static const Color missionAmber = Color(0xFFF59E0B);
+  static const Color missionPurple = Color(0xFFA855F7);
+  static const Color missionImmortal = Color(0xFFFFE082);
+
+  static const LinearGradient campaignBannerGradient = LinearGradient(
+    colors: <Color>[Color(0xFF191C26), Color(0xFF111218)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient arenaCardGradient = LinearGradient(
+    colors: <Color>[Color(0xFF1A1C24), Color(0xFF121319)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient platinumTrackFill = LinearGradient(
+    colors: <Color>[Color(0xFF94A3B8), Color(0xFFE2E8F0)],
+  );
+
+  static const LinearGradient completedBlueFill = LinearGradient(
+    colors: <Color>[Color(0xFF2563EB), Color(0xFF3B82F6)],
+  );
+
+  static Color podiumColor(int rank) => switch (rank) {
+    1 => podiumGold,
+    2 => podiumSilver,
+    _ => podiumBronze,
+  };
+
+  static Color podiumSurface(int rank) => switch (rank) {
+    1 => podiumGoldSurface,
+    2 => podiumSilverSurface,
+    _ => podiumBronzeSurface,
+  };
+
+  static LinearGradient podiumGradient(int rank) {
+    final tint = podiumSurface(rank);
+    return LinearGradient(
+      colors: <Color>[tint, arenaDark],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    );
+  }
+
+  static LinearGradient shieldSurfaceGradient(Color tierColor) {
+    return LinearGradient(
+      colors: <Color>[
+        Color.alphaBlend(tierColor.withValues(alpha: 0.14), arenaSurface),
+        arenaDark,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+}
+
+/// Centralized Arena Prestige V3.2 3D & Backdrop Asset Paths.
+abstract final class VSPDSGamificationAssets {
+  static const String _base = 'assets/images/gamification';
+
+  static const String shieldSilver = '$_base/shield_silver.png';
+  static const String shieldGold = '$_base/shield_gold.png';
+  static const String shieldDiamond = '$_base/shield_diamond.png';
+  static const String shieldElite = '$_base/shield_elite.png';
+  static const String shieldLegendary = '$_base/shield_legendary.png';
+  static const String shieldImmortal = '$_base/shield_immortal.png';
+
+  static const String badgeChampion = '$_base/badge_champion.png';
+  static const String badgeStreak = '$_base/badge_streak.png';
+  static const String badgeRival = '$_base/badge_rival.png';
+  static const String badgeLocked = '$_base/badge_locked.png';
+
+  static const String trophyChampionship = '$_base/trophy_championship.png';
+  static const String trophyStrongestTeam = '$_base/trophy_strongest_team.png';
+
+  static const String podiumCrown1st = '$_base/podium_crown_1st.png';
+  static const String podiumSilver2nd = '$_base/podium_silver_2nd.png';
+  static const String podiumBronze3rd = '$_base/podium_bronze_3rd.png';
+
+  static const String campaignArenaHero = '$_base/campaign_arena_hero.jpg';
+  static const String strongestTeamBg = '$_base/strongest_team_bg.jpg';
+  static const String championshipBg = '$_base/championship_bg.jpg';
+
+  static String podiumAssetForRank(int rank) => switch (rank) {
+    1 => podiumCrown1st,
+    2 => podiumSilver2nd,
+    _ => podiumBronze3rd,
+  };
+}
+
+/// Chamfered corner clipper for Arena Prestige sports focal cards
+/// (Hero, Championships, Strongest Team, Missions).
+class VspChamferClipper extends CustomClipper<Path> {
+  final double topEndCut;
+  final double bottomStartCut;
+
+  const VspChamferClipper({
+    this.topEndCut = 14.0,
+    this.bottomStartCut = 0.0,
+  });
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width - topEndCut, 0)
+      ..lineTo(size.width, topEndCut)
+      ..lineTo(size.width, size.height);
+    if (bottomStartCut > 0) {
+      path
+        ..lineTo(bottomStartCut, size.height)
+        ..lineTo(0, size.height - bottomStartCut);
+    } else {
+      path.lineTo(0, size.height);
+    }
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant VspChamferClipper oldClipper) =>
+      oldClipper.topEndCut != topEndCut ||
+      oldClipper.bottomStartCut != bottomStartCut;
 }

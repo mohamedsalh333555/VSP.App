@@ -1,0 +1,94 @@
+name: Android offline visual review
+
+on:
+  pull_request:
+    branches: ['feat/vsp-recovery-gamification-ds']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-visual-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 12266719
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Install Android build requirements
+        run: |
+          command -v sdkmanager
+          sdkmanager --version
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+      - name: Generate isolated staging build configuration
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<'EOF'
+          {
+            "project_info": {
+              "project_number": "123456789012",
+              "project_id": "visual-fixture-only",
+              "storage_bucket": "visual-fixture-only.invalid"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:123456789012:android:0000000000000000",
+                "android_client_info": {
+                  "package_name": "app.vsp.sports.staging"
+                }
+              },
+              "api_key": [{"current_key": "visual-fixture-not-a-real-api-key"}]
+            }]
+          }
+          EOF
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Build real staging APK for offline visual QA
+        run: |
+          flutter build apk --debug --flavor staging --target-platform android-x64 \
+            --dart-define=SUPABASE_URL=http://127.0.0.1:1 \
+            --dart-define=SUPABASE_ANON_KEY=offline_visual_fixture_not_a_real_key \
+            --dart-define=PAYMOB_PUBLIC_KEY=offline_visual_fixture \
+            --dart-define=OAUTH_REDIRECT_SCHEME=io.supabase.fluttervsp.staging
+          find build/app/outputs -name '*.apk' -print
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch emulator, isolate egress and capture actual app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            bash -euo pipefail -c 'mkdir -p android-visual-evidence; adb root; timeout 60 adb wait-for-device; for attempt in $(seq 1 30); do if [ "$(adb shell id -u 2>/dev/null | tr -d "\r")" = 0 ] && [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; then break; fi; sleep 2; done; test "$(adb shell id -u | tr -d "\r")" = 0; test "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1; adb shell "iptables -I OUTPUT 1 ! -o lo -j REJECT"; adb shell "ip6tables -I OUTPUT 1 ! -o lo -j REJECT"; adb shell "iptables -C OUTPUT ! -o lo -j REJECT"; adb shell "ip6tables -C OUTPUT ! -o lo -j REJECT"; adb shell iptables -S OUTPUT > android-visual-evidence/network-ipv4.txt; adb shell ip6tables -S OUTPUT > android-visual-evidence/network-ipv6.txt; APK=build/app/outputs/flutter-apk/app-staging-debug.apk; test -s "$APK"; ls -lh "$APK"; adb install -r -g "$APK"; python3 test/visual_qa/capture_android.py'
+      - name: Upload Android evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-offline-visual-evidence
+          path: android-visual-evidence/
+          if-no-files-found: warn

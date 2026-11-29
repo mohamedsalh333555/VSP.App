@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-11-28T09:32:00+02:00",
+  "lead_agent": "Antigravity",
+  "independent_reviewer_role": "ChatGPT (post-delivery verification only)",
+  "environments": {
+    "production": {
+      "project_ref": "mktqkddbcddrxjxabdua",
+      "region": "eu-west-1",
+      "modified": false
+    },
+    "staging": {
+      "project_ref": "vtwgqyxglevcsxwdmhop",
+      "region": "eu-west-2",
+      "migrations_applied": [
+        "supabase/migrations/20261128080000_pdpl_and_security_advisor_remediation.sql",
+        "supabase/migrations/20261128090000_p0_security_definer_auth_hardening.sql",
+        "supabase/migrations/20261128100000_phase2_public_teams_rpc_and_financial_view_fix.sql"
+      ],
+      "qa_fixtures_cleaned_up": true,
+      "leftover_qa_auth": 0,
+      "leftover_qa_public": 0
+    }
+  },
+  "repositories": {
+    "VSP.App": {
+      "branch": "feat/vsp-recovery-gamification-ds",
+      "pr": "#47 (Draft)",
+      "merged_to_main": false,
+      "baseline_tag": "baseline-pr47-8f3c8927"
+    },
+    "vsp_website": {
+      "branch": "feat/unify-commission-paymob-fees",
+      "pr": "#5",
+      "merged_to_main": false,
+      "baseline_tag": "baseline-pr5-5c63969",
+      "head_commit": "533e7f1"
+    },
+    "vsp-admin-panel": {
+      "branch": "feat/unify-commission-paymob-fees",
+      "pr": "#11",
+      "merged_to_main": false,
+      "baseline_tag": "baseline-pr11-978c452",
+      "head_commit": "882e1b4"
+    }
+  },
+  "verification": {
+    "staging_p0_auth_matrix": {
+      "http_tests_total": 35,
+      "http_tests_passed": 35,
+      "http_tests_failed": 0,
+      "remaining_current_user_secdef_logic_branches": 0,
+      "views_without_security_invoker": 0,
+      "get_server_timestamp_anon_execute": true,
+      "evidence_file": "docs/audits/evidence/staging_p0_auth_verification.md"
+    },
+    "staging_rls": {
+      "public_tables_total": 104,
+      "public_tables_rls_enabled": 104,
+      "storage_tables_total": 10,
+      "storage_tables_rls_enabled": 10,
+      "auth_leaked_password_protection_enabled": false,
+      "auth_leaked_password_protection_blocker": "entitlement_required: Pro Plans and up"
+    },
+    "staging_edge_functions_parity": {
+      "status": "BLOCKED_MISSING_SANDBOX_SECRETS",
+      "deployed_on_staging": [
+        "create_owner_web_checkout",
+        "get_owner_web_checkout_status",
+        "process_tournament_refund",
+        "create_paymob_intention",
+        "paymob_webhook",
+        "process_paymob_refund",
+        "fcm_push"
+      ],
+      "missing_staging_secrets": [
+        "PAYMOB_SECRET_KEY",
+        "PAYMOB_PUBLIC_KEY",
+        "PAYMOB_HMAC_SECRET",
+        "PAYMOB_INTEGRATION_ID_CARD",
+        "PAYMOB_INTEGRATION_ID_WALLET",
+        "FIREBASE_JSON"
+      ],
+      "evidence_file": "docs/audits/evidence/production_readiness_reconciliation.md"
+    },
+    "flutter_analyze": {
+      "command": "flutter analyze --no-fatal-infos",
+      "issues_found": 0
+    },
+    "flutter_build_prod_debug": {
+      "command": "flutter build apk --flavor prod --debug --target-platform android-x64",
+      "exit_code": 0
+    },
+    "flutter_test_local_windows": {
+      "command": "flutter test --no-pub",
+      "passed": 724,
+      "failed": 2,
+      "failure_details": "Windows FreeType font-pixel golden diff only in test/unit/design_system_and_formatter_test.dart (LTR breakdown + PrimaryButton/VSPStateView)"
+    },
+    "web_builds": {
+      "vsp_website": "next lint exit 0 (0 errors, 1 pre-existing img warning) + next build exit 0 (17 routes)",
+      "vsp_admin_panel": "vite build exit 0 (1108 modules)"
+    },
+    "remediation_and_visual_regression": {
+      "backlog_file": "docs/audits/MASTER_REMEDIATION_BACKLOG.md",
+      "regression_report": "docs/audits/visual-design-audit/23_BEFORE_AFTER_VISUAL_REGRESSION_REPORT.md",
+      "after_screenshots_total": 33,
+      "after_screenshots_breakdown": {
+        "android_pixel_9_staging": 19,
+        "website_chrome_devtools": 7,
+        "admin_panel_chrome_devtools_staging": 7
+      }
+    },
+    "pdpl_compliance_pack": {
+      "docs_count": 23,
+      "includes_dfd": true,
+      "path": "docs/audits/egyptian-pdpl-compliance/"
+    },
+    "visual_audit_evidence": {
+      "read_only_enforced": true,
+      "code_files_modified_during_visual_audit": 0,
+      "visual_audit_docs_count": 22,
+      "screenshots_total": 77,
+      "screenshots_breakdown": {
+        "android_pixel_9_staging": 48,
+        "website_chrome_devtools": 13,
+        "admin_panel_chrome_devtools_staging": 16
+      },
+      "live_website_findings_discovered": [
+        "Home `/` and `/en` stalled on loading.tsx due to unconfigured images.unsplash.com in next.config.js",
+        "`/teams` failed SSR due to 42501 permission denied for view teams_public",
+        "Footer leftmost support column is completely empty",
+        "`/ranking` table prints bare `#` without row numbers"
+      ],
+      "not_visually_verified": [
+        "Paymob live hosted iframe checkout (intentionally stopped at checkout summary to avoid real charge + edge functions not yet deployed to Staging)",
+        "iOS native rendering (Windows host, no Xcode/iOS Simulator)",
+        "Secondary Admin pages: BannersManagementPage, CRMSettingsPage, OwnerSubscriptionsPage, League1v1Page",
+        "App AddStadiumWizard step-by-step submit, ChatScreen, and live NoShow dispute upload"
+      ]
+    },
+    "gamification_visual_redesign_v2": {
+      "status": "DONE",
+      "independent_rubric_score": "93/100",
+      "logic_or_schema_modified": false,
+      "before_screenshots": 11,
+      "after_screenshots": 26,
+      "after_breakdown": {
+        "android_pixel_9_staging": 12,
+        "website_desktop_tablet_mobile": 11,
+        "admin_panel_staging": 3
+      },
+      "reports": [
+        "docs/audits/gamification-visual-redesign-v2/01_INVENTORY_AND_ART_DIRECTION.md",
+        "docs/audits/gamification-visual-redesign-v2/02_BEFORE_AFTER_COMPARISON.md",
+        "docs/audits/gamification-visual-redesign-v2/03_INDEPENDENT_100PT_REVIEW.md",
+        "docs/audits/gamification-visual-redesign-v2/04_TEST_AND_REGRESSION_REPORT.md"
+      ],
+      "staging_qa_residue": {
+        "leftover_qa_auth": 0,
+        "leftover_qa_users": 0,
+        "leftover_qa_teams": 0,
+        "leftover_qa_events": 0
+      }
+    },
+    "gamification_arena_prestige_v32": {
+      "status": "READY_FOR_INDEPENDENT_REVIEW",
+      "reference_prototype": "design/gamification-v3.2/",
+      "reference_commit": "6dd9065f",
+      "logic_or_schema_modified": false,
+      "merged_to_main": false,
+      "assets_bundled_count": 18,
+      "flutter_analyze_issues": 0,
+      "staging_apk_built_and_verified_live_on_pixel_9": true,
+      "live_android_screenshots_dir": "docs/audits/gamification-v3.2/live_android/",
+      "live_android_screenshots_count": 18,
+      "three_way_live_comparisons_dir": "docs/audits/gamification-v3.2/comparisons/",
+      "three_way_live_comparisons_count": 7,
+      "cross_platform_updated_and_built": {
+        "vsp_website": "next build succeeded (17 routes)",
+        "vsp_admin_panel": "vite build succeeded (1108 modules)"
+      },
+      "staging_qa_cleanup": {
+        "leftover_qa_users": 0,
+        "leftover_qa_teams": 0
+      }
+    }
+  }
+}

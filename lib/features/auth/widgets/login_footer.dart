@@ -28,9 +28,13 @@ class LoginFooter extends StatelessWidget {
                 fontSize: 14,
               ),
         ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: () => _showRoleSheet(context),
+        const SizedBox(width: 2),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+          ),
+          onPressed: () => _showRoleSheet(context),
           child: Text(
             AppLocalizations.of(context)!.signUp,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -50,6 +54,7 @@ class _RoleSelectionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       decoration: const BoxDecoration(
         color: VSPColors.surface,
@@ -74,7 +79,7 @@ class _RoleSelectionSheet extends StatelessWidget {
 
           // Title
           Text(
-            'إنشاء حساب جديد',
+            AppLocalizations.of(context)!.createNewAccount,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
@@ -83,7 +88,7 @@ class _RoleSelectionSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'اختار نوع حسابك عشان نكمل معاك',
+            isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: VSPColors.textSecondary,
                   fontSize: 14,
@@ -94,8 +99,8 @@ class _RoleSelectionSheet extends StatelessWidget {
           // زر لاعب
           _RoleCard(
             icon: Iconsax.cup_copy,
-            title: 'لاعب',
-            subtitle: 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك',
+            title: isAr ? 'لاعب' : 'Player',
+            subtitle: isAr ? 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك' : 'Book pitches, join matches, and track your stats',
             onTap: () {
               Navigator.pop(context);
               context.push('/create-account-player');
@@ -106,8 +111,8 @@ class _RoleSelectionSheet extends StatelessWidget {
           // زر صاحب ملعب
           _RoleCard(
             icon: Iconsax.building_3_copy,
-            title: 'صاحب ملعب',
-            subtitle: 'سجّل ملعبك وابدأ استقبال الحجوزات',
+            title: isAr ? 'صاحب ملعب' : 'Stadium Owner',
+            subtitle: isAr ? 'سجّل ملعبك وابدأ استقبال الحجوزات' : 'Register your pitch and start receiving bookings',
             onTap: () {
               Navigator.pop(context);
               context.push('/create-account-owner');

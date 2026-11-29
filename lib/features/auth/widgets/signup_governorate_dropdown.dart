@@ -12,6 +12,7 @@ class SignupGovernorateDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     const govs = EgyptGovernorates.allGovernorates;
 
     return Container(
@@ -37,7 +38,7 @@ class SignupGovernorateDropdown extends StatelessWidget {
             return DropdownMenuItem<String>(
               value: value,
               child: Text(
-                value,
+                EgyptGovernorates.getLocalizedName(value, isArabic),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white),
               ),
             );

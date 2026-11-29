@@ -79,16 +79,9 @@ class OwnerDashboardHeader extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: VSPColors.surfaceAlt,
                         border: Border.all(
-                          color: VSPColors.accent.withValues(alpha: 0.35),
-                          width: 1.5,
+                          color: VSPColors.divider,
+                          width: 1.2,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: VSPColors.accent.withValues(alpha: 0.15),
-                            blurRadius: 8,
-                            spreadRadius: 1,
-                          ),
-                        ],
                       ),
                       padding: const EdgeInsets.all(0),
                       child: Container(
@@ -148,7 +141,7 @@ class OwnerDashboardHeader extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.lg),
 
               // 2. Owner Name
               Expanded(
@@ -173,11 +166,11 @@ class OwnerDashboardHeader extends StatelessWidget {
                         ),
                         if (user?.isIdentityVerified == true || user?.verificationStatus == 'approved') ...[
                           const SizedBox(width: 5),
-                          const Tooltip(
-                            message: 'حساب موثق ومعتمد',
-                            child: Icon(
+                          Tooltip(
+                            message: isArabic ? 'حساب موثق ومعتمد' : 'Verified account',
+                            child: const Icon(
                               Icons.verified,
-                              color: VSPColors.accent,
+                              color: VSPColors.info,
                               size: 16,
                             ),
                           ),
@@ -205,7 +198,7 @@ class OwnerDashboardHeader extends StatelessWidget {
       child: Text(
         initials,
         style: const TextStyle(
-          color: VSPColors.accent,
+          color: VSPColors.textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w900,
         ),

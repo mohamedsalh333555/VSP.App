@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// Renders the 5-minute atomic hold countdown banner and the large checkout amount header card.
 class PaymentCountdownHeader extends StatelessWidget {
@@ -32,61 +33,63 @@ class PaymentCountdownHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double displayAmount = totalAmountWithFees ?? amountToPay;
-    final String formattedAmount = (displayAmount % 1 == 0)
-        ? displayAmount.toInt().toString()
-        : displayAmount.toStringAsFixed(1);
+    final String formattedCurrencyAmount = VSPFinancialFormatter.formatCurrency(
+      displayAmount,
+      isArabic: isArabic,
+    );
 
     return Column(
       children: [
         // 1. Hold Countdown Timer Banner (only for pitch bookings)
         if (!isChampionship) ...[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(
-              color: VSPColors.accent.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(VSPRadius.lg),
-              border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3), width: 1),
+              color: VSPColors.surface,
+              borderRadius: BorderRadius.circular(VSPRadius.md),
+              border: Border.all(color: VSPColors.divider),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(Iconsax.timer_1_copy, color: VSPColors.accent, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      isArabic ? 'تم تثبيت الوقت لك مؤقتاً لمدة:' : 'Slot temporarily held for:',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+                Icon(
+                  Iconsax.timer_1_copy,
+                  color: remainingSeconds <= 60 ? VSPColors.error : VSPColors.textSecondary,
+                  size: 20,
                 ),
+                const SizedBox(width: VSPSpacing.sm),
+                Expanded(
+                  child: Text(
+                    isArabic ? 'تم تثبيت الوقت لك مؤقتاً لمدة:' : 'Slot temporarily held for:',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: VSPColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: VSPSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: VSPSpacing.md,
+                    vertical: VSPSpacing.sm,
+                  ),
                   decoration: BoxDecoration(
-                    color: remainingSeconds <= 60 ? VSPColors.error : VSPColors.accent,
+                    color: remainingSeconds <= 60
+                        ? VSPColors.error.withValues(alpha: 0.12)
+                        : VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.sm),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        formatCountdown(remainingSeconds),
-                        style: VSPTypography.numericStyle.copyWith(
-                          color: Colors.black,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                        ),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      formatCountdown(remainingSeconds),
+                      style: VSPTypography.numericStyle.copyWith(
+                        color: remainingSeconds <= 60
+                            ? VSPColors.error
+                            : VSPColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
-                      const SizedBox(width: 4),
-                      const Text(
-                        'دقيقة',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -98,11 +101,11 @@ class PaymentCountdownHeader extends StatelessWidget {
         // 2. Amount Header Card
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(VSPSpacing.lg),
+          padding: const EdgeInsets.all(VSPSpacing.grid3),
           decoration: BoxDecoration(
             color: VSPColors.surface,
-            borderRadius: BorderRadius.circular(VSPRadius.xl),
-            border: Border.all(color: VSPColors.surfaceAlt, width: 1.2),
+            borderRadius: BorderRadius.circular(VSPRadius.card),
+            border: Border.all(color: VSPColors.divider),
           ),
           child: Column(
             children: [
@@ -114,12 +117,12 @@ class PaymentCountdownHeader extends StatelessWidget {
               ),
               const SizedBox(height: VSPSpacing.xs),
               Text(
-                '$formattedAmount $currency',
+                formattedCurrencyAmount,
+                textAlign: TextAlign.center,
                 style: VSPTypography.numericStyle.copyWith(
-                  color: VSPColors.accent,
+                  color: VSPColors.textPrimary,
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
                 ),
               ),
             ],

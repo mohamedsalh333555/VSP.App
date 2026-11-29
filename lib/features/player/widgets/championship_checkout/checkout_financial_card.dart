@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 
 class CheckoutFinancialCard extends StatelessWidget {
   final double entryFee;
@@ -131,16 +132,22 @@ class CheckoutFinancialCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Text('${serviceFee.toStringAsFixed(1)} ج.م', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
+              Text(
+                VSPFinancialFormatter.formatCurrency(serviceFee, isArabic: isArabic),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+              ),
             ],
           ),
           const Divider(color: VSPColors.divider, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('المبلغ الإجمالي المطلـوب:', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
               Text(
-                '${totalCheckoutPrice.toStringAsFixed(1)} ج.م',
+                isArabic ? 'المبلغ الإجمالي المطلوب:' : 'Total Amount Due:',
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+              ),
+              Text(
+                VSPFinancialFormatter.formatCurrency(totalCheckoutPrice, isArabic: isArabic),
                 style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 18),
               ),
             ],

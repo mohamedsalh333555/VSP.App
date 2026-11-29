@@ -15,7 +15,6 @@ import '../../../core/repositories/booking/booking_domain_rules.dart';
 import '../services/payment_checkout_coordinator.dart';
 import '../services/payment_checkout_service.dart';
 import '../../../core/services/paymob_service.dart';
-import '../widgets/payment/payment_background_glow.dart';
 import '../widgets/payment/payment_breakdown_card.dart';
 import '../widgets/payment/payment_cancel_dialog.dart';
 import '../widgets/payment/payment_countdown_header.dart';
@@ -220,6 +219,21 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   Future<void> _startPaymobCheckout() async {
     if (_booking == null && !widget.isTournamentPayment) return;
     if (_isLoading || _isAwaitingWebhook) return;
+    if (_feePolicy == null) {
+      await _loadFeePolicy();
+      if (_feePolicy == null) {
+        if (mounted) {
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+          VSPFeedback.showError(
+            context,
+            isArabic
+                ? 'تعذر التحقق من سياسة الرسوم المعتمدة. أعد المحاولة.'
+                : 'Unable to verify fee policy. Please retry.',
+          );
+        }
+        return;
+      }
+    }
     setState(() {
       _isLoading = true;
       _isAwaitingWebhook = true;
@@ -241,15 +255,14 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       },
     );
 
+    if (!mounted) return;
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final user = auth.currentUser;
     final userName = auth.userModel?.name ?? 'Player';
     final userPhone = auth.userModel?.phone ?? '';
     final userEmail = user?.email ?? 'player@vsp.app';
 
-    final isFullPayment = widget.forceFullPayment ||
-        !widget.bookingDraft.needsDeposit ||
-        widget.bookingDraft.depositPaid <= 0;
+    const isFullPayment = true;
 
     final paymobUrl = await PaymentCheckoutService.requestPaymobCheckoutUrl(
       draft: widget.bookingDraft,
@@ -490,9 +503,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final isChampionship = widget.bookingDraft.stadiumName.contains('بطولة:') || widget.bookingDraft.stadiumName.contains('دوري:');
-    final effectiveForceFullPayment = widget.forceFullPayment;
-    final hasDeposit = !effectiveForceFullPayment && widget.bookingDraft.needsDeposit && widget.bookingDraft.depositPaid > 0;
-    final amountToPay = hasDeposit ? widget.bookingDraft.depositPaid : widget.bookingDraft.totalPrice;
+    final amountToPay = widget.bookingDraft.totalPrice;
     final double? totalWithFees = _feePolicy?.total(amountToPay);
 
     return PopScope(
@@ -507,7 +518,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         appBar: _buildAppBar(context, l10n, isArabic, isChampionship),
         body: Stack(
           children: [
-            const PaymentBackgroundGlow(),
             SafeArea(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -520,7 +530,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       amountToPay: amountToPay,
                       totalAmountWithFees: totalWithFees,
                       isChampionship: isChampionship,
-                      hasDeposit: hasDeposit,
+                      hasDeposit: false,
                       currency: l10n.egCurrency,
                       isArabic: isArabic,
                     ),
@@ -528,7 +538,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                     PaymentBreakdownCard(
                       bookingDraft: widget.bookingDraft,
                       isChampionship: isChampionship,
-                      hasDeposit: hasDeposit,
+                      hasDeposit: false,
                       amountToPay: amountToPay,
                       isArabic: isArabic,
                     ),

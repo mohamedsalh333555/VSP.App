@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -58,17 +59,10 @@ class ChampionshipMatchesTab extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        VSPColors.surface,
-                        VSPColors.accent.withValues(alpha: 0.04),
-                      ],
-                    ),
+                    gradient: VSPDSGamification.arenaCardGradient,
                     borderRadius: BorderRadius.circular(VSPRadius.xl),
                     border: Border.all(
-                      color: VSPColors.accent.withValues(alpha: 0.15),
+                      color: VSPDSColors.white10,
                       width: 1,
                     ),
                   ),
@@ -80,15 +74,15 @@ class ChampionshipMatchesTab extends StatelessWidget {
                         height: 72,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: VSPColors.accent.withValues(alpha: 0.1),
+                          color: VSPDSGamification.arenaDark,
                           border: Border.all(
-                            color: VSPColors.accent.withValues(alpha: 0.25),
+                            color: VSPDSGamification.podiumGold.withValues(alpha: 0.4),
                             width: 1.5,
                           ),
                         ),
                         child: const Icon(
                           Iconsax.calendar_1_copy,
-                          color: VSPColors.accent,
+                          color: VSPDSGamification.podiumGold,
                           size: 32,
                         ),
                       ),

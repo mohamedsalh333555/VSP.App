@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../screens/player_home_screen.dart';
 
-/// Header section displaying team monthly ranking & performance metrics (Points, Members, Trophies, Wins).
+/// Header section displaying athletic team ranking & performance metrics (Points, Members, Trophies, Wins).
 class TeamStatsHeader extends StatelessWidget {
   final Team team;
   final int membersCount;
@@ -22,48 +22,72 @@ class TeamStatsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        // 4-Metrics Row (Monthly Points, Members, Trophies, Wins)
-        Row(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () => _showRankingInfoDialog(context),
-                child: _buildStatCard(
-                  context,
-                  team.points.toString(),
-                  isArabic ? 'نقاط الترتيب' : l10n.points,
-                  showInfoIcon: true,
-                ),
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: isArabic ? 'تفاصيل نقاط الترتيب' : 'Ranking points details',
+            child: InkWell(
+              onTap: () => _showRankingInfoDialog(context),
+              borderRadius: BorderRadius.circular(VSPRadius.md),
+              child: _buildStatCard(
+                context,
+                team.points.toString(),
+                isArabic ? 'نقاط الترتيب' : l10n.points,
+                accentColor: VSPDSGamification.podiumGold,
+                showInfoIcon: true,
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildStatCard(context, membersCount.toString(), l10n.members),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildStatCard(context, team.championshipsWon.toString(), l10n.trophies),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildStatCard(context, team.wins.toString(), l10n.wins),
-            ),
-          ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildStatCard(
+            context,
+            membersCount.toString(),
+            l10n.members,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildStatCard(
+            context,
+            team.championshipsWon.toString(),
+            l10n.trophies,
+            accentColor: VSPDSGamification.podiumGoldLight,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _buildStatCard(
+            context,
+            team.wins.toString(),
+            l10n.wins,
+            accentColor: VSPDSColors.blue500,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildStatCard(BuildContext context, String value, String label, {bool showInfoIcon = false}) {
+  Widget _buildStatCard(
+    BuildContext context,
+    String value,
+    String label, {
+    Color? accentColor,
+    bool showInfoIcon = false,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
-        color: VSPColors.surface.withValues(alpha: 0.5),
+        gradient: VSPDSGamification.arenaCardGradient,
+        border: Border.all(
+          color: accentColor != null
+              ? accentColor.withValues(alpha: 0.28)
+              : VSPDSColors.white12,
+        ),
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -71,30 +95,42 @@ class TeamStatsHeader extends StatelessWidget {
         children: [
           Column(
             children: [
-              Text(
-                value,
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                    ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: VSPTypography.numericStyle.copyWith(
+                    color: accentColor ?? VSPColors.textPrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
               ),
               const SizedBox(height: 3),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: VSPColors.textSecondary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
           if (showInfoIcon)
-            const Positioned(
-              top: 0,
-              left: 4,
-              child: Icon(Iconsax.info_circle_copy, size: 12, color: VSPColors.accent),
+            PositionedDirectional(
+              top: -4,
+              end: 0,
+              child: Icon(
+                Iconsax.info_circle_copy,
+                size: 13,
+                color: VSPDSGamification.podiumGold.withValues(alpha: 0.9),
+              ),
             ),
         ],
       ),
@@ -102,51 +138,53 @@ class TeamStatsHeader extends StatelessWidget {
   }
 
   void _showRankingInfoDialog(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.xl),
+          side: const BorderSide(color: VSPColors.white12),
+        ),
         title: Row(
           children: [
-            const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-            const SizedBox(width: 10),
+            const Icon(
+              Iconsax.ranking_1_copy,
+              color: VSPDSGamification.podiumGold,
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                isArabic ? 'الترتيب الشهري بالمحافظة' : 'Monthly Governorate Ranking',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                isAr ? 'نقاط الترتيب الشهري (3 / 1 / 0)' : 'Monthly Ranking Points (3 / 1 / 0)',
+                style: const TextStyle(
+                  color: VSPColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
         ),
         content: Text(
-          isArabic
-              ? 'يعتمد الترتيب الشهري على نظام نقاط كرة القدم داخل محافظتك فقط: الفوز 3 نقاط، التعادل نقطة واحدة، والخسارة 0 — ويتصفر أول كل شهر مع حفظ التاريخ، والمركز الأول يحصل على ساعة ملعب مجانية من VSP.'
-              : 'Monthly ranking uses classic football points inside your governorate: Win = 3 pts, Draw = 1 pt, Loss = 0. Resets monthly with history saved; #1 wins 1 free pitch hour funded by VSP.',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+          isAr
+              ? 'تُحسب نقاط الترتيب التنافسي في المحافظة بنظام 3 نقاط للفوز ونقطة واحدة للتعادل، وهي مستقلة تماماً عن نقاط خبرة الموسم (XP) الخاصة بالدرع السنوي.'
+              : 'Competitive monthly points follow standard football scoring (Win 3 / Draw 1 / Loss 0) per governorate, and stay completely independent from seasonal Shield XP.',
+          style: const TextStyle(
+            color: VSPColors.textSecondary,
+            fontSize: 13,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(ctx),
             child: Text(
-              isArabic ? 'إغلاق' : 'Close',
-              style: const TextStyle(color: VSPColors.textSecondary),
-            ),
-          ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: VSPColors.accent,
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
-            ),
-            icon: const Icon(Iconsax.chart_copy, size: 16),
-            onPressed: () {
-              Navigator.pop(context);
-              navigateToTeamsStandings(context);
-            },
-            label: Text(
-              isArabic ? '🏆 جدول الترتيب' : '🏆 Standings',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              isAr ? 'حسناً' : 'OK',
+              style: const TextStyle(
+                color: VSPColors.accent,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],

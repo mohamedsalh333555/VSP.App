@@ -60,10 +60,11 @@ class AuthProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _supabaseUser != null;
   bool get isPlayer =>
-      _userModel != null ? _userModel!.isPlayer : _form.userType == 'player';
+      isAuthenticated && _userModel != null && _userModel!.isPlayer;
   bool get isOwner =>
-      _userModel != null ? _userModel!.isOwner : _form.userType == 'owner';
-  bool get isAdmin => _userModel?.isAdmin ?? false;
+      isAuthenticated && _userModel != null && _userModel!.isOwner;
+  bool get isAdmin =>
+      isAuthenticated && _userModel != null && _userModel!.isAdmin;
   User? get currentUser => _supabaseUser;
   Position? get currentPosition => _c.location.currentPosition;
   bool get hasCompletedOnboarding => _hasCompletedOnboarding;

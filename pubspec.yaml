@@ -124,6 +124,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/shields/
+    - assets/images/gamification/
     - assets/icons/
     - assets/fonts/
     - shorebird.yaml
