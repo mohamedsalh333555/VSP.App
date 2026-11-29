@@ -153,9 +153,9 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
 
   Widget _buildVspLogoBackground() => Container(
         color: VSPColors.surface,
-        child: Center(
+        child: const Center(
           child: Icon(
-            Iconsax.image_copy,
+            Icons.image_outlined,
             size: 36,
             color: VSPColors.textSecondary,
           ),
