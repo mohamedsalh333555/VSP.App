@@ -56,15 +56,17 @@ class PaymentBreakdownCard extends StatefulWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: VSPColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                      color: VSPColors.iconBadgeBg,
+                      borderRadius: BorderRadius.circular(VSPRadius.sm),
                     ),
-                    child: const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
+                    child: const Icon(Iconsax.info_circle_copy, color: VSPColors.info, size: 20),
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    isArabic ? 'تفاصيل الرسوم والعمولة' : 'Fee & Commission Details',
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  Expanded(
+                    child: Text(
+                      isArabic ? 'تفاصيل الرسوم والعمولة' : 'Fee & Commission Details',
+                      style: const TextStyle(color: VSPColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),
@@ -131,10 +133,10 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
         final isError = !isLoading && (snapshot.hasError || policy == null);
 
         return Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(VSPSpacing.grid2),
           decoration: BoxDecoration(
             color: VSPColors.surface,
-            borderRadius: BorderRadius.circular(VSPRadius.xl),
+            borderRadius: BorderRadius.circular(VSPRadius.card),
             border: Border.all(color: VSPColors.divider),
           ),
           child: Column(
@@ -274,38 +276,46 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
     VoidCallback? onInfoTap,
   }) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: isBold ? Colors.white : VSPColors.textSecondary,
-                fontSize: isBold ? 13 : 11,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-            if (onInfoTap != null) ...[
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: onInfoTap,
-                child: const Icon(
-                  Iconsax.info_circle_copy,
-                  size: 14,
-                  color: VSPColors.accent,
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: isBold ? VSPColors.textPrimary : VSPColors.textSecondary,
+                    fontSize: isBold ? 14 : 12,
+                    fontWeight: isBold ? FontWeight.w800 : FontWeight.w500,
+                  ),
                 ),
               ),
+              if (onInfoTap != null)
+                IconButton(
+                  onPressed: onInfoTap,
+                  icon: const Icon(
+                    Iconsax.info_circle_copy,
+                    size: 16,
+                    color: VSPColors.info,
+                  ),
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                  padding: EdgeInsets.zero,
+                  tooltip: label,
+                ),
             ],
-          ],
+          ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            color: isBold ? VSPColors.accent : Colors.white,
-            fontSize: isBold ? 14 : 11,
-            fontWeight: isBold ? FontWeight.w900 : FontWeight.bold,
+        const SizedBox(width: VSPSpacing.md),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: VSPTypography.numericStyle.copyWith(
+              color: VSPColors.textPrimary,
+              fontSize: isBold ? 16 : 13,
+              fontWeight: isBold ? FontWeight.w900 : FontWeight.w600,
+            ),
           ),
         ),
       ],
