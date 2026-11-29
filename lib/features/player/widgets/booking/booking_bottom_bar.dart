@@ -292,7 +292,7 @@ class BookingBottomBar extends StatelessWidget {
               ),
               const SizedBox(width: VSPSpacing.md),
               Expanded(
-                flex: 4,
+                flex: 5,
                 child: SizedBox(
                   height: VSPSize.buttonHeight,
                   child: ElevatedButton(
@@ -300,7 +300,7 @@ class BookingBottomBar extends StatelessWidget {
                       backgroundColor: isSlotSelected ? VSPColors.accent : VSPColors.surfaceAlt,
                       foregroundColor: isSlotSelected ? Colors.black : VSPColors.textMuted,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(VSPRadius.button),
                       ),
@@ -317,9 +317,10 @@ class BookingBottomBar extends StatelessWidget {
                             isSlotSelected
                                 ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
                                 : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isSlotSelected ? Colors.black : VSPColors.textMuted,
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
