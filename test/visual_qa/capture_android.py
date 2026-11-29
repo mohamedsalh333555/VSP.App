@@ -91,7 +91,14 @@ try:
             capture("owner-account", lang, width, ["مرحباً بصاحب الملعب" if is_ar else "Hi Owner"])
             open_roles(lang)
             tap("تسجيل دخول" if is_ar else "Login")
-            capture("login", lang, width, ["البريد الإلكتروني" if is_ar else "Email Address"])
+            node_for(["تسجيل دخول" if is_ar else "Login"])
+            fields = [node for node in tree().iter("node")
+                      if node.get("package") == PACKAGE
+                      and node.get("class") == "android.widget.EditText"
+                      and node.get("enabled") == "true"]
+            if len(fields) != 2 or sorted(node.get("password") for node in fields) != ["false", "true"]:
+                raise RuntimeError("Login must expose an email field and a password field")
+            capture("login", lang, width, ["تسجيل دخول" if is_ar else "Login"])
 except Exception:
     # Preserve the last real screen and hierarchy for debugging without masking failure.
     try:
