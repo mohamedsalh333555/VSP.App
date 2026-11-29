@@ -520,7 +520,7 @@ class ChampionshipCard extends StatelessWidget {
       children: [
         Text(
           headerTitle,
-          style: TextStyle(
+          style: const TextStyle(
             color: VSPDSGamification.arenaTextSecondary,
             fontSize: 9.5,
             fontWeight: FontWeight.w600,
