@@ -54,7 +54,7 @@ class FacilitiesGrid extends StatelessWidget {
     if (activeFacilities.isEmpty) {
       return Text(
         isArabic ? 'لا توجد مرافق مضافة لهذا الملعب' : 'No facilities listed for this pitch',
-        style: TextStyle(color: VSPColors.textSecondary.withValues(alpha: 0.7), fontSize: 11),
+        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
       );
     }
 
@@ -81,7 +81,7 @@ class FacilitiesGrid extends StatelessWidget {
                         width: 0.8,
                       ),
                     ),
-                    child: Icon(f.icon, color: VSPColors.accent, size: 14),
+                    child: Icon(f.icon, color: VSPColors.textSecondary, size: 16),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -89,7 +89,7 @@ class FacilitiesGrid extends StatelessWidget {
                       f.label,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 11.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
@@ -160,7 +160,7 @@ class StadiumInformationTab extends StatelessWidget {
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Iconsax.star_copy, color: VSPColors.accent, size: 14),
+                          const Icon(Iconsax.star_copy, color: VSPColors.medalGold, size: 14),
                           const SizedBox(width: 5),
                           Text(
                             stadium.rating.toStringAsFixed(1),
@@ -176,7 +176,7 @@ class StadiumInformationTab extends StatelessWidget {
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Iconsax.star_copy, color: VSPColors.accent, size: 13),
+                          const Icon(Iconsax.star_copy, color: VSPColors.medalGold, size: 13),
                           const SizedBox(width: 4),
                           Text(
                             isArabic ? 'ملعب جديد' : 'New Pitch',
@@ -206,13 +206,13 @@ class StadiumInformationTab extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: VSPColors.surface,
-                borderRadius: BorderRadius.circular(VSPRadius.xl),
+                borderRadius: BorderRadius.circular(VSPRadius.card),
                 border: Border.all(color: VSPColors.divider),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 14),
+                  const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 14),
                   const SizedBox(width: 4),
                   Text(
                     EgyptGovernorates.formatSmartLocation(
@@ -252,7 +252,7 @@ class StadiumInformationTab extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   rawDesc,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary, height: 1.6),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.textSecondary, height: 1.5),
                 ),
               ],
             ),
@@ -265,7 +265,7 @@ class StadiumInformationTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.xl),
+              borderRadius: BorderRadius.circular(VSPRadius.card),
               border: Border.all(
                 color: VSPColors.divider.withValues(alpha: 0.6),
                 width: 1,
@@ -276,7 +276,7 @@ class StadiumInformationTab extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 18),
+                    const Icon(Iconsax.verify_copy, color: VSPColors.textSecondary, size: 18),
                     const SizedBox(width: 8),
                     Text(
                       isArabic ? 'المرافق والخدمات' : 'Amenities & Services',
@@ -301,7 +301,7 @@ class StadiumInformationTab extends StatelessWidget {
                       color: VSPColors.surfaceAlt,
                       borderRadius: BorderRadius.circular(VSPRadius.md),
                       border: Border.all(
-                        color: VSPColors.accent.withValues(alpha: 0.25),
+                        color: VSPColors.divider,
                         width: 0.8,
                       ),
                     ),
@@ -311,12 +311,12 @@ class StadiumInformationTab extends StatelessWidget {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: VSPColors.accent.withValues(alpha: 0.12),
+                            color: VSPColors.iconBadgeBgElevated,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Iconsax.activity_copy,
-                            color: VSPColors.accent,
+                            color: VSPColors.textPrimary,
                             size: 16,
                           ),
                         ),
@@ -336,8 +336,8 @@ class StadiumInformationTab extends StatelessWidget {
                               ),
                               Text(
                                 isArabic ? 'إضافة اختيارية عند الحجز' : 'Optional add-on upon booking',
-                                style: TextStyle(
-                                  color: VSPColors.textSecondary.withValues(alpha: 0.8),
+                                style: const TextStyle(
+                                  color: VSPColors.textSecondary,
                                   fontSize: 10,
                                 ),
                               ),
@@ -347,17 +347,17 @@ class StadiumInformationTab extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                           decoration: BoxDecoration(
-                            color: VSPColors.accent.withValues(alpha: 0.15),
+                            color: VSPColors.surface,
                             borderRadius: BorderRadius.circular(VSPRadius.sm),
                             border: Border.all(
-                              color: VSPColors.accent.withValues(alpha: 0.4),
+                              color: VSPColors.divider,
                               width: 1,
                             ),
                           ),
                           child: Text(
                             isArabic ? '+${stadium.ballPrice.toInt()} ج.م' : '+${stadium.ballPrice.toInt()} EGP',
                             style: const TextStyle(
-                              color: VSPColors.accent,
+                              color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w900,
                               fontSize: 11.5,
                             ),
