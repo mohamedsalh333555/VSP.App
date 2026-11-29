@@ -170,14 +170,19 @@
       "merged_to_main": false,
       "assets_bundled_count": 18,
       "flutter_analyze_issues": 0,
-      "flutter_tests_passed": "12/12 (gamification_v32_visual_test + gamification_economy_v2_test)",
-      "staging_apk_built_and_launched_on_pixel_9": true,
-      "flutter_widget_renders_count": 20,
-      "three_way_comparisons_dir": "docs/audits/gamification-v3.2/comparisons/",
-      "documented_gaps": [
-        "vsp_website and vsp-admin-panel repositories are not present in this local workspace",
-        "Emulator authenticated deep-screen traversal requires active Staging player credentials (leftover_qa_auth=0)"
-      ]
+      "staging_apk_built_and_verified_live_on_pixel_9": true,
+      "live_android_screenshots_dir": "docs/audits/gamification-v3.2/live_android/",
+      "live_android_screenshots_count": 18,
+      "three_way_live_comparisons_dir": "docs/audits/gamification-v3.2/comparisons/",
+      "three_way_live_comparisons_count": 7,
+      "cross_platform_updated_and_built": {
+        "vsp_website": "next build succeeded (17 routes)",
+        "vsp_admin_panel": "vite build succeeded (1108 modules)"
+      },
+      "staging_qa_cleanup": {
+        "leftover_qa_users": 0,
+        "leftover_qa_teams": 0
+      }
     }
   }
 }

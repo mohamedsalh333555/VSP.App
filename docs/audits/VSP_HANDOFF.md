@@ -58,11 +58,13 @@
   - تحديث [`team_gamification_panel.dart`](../../lib/shared/widgets/team_gamification_panel.dart) و[`vsp_xp_progress_bar.dart`](../../lib/shared/widgets/gamification/vsp_xp_progress_bar.dart) و[`vsp_achievement_card.dart`](../../lib/shared/widgets/gamification/vsp_achievement_card.dart) و[`vsp_reward_reveal_overlay.dart`](../../lib/shared/widgets/vsp_reward_reveal_overlay.dart): إزالة الحدود المتداخلة، أشرطة XP مقسمة للمهام الشهرية بأيقونات 3D، عرض Spotlight للأوسمة مع الأصول ثلاثية الأبعاد، ودعم عرض الأصول في نافذة الكشف الاحتفالية.
   - تحديث [`champion_podium_components.dart`](../../lib/features/player/widgets/champion/champion_podium_components.dart) و[`teams_ranking_tab.dart`](../../lib/features/player/widgets/champion/teams_ranking_tab.dart): منصة التتويج الدائرية بالميداليات الجديدة مع تثبيت شعارات الفرق الثلاثة الأولى عليها بنظافة دون ازدحام.
   - تحديث [`strongest_team_tab.dart`](../../lib/features/player/widgets/champion/strongest_team_tab.dart) و[`championship_card.dart`](../../lib/features/player/widgets/championship_card.dart): خلفيات رياضية أصلية، أصول الكؤوس، تنسيق `Directionality.ltr` للأرقام و`XP`، وإصلاح استجابة `320px` دون أي overflow.
-- **التحقق الفعلي والأدلة:**
+- **التحقق الحي الفعلي والأدلة:**
   - `flutter analyze`: **0 أخطاء**.
-  - `flutter test` (`gamification_v32_visual_test.dart` + `gamification_economy_v2_test.dart`): **12/12 نجاح** مع توليد **20 لقطة Flutter** (`390px` و`320px` بالعربية والإنجليزية) و**4 مقارنات ثلاثية** في `docs/audits/gamification-v3.2/comparisons/`.
-  - بناء `app-staging-debug.apk` وتشغيله على محاكي Android (`Pixel_9`).
-  - **فجوة موثقة بشفافية:** مستودعا `vsp_website` و`vsp-admin-panel` غير موجودين في مساحة العمل الحالية، كما لم يتم تسجيل الدخول بحساب لاعب فعلي على المحاكي لعدم وجود بيانات دخول اختبارية مخزنة (`leftover_qa_auth=0`).
+  - تشغيل النسخة الحية (`app-staging-debug.apk` متصلة بـ Staging `vtwgqyxglevcsxwdmhop`) على محاكي `Pixel_9`، وتسجيل الدخول بحساب اختبار مؤقت، والتنقل والتصوير الحي لـ **18 لقطة كاملة** في [`docs/audits/gamification-v3.2/live_android/`](gamification-v3.2/live_android/) (عربي + إنجليزي + الدروع الستة + حالة `0 XP` + المهام الشهرية كاملة + خزينة الأوسمة + منصة الأبطال + أقوى فريق + البطولات).
+  - **تأكيد الأيقونات:** ظهرت جميع أيقونات `Iconsax` سليمة 100% في التطبيق الحي (المربعات الفارغة كانت خاصة ببيئة `flutter_test` المعزولة لعدم تحميل خط الحزمة فيها).
+  - **7 مقارنات ثلاثية (`Before V2` | `Approved Design V3.2` | `Actual Running App`)** في [`docs/audits/gamification-v3.2/comparisons/`](gamification-v3.2/comparisons/).
+  - استكمال الهوية البصرية للأصول الجديدة في `vsp_website` (`next build` 17 مسارًا نجاح) و`vsp_admin_panel` (`vite build` 1108 وحدة نجاح).
+  - تنظيف جميع بيانات الاختبار المؤقتة من Staging والتحقق من بقاء `leftover_qa_users = 0` و`leftover_qa_teams = 0`.
 
 ---
 
