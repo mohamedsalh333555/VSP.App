@@ -1,0 +1,89 @@
+"""Offline Android QA: navigate actual installed staging APK, never submit forms."""
+import json
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PACKAGE = "app.vsp.sports.staging"
+OUT = Path("android-visual-evidence")
+OUT.mkdir(exist_ok=True)
+results = []
+
+def adb(*args):
+    return subprocess.check_output(["adb", *args], stderr=subprocess.STDOUT, timeout=40)
+
+def shell(*args):
+    return adb("shell", *args).decode(errors="replace").strip()
+
+def tree():
+    shell("uiautomator", "dump", "/sdcard/vsp-visual.xml")
+    return ET.fromstring(adb("exec-out", "cat", "/sdcard/vsp-visual.xml"))
+
+def node_for(labels, timeout=40):
+    labels = set(labels)
+    until = time.monotonic() + timeout
+    while time.monotonic() < until:
+        try:
+            for node in tree().iter("node"):
+                if node.get("package") != PACKAGE:
+                    continue
+                values = [node.get("text", ""), node.get("content-desc", "")]
+                if any(labels.intersection(v.splitlines()) for v in values):
+                    return node
+        except (ET.ParseError, subprocess.SubprocessError):
+            pass
+        time.sleep(1)
+    raise RuntimeError("Expected app label not found: " + repr(labels))
+
+def tap(*labels):
+    node = node_for(labels)
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+    shell("input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+    time.sleep(1)
+
+def capture(name, lang, width, expected):
+    node_for(expected)
+    time.sleep(1)
+    xml = tree()
+    filename = f"{name}-{lang}-{width}"
+    png = adb("exec-out", "screencap", "-p")
+    if not png.startswith(b"\x89PNG"):
+        raise RuntimeError("Invalid screenshot")
+    (OUT / (filename + ".png")).write_bytes(png)
+    (OUT / (filename + ".xml")).write_bytes(ET.tostring(xml, encoding="utf-8"))
+    results.append({"file": filename + ".png", "width_dp": width, "language": lang, "screen": name})
+
+# The runner blocks IPv4 and IPv6 egress before launching the APK.
+# Only pre-auth screens are inspected; no credential entry or payment.
+try:
+    for width, height in [(320, 640), (390, 844)]:
+        shell("wm", "size", f"{width*2}x{height*2}")
+        shell("wm", "density", "320")
+        for lang in ["en", "ar"]:
+            shell("am", "force-stop", PACKAGE)
+            shell("pm", "clear", PACKAGE)
+            shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
+            node_for(["Live the Pro Vibe"], timeout=75)
+            if lang == "ar":
+                tap("Arabic", "العربية")
+            is_ar = lang == "ar"
+            capture("welcome-1", lang, width, ["عِش أجواء الاحتراف" if is_ar else "Live the Pro Vibe"])
+            tap("التالي" if is_ar else "Next")
+            capture("welcome-2", lang, width, ["كُن بطل منطقتك" if is_ar else "Be the Area Champion"])
+            tap("تخطي" if is_ar else "Skip")
+            capture("welcome-3", lang, width, ["جاهز للبداية؟!" if is_ar else "Ready to Start?!"])
+            tap("لاعب" if is_ar else "Player")
+            capture("player-account", lang, width, ["إنشاء حساب جديد", "إنشاء حساب", "Create New Account", "Create new account"])
+            shell("input", "keyevent", "4")
+            tap("صاحب ملعب" if is_ar else "Owner")
+            capture("owner-account", lang, width, ["إنشاء حساب جديد", "إنشاء حساب", "Create New Account", "Create new account"])
+            shell("input", "keyevent", "4")
+            tap("تسجيل دخول" if is_ar else "Login")
+            capture("login", lang, width, ["البريد الإلكتروني" if is_ar else "Email Address"])
+finally:
+    (OUT / "manifest.json").write_text(json.dumps({"source": "installed staging APK on Android emulator", "network": "blocked", "scope": "unauthenticated screens only", "results": results}, ensure_ascii=False, indent=2))
+    (OUT / "logcat.txt").write_bytes(adb("logcat", "-d", "-t", "1000"))
+if len(results) != 24:
+    raise RuntimeError(f"Expected 24 screenshots, got {len(results)}")
