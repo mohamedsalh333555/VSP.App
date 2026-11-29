@@ -84,23 +84,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            set -e
-            mkdir -p android-visual-evidence
-            adb root
-            adb wait-for-device
-            test "$(adb shell id -u | tr -d '\r')" = 0
-            adb shell 'iptables -I OUTPUT 1 ! -o lo -j REJECT'
-            adb shell 'ip6tables -I OUTPUT 1 ! -o lo -j REJECT'
-            adb shell 'iptables -C OUTPUT ! -o lo -j REJECT'
-            adb shell 'ip6tables -C OUTPUT ! -o lo -j REJECT'
-            adb shell iptables -S OUTPUT > android-visual-evidence/network-ipv4.txt
-            adb shell ip6tables -S OUTPUT > android-visual-evidence/network-ipv6.txt
-            APK=$(find build/app/outputs/flutter-apk -type f -name '*.apk' -print -quit)
-            if [ -z "$APK" ]; then APK=$(find build/app/outputs/apk/staging/debug -type f -name '*.apk' -print -quit); fi
-            test -n "$APK"
-            adb install -r "$APK"
-            adb shell pm grant app.vsp.sports.staging android.permission.POST_NOTIFICATIONS || true
-            python3 test/visual_qa/capture_android.py
+            bash -euo pipefail -c 'mkdir -p android-visual-evidence; adb root; timeout 60 adb wait-for-device; for attempt in $(seq 1 30); do if [ "$(adb shell id -u 2>/dev/null | tr -d "\r")" = 0 ] && [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; then break; fi; sleep 2; done; test "$(adb shell id -u | tr -d "\r")" = 0; test "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1; adb shell "iptables -I OUTPUT 1 ! -o lo -j REJECT"; adb shell "ip6tables -I OUTPUT 1 ! -o lo -j REJECT"; adb shell "iptables -C OUTPUT ! -o lo -j REJECT"; adb shell "ip6tables -C OUTPUT ! -o lo -j REJECT"; adb shell iptables -S OUTPUT > android-visual-evidence/network-ipv4.txt; adb shell ip6tables -S OUTPUT > android-visual-evidence/network-ipv6.txt; APK=build/app/outputs/flutter-apk/app-staging-debug.apk; test -s "$APK"; ls -lh "$APK"; adb install -r -g "$APK"; python3 test/visual_qa/capture_android.py'
       - name: Upload Android evidence
         if: always()
         uses: actions/upload-artifact@v4
