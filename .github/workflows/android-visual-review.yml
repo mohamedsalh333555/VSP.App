@@ -27,8 +27,16 @@ jobs:
           flutter-version: '3.32.8'
           channel: stable
           cache: true
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: 12266719
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
       - name: Install Android build requirements
         run: |
+          command -v sdkmanager
+          sdkmanager --version
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
       - name: Generate isolated staging build configuration
         run: |
