@@ -843,7 +843,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
 
     Widget missionTile({
       required String title,
-      required IconData icon,
+      required String assetPath,
       required int current,
       required (int, int)? next,
       required Color accentColor,
@@ -851,205 +851,206 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       final target = next?.$1 ?? current.clamp(1, 9999);
       final reward = next?.$2;
       final isDone = next == null;
-      final pct = target > 0 ? (current / target).clamp(0.0, 1.0) : 1.0;
+      final effectiveColor = isDone ? VSPDSColors.tierImmortal : accentColor;
 
-      return Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: VSPDSGamification.arenaDark,
-          borderRadius: BorderRadius.circular(VSPRadius.lg),
-          border: Border.all(
-            color: isDone
-                ? VSPDSColors.blue500.withValues(alpha: 0.4)
-                : VSPDSColors.white08,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: ClipPath(
+          clipper: const VspChamferClipper(topEndCut: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              color: VSPDSGamification.arenaSurface,
+              border: Border(
+                top: const BorderSide(color: VSPDSColors.white08),
+                bottom: const BorderSide(color: VSPDSColors.white08),
+                right: BorderSide(
+                  color: isArabic ? effectiveColor : VSPDSColors.white08,
+                  width: isArabic ? 3.0 : 1.0,
+                ),
+                left: BorderSide(
+                  color: isArabic ? VSPDSColors.white08 : effectiveColor,
+                  width: isArabic ? 1.0 : 3.0,
+                ),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: (isDone ? VSPDSColors.blue500 : accentColor)
-                        .withValues(alpha: 0.14),
-                    border: Border.all(
-                      color: (isDone ? VSPDSColors.blue500 : accentColor)
-                          .withValues(alpha: 0.4),
+                Row(
+                  children: [
+                    Image.asset(
+                      assetPath,
+                      width: 36,
+                      height: 36,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
                     ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    icon,
-                    size: 16,
-                    color: isDone ? VSPDSColors.blue500 : accentColor,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: VSPColors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: VSPColors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            isDone
+                                ? (isArabic
+                                      ? 'اكتملت كل المراحل'
+                                      : 'All stages completed')
+                                : (isArabic
+                                      ? 'التقدم: $current من $target'
+                                      : 'Progress: $current / $target'),
+                            style: VSPTypography.numericStyle.copyWith(
+                              color: VSPDSGamification.arenaTextSecondary,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 1),
-                      Text(
-                        isDone
-                            ? (isArabic ? 'اكتملت كل المراحل' : 'All stages completed')
-                            : (isArabic
-                                ? 'التقدم: $current من $target'
-                                : 'Progress: $current / $target'),
-                        style: VSPTypography.numericStyle.copyWith(
-                          color: VSPColors.textSecondary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: isDone
-                        ? VSPDSColors.blue500.withValues(alpha: 0.16)
-                        : accentColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
-                    border: Border.all(
-                      color: (isDone ? VSPDSColors.blue500 : accentColor)
-                          .withValues(alpha: 0.4),
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isDone) ...[
-                        const Icon(
-                          Iconsax.tick_circle_copy,
-                          size: 12,
-                          color: VSPDSColors.blue500,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        isDone
-                            ? (isArabic ? 'مكتمل' : 'Done')
-                            : '+$reward XP',
-                        style: VSPTypography.numericStyle.copyWith(
-                          color: isDone ? VSPDSColors.blue500 : accentColor,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w900,
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: effectiveColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(VSPRadius.full),
+                        border: Border.all(
+                          color: effectiveColor.withValues(alpha: 0.35),
                         ),
                       ),
-                    ],
-                  ),
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          isDone
+                              ? (isArabic ? 'مكتمل' : 'Done')
+                              : '+$reward XP',
+                          style: VSPTypography.numericStyle.copyWith(
+                            color: effectiveColor,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                VspSegmentedXpBar(
+                  totalSteps: target.clamp(1, 8),
+                  completedSteps: isDone ? target.clamp(1, 8) : current.clamp(0, target),
+                  activeColor: effectiveColor,
+                  height: 5,
                 ),
               ],
             ),
-            const SizedBox(height: 9),
-            VspXpProgressBar(
-              progress: pct,
-              fillColor: accentColor,
-              isCompleted: isDone,
-              height: 6,
-            ),
-          ],
+          ),
         ),
       );
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(VSPSpacing.md),
-      decoration: BoxDecoration(
-        gradient: VSPDSGamification.arenaCardGradient,
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPDSColors.white12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Iconsax.task_square_copy,
-                    color: VSPDSGamification.podiumGold,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    isArabic
-                        ? 'المهام الشهرية المتدرجة'
-                        : 'Progressive Monthly Missions',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14.5,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? 'أهداف الشهر التنافسية'
+                          : 'Monthly Competitive Targets',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      isArabic
+                          ? 'مكافآت XP متدرجة هذا الشهر'
+                          : 'Tiered XP bonuses available this month',
+                      style: const TextStyle(
+                        color: VSPDSColors.tierImmortal,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: VSPDSGamification.arenaElevated,
-                  borderRadius: BorderRadius.circular(VSPRadius.sm),
+                  color: VSPDSColors.tierImmortal.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(VSPRadius.full),
+                  border: Border.all(
+                    color: VSPDSColors.tierImmortal.withValues(alpha: 0.28),
+                  ),
                 ),
-                child: Text(
-                  widget.profile.monthKey,
-                  style: VSPTypography.numericStyle.copyWith(
-                    color: VSPColors.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    widget.profile.monthKey,
+                    style: VSPTypography.numericStyle.copyWith(
+                      color: VSPDSColors.tierImmortal,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          missionTile(
-            title: isArabic ? 'التحديات المكتملة' : 'Completed Challenges',
-            icon: Iconsax.shield_tick_copy,
-            current: m.challengesCompleted,
-            next: nextCh,
-            accentColor: VSPDSColors.tierDiamond,
-          ),
-          missionTile(
-            title: isArabic ? 'الانتصارات' : 'Challenge Wins',
-            icon: Iconsax.flash_1_copy,
-            current: m.challengeWins,
-            next: nextWin,
-            accentColor: VSPDSGamification.podiumGold,
-          ),
-          missionTile(
-            title: isArabic ? 'مواجهة فرق مختلفة' : 'Unique Opponents',
-            icon: Iconsax.discover_copy,
-            current: m.uniqueOpponents,
-            next: nextOpp,
-            accentColor: VSPDSColors.tierElite,
-          ),
-          missionTile(
-            title: isArabic ? 'المشاركة في بطولة واحدة' : 'Tournament Participation',
-            icon: Iconsax.cup_copy,
-            current: m.tournamentsCompleted >= 1 ? 1 : 0,
-            next: m.tournamentsCompleted >= 1 ? null : (1, 150),
-            accentColor: VSPDSGamification.podiumBronze,
-          ),
-        ],
-      ),
+        ),
+        missionTile(
+          title: isArabic ? 'التحديات المكتملة' : 'Completed Challenges',
+          assetPath: VSPDSGamificationAssets.badgeChampion,
+          current: m.challengesCompleted,
+          next: nextCh,
+          accentColor: VSPDSGamification.missionCyan,
+        ),
+        missionTile(
+          title: isArabic ? 'الانتصارات' : 'Challenge Wins',
+          assetPath: VSPDSGamificationAssets.badgeStreak,
+          current: m.challengeWins,
+          next: nextWin,
+          accentColor: VSPDSGamification.missionAmber,
+        ),
+        missionTile(
+          title: isArabic ? 'مواجهة فرق مختلفة' : 'Unique Opponents',
+          assetPath: VSPDSGamificationAssets.badgeRival,
+          current: m.uniqueOpponents,
+          next: nextOpp,
+          accentColor: VSPDSGamification.missionPurple,
+        ),
+        missionTile(
+          title: isArabic ? 'المشاركة في بطولة واحدة' : 'Tournament Participation',
+          assetPath: VSPDSGamificationAssets.trophyChampionship,
+          current: m.tournamentsCompleted >= 1 ? 1 : 0,
+          next: m.tournamentsCompleted >= 1 ? null : (1, 150),
+          accentColor: VSPDSGamification.missionImmortal,
+        ),
+      ],
     );
   }
 
@@ -1074,52 +1075,74 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       _ => VSPDSColors.tierElite,
     };
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(VSPSpacing.md),
-      decoration: BoxDecoration(
-        gradient: VSPDSGamification.arenaCardGradient,
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPDSColors.white12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Iconsax.medal_star_copy,
-                color: VSPDSGamification.podiumGold,
-                size: 18,
+    final featured = items.first;
+    final rest = items.skip(1).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              isArabic ? 'خزينة الأوسمة الموثقة' : 'Verified Trophy Vault',
+              style: const TextStyle(
+                color: VSPDSGamification.arenaTextSecondary,
+                fontWeight: FontWeight.w800,
+                fontSize: 12.5,
               ),
-              const SizedBox(width: 8),
-              Text(
-                isArabic
-                    ? 'الأوسمة والإنجازات الموثقة (${items.length})'
-                    : 'Verified Achievements (${items.length})',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14.5,
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+              decoration: BoxDecoration(
+                color: VSPDSColors.tierImmortal.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(VSPRadius.full),
+                border: Border.all(
+                  color: VSPDSColors.tierImmortal.withValues(alpha: 0.28),
                 ),
               ),
-            ],
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  '${items.length}',
+                  style: VSPTypography.numericStyle.copyWith(
+                    color: VSPDSColors.tierImmortal,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        VspAchievementSpotlight(
+          title: isArabic ? featured.titleAr : featured.titleEn,
+          description: isArabic ? featured.descriptionAr : featured.descriptionEn,
+          assetPath: resolveAchievementAsset(
+            code: featured.category,
+            isUnlocked: true,
           ),
-          const SizedBox(height: 12),
+          accentColor: colorForCategory(featured.category),
+          isArabic: isArabic,
+        ),
+        if (rest.isNotEmpty) ...[
+          const SizedBox(height: 10),
           LayoutBuilder(
             builder: (context, constraints) {
-              final cardWidth = constraints.maxWidth > 420
-                  ? (constraints.maxWidth - 10) / 2
+              final cardWidth = constraints.maxWidth >= 290
+                  ? (constraints.maxWidth - 9) / 2
                   : constraints.maxWidth;
               return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: items.map((a) {
+                spacing: 9,
+                runSpacing: 9,
+                children: rest.map((a) {
                   return VspAchievementCard(
                     width: cardWidth,
                     title: isArabic ? a.titleAr : a.titleEn,
                     description: isArabic ? a.descriptionAr : a.descriptionEn,
                     icon: iconForCategory(a.category),
+                    achievementCode: a.category,
                     accentColor: colorForCategory(a.category),
                     isUnlocked: true,
                     isArabic: isArabic,
@@ -1129,7 +1152,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             },
           ),
         ],
-      ),
+      ],
     );
   }
 

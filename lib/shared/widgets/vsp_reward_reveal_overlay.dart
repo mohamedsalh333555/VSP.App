@@ -12,6 +12,7 @@ class VspRewardRevealOverlay extends StatefulWidget {
   final String subtitle;
   final String? badgeLabel;
   final TeamShieldTier? shieldTier;
+  final String? assetPath;
   final IconData? icon;
   final Color accentColor;
   final bool isArabic;
@@ -25,6 +26,7 @@ class VspRewardRevealOverlay extends StatefulWidget {
     required this.onDismiss,
     this.badgeLabel,
     this.shieldTier,
+    this.assetPath,
     this.icon,
     this.accentColor = VSPDSGamification.podiumGold,
   });
@@ -36,19 +38,21 @@ class VspRewardRevealOverlay extends StatefulWidget {
     required bool isArabic,
     String? badgeLabel,
     TeamShieldTier? shieldTier,
+    String? assetPath,
     IconData? icon,
     Color accentColor = VSPDSGamification.podiumGold,
   }) {
     return showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withValues(alpha: 0.78),
+      barrierColor: Colors.black.withValues(alpha: 0.82),
       builder: (ctx) => VspRewardRevealOverlay(
         title: title,
         subtitle: subtitle,
         isArabic: isArabic,
         badgeLabel: badgeLabel,
         shieldTier: shieldTier,
+        assetPath: assetPath,
         icon: icon,
         accentColor: accentColor,
         onDismiss: () => Navigator.of(ctx).pop(),
@@ -122,10 +126,32 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
             if (widget.shieldTier != null)
               VspShieldBadge(
                 tier: widget.shieldTier!,
-                size: 108,
+                size: 120,
                 animateReveal: !disableAnim,
                 showGlow: true,
                 isArabic: widget.isArabic,
+              )
+            else if (widget.assetPath != null)
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      widget.accentColor.withValues(alpha: 0.28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Image.asset(
+                  widget.assetPath!,
+                  width: 108,
+                  height: 108,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
               )
             else
               Container(

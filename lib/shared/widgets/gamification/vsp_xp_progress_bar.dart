@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 
-/// Reusable athletic gradient progress bar backed by VSP Design System V2.
+/// Reusable athletic gradient progress bar backed by VSP Design System V3.2.
 /// Avoids indiscriminate neon green by mapping progress to tier metallics or semantic blue on completion.
 class VspXpProgressBar extends StatelessWidget {
   final double progress;
@@ -16,7 +16,7 @@ class VspXpProgressBar extends StatelessWidget {
     required this.fillColor,
     this.trailingFillColor,
     this.isCompleted = false,
-    this.height = 8,
+    this.height = 6,
   });
 
   @override
@@ -27,7 +27,7 @@ class VspXpProgressBar extends StatelessWidget {
         ? VSPDSGamification.completedBlueFill
         : LinearGradient(
             colors: [
-              fillColor.withValues(alpha: 0.78),
+              fillColor.withValues(alpha: 0.82),
               trailingFillColor ?? fillColor,
             ],
           );
@@ -37,8 +37,7 @@ class VspXpProgressBar extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: VSPDSGamification.xpTrackBg,
-        borderRadius: BorderRadius.circular(VSPDSRadius.full),
-        border: Border.all(color: VSPDSColors.white08, width: 0.6),
+        borderRadius: BorderRadius.circular(2),
       ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
@@ -55,12 +54,52 @@ class VspXpProgressBar extends StatelessWidget {
               height: height,
               decoration: BoxDecoration(
                 gradient: gradient,
-                borderRadius: BorderRadius.circular(VSPDSRadius.full),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
           );
         },
       ),
+    );
+  }
+}
+
+/// Arena Prestige segmented XP progress bar for Monthly Missions.
+class VspSegmentedXpBar extends StatelessWidget {
+  final int totalSteps;
+  final int completedSteps;
+  final Color activeColor;
+  final double height;
+
+  const VspSegmentedXpBar({
+    super.key,
+    required this.totalSteps,
+    required this.completedSteps,
+    required this.activeColor,
+    this.height = 5,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final safeTotal = totalSteps.clamp(1, 12);
+    final safeDone = completedSteps.clamp(0, safeTotal);
+
+    return Row(
+      children: List.generate(safeTotal, (index) {
+        final isOn = index < safeDone;
+        return Expanded(
+          child: Container(
+            height: height,
+            margin: EdgeInsetsDirectional.only(
+              end: index == safeTotal - 1 ? 0 : 3,
+            ),
+            decoration: BoxDecoration(
+              color: isOn ? activeColor : VSPDSColors.white10,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        );
+      }),
     );
   }
 }

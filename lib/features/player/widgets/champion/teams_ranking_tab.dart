@@ -448,8 +448,22 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         ).copyWith(bottom: myEntry != null ? 96.0 : 40.0),
         child: Column(
           children: [
-            SizedBox(
-              height: 256,
+            Container(
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: RadialGradient(
+                  center: const Alignment(0, -0.5),
+                  radius: 1.1,
+                  colors: [
+                    VSPDSColors.tierImmortal.withValues(alpha: 0.08),
+                    VSPDSGamification.arenaDark.withValues(alpha: 0.92),
+                  ],
+                ),
+                border: const Border(
+                  bottom: BorderSide(color: VSPDSColors.white08),
+                ),
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -523,7 +537,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             _buildZoneHeader(
               icon: Iconsax.money_recive_copy,
               title: isArabic

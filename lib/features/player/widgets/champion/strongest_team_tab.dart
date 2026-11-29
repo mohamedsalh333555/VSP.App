@@ -347,113 +347,159 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   }
 
   Widget _buildOfficialHeader(bool isArabic) {
+    final isNarrow = MediaQuery.sizeOf(context).width < 350;
     final xpTiers = [
-      ('#1', '1,400 XP', VSPDSGamification.podiumGold),
+      ('#1', '1,400 XP', VSPDSColors.tierImmortal),
       ('#2', '1,100 XP', VSPDSGamification.podiumSilver),
       ('#3', '800 XP', VSPDSGamification.podiumBronze),
-      ('#4', '600 XP', VSPColors.textSecondary),
+      ('#4', '600 XP', VSPDSGamification.arenaTextSecondary),
     ];
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: VSPDSGamification.campaignBannerGradient,
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(
-          color: VSPDSGamification.podiumGold.withValues(alpha: 0.42),
+    return ClipPath(
+      clipper: const VspChamferClipper(topEndCut: 14),
+      child: Container(
+        decoration: BoxDecoration(
+          color: VSPDSGamification.arenaSurface,
+          border: Border.all(
+            color: VSPDSColors.tierImmortal.withValues(alpha: 0.34),
+          ),
         ),
-        boxShadow: const [VSPDSElevation.subtle],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: VSPDSGamification.shieldSurfaceGradient(
-                    VSPDSGamification.podiumGold,
-                  ),
-                  border: Border.all(
-                    color: VSPDSGamification.podiumGold.withValues(alpha: 0.55),
-                  ),
-                ),
-                child: const Icon(
-                  Iconsax.crown_1_copy,
-                  color: VSPDSGamification.podiumGold,
-                  size: 20,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: 0.46,
+                child: Image.asset(
+                  VSPDSGamificationAssets.strongestTeamBg,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox(),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isArabic
-                          ? 'بطولة أقوى فريق — VSP الرسمية'
-                          : 'Strongest Team — Official VSP Event',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: VSPColors.textPrimary,
-                            fontWeight: FontWeight.w900,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isArabic
-                          ? '4 فرق • 5 لاعبين (مع حارس) • 5 اختبارات مهارية ميدانية'
-                          : '4 Teams • 5 Players (incl. GK) • 5 Live Skill Tests',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: VSPColors.textSecondary,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: xpTiers.map((tier) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: VSPDSGamification.arenaDark,
-                  borderRadius: BorderRadius.circular(VSPRadius.md),
-                  border: Border.all(
-                    color: tier.$3.withValues(alpha: 0.45),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFF090B10).withValues(alpha: 0.84),
+                      const Color(0xFF0B0E14).withValues(alpha: 0.58),
+                      const Color(0xFF090B10).withValues(alpha: 0.86),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tier.$1,
-                      style: VSPTypography.numericStyle.copyWith(
-                        color: tier.$3,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(isNarrow ? 11 : 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Image.asset(
+                        VSPDSGamificationAssets.trophyStrongestTeam,
+                        width: isNarrow ? 50 : 62,
+                        height: isNarrow ? 50 : 62,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Iconsax.crown_1_copy,
+                          color: VSPDSGamification.podiumGold,
+                          size: 32,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      tier.$2,
-                      style: VSPTypography.numericStyle.copyWith(
-                        color: VSPColors.textPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isArabic
+                                  ? 'بطولة أقوى فريق — VSP الرسمية'
+                                  : 'Strongest Team — Official VSP Event',
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: VSPColors.textPrimary,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: isNarrow ? 12.5 : 13.5,
+                                  ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              isArabic
+                                  ? '4 فرق • 5 لاعبين (مع حارس) • 5 اختبارات مهارية ميدانية'
+                                  : '4 Teams • 5 Players (incl. GK) • 5 Live Skill Tests',
+                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: VSPDSGamification.arenaTextSecondary,
+                                    fontSize: 10.5,
+                                  ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
+                    ],
+                  ),
+                  const SizedBox(height: 11),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = isNarrow ? 2 : 4;
+                      final itemWidth =
+                          (constraints.maxWidth - ((cols - 1) * 6)) / cols;
+                      return Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: xpTiers.map((tier) {
+                          return Container(
+                            width: itemWidth,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.44),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: tier.$3.withValues(alpha: 0.32),
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: Text(
+                                    tier.$1,
+                                    style: VSPTypography.numericStyle.copyWith(
+                                      color: tier.$3,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: Text(
+                                    tier.$2,
+                                    style: VSPTypography.numericStyle.copyWith(
+                                      color: tier.$3,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -50,6 +50,22 @@
 
 ---
 
+## 5. تنفيذ الاتجاه البصري المعتمد Arena Prestige V3.2 (`T7-GAMIF-V32-FLUTTER`)
+- **المرجع التنفيذي:** `design/gamification-v3.2/` (Commit `6dd9065f`) — تنفيذ بصري فقط دون أي تعديل على قواعد XP أو الترتيب أو الجوائز أو قاعدة البيانات أو الصلاحيات، ودون أي دمج في `main`.
+- **ما تم تنفيذه في Flutter:**
+  - تضمين الأصول الـ 18 الجديدة تحت `assets/images/gamification/` في `pubspec.yaml` و`VSPDSGamificationAssets`.
+  - تحديث [`team_card_hero.dart`](../../lib/shared/widgets/team_card_hero.dart): إطار رياضي مشطوف (`VspChamferClipper`)، خلفية النفق، درع ثلاثي الأبعاد عائم فوق الحافة العلوية، شريط إحصائيات موحد، وسلم الدروع الستة.
+  - تحديث [`team_gamification_panel.dart`](../../lib/shared/widgets/team_gamification_panel.dart) و[`vsp_xp_progress_bar.dart`](../../lib/shared/widgets/gamification/vsp_xp_progress_bar.dart) و[`vsp_achievement_card.dart`](../../lib/shared/widgets/gamification/vsp_achievement_card.dart) و[`vsp_reward_reveal_overlay.dart`](../../lib/shared/widgets/vsp_reward_reveal_overlay.dart): إزالة الحدود المتداخلة، أشرطة XP مقسمة للمهام الشهرية بأيقونات 3D، عرض Spotlight للأوسمة مع الأصول ثلاثية الأبعاد، ودعم عرض الأصول في نافذة الكشف الاحتفالية.
+  - تحديث [`champion_podium_components.dart`](../../lib/features/player/widgets/champion/champion_podium_components.dart) و[`teams_ranking_tab.dart`](../../lib/features/player/widgets/champion/teams_ranking_tab.dart): منصة التتويج الدائرية بالميداليات الجديدة مع تثبيت شعارات الفرق الثلاثة الأولى عليها بنظافة دون ازدحام.
+  - تحديث [`strongest_team_tab.dart`](../../lib/features/player/widgets/champion/strongest_team_tab.dart) و[`championship_card.dart`](../../lib/features/player/widgets/championship_card.dart): خلفيات رياضية أصلية، أصول الكؤوس، تنسيق `Directionality.ltr` للأرقام و`XP`، وإصلاح استجابة `320px` دون أي overflow.
+- **التحقق الفعلي والأدلة:**
+  - `flutter analyze`: **0 أخطاء**.
+  - `flutter test` (`gamification_v32_visual_test.dart` + `gamification_economy_v2_test.dart`): **12/12 نجاح** مع توليد **20 لقطة Flutter** (`390px` و`320px` بالعربية والإنجليزية) و**4 مقارنات ثلاثية** في `docs/audits/gamification-v3.2/comparisons/`.
+  - بناء `app-staging-debug.apk` وتشغيله على محاكي Android (`Pixel_9`).
+  - **فجوة موثقة بشفافية:** مستودعا `vsp_website` و`vsp-admin-panel` غير موجودين في مساحة العمل الحالية، كما لم يتم تسجيل الدخول بحساب لاعب فعلي على المحاكي لعدم وجود بيانات دخول اختبارية مخزنة (`leftover_qa_auth=0`).
+
+---
+
 ## 2. حدود لم تُفحص بصريًا (موثقة بشفافية)
 - بوابة الدفع المستضافة الفعلية (`Paymob Iframe`) لعدم تنفيذ سداد فعلي ولغياب نشر الدوال السحابية للدفع على Staging.
 - تطبيق `iOS Native` لغياب بيئة macOS/Xcode.

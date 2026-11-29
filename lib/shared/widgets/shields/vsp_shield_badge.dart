@@ -3,9 +3,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../data/models/team_gamification_models.dart';
 
-/// Displays the team's annual 3D metallic shield crest.
-/// Uses the sculpted PNG asset when bundled under assets/images/shields/
-/// and frames unranked / hero presentations on a dark brushed metallic plate.
+/// Displays the team's annual 3D metallic shield crest (Arena Prestige V3.2).
+/// Uses the sculpted PNG asset when bundled under assets/images/shields/ or
+/// assets/images/gamification/, with a clean radial halo and zero nested box borders.
 class VspShieldBadge extends StatefulWidget {
   final TeamShieldTier tier;
   final double size;
@@ -61,16 +61,18 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
   @override
   Widget build(BuildContext context) {
     final disableAnim = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final assetPath = widget.tier.assetPath;
+    final isUnranked = widget.tier == TeamShieldTier.none;
+    final assetPath = isUnranked
+        ? VSPDSGamificationAssets.badgeLocked
+        : widget.tier.assetPath;
     final color = widget.tier.primaryColor;
     final isHero = widget.size >= 48;
-    final isUnranked = widget.tier == TeamShieldTier.none;
 
     Widget emblem = assetPath != null
         ? Image.asset(
             assetPath,
-            width: isHero ? widget.size * 0.88 : widget.size,
-            height: isHero ? widget.size * 0.88 : widget.size,
+            width: widget.size,
+            height: widget.size,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             errorBuilder: (_, __, ___) => _UnrankedOrFallbackCrest(
@@ -86,34 +88,28 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
     Widget crest = SizedBox(
       width: widget.size,
       height: widget.size,
-      child: isHero
-          ? Container(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (isHero && widget.showGlow)
+            Container(
+              width: widget.size,
+              height: widget.size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    color.withValues(alpha: isUnranked ? 0.08 : 0.22),
-                    VSPDSGamification.arenaDark,
+                    color.withValues(alpha: isUnranked ? 0.16 : 0.34),
+                    color.withValues(alpha: isUnranked ? 0.04 : 0.08),
+                    Colors.transparent,
                   ],
-                  stops: const [0.1, 0.95],
+                  stops: const [0.1, 0.56, 0.88],
                 ),
-                border: Border.all(
-                  color: color.withValues(alpha: isUnranked ? 0.25 : 0.45),
-                  width: 1.2,
-                ),
-                boxShadow: (widget.showGlow && !isUnranked)
-                    ? [
-                        BoxShadow(
-                          color: color.withValues(alpha: 0.18),
-                          blurRadius: 16,
-                          spreadRadius: 0,
-                        ),
-                      ]
-                    : null,
               ),
-              child: Center(child: emblem),
-            )
-          : Center(child: emblem),
+            ),
+          emblem,
+        ],
+      ),
     );
 
     if (widget.animateReveal && !disableAnim && !isUnranked) {
@@ -158,23 +154,21 @@ class _UnrankedOrFallbackCrest extends StatelessWidget {
       _ => Iconsax.shield_tick_copy,
     };
     return Container(
-      width: size * 0.72,
-      height: size * 0.72,
+      width: size * 0.84,
+      height: size * 0.84,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: VSPDSGamification.arenaElevated,
         border: Border.all(
           color: tier.primaryColor.withValues(alpha: 0.35),
-          width: 1,
+          width: 1.2,
         ),
       ),
       alignment: Alignment.center,
       child: Icon(
         iconData,
-        size: size * 0.38,
-        color: tier.primaryColor.withValues(
-          alpha: tier == TeamShieldTier.none ? 0.65 : 1.0,
-        ),
+        color: tier.primaryColor.withValues(alpha: 0.85),
+        size: size * 0.42,
       ),
     );
   }

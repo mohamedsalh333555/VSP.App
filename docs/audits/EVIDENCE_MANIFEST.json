@@ -161,6 +161,23 @@
         "leftover_qa_teams": 0,
         "leftover_qa_events": 0
       }
+    },
+    "gamification_arena_prestige_v32": {
+      "status": "READY_FOR_INDEPENDENT_REVIEW",
+      "reference_prototype": "design/gamification-v3.2/",
+      "reference_commit": "6dd9065f",
+      "logic_or_schema_modified": false,
+      "merged_to_main": false,
+      "assets_bundled_count": 18,
+      "flutter_analyze_issues": 0,
+      "flutter_tests_passed": "12/12 (gamification_v32_visual_test + gamification_economy_v2_test)",
+      "staging_apk_built_and_launched_on_pixel_9": true,
+      "flutter_widget_renders_count": 20,
+      "three_way_comparisons_dir": "docs/audits/gamification-v3.2/comparisons/",
+      "documented_gaps": [
+        "vsp_website and vsp-admin-panel repositories are not present in this local workspace",
+        "Emulator authenticated deep-screen traversal requires active Staging player credentials (leftover_qa_auth=0)"
+      ]
     }
   }
 }
