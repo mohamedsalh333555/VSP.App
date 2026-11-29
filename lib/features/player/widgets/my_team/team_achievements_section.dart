@@ -24,6 +24,7 @@ class TeamAchievementsSection extends StatelessWidget {
 
     final badges = [
       (
+        code: 'streak_3',
         title: isArabic ? 'سلسلة 3 انتصارات' : '3-Win Streak',
         icon: Iconsax.flash_1_copy,
         desc: isArabic
@@ -34,6 +35,7 @@ class TeamAchievementsSection extends StatelessWidget {
         color: VSPDSGamification.podiumGold,
       ),
       (
+        code: 'streak_10',
         title: isArabic ? 'سلسلة 10 انتصارات' : '10-Win Streak',
         icon: Iconsax.security_safe_copy,
         desc: isArabic
@@ -44,6 +46,7 @@ class TeamAchievementsSection extends StatelessWidget {
         color: VSPDSColors.tierElite,
       ),
       (
+        code: 'explorer_5',
         title: isArabic ? 'مواجهة 5 فرق مختلفة' : '5 Unique Opponents',
         icon: Iconsax.discover_copy,
         desc: isArabic
@@ -54,6 +57,7 @@ class TeamAchievementsSection extends StatelessWidget {
         color: VSPDSColors.tierDiamond,
       ),
       (
+        code: 'tournament_champion',
         title: isArabic ? 'بطل البطولات' : 'Tournament Champion',
         icon: Iconsax.cup_copy,
         desc: isArabic
@@ -124,6 +128,7 @@ class TeamAchievementsSection extends StatelessWidget {
                   title: b.title,
                   description: b.desc,
                   icon: b.icon,
+                  achievementCode: b.code,
                   accentColor: b.color,
                   isUnlocked: b.isUnlocked,
                   progressText: b.progress,

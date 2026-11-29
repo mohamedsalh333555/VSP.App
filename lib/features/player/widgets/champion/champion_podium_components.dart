@@ -182,7 +182,7 @@ class ChampionPodiumItem extends StatelessWidget {
                       height: crestSize + 4,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFF0D0F14),
+                        color: VSPDSGamification.arenaSurface,
                       ),
                       padding: const EdgeInsets.all(2),
                       child: VspTeamMonogram(

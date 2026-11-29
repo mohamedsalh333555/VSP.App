@@ -69,16 +69,16 @@ class ChampionshipCard extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF090B10).withValues(alpha: 0.86),
-                        const Color(0xFF0B0E14).withValues(alpha: 0.64),
-                        const Color(0xFF090B10).withValues(alpha: 0.88),
+                        VSPDSGamification.arenaDark.withValues(alpha: 0.86),
+                        VSPDSGamification.arenaSurface.withValues(alpha: 0.64),
+                        VSPDSGamification.arenaDark.withValues(alpha: 0.88),
                       ],
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(VSPDSSpacing.md),
                 child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +214,7 @@ class ChampionshipCard extends StatelessWidget {
                               ? 0.0
                               : 0.3,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
@@ -354,7 +354,7 @@ class ChampionshipCard extends StatelessWidget {
                               ? 'البطولة مكتملة العدد '
                               : 'Tournament Full ',
                           style: const TextStyle(
-                            color: Colors.orange,
+                            color: VSPDSGamification.podiumGold,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -520,8 +520,8 @@ class ChampionshipCard extends StatelessWidget {
       children: [
         Text(
           headerTitle,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
+          style: const TextStyle(
+            color: VSPDSGamification.arenaTextSecondary,
             fontSize: 9.5,
             fontWeight: FontWeight.w600,
           ),
