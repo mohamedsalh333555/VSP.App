@@ -214,7 +214,7 @@ class ChampionshipCard extends StatelessWidget {
                               ? 0.0
                               : 0.3,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
