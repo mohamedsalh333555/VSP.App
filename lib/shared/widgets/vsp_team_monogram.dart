@@ -27,11 +27,21 @@ class VspTeamMonogram extends StatelessWidget {
     return cleaned.substring(0, 1).toUpperCase();
   }
 
+  /// Uses a second team-name initial when available to distinguish similar teams.
+  static String extractMonogram(String rawName) {
+    final name = rawName.replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final words = name.split(RegExp(r'\s+')).where(
+      (word) => RegExp(r'[a-zA-Z\u0600-\u06FF0-9]').hasMatch(word),
+    ).toList();
+    if (words.length < 2) return extractInitial(name);
+    return '${extractInitial(words.first)}${extractInitial(words[1])}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cleanLogo = (logoUrl ?? '').trim();
     final hasValidLogo = cleanLogo.isNotEmpty && cleanLogo.toLowerCase() != 'null';
-    final letter = extractInitial(teamName);
+    final letter = extractMonogram(teamName);
 
     Widget fallback() => Container(
       decoration: BoxDecoration(
@@ -48,12 +58,14 @@ class VspTeamMonogram extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         letter,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
         style: TextStyle(
           color: accentColor == VSPDSSemanticColors.border
               ? VSPDSColors.zinc100
               : accentColor,
           fontWeight: FontWeight.w900,
-          fontSize: size * 0.40,
+          fontSize: size * (letter.length > 1 ? 0.31 : 0.40),
           height: 1.0,
         ),
       ),
