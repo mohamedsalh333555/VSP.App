@@ -154,12 +154,10 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
   Widget _buildVspLogoBackground() => Container(
         color: VSPColors.surface,
         child: Center(
-          child: Image.asset(
-            'assets/images/logo.png',
-            width: 80,
-            height: 80,
-            color: VSPColors.textPrimary.withValues(alpha: 0.06),
-            colorBlendMode: BlendMode.modulate,
+          child: Icon(
+            Iconsax.image_copy,
+            size: 36,
+            color: VSPColors.textSecondary,
           ),
         ),
       );
@@ -168,13 +166,16 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final hasImages = widget.displayImages.isNotEmpty && widget.displayImages.first.isNotEmpty;
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.30).clamp(220.0, 280.0),
+      height: hasImages
+          ? (MediaQuery.of(context).size.height * 0.30).clamp(220.0, 280.0)
+          : 152.0,
       child: Stack(
         children: [
           // 1. Full Bleed Image Carousel with Touch Swipe
           Positioned.fill(
-            child: widget.displayImages.isNotEmpty && widget.displayImages.first.isNotEmpty
+            child: hasImages
                 ? PageView.builder(
                     controller: _pageController,
                     itemCount: widget.displayImages.length,
@@ -204,7 +205,7 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
           ),
 
           // 2. Subtle Gradient Overlay for Top & Bottom Controls Readability
-          Positioned.fill(
+          if (hasImages) Positioned.fill(
             child: IgnorePointer(
               child: Container(
                 decoration: BoxDecoration(
