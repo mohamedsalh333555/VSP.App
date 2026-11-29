@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSP — Arena Prestige | V3.2 Final Visual Polish</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./studio/styles-arena-prestige.css" />
+</head>
+<body>
+  <header class="studio-header">
+    <div class="studio-topbar">
+      <div class="studio-brand">
+        <div class="brand-mark">VSP</div>
+        <div class="brand-meta">
+          <h1>
+            <span id="studioTitle">Arena Prestige — الصقل البصري النهائي V3.2</span>
+            <span class="brand-tag">V3.2 POLISH</span>
+          </h1>
+          <p id="studioSub">هوية موحدة • شعارات الفرق بالمنصة • خلفيات البطولات • اختبار 320px + RTL/LTR • مقارنة مع المرجع</p>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="ctrl-group" id="langGroup">
+          <button class="ctrl-btn active" data-lang="ar">عربي RTL</button>
+          <button class="ctrl-btn" data-lang="en">EN LTR</button>
+        </div>
+        <div class="ctrl-group" id="vpGroup">
+          <button class="ctrl-btn" data-vp="xs">320px</button>
+          <button class="ctrl-btn active" data-vp="sm">390px</button>
+          <button class="ctrl-btn" data-vp="lg">430px</button>
+        </div>
+        <div class="ctrl-group" id="compareGroup">
+          <button class="ctrl-btn" data-compare="off">عرض منفرد</button>
+          <button class="ctrl-btn active" data-compare="ref">مقارنة مع المرجع</button>
+          <button class="ctrl-btn" data-compare="v2">مقارنة مع V2</button>
+          <button class="ctrl-btn" data-compare="all">مقارنة ثلاثية</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="screen-nav" id="screenNav"></nav>
+  </header>
+
+  <main class="studio-stage" id="studioStage"></main>
+
+  <div class="studio-modal-backdrop" id="inspectModal">
+    <div class="studio-modal">
+      <div id="modalMediaSlot"></div>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <button class="vsp-cta" id="modalCloseBtn">إغلاق المعاينة</button>
+    </div>
+  </div>
+
+  <script src="./studio/app-arena-prestige.js"></script>
+</body>
+</html>
