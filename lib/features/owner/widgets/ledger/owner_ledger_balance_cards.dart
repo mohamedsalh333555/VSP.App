@@ -40,7 +40,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.grid2),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -48,47 +48,42 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isAr
-                          ? 'الرصيد الإلكتروني المتاح'
-                          : 'Available Digital Balance',
-                      style: const TextStyle(
-                        color: VSPColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isAr
-                          ? 'صافي مستحق المالك بعد خصم 5% عمولة VSP (لا تُخصم رسوم دفع اللاعب)'
-                          : 'Net owner earnings after 5% VSP fee (player gateway fees excluded)',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              isAr ? 'الرصيد الإلكتروني المتاح' : 'Available Digital Balance',
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
               ),
-              const SizedBox(width: 8),
-              Text(
-                '${digitalBalance.toStringAsFixed(0)} ${isAr ? "ج.م" : "EGP"}',
-                style: const TextStyle(
-                  color: VSPColors.textPrimary,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 20,
-                ),
+            ),
+          ),
+          const SizedBox(height: VSPSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              '${digitalBalance.toStringAsFixed(0)} ${isAr ? "ج.م" : "EGP"}',
+              style: VSPTypography.numericStyle.copyWith(
+                color: VSPColors.textPrimary,
+                fontWeight: FontWeight.w900,
+                fontSize: 30,
               ),
-            ],
+            ),
+          ),
+          const SizedBox(height: VSPSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              isAr
+                  ? 'صافي مستحق المالك بعد خصم 5% عمولة VSP (لا تُخصم رسوم دفع اللاعب)'
+                  : 'Net owner earnings after 5% VSP fee (player gateway fees excluded)',
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: 12,
+                height: 1.4,
+              ),
+            ),
           ),
           // ✅ سطر توضيحي يشرح مصدر الرصيد لتجنب قلق المالك
           if (hasDetails) ...{const SizedBox(height: 6), _buildSourceHint()},
@@ -158,10 +153,11 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               onTap: onRequestPayout,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                constraints: const BoxConstraints(minHeight: VSPSize.buttonHeight),
+                padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md),
                 decoration: BoxDecoration(
                   color: VSPColors.accent,
-                  borderRadius: BorderRadius.circular(VSPRadius.input),
+                  borderRadius: BorderRadius.circular(VSPRadius.button),
                 ),
                 child: Center(
                   child: Text(
@@ -225,7 +221,7 @@ class OwnerPitchCashCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.grid2),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
