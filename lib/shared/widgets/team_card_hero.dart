@@ -160,7 +160,7 @@ class TeamCardHero extends StatelessWidget {
                             ],
                           ),
 
-                          SizedBox(height: shieldSize * 0.52),
+                          SizedBox(height: shieldSize * 0.44),
 
                           // Team Name
                           Text(
