@@ -4,20 +4,48 @@ import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../vsp_reward_reveal_overlay.dart';
 
-/// Resolves the 3D badge asset for an achievement by key/title/icon.
+/// Resolves original VSP artwork from a stable achievement identifier.
 String resolveAchievementAsset({
   String? code,
+  String? category,
   required bool isUnlocked,
 }) {
   if (!isUnlocked) return VSPDSGamificationAssets.badgeLocked;
-  final c = (code ?? '').toLowerCase();
-  if (c.contains('immortal') || c.contains('shield') || c.contains('tier')) {
-    return VSPDSGamificationAssets.shieldImmortal;
+  final c = (code ?? '').trim().toLowerCase();
+  final fallback = (category ?? '').trim().toLowerCase();
+
+  // Specific shield identifiers must not all display the Immortal artwork.
+  final shieldAsset = switch (c) {
+    'silver' || 'shield_silver' => VSPDSGamificationAssets.shieldSilver,
+    'gold' || 'shield_gold' => VSPDSGamificationAssets.shieldGold,
+    'diamond' || 'shield_diamond' => VSPDSGamificationAssets.shieldDiamond,
+    'elite' || 'shield_elite' => VSPDSGamificationAssets.shieldElite,
+    'legendary' || 'shield_legendary' =>
+      VSPDSGamificationAssets.shieldLegendary,
+    'immortal' || 'shield_immortal' =>
+      VSPDSGamificationAssets.shieldImmortal,
+    _ => null,
+  };
+  if (shieldAsset != null) return shieldAsset;
+  if (c.contains('explorer') ||
+      c.contains('rival') ||
+      c.contains('distinct') ||
+      c.contains('opponent')) {
+    return VSPDSGamificationAssets.badgeRival;
   }
-  if (c.contains('streak') || c.contains('win')) {
+  if (c.contains('streak') ||
+      c.contains('unbeaten') ||
+      c.contains('win') ||
+      c.contains('victory')) {
     return VSPDSGamificationAssets.badgeStreak;
   }
-  if (c.contains('rival') || c.contains('distinct') || c.contains('opponent')) {
+  if (fallback == 'immortal') {
+    return VSPDSGamificationAssets.shieldImmortal;
+  }
+  if (fallback == 'streak') {
+    return VSPDSGamificationAssets.badgeStreak;
+  }
+  if (fallback == 'rival' || fallback == 'explorer') {
     return VSPDSGamificationAssets.badgeRival;
   }
   return VSPDSGamificationAssets.badgeChampion;
