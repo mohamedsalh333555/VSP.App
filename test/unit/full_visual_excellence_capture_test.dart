@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -13,6 +14,20 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 
 void main() {
   setUpAll(() async {
+    if (Platform.environment['VSP_CAPTURE_UI'] == '1') {
+      final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
+      for (final entry in manifest) {
+        final map = entry as Map<String, dynamic>;
+        final family = map['family'] as String;
+        if (family != 'MaterialIcons' && !family.toLowerCase().contains('iconsax')) continue;
+        final loader = FontLoader(family);
+        for (final font in map['fonts'] as List<dynamic>) {
+          final asset = (font as Map<String, dynamic>)['asset'] as String;
+          loader.addFont(rootBundle.load(asset));
+        }
+        await loader.load();
+      }
+    }
     for (final family in ['Tajawal', 'Poppins']) {
       final loader = FontLoader(family);
       for (final weight in ['Regular', 'Medium', 'Bold']) {
