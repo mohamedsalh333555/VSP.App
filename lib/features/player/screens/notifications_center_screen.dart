@@ -7,14 +7,11 @@ import '../../../shared/widgets/vsp_animated_button.dart';
 import '../../../shared/widgets/vsp_empty_state.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
-import 'package:go_router/go_router.dart';
-import '../../owner/screens/owner_ledger_screen.dart';
 import '../../../core/services/notification/notification_ui_helper.dart';
 import '../../../data/models.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/notification_repository.dart';
 import '../../../core/utils/app_date_formatter.dart';
-import '../../../core/utils/vsp_feedback.dart';
 import 'package:provider/provider.dart';
 
 class NotificationsCenterScreen extends StatefulWidget {
@@ -318,20 +315,7 @@ class _NotificationCard extends StatelessWidget {
         type == 'debt_warning' ||
         type == 'debt_grace' ||
         type == 'account_blocked') {
-      final isOwner = context.read<AuthProvider>().isOwner;
-      if (!isOwner) {
-        VSPFeedback.showError(
-          context,
-          isArabic
-              ? 'هذه الصفحة مخصصة لمالكي الملاعب فقط'
-              : 'This section is restricted to stadium owners',
-        );
-        return;
-      }
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const OwnerLedgerScreen()),
-      );
+      NotificationUiHelper.navigateToOwnerLedger(context);
       return;
     }
 
@@ -339,21 +323,8 @@ class _NotificationCard extends StatelessWidget {
     final tournamentId =
         (metadata['tournament_id'] ?? metadata['championship_id'])?.toString();
     if (tournamentId != null && tournamentId.isNotEmpty) {
-      try {
-        GoRouter.of(context).push('/championship/$tournamentId');
-        return;
-      } catch (e) {
-        debugPrint('Failed to navigate to championship $tournamentId: $e');
-        if (context.mounted) {
-          VSPFeedback.showError(
-            context,
-            isArabic
-                ? 'تعذر فتح تفاصيل البطولة حالياً'
-                : 'Unable to open championship details right now',
-          );
-        }
-        return;
-      }
+      NotificationUiHelper.navigateToChampionship(context, tournamentId);
+      return;
     }
 
     // Default announcement dialog for system / informational notifications

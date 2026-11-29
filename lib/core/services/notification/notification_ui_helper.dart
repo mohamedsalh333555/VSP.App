@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../ui/tokens/vsp_tokens.dart';
+import '../../utils/vsp_feedback.dart';
 import '../logger_service.dart';
 import '../../repositories/booking_repository.dart';
 import '../../repositories/chat_repository.dart';
 import '../../../features/owner/screens/owner_bookings_screen.dart';
+import '../../../features/owner/screens/owner_ledger_screen.dart';
 import '../../../data/models.dart';
 import '../../../features/player/screens/match_details_screen.dart';
 import '../../../features/player/screens/player_booking_details_screen.dart';
@@ -160,6 +163,90 @@ class NotificationUiHelper {
       }
     } catch (e) {
       VSPLogger.e('Error navigating to booking', e);
+    }
+  }
+
+  /// Navigates to championship details and reports async/sync route failures cleanly.
+  static Future<void> navigateToChampionship(
+    BuildContext context,
+    String championshipId,
+  ) async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    if (championshipId.trim().isEmpty) {
+      VSPFeedback.showError(
+        context,
+        isArabic
+            ? 'تعذر فتح تفاصيل البطولة حالياً'
+            : 'Unable to open championship details right now',
+      );
+      return;
+    }
+    try {
+      await GoRouter.of(context).push('/championship/$championshipId');
+    } catch (e, stack) {
+      VSPLogger.e('Error navigating to championship $championshipId', e, stack);
+      if (context.mounted) {
+        VSPFeedback.showError(
+          context,
+          isArabic
+              ? 'تعذر فتح تفاصيل البطولة حالياً'
+              : 'Unable to open championship details right now',
+        );
+      }
+    }
+  }
+
+  /// Navigates to OwnerLedgerScreen only when a valid authenticated owner session is loaded.
+  static Future<void> navigateToOwnerLedger(
+    BuildContext context, {
+    bool useRouter = false,
+  }) async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+
+    if (auth.isInitializing ||
+        (auth.isAuthenticated &&
+            auth.userModel == null &&
+            !auth.hasDataFetchError &&
+            !auth.isGhostUser)) {
+      VSPFeedback.showInfo(
+        context,
+        isArabic
+            ? 'جاري التحقق من بيانات الحساب، حاول مرة أخرى بعد لحظة'
+            : 'Verifying account permissions, please try again shortly',
+      );
+      return;
+    }
+
+    if (!auth.isAuthenticated || auth.userModel == null || !auth.isOwner) {
+      VSPFeedback.showError(
+        context,
+        isArabic
+            ? 'هذه الصفحة مخصصة لمالكي الملاعب فقط'
+            : 'This section is restricted to stadium owners',
+      );
+      return;
+    }
+
+    try {
+      if (useRouter) {
+        await GoRouter.of(context).push('/owner-ledger');
+      } else {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const OwnerLedgerScreen()),
+        );
+      }
+    } catch (e, stack) {
+      VSPLogger.e('Error navigating to owner ledger', e, stack);
+      if (context.mounted) {
+        VSPFeedback.showError(
+          context,
+          isArabic
+              ? 'تعذر فتح السجل المالي حالياً'
+              : 'Unable to open financial ledger right now',
+        );
+      }
     }
   }
 }

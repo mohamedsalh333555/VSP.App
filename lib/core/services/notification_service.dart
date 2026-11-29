@@ -227,15 +227,17 @@ class NotificationService {
    if (teamId != null && teamId.isNotEmpty) {
      try { GoRouter.of(context).push('/team/$teamId'); return; } catch (_) {}
    }
-   if (tournamentId != null && tournamentId.isNotEmpty) {
-     try { GoRouter.of(context).push('/championship/$tournamentId'); return; } catch (_) {}
-   }
-   if (type == 'payout' || type == 'ledger') {
-     final isOwner = context.read<AuthProvider>().isOwner;
-     if (isOwner) {
-       try { GoRouter.of(context).push('/owner-ledger'); return; } catch (_) {}
-     }
-   }
+    if (tournamentId != null && tournamentId.isNotEmpty) {
+      NotificationUiHelper.navigateToChampionship(context, tournamentId);
+      return;
+    }
+    if (type == 'payout' || type == 'ledger') {
+      final isOwner = context.read<AuthProvider>().isOwner;
+      if (isOwner) {
+        NotificationUiHelper.navigateToOwnerLedger(context, useRouter: true);
+        return;
+      }
+    }
    try {
      GoRouter.of(context).push('/notifications');
    } catch (_) {

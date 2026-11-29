@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
@@ -29,35 +28,70 @@ class OwnerLedgerScreen extends StatefulWidget {
 }
 
 class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
-  late final Stream<List<Map<String, dynamic>>> _transactionsStream;
+  Stream<List<Map<String, dynamic>>>? _transactionsStream;
   Map<String, dynamic>? _summary;
+  String? _loadedOwnerUid;
+  bool _loadedPayoutOnly = false;
 
-  @override
-  void initState() {
-    super.initState();
-    final isOwner = context.read<AuthProvider>().isOwner;
-    if (!isOwner) {
-      _transactionsStream = const Stream.empty();
-      return;
-    }
-    _transactionsStream = widget.payoutOnly
-        ? OwnerRepository().getPayoutSettlementsStream()
-        : OwnerRepository().getTransactionsStream();
-    _loadSummary();
+  bool _isSessionLoading(AuthProvider auth) {
+    return auth.isInitializing ||
+        (auth.isAuthenticated &&
+            auth.userModel == null &&
+            !auth.hasDataFetchError &&
+            !auth.isGhostUser);
   }
 
-  Future<void> _loadSummary() async {
-    final uid = Supabase.instance.client.auth.currentUser?.id;
-    if (uid == null) return;
-    final res = await OwnerRepository().getOwnerFinancialSummary(uid);
-    if (mounted) {
-      setState(() {
-        _summary = res;
-      });
+  bool _isAuthorizedOwner(AuthProvider auth) {
+    final uid = auth.currentUser?.id ?? auth.userModel?.uid;
+    return auth.isAuthenticated &&
+        !auth.isInitializing &&
+        auth.userModel != null &&
+        auth.isOwner &&
+        uid != null &&
+        uid.isNotEmpty;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.watch<AuthProvider>();
+    if (!_isAuthorizedOwner(auth)) {
+      if (_transactionsStream != null ||
+          _summary != null ||
+          _loadedOwnerUid != null) {
+        _transactionsStream = null;
+        _summary = null;
+        _loadedOwnerUid = null;
+      }
+      return;
     }
+
+    final uid = auth.currentUser?.id ?? auth.userModel?.uid;
+    if (uid == null || uid.isEmpty) return;
+
+    if (_loadedOwnerUid != uid ||
+        _loadedPayoutOnly != widget.payoutOnly ||
+        _transactionsStream == null) {
+      _loadedOwnerUid = uid;
+      _loadedPayoutOnly = widget.payoutOnly;
+      _summary = null;
+      _transactionsStream = widget.payoutOnly
+          ? OwnerRepository().getPayoutSettlementsStream()
+          : OwnerRepository().getTransactionsStream();
+      _loadSummary(uid);
+    }
+  }
+
+  Future<void> _loadSummary(String expectedUid) async {
+    final res = await OwnerRepository().getOwnerFinancialSummary(expectedUid);
+    if (!mounted || _loadedOwnerUid != expectedUid) return;
+    setState(() {
+      _summary = res;
+    });
   }
 
   Future<void> _exportLedgerCsv(BuildContext context, bool isAr) async {
+    if (_loadedOwnerUid == null) return;
     HapticFeedback.lightImpact();
     try {
       final transactions = await OwnerRepository().getTransactionsList();
@@ -132,9 +166,27 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final isOwner = context.watch<AuthProvider>().isOwner;
+    final auth = context.watch<AuthProvider>();
 
-    if (!isOwner) {
+    if (_isSessionLoading(auth)) {
+      return VSPScaffold(
+        backgroundColor: VSPColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: const VSPBackButton(),
+        ),
+        body: VSPStateView(
+          state: VSPUiState.loading,
+          title: isAr ? 'جاري التحقق من الصلاحيات' : 'Verifying permissions',
+          message: isAr
+              ? 'يتم تحميل بيانات الحساب من الخادم.'
+              : 'Loading account details from the server.',
+        ),
+      );
+    }
+
+    if (!_isAuthorizedOwner(auth)) {
       return VSPScaffold(
         backgroundColor: VSPColors.background,
         appBar: AppBar(
@@ -162,7 +214,9 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
           IconButton(
             icon: const Icon(Iconsax.refresh_copy, color: VSPColors.textSecondary),
             tooltip: isAr ? 'تحديث السجل' : 'Refresh Ledger',
-            onPressed: () => _loadSummary(),
+            onPressed: _loadedOwnerUid != null
+                ? () => _loadSummary(_loadedOwnerUid!)
+                : null,
           ),
           IconButton(
             icon: const Icon(Iconsax.export_3_copy, color: VSPColors.textSecondary),
