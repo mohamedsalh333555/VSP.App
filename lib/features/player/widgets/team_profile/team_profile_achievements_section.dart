@@ -115,6 +115,7 @@ class TeamProfileAchievementsSection extends StatelessWidget {
                   title: b.name,
                   description: b.desc,
                   icon: b.icon,
+                  achievementCode: b.id,
                   accentColor: b.color,
                   isUnlocked: b.unlocked,
                   progressText: b.progress,
