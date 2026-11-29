@@ -49,7 +49,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(VSPSpacing.grid2),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -114,7 +114,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 38,
                   fontWeight: FontWeight.w900,
-                  color: VSPColors.accent,
+                  color: VSPColors.textPrimary,
                   letterSpacing: -1.2,
                   height: 1,
                 ),
@@ -125,7 +125,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: VSPColors.accent,
+                  color: VSPColors.textSecondary,
                 ),
               ),
             ],
@@ -155,7 +155,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               const Icon(
                 Iconsax.wallet_3_copy,
                 size: 18,
-                color: VSPColors.accent,
+                color: VSPColors.textSecondary,
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -358,51 +358,36 @@ class _MoneySplit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(
-          color: highlight
-              ? VSPColors.warning.withValues(alpha: 0.40)
-              : VSPColors.divider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: highlight ? VSPColors.warning : VSPColors.textSecondary,
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: VSPColors.textSecondary,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
+          Icon(
+            icon,
+            size: 16,
+            color: highlight ? VSPColors.warning : VSPColors.textSecondary,
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${value.toStringAsFixed(0)} $currency',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: VSPColors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
+          const SizedBox(width: VSPSpacing.sm),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: VSPSpacing.sm),
+          Flexible(
+            child: Text(
+              '${value.toStringAsFixed(0)} $currency',
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: VSPColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
