@@ -178,12 +178,10 @@ class PlayerBookingCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(VSPSpacing.md),
           decoration: BoxDecoration(
-            color: isHistory ? VSPColors.surface : VSPColors.surfaceAlt,
+            color: VSPColors.surface,
             borderRadius: BorderRadius.circular(VSPRadius.card),
             border: Border.all(
-              color: (isHistory || booking.status == BookingStatus.cancelled)
-                  ? VSPColors.divider
-                  : VSPColors.accent.withValues(alpha: 0.25),
+              color: VSPColors.divider,
               width: 1.0,
             ),
             boxShadow: (isHistory || booking.status == BookingStatus.cancelled)
@@ -213,7 +211,7 @@ class PlayerBookingCard extends StatelessWidget {
                             )
                           : Container(
                               color: VSPColors.surface,
-                              child: const Icon(Iconsax.location_copy, color: VSPColors.accent),
+                              child: const Icon(Iconsax.location_copy, color: VSPColors.textSecondary),
                             ),
                     ),
                   ),
@@ -249,7 +247,7 @@ class PlayerBookingCard extends StatelessWidget {
                           Text(
                             '${booking.playerTeamName ?? (isArabic ? "فريقنا" : "Our Team")} VS ${booking.opponentTeamName ?? (isArabic ? "الخصم" : "Opponent")}',
                             style: const TextStyle(
-                              color: VSPColors.accent,
+                              color: VSPColors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
@@ -265,10 +263,10 @@ class PlayerBookingCard extends StatelessWidget {
                   ] else if (booking.status == BookingStatus.pending && !booking.isPaid) ...[
                     ChallengeResultActions.buildStatusBadge(isArabic ? 'بانتظار السداد' : 'Pending Payment', VSPColors.warning),
                   ] else if (!isHistory) ...[
-                    ChallengeResultActions.buildStatusBadge(l10n.confirmed, VSPColors.accent),
+                    ChallengeResultActions.buildStatusBadge(l10n.confirmed, VSPColors.success),
                   ] else ...[
                     if (booking.endTime.isAfter(DateTime.now()))
-                      ChallengeResultActions.buildStatusBadge(l10n.inProgress, VSPColors.accent)
+                      ChallengeResultActions.buildStatusBadge(l10n.inProgress, VSPColors.info)
                     else if (booking.bookingType == BookingType.challenge) ...[
                       Builder(
                         builder: (ctx) {
@@ -289,16 +287,16 @@ class PlayerBookingCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm, horizontal: VSPSpacing.md),
                 decoration: BoxDecoration(
-                  color: VSPColors.background.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  color: VSPColors.background,
+                  borderRadius: BorderRadius.circular(VSPRadius.md),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildInfoColumn(context, l10n.date, _formatDate(context, booking.startTime)),
-                    Container(width: 1, height: 24, color: VSPColors.divider.withValues(alpha: 0.1)),
+                    Container(width: 1, height: 24, color: VSPColors.divider),
                     _buildInfoColumn(context, l10n.time, _formatTimeRange(context, booking.startTime, booking.endTime), isTime: true),
-                    Container(width: 1, height: 24, color: VSPColors.divider.withValues(alpha: 0.1)),
+                    Container(width: 1, height: 24, color: VSPColors.divider),
                     Directionality(
                       textDirection: TextDirection.ltr,
                       child: _buildInfoColumn(context, l10n.price, '${booking.totalPrice.toInt()} ${l10n.egCurrency}'),
