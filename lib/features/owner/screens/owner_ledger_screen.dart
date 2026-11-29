@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/vsp_ui.dart';
@@ -33,6 +35,11 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
   @override
   void initState() {
     super.initState();
+    final isOwner = context.read<AuthProvider>().isOwner;
+    if (!isOwner) {
+      _transactionsStream = const Stream.empty();
+      return;
+    }
     _transactionsStream = widget.payoutOnly
         ? OwnerRepository().getPayoutSettlementsStream()
         : OwnerRepository().getTransactionsStream();
@@ -125,6 +132,25 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final isOwner = context.watch<AuthProvider>().isOwner;
+
+    if (!isOwner) {
+      return VSPScaffold(
+        backgroundColor: VSPColors.background,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: const VSPBackButton(),
+        ),
+        body: VSPStateView(
+          state: VSPUiState.error,
+          title: isAr ? 'غير مصرح بالوصول' : 'Access Denied',
+          message: isAr
+              ? 'هذه الصفحة مخصصة لمالكي الملاعب فقط.'
+              : 'This section is restricted to stadium owners.',
+        ),
+      );
+    }
 
     return VSPScaffold(
       backgroundColor: VSPColors.background,

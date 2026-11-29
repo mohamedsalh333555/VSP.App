@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../features/player/screens/notifications_center_screen.dart';
 import '../../features/player/screens/chat_screen.dart';
+import '../providers/auth_provider.dart';
 import '../services/logger_service.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -228,11 +230,11 @@ class NotificationService {
    if (tournamentId != null && tournamentId.isNotEmpty) {
      try { GoRouter.of(context).push('/championship/$tournamentId'); return; } catch (_) {}
    }
-   if (type == 'subscription') {
-     try { GoRouter.of(context).push('/subscription-plans'); return; } catch (_) {}
-   }
    if (type == 'payout' || type == 'ledger') {
-     try { GoRouter.of(context).push('/owner-ledger'); return; } catch (_) {}
+     final isOwner = context.read<AuthProvider>().isOwner;
+     if (isOwner) {
+       try { GoRouter.of(context).push('/owner-ledger'); return; } catch (_) {}
+     }
    }
    try {
      GoRouter.of(context).push('/notifications');
