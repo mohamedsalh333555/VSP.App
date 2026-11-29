@@ -55,6 +55,21 @@ def capture(name, lang, width, expected):
     (OUT / (filename + ".xml")).write_bytes(ET.tostring(xml, encoding="utf-8"))
     results.append({"file": filename + ".png", "width_dp": width, "language": lang, "screen": name})
 
+def start_welcome(lang):
+    # Independent launches avoid relying on previous route or system back state.
+    shell("am", "force-stop", PACKAGE)
+    shell("pm", "clear", PACKAGE)
+    shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
+    node_for(["Live the Pro Vibe"], timeout=75)
+    if lang == "ar":
+        tap("Arabic", "العربية")
+        node_for(["عِش أجواء الاحتراف"])
+
+def open_roles(lang):
+    start_welcome(lang)
+    tap("تخطي" if lang == "ar" else "Skip")
+    node_for(["جاهز للبداية؟!" if lang == "ar" else "Ready to Start?!"])
+
 # The runner blocks IPv4 and IPv6 egress before launching the APK.
 # Only pre-auth screens are inspected; no credential entry or payment.
 try:
@@ -62,28 +77,34 @@ try:
         shell("wm", "size", f"{width*2}x{height*2}")
         shell("wm", "density", "320")
         for lang in ["en", "ar"]:
-            shell("am", "force-stop", PACKAGE)
-            shell("pm", "clear", PACKAGE)
-            shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
-            node_for(["Live the Pro Vibe"], timeout=75)
-            if lang == "ar":
-                tap("Arabic", "العربية")
             is_ar = lang == "ar"
+            start_welcome(lang)
             capture("welcome-1", lang, width, ["عِش أجواء الاحتراف" if is_ar else "Live the Pro Vibe"])
             tap("التالي" if is_ar else "Next")
             capture("welcome-2", lang, width, ["كُن بطل منطقتك" if is_ar else "Be the Area Champion"])
             tap("تخطي" if is_ar else "Skip")
             capture("welcome-3", lang, width, ["جاهز للبداية؟!" if is_ar else "Ready to Start?!"])
             tap("لاعب" if is_ar else "Player")
-            capture("player-account", lang, width, ["إنشاء حساب جديد", "إنشاء حساب", "Create New Account", "Create new account"])
-            shell("input", "keyevent", "4")
+            capture("player-account", lang, width, ["مرحباً أيها اللاعب" if is_ar else "Hi Player"])
+            open_roles(lang)
             tap("صاحب ملعب" if is_ar else "Owner")
-            capture("owner-account", lang, width, ["إنشاء حساب جديد", "إنشاء حساب", "Create New Account", "Create new account"])
-            shell("input", "keyevent", "4")
+            capture("owner-account", lang, width, ["مرحباً بصاحب الملعب" if is_ar else "Hi Owner"])
+            open_roles(lang)
             tap("تسجيل دخول" if is_ar else "Login")
             capture("login", lang, width, ["البريد الإلكتروني" if is_ar else "Email Address"])
+except Exception:
+    # Preserve the last real screen and hierarchy for debugging without masking failure.
+    try:
+        (OUT / "failure.png").write_bytes(adb("exec-out", "screencap", "-p"))
+        (OUT / "failure.xml").write_bytes(ET.tostring(tree(), encoding="utf-8"))
+    except (ET.ParseError, subprocess.SubprocessError):
+        pass
+    raise
 finally:
     (OUT / "manifest.json").write_text(json.dumps({"source": "installed staging APK on Android emulator", "network": "blocked", "scope": "unauthenticated screens only", "results": results}, ensure_ascii=False, indent=2))
-    (OUT / "logcat.txt").write_bytes(adb("logcat", "-d", "-t", "1000"))
+    try:
+        (OUT / "logcat.txt").write_bytes(adb("logcat", "-d", "-t", "1000"))
+    except subprocess.SubprocessError as error:
+        (OUT / "logcat-unavailable.txt").write_text(str(error))
 if len(results) != 24:
     raise RuntimeError(f"Expected 24 screenshots, got {len(results)}")
