@@ -141,15 +141,15 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: VSPColors.accent.withValues(alpha: 0.1),
+                    color: VSPDSGamification.missionCyan.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(VSPRadius.md),
-                    border: Border.all(color: VSPColors.accent.withValues(alpha: 0.4)),
+                    border: Border.all(color: VSPDSGamification.missionCyan.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     isArabic
                         ? 'اختر خمسة لاعبين من فريقك للمشاركة في البطولة، على أن يكون من بينهم حارس مرمى. توجد جائزة خاصة لأفضل حارس مرمى.'
                         : 'Select exactly 5 players from your team, including a goalkeeper. There is a special award for Best Goalkeeper.',
-                    style: const TextStyle(color: VSPColors.accent, fontSize: 12, height: 1.4),
+                    style: const TextStyle(color: VSPDSGamification.missionCyan, fontSize: 12, height: 1.4),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -382,9 +382,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF090B10).withValues(alpha: 0.84),
-                      const Color(0xFF0B0E14).withValues(alpha: 0.58),
-                      const Color(0xFF090B10).withValues(alpha: 0.86),
+                      VSPDSGamification.arenaDark.withValues(alpha: 0.84),
+                      VSPDSGamification.arenaSurface.withValues(alpha: 0.58),
+                      VSPDSGamification.arenaDark.withValues(alpha: 0.86),
                     ],
                   ),
                 ),
