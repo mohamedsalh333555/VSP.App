@@ -59,30 +59,31 @@ class BookingDateSelector extends StatelessWidget {
           ),
           const SizedBox(height: VSPSpacing.md),
           Padding(
-            padding: const EdgeInsets.only(left: VSPSpacing.md),
+            padding: const EdgeInsetsDirectional.only(start: VSPSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.selectDate, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
                 const SizedBox(height: VSPSpacing.sm),
                 SizedBox(
-                  height: 70,
+                  height: MediaQuery.textScalerOf(context).scale(20) > 26 ? 94 : 70,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: 14,
                     itemBuilder: (context, index) {
                       final date = operationalBaseDate.add(Duration(days: index));
-                      final isSelected = date.day == selectedDate.day && date.month == selectedDate.month;
+                      final isSelected = DateUtils.isSameDay(date, selectedDate);
                       return GestureDetector(
                         onTap: () => onDateChanged(date),
                         child: Container(
                           width: 60,
-                          margin: const EdgeInsets.only(right: VSPSpacing.sm),
+                          margin: const EdgeInsetsDirectional.only(end: VSPSpacing.sm),
                           decoration: BoxDecoration(
-                            color: isSelected ? VSPColors.accent : Colors.transparent,
+                            color: isSelected ? VSPColors.surfaceAlt : VSPColors.surface,
                             borderRadius: BorderRadius.circular(VSPRadius.md),
                             border: Border.all(
-                              color: isSelected ? VSPColors.accent : VSPColors.divider,
+                              color: isSelected ? VSPColors.textSecondary : VSPColors.divider,
+                              width: isSelected ? 2 : 1,
                             ),
                           ),
                           child: Column(
@@ -91,7 +92,7 @@ class BookingDateSelector extends StatelessWidget {
                               Text(
                                 '${date.day}',
                                 style: TextStyle(
-                                  color: isSelected ? VSPColors.background : VSPColors.textPrimary,
+                                  color: VSPColors.textPrimary,
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -99,7 +100,7 @@ class BookingDateSelector extends StatelessWidget {
                               Text(
                                 DateFormat('E', Localizations.localeOf(context).toString()).format(date).toUpperCase(),
                                 style: TextStyle(
-                                  color: isSelected ? VSPColors.background : VSPColors.textSecondary,
+                                  color: isSelected ? VSPColors.textPrimary : VSPColors.textSecondary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                 ),

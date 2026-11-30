@@ -32,62 +32,10 @@ class PaymentMethodSelector extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── السطر العلوي: العنوان وشارة الأمان ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Iconsax.shield_tick_copy,
-                    color: VSPColors.accent, // #9FDF02
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    isArabic ? 'وسائل الدفع المعتمدة' : 'Accepted Payment Methods',
-                    style: const TextStyle(
-                      color: VSPColors.textPrimary,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: VSPColors.accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(VSPRadius.full),
-                  border: Border.all(
-                    color: VSPColors.accent.withValues(alpha: 0.35),
-                    width: 0.8,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Iconsax.lock_copy,
-                      color: VSPColors.accent,
-                      size: 11,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      isArabic ? 'دفع آمن 100%' : '100% Secure',
-                      style: const TextStyle(
-                        color: VSPColors.accent,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            isArabic ? 'وسائل الدفع' : 'Payment methods',
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-
           const SizedBox(height: 14),
 
           // ── 1. البطاقات البنكية وكروت ميزة ──
@@ -115,36 +63,11 @@ class PaymentMethodSelector extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          // ── ملاحظة إرشادية هادئة ──
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: VSPColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(VSPRadius.sm),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Iconsax.info_circle_copy,
-                  color: VSPColors.textSecondary,
-                  size: 14,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    isArabic
-                        ? 'ستختار وسيلة الدفع المناسبة لك مباشرة داخل بوابة Paymob الرسمية.'
-                        : 'You will choose your preferred payment method on the official Paymob gateway.',
-                    style: const TextStyle(
-                      color: VSPColors.textSecondary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          Text(
+            isArabic
+                ? 'اختر وسيلة الدفع داخل بوابة Paymob.'
+                : 'Choose your payment method in Paymob.',
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
           ),
         ],
       ),
@@ -171,7 +94,7 @@ class PaymentMethodSelector extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            color: VSPColors.accent, // #9FDF02
+            color: VSPColors.textSecondary,
             size: 18,
           ),
         ),

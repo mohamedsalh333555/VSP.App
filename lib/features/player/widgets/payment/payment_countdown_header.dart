@@ -59,7 +59,7 @@ class PaymentCountdownHeader extends StatelessWidget {
                 const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
-                    isArabic ? 'تم تثبيت الوقت لك مؤقتاً لمدة:' : 'Slot temporarily held for:',
+                    isArabic ? 'الوقت المتبقي للحجز' : 'Time left to book',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.w600,
@@ -110,9 +110,10 @@ class PaymentCountdownHeader extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                isChampionship
-                    ? (isArabic ? 'إجمالي الاشتراك المطلوب الآن' : 'Total Entry Fee Due Now')
-                    : (isArabic ? 'المبلغ المطلوب دفعه الآن' : 'Total Amount Due Now'),
+                totalAmountWithFees == null
+                    ? (isArabic ? 'المبلغ قبل رسوم الدفع' : 'Amount before payment fees')
+                    : (isArabic ? 'إجمالي الدفع' : 'Total due'),
+                textAlign: TextAlign.center,
                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: VSPSpacing.xs),

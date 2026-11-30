@@ -42,37 +42,32 @@ class PaymentSecurityFooter extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            isArabic ? 'لحظات وننقلك لتفاصيل الحجز' : 'Redirecting in a moment...',
-            style: const TextStyle(
-              color: VSPColors.textSecondary,
-              fontSize: 12,
-            ),
-          ),
           const SizedBox(height: 10),
         ] else ...[
-          const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 16),
-          const SizedBox(height: 6),
-          Text(
-            isArabic
-                ? 'جميع المعاملات مشفرة 100% ومحمية عبر بوابة الدفع المعتمدة.'
-                : '100% secure encrypted payment via licensed Payment Gateway.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 16),
+              const SizedBox(width: VSPSpacing.xs),
+              Flexible(
+                child: Text(
+                  isArabic ? 'الدفع عبر Paymob' : 'Payment via Paymob',
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                ),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 20),
         SizedBox(
           width: double.infinity,
-          height: 54,
           child: PrimaryButton(
             text: isArabic
                 ? (totalAmount != null
-                    ? 'الانتقال للدفع الآمن • ${VSPFinancialFormatter.formatCurrency(totalAmount!, isArabic: true)}'
+                    ? 'ادفع • ${VSPFinancialFormatter.formatCurrency(totalAmount!, isArabic: true)}'
                     : 'الانتقال للدفع الآمن')
                 : (totalAmount != null
-                    ? 'Proceed to Checkout • ${VSPFinancialFormatter.formatCurrency(totalAmount!, isArabic: false)}'
+                    ? 'Pay • ${VSPFinancialFormatter.formatCurrency(totalAmount!, isArabic: false)}'
                     : 'Proceed to Secure Checkout'),
             isLoading: isLoading || isAwaitingWebhook,
             onPressed: canProceed ? onProceed : null,
