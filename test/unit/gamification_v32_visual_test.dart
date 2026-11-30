@@ -15,6 +15,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/shared/widgets/gamification/vsp_achievement_card.dart';
 import 'package:vsp_application/shared/widgets/gamification/vsp_xp_progress_bar.dart';
 import 'package:vsp_application/shared/widgets/team_card_hero.dart';
+import 'package:vsp_application/shared/widgets/shields/vsp_shield_badge.dart';
 
 void main() {
   const outDir =
@@ -167,7 +168,7 @@ void main() {
         VSPDSGamificationAssets.strongestTeamBg,
         VSPDSGamificationAssets.championshipBg,
         VSPDSGamificationAssets.shieldImmortal,
-        VSPDSGamificationAssets.shieldSilver,
+        VSPDSGamificationAssets.shieldPlatinum,
         VSPDSGamificationAssets.shieldGold,
         VSPDSGamificationAssets.shieldDiamond,
         VSPDSGamificationAssets.shieldElite,
@@ -214,6 +215,34 @@ void main() {
           width: width,
           height: 520,
         );
+
+        await captureWidget(
+          tester,
+          'flutter_shields_${lang}_${wTag}px',
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 16,
+            children: [
+              for (final tier in TeamShieldTier.values.where(
+                (tier) => tier != TeamShieldTier.none,
+              ))
+                SizedBox(
+                  width: 84,
+                  child: VspShieldBadge(
+                    tier: tier,
+                    size: 72,
+                    showLabel: true,
+                    isArabic: isAr,
+                  ),
+                ),
+            ],
+          ),
+          locale: locale,
+          width: width,
+          height: 360,
+        );
+        expect(tester.takeException(), isNull);
 
         await captureWidget(
           tester,

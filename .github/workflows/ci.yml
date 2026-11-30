@@ -74,6 +74,14 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test --coverage
+      - name: Upload gamification visual review captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-gamification-visual-review
+          path: docs/audits/gamification-v3.2/flutter_renders/flutter_shields_*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload Golden Failure Artifacts
         if: failure()
         uses: actions/upload-artifact@v4
