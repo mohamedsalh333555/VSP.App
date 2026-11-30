@@ -93,22 +93,16 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
         constraints: const BoxConstraints(maxWidth: 380),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          gradient: VSPDSGamification.shieldSurfaceGradient(widget.accentColor),
+          color: VSPDSGamification.arenaSurface,
           borderRadius: BorderRadius.circular(VSPDSRadius.dialog),
           border: Border.all(
-            color: widget.accentColor.withValues(alpha: 0.55),
-            width: 1.4,
+            color: VSPDSSemanticColors.border,
+            width: 1,
           ),
-          boxShadow: [
-            VSPDSElevation.strong,
-            BoxShadow(
-              color: widget.accentColor.withValues(alpha: 0.16),
-              blurRadius: 24,
-              spreadRadius: 0,
-            ),
-          ],
+          boxShadow: const [VSPDSElevation.strong],
         ),
-        child: Column(
+        child: SingleChildScrollView(
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Align(
@@ -135,15 +129,6 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
               Container(
                 width: 120,
                 height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      widget.accentColor.withValues(alpha: 0.28),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
                 alignment: Alignment.center,
                 child: Image.asset(
                   widget.assetPath!,
@@ -154,47 +139,22 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
                 ),
               )
             else
-              Container(
+              SizedBox(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      widget.accentColor.withValues(alpha: 0.25),
-                      VSPDSGamification.arenaDark,
-                    ],
-                  ),
-                  border: Border.all(
-                    color: widget.accentColor.withValues(alpha: 0.65),
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
                 child: Icon(
                   widget.icon ?? Iconsax.cup_copy,
                   size: 40,
-                  color: widget.accentColor,
+                  color: VSPDSSemanticColors.textSecondary,
                 ),
               ),
             const SizedBox(height: 18),
             if (widget.badgeLabel != null && widget.badgeLabel!.isNotEmpty) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(
-                  color: widget.accentColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(VSPDSRadius.full),
-                  border: Border.all(
-                    color: widget.accentColor.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Text(
-                  widget.badgeLabel!,
-                  style: TextStyle(
-                    color: widget.accentColor,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+              Text(
+                widget.badgeLabel!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: VSPDSSemanticColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -222,6 +182,7 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
               onPressed: widget.onDismiss,
             ),
           ],
+          ),
         ),
       ),
     );
