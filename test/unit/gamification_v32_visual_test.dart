@@ -246,6 +246,41 @@ void main() {
 
         await captureWidget(
           tester,
+          'flutter_shields_states_${lang}_${wTag}px',
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 14,
+            children: [
+              VspShieldBadge(tier: TeamShieldTier.none, size: 64, isArabic: isAr, showLabel: true),
+              for (final state in VspShieldState.values)
+                SizedBox(
+                  width: 85,
+                  child: Column(
+                    children: [
+                      VspShieldBadge(
+                        tier: TeamShieldTier.diamond,
+                        size: 64,
+                        isArabic: isAr,
+                        displayState: state,
+                        showStateMarker: true,
+                      ),
+                      Text(state.name, textAlign: TextAlign.center),
+                    ],
+                  ),
+                ),
+              for (final size in [24.0, 40.0, 56.0, 112.0, 120.0])
+                VspShieldBadge(tier: TeamShieldTier.immortal, size: size, isArabic: isAr),
+            ],
+          ),
+          locale: locale,
+          width: width,
+          height: 620,
+        );
+        expect(tester.takeException(), isNull);
+
+        await captureWidget(
+          tester,
           'flutter_podium_${lang}_${wTag}px',
           Container(
             padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
@@ -259,6 +294,7 @@ void main() {
                 Expanded(
                   child: ChampionPodiumItem(
                     rank: 2,
+                    currentShield: TeamShieldTier.gold,
                     name: isAr ? 'نجوم النصر' : 'Nasr Stars',
                     logo: '',
                     points: 37,
@@ -271,6 +307,7 @@ void main() {
                 Expanded(
                   child: ChampionPodiumItem(
                     rank: 1,
+                    currentShield: TeamShieldTier.immortal,
                     name: isAr ? 'نيل النيل' : 'Nile FC',
                     logo: '',
                     points: 41,
@@ -284,6 +321,7 @@ void main() {
                 Expanded(
                   child: ChampionPodiumItem(
                     rank: 3,
+                    currentShield: TeamShieldTier.diamond,
                     name: isAr ? 'نيل المجد' : 'Nile Glory',
                     logo: '',
                     points: 36,

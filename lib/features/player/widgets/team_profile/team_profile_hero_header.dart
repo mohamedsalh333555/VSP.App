@@ -5,11 +5,13 @@ import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
+import '../../../../shared/widgets/vsp_reward_reveal_overlay.dart';
 
 /// Public Team Profile hero banner combining team crest, localized location/sport, and 3D shield prestige.
 class TeamProfileHeroHeader extends StatelessWidget {
   final Team team;
   final TeamShieldTier? currentShield;
+  final double? seasonXp;
   final int? monthlyRank;
   final int? monthlyPoints;
 
@@ -17,6 +19,7 @@ class TeamProfileHeroHeader extends StatelessWidget {
     super.key,
     required this.team,
     this.currentShield,
+    this.seasonXp,
     this.monthlyRank,
     this.monthlyPoints,
   });
@@ -45,7 +48,20 @@ class TeamProfileHeroHeader extends StatelessWidget {
               Text([isArabic ? 'المركز $monthlyRank هذا الشهر' : 'Rank $monthlyRank this month', if (monthlyPoints != null) (isArabic ? '$monthlyPoints نقطة' : '$monthlyPoints pts')].join(' · ')),
           ],
         )),
-        VspShieldBadge(tier: effectiveShield, size: 44, showLabel: true, isArabic: isArabic),
+        InkWell(
+          onTap: effectiveShield == TeamShieldTier.none || currentShield == null
+              ? null
+              : () => VspRewardRevealOverlay.show(
+                    context,
+                    title: effectiveShield.label(isArabic),
+                    subtitle: '${seasonXp ?? team.currentSeasonXp} XP',
+                    badgeLabel: isArabic ? 'درع الموسم' : 'Season shield',
+                    shieldTier: effectiveShield,
+                    accentColor: effectiveShield.primaryColor,
+                    isArabic: isArabic,
+                  ),
+          child: VspShieldBadge(tier: effectiveShield, size: 44, showLabel: true, isArabic: isArabic),
+        ),
       ],
     );
   }

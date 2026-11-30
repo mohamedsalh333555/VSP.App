@@ -165,7 +165,11 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
                   border: Border.all(color: VSPDSSemanticColors.border),
                 ),
                 child: Icon(
-                  locked ? Icons.lock_outline : Icons.check,
+                  locked
+                      ? Icons.lock_outline
+                      : widget.displayState == VspShieldState.current
+                          ? Icons.radio_button_checked
+                          : Icons.check,
                   color: VSPDSSemanticColors.textPrimary,
                   size: markerSize * 0.72,
                 ),

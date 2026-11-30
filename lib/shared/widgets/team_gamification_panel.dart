@@ -20,6 +20,7 @@ class TeamGamificationPanel extends StatefulWidget {
   final TeamGamificationProfile profile;
   final Team team;
   final bool isPrivateView;
+  final bool showCurrentShield;
   final String? currentUserId;
   final Future<bool> Function(
     String entitlementId,
@@ -33,6 +34,7 @@ class TeamGamificationPanel extends StatefulWidget {
     required this.profile,
     required this.team,
     required this.isPrivateView,
+    this.showCurrentShield = true,
     this.currentUserId,
     this.onSubmitImmortalSize,
     this.onRedeemFreeHour,
@@ -134,25 +136,37 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: VSPSpacing.md),
         ],
-        ListTile(
+        if (widget.showCurrentShield)
+          ListTile(
           contentPadding: EdgeInsets.zero,
           leading: VspShieldBadge(tier: p.currentShield, size: 54, isArabic: isArabic),
           title: Text(p.currentShield.label(isArabic)),
           subtitle: Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
           onTap: p.currentShield == TeamShieldTier.none ? null : reveal,
-        ),
+        )
+        else
+          Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
         if (next != null) ...[
           const SizedBox(height: VSPSpacing.sm),
           LinearProgressIndicator(
             value: (p.seasonXp / next.requiredXp).clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: isArabic ? 'تقدم الخبرة' : 'XP progress',
             color: VSPColors.textPrimary,
             backgroundColor: VSPColors.surfaceAlt,
           ),
         ],
         if (next != null && remaining > 0)
           Text(isArabic ? 'باقي ${_fmtNum(remaining)} نقطة خبرة لدرع ${next.label(true)}' : '${_fmtNum(remaining)} XP to ${next.label(false)}'),
-        if (next == TeamShieldTier.immortal && p.weightedChallenges < next!.requiredWeightedChallenges)
+        if (next == TeamShieldTier.immortal) ...[
+          const SizedBox(height: VSPSpacing.sm),
           Text(isArabic ? 'التحديات الموزونة: ${_fmtNum(p.weightedChallenges)} من 60' : 'Weighted challenges: ${_fmtNum(p.weightedChallenges)} of 60'),
+          LinearProgressIndicator(
+            value: (p.weightedChallenges / 60).clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: isArabic ? 'تقدم التحديات الموزونة' : 'Weighted challenge progress',
+            color: VSPColors.textPrimary,
+            backgroundColor: VSPColors.surfaceAlt,
+          ),
+        ],
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           title: Text(isArabic ? 'دروع الموسم وتفاصيل التقدم' : 'Season shields and progress'),
