@@ -449,48 +449,26 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
                 // ── TAB 0: التشغيل اليومي الموحد (مفتوح للباقتين لإدارة الملاعب) ──
                 if (_selectedDashboardTab == 0) ...[
-                  // المالية أولاً: إجمالي المال المحقق ثم الكاش والأونلاين ثم الرصيد الجاهز للسحب.
-                  OwnerOperationalFinanceCard(
-                    collectedCash: _dashboardAnalytics.revenue.cashCollected,
-                    collectedOnline:
-                        _dashboardAnalytics.revenue.onlineCollected,
-                    cashDue: _dashboardAnalytics.revenue.cashUncollected,
-                    onlinePending: _dashboardAnalytics.revenue.onlinePending,
-                    onlineHeld: _dashboardAnalytics.revenue.onlineUnavailable,
-                    availableBalance: availableBalance,
-                    upcomingValue:
-                        _dashboardAnalytics.revenue.upcomingConfirmedValue,
-                    isProOwner: isProOwner,
-                    onUpgrade: () => _showProUpgradeSheet(context),
-                    onOpenLedger: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const OwnerLedgerScreen(),
-                        ),
-                      );
-                    },
-                    onRequestPayout: () {
-                      OwnerPayoutDialog.show(
-                        context,
-                        availableBalance,
-                        isArabic,
-                      );
-                    },
-                    onOpenPayoutHistory: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const OwnerLedgerScreen(payoutOnly: true),
-                        ),
-                      );
-                    },
+                  // د. شريط الإجراء التشغيلي الفوري للحجوزات المعلقة
+                  OwnerPendingActionsBar(
+                    allBookings: allBookings,
+                    selectedStadiumFilter: _selectedStadiumFilter,
                     isArabic: isArabic,
+                    onActionTap: () {
+                      if (widget.onNavigateTab != null) {
+                        widget.onNavigateTab!(3);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const OwnerBookingsScreen(),
+                          ),
+                        );
+                      }
+                    },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
-                  // جدول حجوزات اليوم — يأتي مباشرة بعد الكارت المالي.
                   // ب. كارت جدول مواعيد اليوم بالنقط الملونة أو دعوة لإضافة الملعب الأول
                   if (stadiums.isEmpty)
                     _buildNoStadiumsPrompt(context, isArabic)
@@ -644,25 +622,45 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  // د. شريط الإجراء التشغيلي الفوري للحجوزات المعلقة
-                  OwnerPendingActionsBar(
-                    allBookings: allBookings,
-                    selectedStadiumFilter: _selectedStadiumFilter,
-                    isArabic: isArabic,
-                    onActionTap: () {
-                      if (widget.onNavigateTab != null) {
-                        widget.onNavigateTab!(3);
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const OwnerBookingsScreen(),
-                          ),
-                        );
-                      }
+                  OwnerOperationalFinanceCard(
+                    collectedCash: _dashboardAnalytics.revenue.cashCollected,
+                    collectedOnline:
+                        _dashboardAnalytics.revenue.onlineCollected,
+                    cashDue: _dashboardAnalytics.revenue.cashUncollected,
+                    onlinePending: _dashboardAnalytics.revenue.onlinePending,
+                    onlineHeld: _dashboardAnalytics.revenue.onlineUnavailable,
+                    availableBalance: availableBalance,
+                    upcomingValue:
+                        _dashboardAnalytics.revenue.upcomingConfirmedValue,
+                    isProOwner: isProOwner,
+                    onUpgrade: () => _showProUpgradeSheet(context),
+                    onOpenLedger: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const OwnerLedgerScreen(),
+                        ),
+                      );
                     },
+                    onRequestPayout: () {
+                      OwnerPayoutDialog.show(
+                        context,
+                        availableBalance,
+                        isArabic,
+                      );
+                    },
+                    onOpenPayoutHistory: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const OwnerLedgerScreen(payoutOnly: true),
+                        ),
+                      );
+                    },
+                    isArabic: isArabic,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
                   SizedBox(
                     height: VSPScrollPadding.bottom(

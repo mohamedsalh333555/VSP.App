@@ -170,7 +170,7 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
     return SizedBox(
       height: hasImages
           ? (MediaQuery.of(context).size.height * 0.30).clamp(220.0, 280.0)
-          : 152.0,
+          : MediaQuery.paddingOf(context).top + 72,
       child: Stack(
         children: [
           // 1. Full Bleed Image Carousel with Touch Swipe

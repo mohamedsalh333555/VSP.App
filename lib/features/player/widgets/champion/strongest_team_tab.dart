@@ -311,12 +311,15 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
           padding: EdgeInsets.fromLTRB(16, 4, 16, canRegister ? 150 : 90),
           physics: const BouncingScrollPhysics(),
           children: [
-            _buildOfficialHeader(isArabic),
-            const SizedBox(height: 14),
+
             if (activeEvent == null)
               _buildNoActiveCard(isArabic)
             else
               _buildActiveEventCard(context, activeEvent, confirmedCount, isRegistered, isArabic),
+            ExpansionTile(
+              title: Text(isArabic ? 'اختبارات البطولة ومكافآتها' : 'Tests and rewards'),
+              children: [_buildOfficialHeader(isArabic)],
+            ),
             if (pastEvents.isNotEmpty) ...[
               const SizedBox(height: 20),
               Text(

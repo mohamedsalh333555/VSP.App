@@ -86,7 +86,7 @@ void main() {
       );
 
       expect(find.text('Matches'), findsOneWidget);
-      expect(find.text('Scorers'), findsOneWidget);
+      expect(find.text('Standings'), findsOneWidget);
       expect(find.text('Rules'), findsOneWidget);
 
       await tester.tap(find.text('Rules'));

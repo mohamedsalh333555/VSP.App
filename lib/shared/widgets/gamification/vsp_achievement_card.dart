@@ -17,7 +17,7 @@ String resolveAchievementAsset({
   // Specific shield identifiers must not all display the Immortal artwork.
   final shieldAsset = switch (c) {
     'silver' || 'shield_silver' => VSPDSGamificationAssets.shieldSilver,
-    'gold' || 'shield_gold' => VSPDSGamificationAssets.shieldGold,
+    'gold' || 'shield_gold' || 'platinum' || 'shield_platinum' => VSPDSGamificationAssets.shieldGold,
     'diamond' || 'shield_diamond' => VSPDSGamificationAssets.shieldDiamond,
     'elite' || 'shield_elite' => VSPDSGamificationAssets.shieldElite,
     'legendary' || 'shield_legendary' =>

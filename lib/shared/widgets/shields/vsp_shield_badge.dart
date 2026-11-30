@@ -20,7 +20,7 @@ class VspShieldBadge extends StatefulWidget {
     this.size = 56,
     this.animateReveal = false,
     this.showLabel = false,
-    this.showGlow = true,
+    this.showGlow = false,
     this.isArabic = true,
   });
 
@@ -91,7 +91,7 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          if (isHero && widget.showGlow)
+          if (isHero && widget.animateReveal && widget.showGlow)
             Container(
               width: widget.size,
               height: widget.size,
@@ -151,7 +151,10 @@ class _UnrankedOrFallbackCrest extends StatelessWidget {
       TeamShieldTier.none => Icons.shield_outlined,
       TeamShieldTier.immortal => Iconsax.crown_1_copy,
       TeamShieldTier.legendary => Iconsax.award_copy,
-      _ => Iconsax.shield_tick_copy,
+      TeamShieldTier.gold => Icons.expand_less,
+      TeamShieldTier.platinum => Icons.keyboard_double_arrow_up,
+      TeamShieldTier.diamond => Icons.diamond_outlined,
+      TeamShieldTier.elite => Icons.bolt,
     };
     return Container(
       width: size * 0.84,

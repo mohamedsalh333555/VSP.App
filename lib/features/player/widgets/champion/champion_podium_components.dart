@@ -103,14 +103,14 @@ class ChampionPodiumItem extends StatelessWidget {
     };
 
     final double discSize = switch (rank) {
-      1 => isNarrow ? 76.0 : 90.0,
-      2 => isNarrow ? 58.0 : 68.0,
-      _ => isNarrow ? 52.0 : 60.0,
+      1 => isNarrow ? 54.0 : 62.0,
+      2 => isNarrow ? 44.0 : 48.0,
+      _ => isNarrow ? 40.0 : 44.0,
     };
     final double medalImgSize = switch (rank) {
-      1 => isNarrow ? 58.0 : 70.0,
-      2 => isNarrow ? 42.0 : 50.0,
-      _ => isNarrow ? 38.0 : 44.0,
+      1 => isNarrow ? 40.0 : 48.0,
+      2 => isNarrow ? 32.0 : 38.0,
+      _ => isNarrow ? 28.0 : 34.0,
     };
     final double crestSize = switch (rank) {
       1 => isNarrow ? 28.0 : 32.0,

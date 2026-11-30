@@ -154,7 +154,7 @@ class ChampionScreenState extends State<ChampionScreen>
                           behavior: HitTestBehavior.opaque,
                           child: Center(
                             child: Text(
-                              AppLocalizations.of(context)!.teams,
+                              Localizations.localeOf(context).languageCode == 'ar' ? 'ترتيب الفرق' : 'Rankings',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(

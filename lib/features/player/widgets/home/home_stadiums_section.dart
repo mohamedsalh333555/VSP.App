@@ -11,7 +11,6 @@ import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/utils/vsp_launcher_utils.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/stadium_card.dart';
 import '../../screens/all_stadiums_screen.dart';
 import '../../screens/stadium_details_screen.dart';
@@ -77,28 +76,25 @@ class HomeStadiumsSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isAr ? 'لم نصل إلى $cityName بعد!' : "We haven't reached $cityName yet!",
+                            isAr ? 'لا توجد ملاعب متاحة في $cityName' : 'No available pitches in $cityName',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: VSPSpacing.xs),
-                          Text(
-                            isAr ? 'ولكننا نتوسع بسرعة في جميع المحافظات.' : 'But we are expanding rapidly to all governorates.',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: VSPColors.textSecondary,
-                              height: 1.4,
-                            ),
-                          ),
+
                         ],
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: VSPSpacing.grid2),
-                PrimaryButton(
-                  text: isAr ? 'اقترح ملعباً في منطقتك ' : 'Suggest a stadium in your area ',
+                FilledButton(
+                  onPressed: () => showLocationPickerHelper(context, context.read<AuthProvider>()),
+                  child: Text(isAr ? 'تغيير المحافظة' : 'Change location'),
+                ),
+                TextButton(
+                  child: Text(isAr ? 'اقترح ملعبًا' : 'Suggest a pitch'),
                   onPressed: () async {
                     final message = isAr
                         ? 'مرحباً VSP، أنا من محافظة $cityName وأريد اقتراح إضافة ملاعب في منطقتي!'

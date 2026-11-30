@@ -31,7 +31,7 @@ class TeamMembersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final totalCount = 1 + teamMembers.length;
+    final totalCount = team?.rosterCount ?? 1 + teamMembers.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,10 +40,10 @@ class TeamMembersSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              l10n.teamMembersHeader(totalCount, 8),
+              l10n.teamMembersHeader(totalCount, team?.maxPlayers ?? 8),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            if (isCaptain && totalCount < 8)
+            if (isCaptain && totalCount < (team?.maxPlayers ?? 8))
               TextButton.icon(
                 onPressed: onAddMember,
                 icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.accent),
@@ -64,103 +64,25 @@ class TeamMembersSection extends StatelessWidget {
             ),
           )
         else
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(VSPSpacing.md),
-            decoration: BoxDecoration(
-              color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.lg),
+          Column(children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Iconsax.user_copy),
+              title: Text(team?.captainName ?? captainUser?.name ?? ''),
+              subtitle: Text(isArabic ? 'كابتن الفريق' : 'Captain'),
             ),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                // Always render Captain chip first
-                _buildCaptainChip(team, captainUser, isArabic),
-                ...teamMembers.map((member) => _buildMemberChip(member)),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildCaptainChip(Team? team, UserModel? currentUser, bool isArabic) {
-    final name = team?.captainName ?? currentUser?.name ?? (isArabic ? 'الكابتن' : 'Captain');
-    final imgUrl = team?.captainImageUrl ?? currentUser?.profileImageUrl ?? '';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: VSPColors.accent.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(VSPRadius.full),
-        border: Border.all(color: VSPColors.accent),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: VSPColors.accent,
-            backgroundImage: imgUrl.isNotEmpty ? NetworkImage(imgUrl) : null,
-            child: imgUrl.isEmpty ? const Icon(Iconsax.crown_copy, color: Colors.black, size: 12) : null,
-          ),
-          const SizedBox(width: VSPSpacing.sm),
-          Text(
-            name,
-            style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-            decoration: BoxDecoration(
-              color: VSPColors.accent,
-              borderRadius: BorderRadius.circular(VSPRadius.xs),
-            ),
-            child: Text(
-              isArabic ? 'كابتن' : 'C',
-              style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMemberChip(UserModel user) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPRadius.full),
-        border: Border.all(color: VSPColors.divider),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: VSPColors.surface,
-            backgroundImage: (user.profileImageUrl?.isNotEmpty ?? false) ? NetworkImage(user.profileImageUrl!) : null,
-            child: (user.profileImageUrl?.isEmpty ?? true)
-                ? const Icon(Iconsax.user_copy, color: VSPColors.textSecondary, size: 12)
-                : null,
-          ),
-          const SizedBox(width: VSPSpacing.sm),
-          Text(
-            user.name ?? 'Player',
-            style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-          if (isCaptain && (1 + teamMembers.length) <= 8)
-            GestureDetector(
-              onTap: () => onRemoveMember(user),
-              child: const Padding(
-                padding: EdgeInsets.only(left: 6, right: 2),
-                child: Icon(Iconsax.close_circle_copy, color: VSPColors.error, size: 14),
+            for (final member in teamMembers)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(member.name ?? (isArabic ? 'لاعب' : 'Player')),
+                trailing: isCaptain ? IconButton(
+                  tooltip: isArabic ? 'إزالة اللاعب' : 'Remove player',
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: () => onRemoveMember(member),
+                ) : null,
               ),
-            ),
-        ],
-      ),
+          ]),
+      ],
     );
   }
 }

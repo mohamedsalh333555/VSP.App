@@ -146,22 +146,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  }
 
  Widget _buildStatusBadge(String text, Color color) {
- return Container(
- padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.xs),
- decoration: BoxDecoration(
- color: color.withValues(alpha: 0.1),
- borderRadius: BorderRadius.circular(VSPRadius.full),
- border: Border.all(color: color.withValues(alpha: 0.4)),
- ),
- child: Row(
- mainAxisSize: MainAxisSize.min,
- children: [
- Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
- const SizedBox(width: 6),
- Text(text, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
- ],
- ),
- );
+ return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12));
  }
 
  Widget _buildCompactInfo(IconData? icon, String headerTitle, String value) {
@@ -315,7 +300,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   else if (booking.currentPlayers >= totalFieldCapacity)
   _buildStatusBadge(AppLocalizations.of(context)!.full, VSPColors.textSecondary)
   else
-  _buildStatusBadge(AppLocalizations.of(context)!.open, VSPColors.success),
+  _buildStatusBadge(booking.isOpenJoin ? (isArabic ? 'بدعوة فقط' : 'Invite only') : AppLocalizations.of(context)!.open, VSPColors.textSecondary),
  ],
  ),
  const SizedBox(height: 12),
@@ -337,8 +322,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
- Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.stadiumName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
  ],
  ),
  ),
@@ -388,12 +373,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  if (isHost) return _buildRawButton(label: booking.isOpenJoin ? (isArabic ? 'إدارة التجميعية' : 'Manage') : AppLocalizations.of(context)!.manage, color: VSPColors.accent, onTap: () => _manageParticipants(context), isOutlined: false);
  if (hasJoined) return _buildRawButton(label: AppLocalizations.of(context)!.leave, color: VSPColors.error, onTap: () => _handleLeave(context, currentUser.uid), isOutlined: true);
  if (booking.isOpenJoin && !isHost && !hasJoined) {
-   return _buildRawButton(
-     label: isArabic ? 'دعوة خاصة' : 'Private invite',
-     color: VSPColors.textSecondary,
-     onTap: null,
-     isOutlined: true,
-   );
+   return const SizedBox.shrink();
  }
  if (isPending) {
  return _buildRawButton(label: isArabic ? 'إلغاء الطلب' : 'Cancel Request', color: VSPColors.error, onTap: () => _rejectRequest(context, currentUser.uid), isOutlined: true);

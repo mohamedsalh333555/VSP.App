@@ -385,26 +385,13 @@ class _TierLadderRow extends StatelessWidget {
   });
 
   static const _tiers = [
-    TeamShieldTier.silver,
     TeamShieldTier.gold,
+    TeamShieldTier.platinum,
     TeamShieldTier.diamond,
     TeamShieldTier.elite,
     TeamShieldTier.legendary,
     TeamShieldTier.immortal,
   ];
-
-  String _shortTierLabel(TeamShieldTier t, bool isAr) {
-    if (!isAr) return t.label(false);
-    return switch (t) {
-      TeamShieldTier.silver => 'الفضي',
-      TeamShieldTier.gold => 'الذهبي',
-      TeamShieldTier.diamond => 'الماسي',
-      TeamShieldTier.elite => 'النخبة',
-      TeamShieldTier.legendary => 'الأسطوري',
-      TeamShieldTier.immortal => 'الخالد',
-      TeamShieldTier.none => 'بدون درع',
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -419,15 +406,6 @@ class _TierLadderRow extends StatelessWidget {
           child: Container(
             margin: EdgeInsetsDirectional.only(end: i == _tiers.length - 1 ? 0 : 4),
             padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-            decoration: BoxDecoration(
-              color: isCur
-                  ? t.primaryColor.withValues(alpha: 0.12)
-                  : VSPDSGamification.arenaPanel.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(VSPDSRadius.sm),
-              border: Border.all(
-                color: isCur ? t.primaryColor : Colors.transparent,
-              ),
-            ),
             child: Opacity(
               opacity: isCur ? 1.0 : (isDone ? 0.86 : 0.48),
               child: Column(
@@ -442,7 +420,7 @@ class _TierLadderRow extends StatelessWidget {
                     ),
                   const SizedBox(height: 3),
                   Text(
-                    _shortTierLabel(t, isArabic),
+                    t.label(isArabic),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

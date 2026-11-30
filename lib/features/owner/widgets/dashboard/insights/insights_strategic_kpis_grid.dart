@@ -309,13 +309,13 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
               child: _buildFramedKpiCard(
                 icon: Iconsax.moneys_copy,
                 value: '${lostRevenue.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                label: isArabic ? 'الإيراد غير المستغل' : 'Lost Potential',
+                label: isArabic ? 'القيمة التقديرية للساعات الشاغرة' : 'Estimated unused capacity',
                 subtext: isArabic
                     ? '${ArabicPluralUtils.formatHourCount(unbookedHours, isArabic: true)} شاغرة $periodLabel'
                     : '${unbookedHours.toStringAsFixed(1)} unbooked hrs',
                 onTap: () => showKpiExplanationSheet(
                   context,
-                  title: isArabic ? 'الإيراد غير المستغل' : 'Lost Potential Revenue',
+                  title: isArabic ? 'القيمة التقديرية للساعات الشاغرة' : 'Estimated unused capacity',
                   value: isArabic
                       ? '${lostRevenue.toStringAsFixed(0)} ج.م (${ArabicPluralUtils.formatHourCount(unbookedHours, isArabic: true)} شاغرة $periodLabel)'
                       : '${lostRevenue.toStringAsFixed(0)} EGP (${unbookedHours.toStringAsFixed(1)} unbooked hrs)',

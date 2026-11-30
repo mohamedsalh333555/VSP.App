@@ -35,7 +35,7 @@ class ChampionshipPillTabBar extends StatelessWidget {
               _buildPillTabItem(
                 index: 1,
                 currentIndex: currentIndex,
-                title: isArabic ? 'الهدافين' : 'Scorers',
+                title: isArabic ? 'الترتيب' : 'Standings',
                 icon: Iconsax.award_copy,
               ),
               _buildPillTabItem(

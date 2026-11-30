@@ -87,6 +87,12 @@ class Team {
  this.bio = '',
  });
 
+ int get rosterCount {
+   final ids = memberUids.where((id) => id.isNotEmpty).toSet();
+   if (captainId.isNotEmpty) ids.add(captainId);
+   return ids.isEmpty ? 1 : ids.length;
+ }
+
  TeamShieldTier get shieldTier => TeamShieldTier.fromCode(currentShield);
  TeamShieldTier get highestShieldTier => TeamShieldTier.fromCode(highestHistoricalShield);
  String get rankTitle => EloCalculator.getRankTitle(points);
