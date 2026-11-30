@@ -18,6 +18,7 @@ String resolveAchievementAsset({
   final shieldAsset = switch (c) {
     'silver' || 'shield_silver' => VSPDSGamificationAssets.shieldSilver,
     'gold' || 'shield_gold' => VSPDSGamificationAssets.shieldGold,
+    'platinum' || 'shield_platinum' => VSPDSGamificationAssets.shieldPlatinum,
     'diamond' || 'shield_diamond' => VSPDSGamificationAssets.shieldDiamond,
     'elite' || 'shield_elite' => VSPDSGamificationAssets.shieldElite,
     'legendary' || 'shield_legendary' =>

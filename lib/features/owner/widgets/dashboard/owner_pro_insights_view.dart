@@ -227,10 +227,6 @@ class OwnerProInsightsView extends StatelessWidget {
     final double periodRevenue = periodBookings.fold(0.0, (sum, b) => sum + (b.totalPrice > 0 ? b.totalPrice : b.depositPaid));
     final double previousRevenue = comparisonBookings.fold(0.0, (sum, b) => sum + (b.totalPrice > 0 ? b.totalPrice : b.depositPaid));
     final double effectiveRevenue = analytics != null ? analytics!.revenue.total : periodRevenue;
-    final double revenueChange = previousRevenue > 0
-        ? ((effectiveRevenue - previousRevenue) / previousRevenue) * 100
-        : (effectiveRevenue > 0 ? 100.0 : 0.0);
-
     // حساب الطاقة الاستيعابية القصوى للملعب للفترة المحددة
     final List<Stadium> targetStadiums = selectedStadiumFilter != 'all'
         ? stadiums.where((s) => s.id == selectedStadiumFilter).toList()
@@ -260,11 +256,6 @@ class OwnerProInsightsView extends StatelessWidget {
         : (stadiums.isNotEmpty && stadiums.first.pricePerHour > 0
             ? stadiums.first.pricePerHour
             : (effectiveRevenue > 0 && periodBookings.isNotEmpty ? (effectiveRevenue / periodBookings.length) : 0.0));
-
-    final double maxCapacityRevenue = totalAvailableHours * pitchHourlyRate;
-    final double ringProgress = maxCapacityRevenue > 0
-        ? (effectiveRevenue / maxCapacityRevenue).clamp(0.0, 1.0)
-        : 0.0;
 
     // =========================================================================
     // METRIC 2: REVENUE BREAKDOWN (تقسيم الإيراد: دفع رقمي vs كاش)
@@ -353,21 +344,8 @@ class OwnerProInsightsView extends StatelessWidget {
         InsightsRadialHeroCard(
           currentRevenue: effectiveRevenue,
           previousRevenue: previousRevenue,
-          revenueChange: revenueChange,
-          ringProgress: ringProgress,
-          maxCapacityRevenue: maxCapacityRevenue,
           periodLabel: periodLabel,
           comparisonLabel: comparisonLabel,
-          isArabic: isArabic,
-        ),
-        const SizedBox(height: 14),
-
-        // 2. REVENUE SOURCES CARD (طرق التحصيل: رقمي وكاش)
-        InsightsRevenueSourcesCard(
-          digitalRevenue: effectiveDigitalRevenue,
-          digitalPct: digitalPct,
-          cashRevenue: effectiveCashRevenue,
-          cashPct: cashPct,
           isArabic: isArabic,
         ),
         const SizedBox(height: 14),
@@ -384,6 +362,16 @@ class OwnerProInsightsView extends StatelessWidget {
           averageBookingPrice: averageBookingPrice,
           periodLabel: periodLabel,
           occupancyDisplay: analytics?.capacity.occupancyDisplay,
+          isArabic: isArabic,
+        ),
+        const SizedBox(height: 14),
+
+        // 2. REVENUE SOURCES CARD (طرق التحصيل: رقمي وكاش)
+        InsightsRevenueSourcesCard(
+          digitalRevenue: effectiveDigitalRevenue,
+          digitalPct: digitalPct,
+          cashRevenue: effectiveCashRevenue,
+          cashPct: cashPct,
           isArabic: isArabic,
         ),
         const SizedBox(height: 14),

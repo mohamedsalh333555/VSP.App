@@ -115,10 +115,10 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
   }
 
   Future<void> _loadMemberDetails() async {
-    if (team.memberUids.length > 1) {
-      final memberIds = team.memberUids.sublist(1);
+    final memberIds = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
+    if (memberIds.isNotEmpty) {
       try {
-        final members = await UserRepository().getUsersByIds(memberIds);
+        final members = await UserRepository().getUsersByIds(memberIds.toList());
         if (mounted) {
           setState(() {
             _teamMembers.clear();
@@ -233,48 +233,17 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               team: team,
               currentShield: _gamificationProfile?.currentShield,
               monthlyRank: _gamificationProfile?.monthlyRank,
+              monthlyPoints: _gamificationProfile?.monthlyRankingPoints,
             ),
 
-            if (team.bio.trim().isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: VSPColors.surface,
-                  borderRadius: BorderRadius.circular(VSPRadius.card),
-                  border: Border.all(color: VSPColors.divider),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(isArabic ? 'نبذة عن الفريق' : 'About the team',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    Text(team.bio,
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, height: 1.5)),
-                  ],
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 32),
-
-            // 2. Stats Grid
-            TeamProfileStatsGrid(
-              team: team,
-              totalMembersCount: 1 + _teamMembers.length,
-            ),
-
-            const SizedBox(height: 32),
-
+            if (team.bio.trim().isNotEmpty && !RegExp(r'^فريق كرة قدم من (.+?)\s*[—–-]\s*محافظة \1[.،。]?$').hasMatch(team.bio.trim()))
+              Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(team.bio)),
+            const SizedBox(height: VSPSpacing.md),
             // 3. Captain Info
             TeamProfileCaptainCard(
               team: team,
               onContactCaptain: _contactCaptain,
             ),
-
-            const SizedBox(height: 32),
 
             // 4. Team Roster
             TeamProfileRosterSection(
@@ -295,6 +264,10 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
             ] else
               TeamProfileAchievementsSection(team: team),
 
+            ExpansionTile(
+              title: Text(isArabic ? 'سجل الفريق' : 'Team record'),
+              children: [TeamProfileStatsGrid(team: team, totalMembersCount: team.rosterCount)],
+            ),
             // 6. Head to Head History
             if (_headToHeadRecords.isNotEmpty) ...[
               const SizedBox(height: 32),

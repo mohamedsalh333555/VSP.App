@@ -93,20 +93,20 @@ Future<void> showChallengeResultBreakdownDialog(
               // Ranking Points row
               _BreakdownMetricTile(
                 icon: Iconsax.ranking_copy,
-                title: isArabic ? 'نقاط الترتيب الشهري (المحافظة)' : 'Monthly Governorate Ranking',
+                title: isArabic ? 'نقاط ترتيب الشهر' : 'Monthly Governorate Ranking',
                 value: '+$rankDelta ${isArabic ? 'نقطة' : 'pts'}',
                 subtitle: newRank != null
                     ? (prevRank != null
                         ? (isArabic ? 'المركز: #$prevRank → #$newRank' : 'Rank: #$prevRank → #$newRank')
                         : (isArabic ? 'المركز الحالي: #$newRank' : 'Current Rank: #$newRank'))
                     : null,
-                accentColor: VSPColors.accent,
+                accentColor: VSPColors.textPrimary,
               ),
               const SizedBox(height: 10),
               // Season XP row
               _BreakdownMetricTile(
                 icon: Iconsax.flash_1_copy,
-                title: isArabic ? 'نقاط الخبرة السنوية (Season XP)' : 'Annual Season XP',
+                title: isArabic ? 'خبرة الموسم' : 'Annual Season XP',
                 value: '+${fmtNum(totalXp)} XP',
                 subtitle: missionXp > 0
                     ? (isArabic
@@ -115,29 +115,13 @@ Future<void> showChallengeResultBreakdownDialog(
                     : (isArabic
                         ? 'نقاط المباراة: +${fmtNum(baseXp)} XP'
                         : 'Match XP: +${fmtNum(baseXp)} XP'),
-                accentColor: VSPColors.info,
+                accentColor: VSPColors.textPrimary,
               ),
-              if (isRepeat) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: VSPColors.warning.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(VSPRadius.md),
-                    border: Border.all(color: VSPColors.warning.withValues(alpha: 0.35)),
-                  ),
-                  child: Text(
-                    isArabic
-                        ? 'ملاحظة: تمت مواجهة هذا الخصم من قبل في نفس الموسم، لذلك تم احتساب 50% من XP المباراة مع بقاء نقاط الترتيب 100%.'
-                        : 'Note: Repeat opponent in this season — match XP is 50% while monthly ranking points remain 100%.',
-                    style: const TextStyle(
-                      color: VSPColors.warning,
-                      fontSize: 11.5,
-                      height: 1.4,
-                    ),
-                  ),
+              if (isRepeat)
+                ExpansionTile(
+                  title: Text(isArabic ? 'تفاصيل خبرة المباراة' : 'Match XP details'),
+                  children: [Text(isArabic ? 'مواجهة الخصم المتكرر تمنح نصف خبرة المباراة. تحصل على نقاط الترتيب كاملة.' : 'A repeat opponent earns half match XP and full ranking points.')],
                 ),
-              ],
               if (missions.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Container(

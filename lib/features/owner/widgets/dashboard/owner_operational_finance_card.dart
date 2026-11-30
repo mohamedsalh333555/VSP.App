@@ -131,14 +131,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          // Only online collected — no cash column
-          _MoneySplit(
-            icon: Iconsax.card_copy,
-            label: isArabic ? 'أونلاين متحصل' : 'Online collected',
-            value: collectedOnline,
-            currency: currency,
-          ),
-          const SizedBox(height: 14),
+          if (hasDueMoney || onlineHeld > 0.009)
           _buildProCollectionIntelligence(
             currency: currency,
             cashDue: 0.0, // always 0 — no cash

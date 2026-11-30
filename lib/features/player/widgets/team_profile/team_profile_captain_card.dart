@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
@@ -22,13 +21,9 @@ class TeamProfileCaptainCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(isArabic ? 'كابتن الفريق' : 'Team Captain', style: Theme.of(context).textTheme.titleLarge),
+        Text(isArabic ? 'قائمة اللاعبين' : 'Players', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: VSPSpacing.sm),
-        VSPCard(
-          padding: const EdgeInsets.all(VSPSpacing.md),
-          margin: EdgeInsets.zero,
-          color: VSPColors.surface,
-          child: Row(
+        Row(
             children: [
               ShimmerImage(
                 imageUrl: team.captainImageUrl,
@@ -52,7 +47,7 @@ class TeamProfileCaptainCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isArabic ? 'المدير الفني / كابتن' : 'Manager / Captain',
+                      isArabic ? 'كابتن الفريق' : 'Manager / Captain',
                       style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
                     ),
                     if (team.captainPhone != null && team.captainPhone!.isNotEmpty) ...[
@@ -75,7 +70,6 @@ class TeamProfileCaptainCard extends StatelessWidget {
                   onPressed: onContactCaptain,
                 ),
             ],
-          ),
         ),
       ],
     );

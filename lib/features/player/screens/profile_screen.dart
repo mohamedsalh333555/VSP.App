@@ -26,7 +26,6 @@ import '../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/team_repository.dart';
-import '../../../data/models/team_gamification_models.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/stadium_provider.dart';
@@ -44,6 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  bool _isSharing = false;
 
  Future<void> _shareTeamCard(String teamName) async {
+ if (_isSharing) return;
  setState(() => _isSharing = true);
  final l10n = AppLocalizations.of(context)!;
  try {
@@ -281,32 +281,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ],
  ),
  ),
- RepaintBoundary(
- key: _teamCardKey,
- child: FutureBuilder<TeamGamificationProfile?>(
- future: GamificationRepository.instance.getTeamGamificationProfile(team.id),
- builder: (context, gamifSnap) {
- return GestureDetector(
- onTap: () async {
- await Navigator.push(context, MaterialPageRoute(builder: (_) => const MyTeamScreen()));
- if (mounted) setState(() {});
- },
- child: TeamCardHero(
- team: team,
- gamificationProfile: gamifSnap.data,
- ),
- );
- },
- ),
- ),
- const SizedBox(height: VSPSpacing.md),
- PrimaryButton(
- text: l10n.shareTeamCard,
- icon: Iconsax.share_copy,
- color: VSPColors.surfaceAlt,
- textColor: VSPColors.textPrimary,
- isLoading: _isSharing,
- onPressed: () => _shareTeamCard(team.name),
+ ListTile(
+   contentPadding: EdgeInsets.zero,
+   title: Text(team.name),
+   subtitle: Text(l10n.myTeam),
+   onTap: _openMyTeam,
+   trailing: IconButton(
+     tooltip: l10n.shareTeamCard,
+     icon: const Icon(Iconsax.share_copy),
+     onPressed: () async {
+       final profile = await GamificationRepository.instance.getTeamGamificationProfile(team.id);
+       if (!context.mounted) return;
+       await showDialog<void>(context: context, builder: (dialogContext) => Dialog(
+         child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+           RepaintBoundary(key: _teamCardKey, child: TeamCardHero(team: team, gamificationProfile: profile)),
+           TextButton.icon(onPressed: () => _shareTeamCard(team.name), icon: const Icon(Iconsax.share_copy), label: Text(l10n.shareTeamCard)),
+         ])),
+       ));
+     },
+   ),
  ),
  ],
  );

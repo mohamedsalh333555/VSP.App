@@ -20,7 +20,7 @@ import '../widgets/championship_details/championship_matches_tab.dart';
 import '../widgets/championship_details/championship_pill_tab_bar.dart';
 import '../widgets/championship_details/championship_rules_tab.dart';
 import '../widgets/championship_details/championship_squad_builder_sheet.dart';
-import '../widgets/championship_details/championship_top_scorers_tab.dart';
+import '../widgets/championship_details/championship_standings_table.dart';
 import 'championship_checkout_screen.dart';
 import 'manage_tournament_roster_screen.dart';
 
@@ -271,8 +271,14 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
                       matchesStream: _matchesStream,
                     ),
 
-                    // TAB 2: Top Scorers
-                    ChampionshipTopScorersTab(championshipId: championship.id),
+                    // Tournament standings
+                    if (championship.type == 'League' || championship.type == 'GroupsAndKnockout')
+                      SingleChildScrollView(child: ChampionshipStandingsSection(championship: championship))
+                    else
+                      Center(child: TextButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TournamentBracketsScreen(championship: championship, isOwner: false))),
+                        child: Text(isArabic ? 'عرض مسار الفرق في القرعة' : 'View knockout bracket'),
+                      )),
 
                     // TAB 3: Rules & Details
                     ChampionshipRulesTab(championship: championship),

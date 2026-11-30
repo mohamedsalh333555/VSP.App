@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings, curly_braces_in_flow_control_structures
 
 import 'package:flutter/material.dart';
+import '../../core/utils/app_date_formatter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
@@ -145,23 +146,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  );
  }
 
- Widget _buildStatusBadge(String text, Color color) {
- return Container(
- padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.xs),
- decoration: BoxDecoration(
- color: color.withValues(alpha: 0.1),
- borderRadius: BorderRadius.circular(VSPRadius.full),
- border: Border.all(color: color.withValues(alpha: 0.4)),
- ),
- child: Row(
- mainAxisSize: MainAxisSize.min,
- children: [
- Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
- const SizedBox(width: 6),
- Text(text, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
- ],
- ),
- );
+ Widget _buildStatusBadge(String text) {
+ return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12));
  }
 
  Widget _buildCompactInfo(IconData? icon, String headerTitle, String value) {
@@ -259,7 +245,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
       totalPrice: booking.totalPrice,
       totalCapacity: totalFieldCapacity,
     );
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final locale = Localizations.localeOf(context).languageCode;
+    final isArabic = locale == 'ar';
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -303,19 +290,19 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  children: [
  _buildTypeBadge(PublicMatchCardFormatter.getLocalizedBookingType(booking.bookingType, isArabic: isArabic)),
   if (isHost)
-  _buildStatusBadge(AppLocalizations.of(context)!.myMatch, VSPColors.info)
+  _buildStatusBadge(AppLocalizations.of(context)!.myMatch)
   else if (isCancelled)
-  _buildStatusBadge(isArabic ? 'ملغاة' : 'Cancelled', VSPColors.error)
+  _buildStatusBadge(isArabic ? 'ملغاة' : 'Cancelled')
   else if (isEnded)
-  _buildStatusBadge(isArabic ? 'انتهت' : 'Ended', VSPColors.textSecondary)
+  _buildStatusBadge(isArabic ? 'انتهت' : 'Ended')
   else if (hasJoined)
-  _buildStatusBadge(AppLocalizations.of(context)!.joined, VSPColors.info)
+  _buildStatusBadge(AppLocalizations.of(context)!.joined)
   else if (isPending)
-  _buildStatusBadge(isArabic ? 'طلب معلق ' : 'Pending ', VSPColors.warning)
+  _buildStatusBadge(isArabic ? 'طلب معلق ' : 'Pending ')
   else if (booking.currentPlayers >= totalFieldCapacity)
-  _buildStatusBadge(AppLocalizations.of(context)!.full, VSPColors.textSecondary)
+  _buildStatusBadge(AppLocalizations.of(context)!.full)
   else
-  _buildStatusBadge(AppLocalizations.of(context)!.open, VSPColors.success),
+  _buildStatusBadge(booking.isOpenJoin ? (isArabic ? 'بدعوة فقط' : 'Invite only') : AppLocalizations.of(context)!.open),
  ],
  ),
  const SizedBox(height: 12),
@@ -337,8 +324,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
- Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.stadiumName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
  ],
  ),
  ),
@@ -353,9 +340,9 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Row(
  mainAxisAlignment: MainAxisAlignment.spaceAround,
  children: [
- Expanded(child: Center(child: _buildCompactInfo(Iconsax.calendar_1_copy, isArabic ? 'التاريخ' : 'DATE', booking.formattedDate))),
+ Expanded(child: Center(child: _buildCompactInfo(Iconsax.calendar_1_copy, isArabic ? 'التاريخ' : 'DATE', AppDateFormatter.formatDayMonth(booking.startTime, locale)))),
  _buildDivider(),
- Expanded(child: Center(child: _buildCompactInfo(Iconsax.clock_copy, isArabic ? 'الوقت' : 'TIME', PublicMatchCardFormatter.formatTimeShort(booking.formattedTimeRange)))),
+ Expanded(child: Center(child: _buildCompactInfo(Iconsax.clock_copy, isArabic ? 'الوقت' : 'TIME', '${AppDateFormatter.formatTime(booking.startTime, locale)} – ${AppDateFormatter.formatTime(booking.endTime, locale)}'))),
  _buildDivider(),
  _buildCompactInfo(
    Iconsax.wallet_1_copy,
@@ -388,12 +375,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  if (isHost) return _buildRawButton(label: booking.isOpenJoin ? (isArabic ? 'إدارة التجميعية' : 'Manage') : AppLocalizations.of(context)!.manage, color: VSPColors.accent, onTap: () => _manageParticipants(context), isOutlined: false);
  if (hasJoined) return _buildRawButton(label: AppLocalizations.of(context)!.leave, color: VSPColors.error, onTap: () => _handleLeave(context, currentUser.uid), isOutlined: true);
  if (booking.isOpenJoin && !isHost && !hasJoined) {
-   return _buildRawButton(
-     label: isArabic ? 'دعوة خاصة' : 'Private invite',
-     color: VSPColors.textSecondary,
-     onTap: null,
-     isOutlined: true,
-   );
+   return const SizedBox.shrink();
  }
  if (isPending) {
  return _buildRawButton(label: isArabic ? 'إلغاء الطلب' : 'Cancel Request', color: VSPColors.error, onTap: () => _rejectRequest(context, currentUser.uid), isOutlined: true);

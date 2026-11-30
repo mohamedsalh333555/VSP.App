@@ -5,7 +5,7 @@ import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../owner/screens/tournament_brackets_screen.dart';
-import 'championship_standings_table.dart';
+
 
 /// تبويب جدول الترتيب ومباريات البطولة المجدولة
 class ChampionshipMatchesTab extends StatelessWidget {
@@ -28,7 +28,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Live Standings Table (For League & Group Systems)
-          ChampionshipStandingsSection(championship: championship),
+
 
           // Brackets Button
           PrimaryButton(

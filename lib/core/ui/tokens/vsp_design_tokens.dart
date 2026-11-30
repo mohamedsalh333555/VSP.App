@@ -68,8 +68,8 @@ abstract final class VSPDSColors {
 }
 
 abstract final class VSPDSSemanticColors {
-  static const Color background = VSPDSColors.zinc950;
-  static const Color surface = VSPDSColors.zinc900;
+  static const Color background = Color(0xFF151618);
+  static const Color surface = Color(0xFF202124);
   static const Color surfaceRaised = VSPDSColors.zinc800;
   static const Color surfaceElevated = VSPDSColors.zinc750;
   static const Color inputFill = Color(0xFF1E1E22);
@@ -716,11 +716,11 @@ abstract final class VSPDSGamification {
   static const Color podiumBronzeSurface = Color(0xFF1D150F);
 
   // Dark Metallic Campaign Surfaces (Arena Prestige V3.2)
-  static const Color arenaDeep = Color(0xFF050608);
-  static const Color arenaDark = Color(0xFF07080B);
-  static const Color arenaSurface = Color(0xFF0D1017);
-  static const Color arenaPanel = Color(0xFF111419);
-  static const Color arenaElevated = Color(0xFF1A1E2A);
+  static const Color arenaDeep = Color(0xFF151618);
+  static const Color arenaDark = Color(0xFF151618);
+  static const Color arenaSurface = Color(0xFF202124);
+  static const Color arenaPanel = Color(0xFF232427);
+  static const Color arenaElevated = Color(0xFF292A2D);
   static const Color arenaTextSecondary = Color(0xFFB4BCCB);
   static const Color arenaTextMuted = Color(0xFF8E97A8);
   static const Color metallicHairline = Color(0x14FFFFFF);
@@ -789,12 +789,13 @@ abstract final class VSPDSGamification {
 abstract final class VSPDSGamificationAssets {
   static const String _base = 'assets/images/gamification';
 
-  static const String shieldSilver = '$_base/shield_silver.png';
-  static const String shieldGold = '$_base/shield_gold.png';
-  static const String shieldDiamond = '$_base/shield_diamond.png';
-  static const String shieldElite = '$_base/shield_elite.png';
-  static const String shieldLegendary = '$_base/shield_legendary.png';
-  static const String shieldImmortal = '$_base/shield_immortal.png';
+  static const String shieldSilver = 'assets/images/shields/shield_gold.png';
+  static const String shieldGold = 'assets/images/shields/shield_gold.png';
+  static const String shieldPlatinum = 'assets/images/shields/shield_platinum.png';
+  static const String shieldDiamond = 'assets/images/shields/shield_diamond.png';
+  static const String shieldElite = 'assets/images/shields/shield_elite.png';
+  static const String shieldLegendary = 'assets/images/shields/shield_legendary.png';
+  static const String shieldImmortal = 'assets/images/shields/shield_immortal.png';
 
   static const String badgeChampion = '$_base/badge_champion.png';
   static const String badgeStreak = '$_base/badge_streak.png';

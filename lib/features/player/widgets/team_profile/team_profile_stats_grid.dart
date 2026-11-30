@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -24,7 +23,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
           child: _buildStatCard(
             team.points.toString(),
             l10n.points,
-            accentColor: VSPDSGamification.podiumGold,
+
           ),
         ),
         const SizedBox(width: 8),
@@ -39,7 +38,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
           child: _buildStatCard(
             team.championshipsWon.toString(),
             l10n.trophies,
-            accentColor: VSPDSGamification.podiumGoldLight,
+
           ),
         ),
         const SizedBox(width: 8),
@@ -47,7 +46,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
           child: _buildStatCard(
             team.wins.toString(),
             l10n.wins,
-            accentColor: VSPDSColors.blue500,
+
           ),
         ),
       ],
@@ -56,20 +55,10 @@ class TeamProfileStatsGrid extends StatelessWidget {
 
   Widget _buildStatCard(
     String value,
-    String label, {
-    Color? accentColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        gradient: VSPDSGamification.arenaCardGradient,
-        border: Border.all(
-          color: accentColor != null
-              ? accentColor.withValues(alpha: 0.28)
-              : VSPDSColors.white12,
-        ),
-      ),
+    String label,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
           FittedBox(
@@ -77,7 +66,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
             child: Text(
               value,
               style: VSPTypography.numericStyle.copyWith(
-                color: accentColor ?? VSPColors.textPrimary,
+                color: VSPColors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
               ),

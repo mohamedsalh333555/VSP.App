@@ -59,6 +59,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   @override
   set isSavingValue(bool v) => _isSaving = v;
 
+  bool _editing = false;
   XFile? _selectedLogo;
 
   @override
@@ -130,8 +131,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     _teamSubscription = null;
     if (mounted) {
       setState(() {
-        _teamNameController.text = team.name;
-        _selectedSport = team.sportType;
+        if (localTeam?.id != team.id) {
+          _editing = false;
+          _selectedLogo = null;
+          teamMembers.clear();
+        }
+        if (!_editing) _teamNameController.text = team.name;
+        if (!_editing) _selectedSport = team.sportType;
         localTeam = team;
         _gamificationProfile = null;
         _isLoadingMembers = true;
@@ -140,10 +146,12 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     _teamSubscription = TeamRepository().streamTeam(team.id).listen((data) async {
       if (data.isNotEmpty && mounted) {
         final updatedTeam = await TeamRepository().getTeam(team.id);
-        if (updatedTeam != null && mounted) {
+        if (updatedTeam != null && mounted && localTeam?.id == team.id) {
           setState(() {
-            _teamNameController.text = updatedTeam.name;
-            _selectedSport = updatedTeam.sportType;
+            if (!_editing) {
+              _teamNameController.text = updatedTeam.name;
+              _selectedSport = updatedTeam.sportType;
+            }
             localTeam = updatedTeam;
           });
         }
@@ -191,19 +199,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   }
 
   Future<void> _loadMemberDetails(Team team) async {
-    if (team.memberUids.length > 1) {
-      final memberIds = team.memberUids.sublist(1);
-      final members = await UserRepository().getUsersByIds(memberIds);
-      if (mounted) {
-        setState(() {
-          teamMembers.clear();
-          teamMembers.addAll(members);
-          _isLoadingMembers = false;
-        });
-      }
-    } else {
-      if (mounted) setState(() => _isLoadingMembers = false);
-    }
+    final ids = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
+    final members = ids.isEmpty ? <UserModel>[] : await UserRepository().getUsersByIds(ids.toList());
+    if (!mounted || localTeam?.id != team.id) return;
+    setState(() {
+      teamMembers..clear()..addAll(members);
+      _isLoadingMembers = false;
+    });
   }
 
   @override
@@ -304,8 +306,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ),
         ],
         if (team != null) ...[
-          TeamStatsHeader(team: team, membersCount: 1 + teamMembers.length, isArabic: isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          Text(team.name, style: Theme.of(context).textTheme.headlineSmall),
+          if (_isLoadingMembers) const LinearProgressIndicator()
+          else if (team.rosterCount < 5) ...[
+            Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
+            if (isCaptain)
+              FilledButton(onPressed: () => showAddPlayerSheet(team), child: Text(isArabic ? 'ادعُ لاعبين' : 'Invite players')),
+          ],
+          const SizedBox(height: VSPSpacing.md),
           if (_gamificationProfile != null) ...[
             TeamGamificationPanel(
               profile: _gamificationProfile!,
@@ -336,6 +344,18 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             const SizedBox(height: VSPSpacing.lg),
           ],
         ],
+        if (team != null)
+          TextButton.icon(
+            onPressed: () => setState(() {
+              _editing = !_editing;
+              _selectedLogo = null;
+              _teamNameController.text = team.name;
+              _selectedSport = team.sportType;
+            }),
+            icon: Icon(_editing ? Icons.close : Icons.settings_outlined),
+            label: Text(_editing ? (isArabic ? 'إغلاق الإدارة' : 'Close management') : (isArabic ? 'إدارة الفريق' : 'Manage team')),
+          ),
+        if (team == null || (_editing && isCaptain))
         TeamProfileForm(
           teamNameController: _teamNameController,
           selectedSport: _selectedSport,
@@ -363,10 +383,20 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         ),
         const SizedBox(height: VSPSpacing.lg),
         if (team != null) ...[
-          TeamAchievementsSection(team: team, isArabic: isArabic),
+          ExpansionTile(
+            title: Text(isArabic ? 'سجل الفريق وإنجازاته' : 'Team record and achievements'),
+            children: [
+              TeamStatsHeader(team: team, membersCount: team.rosterCount, isArabic: isArabic),
+              TeamAchievementsSection(team: team, isArabic: isArabic),
+            ],
+          ),
           const SizedBox(height: VSPSpacing.lg),
         ],
-        TeamActionButtons(
+        if (team == null || _editing)
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _teamNameController,
+          builder: (context, name, _) => TeamActionButtons(
+          hasEdits: team == null || name.text.trim() != team.name || _selectedSport != team.sportType || _selectedLogo != null,
           team: team,
           isCaptain: isCaptain,
           isSaving: _isSaving,
@@ -384,6 +414,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               if (mounted) setState(() => _isSaving = false);
             },
           ),
+        ),
         ),
         const SizedBox(height: VSPSpacing.md),
       ],

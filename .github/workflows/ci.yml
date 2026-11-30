@@ -83,3 +83,11 @@ jobs:
             --dart-define=PAYMOB_PUBLIC_KEY="${{ secrets.PAYMOB_PUBLIC_KEY }}" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
             --dart-define=GOOGLE_IOS_CLIENT_ID="${{ secrets.GOOGLE_IOS_CLIENT_ID }}"
+      - name: Save review APK
+        if: github.ref == 'refs/heads/feat/charcoal-player-owner-review'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-charcoal-android
+          path: build/app/outputs/flutter-apk/app-prod-debug.apk
+          if-no-files-found: error
+          retention-days: 7

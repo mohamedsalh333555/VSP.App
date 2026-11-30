@@ -11,6 +11,7 @@ class TeamActionButtons extends StatelessWidget {
   final Team? team;
   final bool isCaptain;
   final bool isSaving;
+  final bool hasEdits;
   final bool hasOtherMembers;
   final VoidCallback onCreateTeam;
   final VoidCallback onUpdateTeam;
@@ -22,6 +23,7 @@ class TeamActionButtons extends StatelessWidget {
     required this.team,
     required this.isCaptain,
     required this.isSaving,
+    this.hasEdits = true,
     required this.hasOtherMembers,
     required this.onCreateTeam,
     required this.onUpdateTeam,
@@ -72,32 +74,15 @@ class TeamActionButtons extends StatelessWidget {
           ),
           const SizedBox(height: VSPSpacing.md),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: PrimaryButton(
-                text: l10n.deleteTeam,
-                color: VSPColors.error.withValues(alpha: 0.8),
-                textColor: VSPColors.textPrimary,
-                onPressed: !isCaptain ? null : onDeleteTeam,
-              ),
-            ),
-            const SizedBox(width: VSPSpacing.md),
-            Expanded(
-              child: PrimaryButton(
-                text: l10n.saveChanges,
-                isLoading: isSaving,
-                onPressed: (isSaving || !isCaptain) ? null : onUpdateTeam,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: VSPSpacing.md),
+        if (isCaptain) ...[
+          if (hasEdits) PrimaryButton(text: l10n.saveChanges, isLoading: isSaving, onPressed: isSaving ? null : onUpdateTeam),
+          TextButton(onPressed: isSaving ? null : onDeleteTeam, child: Text(l10n.deleteTeam, style: const TextStyle(color: VSPColors.error))),
+        ],
         if (!isCaptain || hasOtherMembers)
           SizedBox(
             width: double.infinity,
             child: PrimaryButton(
-              text: isCaptain ? "مغادرة الفريق (تسليم الكابتنة)" : "مغادرة الفريق",
+              text: Localizations.localeOf(context).languageCode == "ar" ? (isCaptain ? "تسليم الكابتنة ومغادرة الفريق" : "مغادرة الفريق") : (isCaptain ? "Transfer captaincy and leave" : "Leave team"),
               color: VSPColors.error.withValues(alpha: 0.15),
               textColor: VSPColors.error,
               onPressed: onLeaveTeam,
