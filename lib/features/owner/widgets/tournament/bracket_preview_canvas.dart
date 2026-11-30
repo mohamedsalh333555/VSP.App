@@ -176,10 +176,10 @@ class _BracketMatchCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPColors.divider, width: 1),
         boxShadow: [
-          const BoxShadow(
+          BoxShadow(
             color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 4,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
