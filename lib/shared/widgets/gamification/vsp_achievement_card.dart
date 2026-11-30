@@ -87,17 +87,8 @@ class VspAchievementSpotlight extends StatelessWidget {
         padding: const EdgeInsets.all(VSPDSSpacing.md),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(VSPDSRadius.lg),
-          gradient: RadialGradient(
-            center: const AlignmentDirectional(-0.7, 0.0),
-            radius: 1.2,
-            colors: [
-              accentColor.withValues(alpha: 0.20),
-              VSPDSGamification.arenaSurface,
-            ],
-          ),
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.45),
-          ),
+          color: VSPDSGamification.arenaSurface,
+          border: Border.all(color: VSPColors.divider),
         ),
         child: Row(
           children: [
@@ -114,28 +105,13 @@ class VspAchievementSpotlight extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 2.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(VSPRadius.full),
-                      border: Border.all(
-                        color: accentColor.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Text(
-                      isArabic ? 'أبرز وسام مفتوح' : 'Featured Unlocked Trophy',
-                      style: TextStyle(
-                        color: accentColor,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Text(
+                    isArabic ? 'أبرز إنجاز' : 'Featured achievement',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: VSPColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: VSPDSSpacing.xxs),
                   Text(
                     title,
                     maxLines: 1,
@@ -237,75 +213,38 @@ class VspAchievementCard extends StatelessWidget {
           width: width,
           padding: const EdgeInsets.fromLTRB(VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isUnlocked
-                  ? [
-                      Color.alphaBlend(
-                        accentColor.withValues(alpha: 0.14),
-                        VSPDSGamification.arenaElevated,
-                      ),
-                      VSPDSGamification.arenaDark,
-                    ]
-                  : [
-                      VSPDSGamification.arenaPanel,
-                      VSPDSGamification.arenaDark,
-                    ],
-            ),
+            color: VSPDSGamification.arenaSurface,
             borderRadius: BorderRadius.circular(VSPDSRadius.md),
-            border: Border.all(
-              color: isUnlocked
-                  ? accentColor.withValues(alpha: 0.34)
-                  : VSPDSColors.white10,
-            ),
+            border: Border.all(color: VSPColors.divider),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                  decoration: BoxDecoration(
-                    color: isUnlocked
-                        ? accentColor.withValues(alpha: 0.14)
-                        : VSPDSColors.white08,
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
-                    border: Border.all(
-                      color: isUnlocked
-                          ? accentColor.withValues(alpha: 0.36)
-                          : VSPDSColors.white12,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isUnlocked ? Iconsax.tick_circle_copy : Iconsax.lock_1_copy,
+                      size: VSPDSizes.statusIcon,
+                      color: isUnlocked ? VSPColors.info : VSPColors.textSecondary,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isUnlocked ? Iconsax.tick_circle_copy : Iconsax.lock_1_copy,
-                        size: 10,
-                        color: isUnlocked
-                            ? accentColor
-                            : VSPDSGamification.arenaTextSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
+                    const SizedBox(width: VSPDSSpacing.xxs),
+                    Flexible(
+                      child: Text(
                         isUnlocked
                             ? (isArabic ? 'مفتوح' : 'Unlocked')
                             : (progressText ?? (isArabic ? 'مقفل' : 'Locked')),
-                        style: TextStyle(
-                          color: isUnlocked
-                              ? accentColor
-                              : VSPDSGamification.arenaTextSecondary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: VSPColors.textSecondary,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: VSPDSSpacing.xs),
               Opacity(
                 opacity: isUnlocked ? 1.0 : 0.85,
                 child: Image.asset(
@@ -327,28 +266,14 @@ class VspAchievementCard extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: VSPColors.white,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (description.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: VSPDSGamification.arenaTextSecondary,
-                    fontSize: 10,
-                    height: 1.35,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

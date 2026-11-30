@@ -290,8 +290,11 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
 
     final headerBanner = Padding(
       padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
-      child: Row(children: [
-        Expanded(child: Text(isArabic ? 'الترتيب الشهري' : 'Monthly standings', style: Theme.of(context).textTheme.titleMedium)),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: VSPSpacing.xs,
+        children: [
+        Text(isArabic ? 'الترتيب الشهري' : 'Monthly standings', style: Theme.of(context).textTheme.titleMedium),
         TextButton(
           onPressed: () => showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
             child: Padding(padding: const EdgeInsets.all(VSPSpacing.lg), child: Text(isArabic
@@ -358,14 +361,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.5),
-                  radius: 1.1,
-                  colors: [
-                    VSPDSColors.tierImmortal.withValues(alpha: 0.08),
-                    VSPDSGamification.arenaDark.withValues(alpha: 0.92),
-                  ],
-                ),
+                color: VSPDSGamification.arenaSurface,
                 border: const Border(
                   bottom: BorderSide(color: VSPDSColors.white08),
                 ),
@@ -447,8 +443,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
             _buildZoneHeader(
               icon: Iconsax.money_recive_copy,
               title: isArabic
-                  ? 'منطقة الجوائز النقدية (المراكز 1–5)'
-                  : 'Cash Rewards Zone (Ranks 1–5)',
+                  ? 'جوائز نقدية · 1–5'
+                  : 'Cash rewards · 1–5',
               color: VSPColors.medalGold,
             ),
             const SizedBox(height: 8),
@@ -466,8 +462,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     _buildZoneHeader(
                       icon: Iconsax.ticket_discount_copy,
                       title: isArabic
-                          ? 'منطقة الساعة المجانية (المراكز 6–10)'
-                          : 'Free Booking Zone (Ranks 6–10)',
+                          ? 'حجز مجاني · 6–10'
+                          : 'Free booking · 6–10',
                       color: VSPColors.medalSilver,
                     ),
                     const SizedBox(height: 8),
@@ -477,8 +473,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     _buildZoneHeader(
                       icon: Iconsax.ranking_1_copy,
                       title: isArabic
-                          ? 'منطقة المنافسة (11 فأكثر)'
-                          : 'Competition Zone (Ranks 11+)',
+                          ? 'المنافسة · +11'
+                          : 'Competition · 11+',
                       color: VSPColors.textSecondary,
                     ),
                     const SizedBox(height: 8),
@@ -587,12 +583,10 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     required String title,
     required Color color,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.divider),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: VSPSpacing.sm,
+        vertical: VSPSpacing.xs,
       ),
       child: Row(
         children: [
@@ -602,8 +596,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
             child: Text(
               title,
               style: TextStyle(
-                color: color,
-                fontSize: 11.5,
+                color: VSPColors.textSecondary,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
             ),

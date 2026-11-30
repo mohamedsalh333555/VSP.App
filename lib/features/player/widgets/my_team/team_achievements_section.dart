@@ -72,56 +72,23 @@ class TeamAchievementsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              isArabic ? 'إنجازات الفريق' : 'Team Achievements',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-            if (team.currentWinningStreak > 0)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: VSPDSGamification.podiumGold.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(VSPDSRadius.full),
-                  border: Border.all(
-                    color: VSPDSGamification.podiumGold.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Iconsax.flash_1_copy,
-                      color: VSPDSGamification.podiumGold,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      isArabic
-                          ? 'سلسلة فوز: ${team.currentWinningStreak}'
-                          : 'Win Streak: ${team.currentWinningStreak}',
-                      style: const TextStyle(
-                        color: VSPDSGamification.podiumGold,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+        Text(
+          isArabic ? 'إنجازات الفريق' : 'Team Achievements',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const SizedBox(height: VSPSpacing.md),
         LayoutBuilder(
           builder: (context, constraints) {
-            final cardWidth = (constraints.maxWidth - 10) / 2;
+            final singleColumn = constraints.maxWidth < 250 ||
+                MediaQuery.textScalerOf(context).scale(13) > 19;
+            final cardWidth = singleColumn
+                ? constraints.maxWidth
+                : (constraints.maxWidth - VSPDSSpacing.sm) / 2;
             return Wrap(
-              spacing: 10,
-              runSpacing: 10,
+              spacing: VSPDSSpacing.sm,
+              runSpacing: VSPDSSpacing.sm,
               children: badges.map((b) {
                 return VspAchievementCard(
                   width: cardWidth,

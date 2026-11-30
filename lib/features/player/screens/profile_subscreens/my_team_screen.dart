@@ -291,10 +291,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
                   child: ChoiceChip(
                     label: Text(t.name),
                     selected: selected,
-                    selectedColor: VSPColors.accent,
+                    selectedColor: VSPColors.surfaceAlt,
+                    checkmarkColor: VSPColors.textPrimary,
                     backgroundColor: VSPColors.surface,
                     labelStyle: TextStyle(
-                      color: selected ? Colors.black : Colors.white,
+                      color: selected ? VSPColors.textPrimary : VSPColors.textSecondary,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -314,35 +315,6 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               FilledButton(onPressed: () => showAddPlayerSheet(team), child: Text(isArabic ? 'ادعُ لاعبين' : 'Invite players')),
           ],
           const SizedBox(height: VSPSpacing.md),
-          if (_gamificationProfile != null) ...[
-            TeamGamificationPanel(
-              profile: _gamificationProfile!,
-              team: team,
-              isPrivateView: true,
-              currentUserId: uid,
-              onSubmitImmortalSize: (entitlementId, targetUserId, size) async {
-                final ok = await GamificationRepository.instance.submitImmortalPlayerSize(
-                  entitlementId: entitlementId,
-                  targetUserId: targetUserId,
-                  jerseySize: size,
-                );
-                if (!mounted) return ok;
-                if (ok) {
-                  VSPFeedback.showSuccess(
-                    this.context,
-                    isArabic ? 'تم حفظ المقاس بنجاح' : 'Size saved successfully',
-                  );
-                  await _loadGamificationProfile(team.id);
-                }
-                return ok;
-              },
-              onRedeemFreeHour: () {
-                Navigator.of(context).popUntil((route) => route.isFirst);
-                playerHomeScreenKey.currentState?.switchToTab(0);
-              },
-            ),
-            const SizedBox(height: VSPSpacing.lg),
-          ],
         ],
         if (team != null)
           TextButton.icon(
@@ -383,6 +355,35 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         ),
         const SizedBox(height: VSPSpacing.lg),
         if (team != null) ...[
+          if (_gamificationProfile != null) ...[
+            TeamGamificationPanel(
+              profile: _gamificationProfile!,
+              team: team,
+              isPrivateView: true,
+              currentUserId: uid,
+              onSubmitImmortalSize: (entitlementId, targetUserId, size) async {
+                final ok = await GamificationRepository.instance.submitImmortalPlayerSize(
+                  entitlementId: entitlementId,
+                  targetUserId: targetUserId,
+                  jerseySize: size,
+                );
+                if (!mounted) return ok;
+                if (ok) {
+                  VSPFeedback.showSuccess(
+                    this.context,
+                    isArabic ? 'تم حفظ المقاس بنجاح' : 'Size saved successfully',
+                  );
+                  await _loadGamificationProfile(team.id);
+                }
+                return ok;
+              },
+              onRedeemFreeHour: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                playerHomeScreenKey.currentState?.switchToTab(0);
+              },
+            ),
+            const SizedBox(height: VSPSpacing.lg),
+          ],
           ExpansionTile(
             title: Text(isArabic ? 'سجل الفريق وإنجازاته' : 'Team record and achievements'),
             children: [

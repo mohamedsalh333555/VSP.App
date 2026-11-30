@@ -318,7 +318,18 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               _buildActiveEventCard(context, activeEvent, confirmedCount, isRegistered, isArabic),
             ExpansionTile(
               title: Text(isArabic ? 'اختبارات البطولة ومكافآتها' : 'Tests and rewards'),
-              children: [_buildOfficialHeader(isArabic)],
+              children: [
+                _buildOfficialHeader(isArabic),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md),
+                  child: Text(
+                    isArabic
+                        ? 'السرعة • التسديد والكرة متحركة • ركلات الجزاء • التحكم بالكرة • المواجهة النهائية 1 ضد 1'
+                        : 'Speed • Moving Ball Shooting • Penalties • First Touch Control • Final 1v1',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
             ),
             if (pastEvents.isNotEmpty) ...[
               const SizedBox(height: 20),
@@ -363,14 +374,14 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
         decoration: BoxDecoration(
           color: VSPDSGamification.arenaSurface,
           border: Border.all(
-            color: VSPDSColors.tierImmortal.withValues(alpha: 0.34),
+            color: VSPColors.divider,
           ),
         ),
         child: Stack(
           children: [
             Positioned.fill(
               child: Opacity(
-                opacity: 0.46,
+                opacity: 0.16,
                 child: Image.asset(
                   VSPDSGamificationAssets.strongestTeamBg,
                   fit: BoxFit.cover,
@@ -445,7 +456,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                   const SizedBox(height: 11),
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final cols = isNarrow ? 2 : 4;
+                      final cols = constraints.maxWidth < 340 || MediaQuery.textScalerOf(context).scale(11) > 14 ? 2 : 4;
                       final itemWidth =
                           (constraints.maxWidth - ((cols - 1) * 6)) / cols;
                       return Wrap(
@@ -461,9 +472,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.44),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: tier.$3.withValues(alpha: 0.32),
-                              ),
+
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -485,7 +494,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                                   child: Text(
                                     tier.$2,
                                     style: VSPTypography.numericStyle.copyWith(
-                                      color: tier.$3,
+                                      color: VSPColors.textPrimary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -542,17 +551,6 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.w900,
-                ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isArabic
-                ? 'الاختبارات الخمسة: السرعة • التسديد والكرة متحركة • ركلات الجزاء • التحكم بالكرة • المواجهة النهائية 1 ضد 1.'
-                : '5 Tests: Speed • Moving Ball Shooting • Penalties • First Touch Control • Final 1v1.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: VSPColors.textSecondary,
-                  height: 1.5,
                 ),
           ),
         ],
@@ -619,21 +617,15 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                       ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(VSPRadius.full),
-                  border: Border.all(
-                    color: statusColor.withValues(alpha: 0.45),
-                  ),
-                ),
+              const SizedBox(width: VSPSpacing.sm),
+              Flexible(
                 child: Text(
                   statusLabel,
+                  textAlign: TextAlign.end,
                   style: TextStyle(
                     color: statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
