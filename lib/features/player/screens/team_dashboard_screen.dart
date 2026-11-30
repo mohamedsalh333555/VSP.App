@@ -7,6 +7,7 @@ import 'package:vsp_application/core/utils/vsp_feedback.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart' as app_auth;
 import '../../../core/repositories/team_repository.dart';
+import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/match_repository.dart';
 import '../../../data/models.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
@@ -166,7 +167,9 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
     );
   }
 
-  void _showTeamCard(BuildContext context, Team team) {
+  Future<void> _showTeamCard(BuildContext context, Team team) async {
+    final profile = await GamificationRepository.instance.getTeamGamificationProfile(team.id);
+    if (!context.mounted) return;
     VSPFeedback.triggerSuccess();
     showDialog(
       context: context,
@@ -176,7 +179,7 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TeamCardHero(team: team),
+            TeamCardHero(team: team, gamificationProfile: profile),
             const SizedBox(height: VSPSpacing.xl),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

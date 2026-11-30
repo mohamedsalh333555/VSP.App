@@ -45,8 +45,7 @@ class TeamProfileHeroHeader extends StatelessWidget {
               Text([isArabic ? 'المركز $monthlyRank هذا الشهر' : 'Rank $monthlyRank this month', if (monthlyPoints != null) (isArabic ? '$monthlyPoints نقطة' : '$monthlyPoints pts')].join(' · ')),
           ],
         )),
-        if (effectiveShield != TeamShieldTier.none)
-          VspShieldBadge(tier: effectiveShield, size: 44, showLabel: true, isArabic: isArabic),
+        VspShieldBadge(tier: effectiveShield, size: 44, showLabel: true, isArabic: isArabic),
       ],
     );
   }

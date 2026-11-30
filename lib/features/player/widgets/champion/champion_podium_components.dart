@@ -4,6 +4,8 @@ import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
+import '../../../../data/models/team_gamification_models.dart';
+import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 
 /// Translates filter items (governorates and sports) according to current locale.
 String championTranslateItem(BuildContext context, String item, {bool isSport = false}) {
@@ -69,6 +71,7 @@ class ChampionPodiumItem extends StatelessWidget {
   final String name;
   final String logo;
   final int points;
+  final TeamShieldTier? currentShield;
   final IconData badgeIcon;
   final Color borderColor;
   final Color bgColor;
@@ -83,6 +86,7 @@ class ChampionPodiumItem extends StatelessWidget {
     required this.name,
     required this.logo,
     required this.points,
+    this.currentShield,
     required this.badgeIcon,
     required this.borderColor,
     required this.bgColor,
@@ -260,6 +264,14 @@ class ChampionPodiumItem extends StatelessWidget {
 
               const SizedBox(height: 4),
 
+              if (currentShield != null) ...[
+                VspShieldBadge(
+                  tier: currentShield!,
+                  size: 24,
+                  isArabic: isArabic,
+                ),
+                const SizedBox(height: 4),
+              ],
               // 4. Points Pill (LTR isolated)
               Container(
                 padding: EdgeInsets.symmetric(

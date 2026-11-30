@@ -378,6 +378,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[1].teamName,
                         logo: top3[1].logoUrl,
                         points: top3[1].rankingPoints,
+                        currentShield: top3[1].currentShield,
                         badgeIcon: Iconsax.medal_star_copy,
                         borderColor: VSPDSGamification.podiumSilver,
                         bgColor: VSPDSGamification.podiumSilverSurface,
@@ -400,6 +401,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[0].teamName,
                         logo: top3[0].logoUrl,
                         points: top3[0].rankingPoints,
+                        currentShield: top3[0].currentShield,
                         badgeIcon: Iconsax.crown_1_copy,
                         borderColor: VSPDSGamification.podiumGold,
                         bgColor: VSPDSGamification.podiumGoldSurface,
@@ -423,6 +425,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[2].teamName,
                         logo: top3[2].logoUrl,
                         points: top3[2].rankingPoints,
+                        currentShield: top3[2].currentShield,
                         badgeIcon: Iconsax.award_copy,
                         borderColor: VSPDSGamification.podiumBronze,
                         bgColor: VSPDSGamification.podiumBronzeSurface,
@@ -624,7 +627,19 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         const SizedBox(width: 6),
         VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
       ]),
-      title: Text(name.isEmpty ? entry.teamName : name),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name.isEmpty ? entry.teamName : name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 4),
+          VspShieldBadge(tier: entry.currentShield, size: 24, isArabic: isArabic),
+        ],
+      ),
       subtitle: Text(isArabic
         ? '$city · ${entry.wins} فوز · ${entry.draws} تعادل · ${entry.losses} خسارة'
         : '$city · ${entry.wins}W ${entry.draws}D ${entry.losses}L'),

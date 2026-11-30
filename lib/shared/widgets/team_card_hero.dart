@@ -335,12 +335,10 @@ class _TierLadderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = _tiers.indexOf(currentTier);
     return Row(
       children: List.generate(_tiers.length, (i) {
         final t = _tiers[i];
         final isCur = t == currentTier;
-        final isDone = currentIndex >= 0 && i <= currentIndex;
         return Expanded(
           child: Container(
             margin: EdgeInsetsDirectional.only(end: i == _tiers.length - 1 ? 0 : 4),
@@ -350,13 +348,12 @@ class _TierLadderRow extends StatelessWidget {
               child: Semantics(
                 label: t.label(isArabic),
                 selected: isCur,
-                child: Opacity(
-                  opacity: isCur ? 1.0 : (isDone ? 0.86 : 0.48),
-                  child: VspShieldBadge(
-                    tier: t,
-                    size: isNarrow ? 28 : 32,
-                    isArabic: isArabic,
-                  ),
+                child: VspShieldBadge(
+                  tier: t,
+                  size: isNarrow ? 28 : 32,
+                  isArabic: isArabic,
+                  displayState: shieldStateForTier(t, currentTier),
+                  showStateMarker: true,
                 ),
               ),
             ),

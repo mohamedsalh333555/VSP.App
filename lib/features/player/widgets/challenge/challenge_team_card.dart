@@ -3,6 +3,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
+import '../../../../data/models/team_gamification_models.dart';
+import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../services/challenge_team_service.dart';
 
@@ -30,6 +32,7 @@ class ChallengeTeamCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return GestureDetector(
       onTap: onTap,
@@ -71,6 +74,12 @@ class ChallengeTeamCard extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+                          ),
+                          const SizedBox(width: 4),
+                          VspShieldBadge(
+                            tier: TeamShieldTier.fromCode(team.currentShield),
+                            size: 24,
+                            isArabic: isArabic,
                           ),
                         ],
                       ),

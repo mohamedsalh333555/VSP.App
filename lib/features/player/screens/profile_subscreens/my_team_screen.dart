@@ -37,7 +37,7 @@ class MyTeamScreen extends StatefulWidget {
   State<MyTeamScreen> createState() => _MyTeamScreenState();
 }
 
-class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTeamScreen> {
+class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTeamScreen>, WidgetsBindingObserver {
   final TextEditingController _teamNameController = TextEditingController();
   String _selectedSport = 'Football';
 
@@ -49,6 +49,8 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
 
   List<Team> _userTeams = [];
   TeamGamificationProfile? _gamificationProfile;
+  bool _loadingGamification = false;
+  int _gamificationRequest = 0;
   bool _isLoadingMembers = true;
 
   bool _isSaving = false;
@@ -90,6 +92,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initialLoad();
 
     // Listen to membership changes in Supabase
@@ -107,7 +110,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final teamId = localTeam?.id;
+    if (state == AppLifecycleState.resumed && teamId != null) {
+      _loadGamificationProfile(teamId);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _teamSubscription?.cancel();
     _teamSubscription = null;
     _membershipSubscription?.cancel();
@@ -154,6 +166,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             }
             localTeam = updatedTeam;
           });
+          await _loadGamificationProfile(team.id);
         }
       }
     }, onError: (err) {
@@ -167,9 +180,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   }
 
   Future<void> _loadGamificationProfile(String teamId) async {
-    final profile = await GamificationRepository.instance.getTeamGamificationProfile(teamId);
+    final request = ++_gamificationRequest;
     if (mounted && localTeam?.id == teamId) {
-      setState(() => _gamificationProfile = profile);
+      setState(() => _loadingGamification = true);
+    }
+    final profile = await GamificationRepository.instance.getTeamGamificationProfile(teamId);
+    if (mounted && localTeam?.id == teamId && request == _gamificationRequest) {
+      setState(() {
+        _gamificationProfile = profile;
+        _loadingGamification = false;
+      });
     }
   }
 
@@ -383,7 +403,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               },
             ),
             const SizedBox(height: VSPSpacing.lg),
-          ],
+          ] else if (_loadingGamification)
+            const Center(child: CircularProgressIndicator())
+          else
+            TextButton.icon(
+              onPressed: () => _loadGamificationProfile(team.id),
+              icon: const Icon(Icons.refresh),
+              label: Text(isArabic ? 'تعذر تحميل الدروع — إعادة المحاولة' : 'Shield data unavailable — retry'),
+            ),
           ExpansionTile(
             title: Text(isArabic ? 'سجل الفريق وإنجازاته' : 'Team record and achievements'),
             children: [

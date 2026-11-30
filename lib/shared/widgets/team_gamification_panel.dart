@@ -141,6 +141,14 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           subtitle: Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
           onTap: p.currentShield == TeamShieldTier.none ? null : reveal,
         ),
+        if (next != null) ...[
+          const SizedBox(height: VSPSpacing.sm),
+          LinearProgressIndicator(
+            value: (p.seasonXp / next.requiredXp).clamp(0.0, 1.0).toDouble(),
+            color: VSPColors.textPrimary,
+            backgroundColor: VSPColors.surfaceAlt,
+          ),
+        ],
         if (next != null && remaining > 0)
           Text(isArabic ? 'باقي ${_fmtNum(remaining)} نقطة خبرة لدرع ${next.label(true)}' : '${_fmtNum(remaining)} XP to ${next.label(false)}'),
         if (next == TeamShieldTier.immortal && p.weightedChallenges < next!.requiredWeightedChallenges)
@@ -156,11 +164,21 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             for (final tier in TeamShieldTier.values.where((tier) => tier != TeamShieldTier.none))
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: VspShieldBadge(tier: tier, size: 40, isArabic: isArabic),
+                leading: VspShieldBadge(
+                  tier: tier,
+                  size: 40,
+                  isArabic: isArabic,
+                  displayState: shieldStateForTier(tier, p.currentShield),
+                  showStateMarker: true,
+                ),
                 title: Text(tier.label(isArabic)),
                 subtitle: Text(tier.requiredWeightedChallenges == 0 ? '${_fmtNum(tier.requiredXp)} XP' :
                   (isArabic ? '${_fmtNum(tier.requiredXp)} XP و60 تحديًا موزونًا' : '${_fmtNum(tier.requiredXp)} XP and 60 weighted challenges')),
-                trailing: tier == p.currentShield ? const Icon(Icons.check) : null,
+                trailing: tier == p.currentShield
+                    ? Text(isArabic ? 'الحالي' : 'Current')
+                    : tier == next
+                        ? Text(isArabic ? 'التالي' : 'Next')
+                        : null,
               ),
           ],
         ),
@@ -688,6 +706,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 contentPadding: EdgeInsets.zero,
                 leading: VspShieldBadge(
                   tier: h.finalShield,
+                  displayState: VspShieldState.historical,
                   size: 40,
                   isArabic: isArabic,
                 ),
