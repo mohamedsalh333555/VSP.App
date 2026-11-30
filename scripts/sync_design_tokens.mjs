@@ -21,7 +21,7 @@ const payload = {
   radius: canonical.radius,
 };
 
-const targets = [
+const allTargets = [
   {
     name: 'vsp_website',
     root: path.join(workspaceRoot, 'vsp_website'),
@@ -70,6 +70,26 @@ const targets = [
   },
 ];
 
+// Single-consumer CI mode still checks every generated file for that consumer.
+const args = process.argv.slice(2);
+const targetArgs = args.filter((arg) => arg.startsWith('--target='));
+const rootArgs = args.filter((arg) => arg.startsWith('--target-root='));
+if (args.some((arg) => arg !== '--check' && !arg.startsWith('--target=') && !arg.startsWith('--target-root=')) ||
+    targetArgs.length > 1 || rootArgs.length > 1 ||
+    (rootArgs.length && !targetArgs.length)) {
+  console.error('Invalid arguments: use --check [--target=NAME --target-root=PATH].');
+  process.exit(1);
+}
+const requested = targetArgs[0]?.slice('--target='.length);
+const override = rootArgs[0]?.slice('--target-root='.length);
+if ((targetArgs.length && !requested) || (rootArgs.length && !override) ||
+    (requested && !allTargets.some((target) => target.name === requested))) {
+  console.error('Unknown or empty token sync target.');
+  process.exit(1);
+}
+const targets = allTargets.filter((target) => !requested || target.name === requested)
+  .map((target) => override ? { ...target, root: path.resolve(override) } : target);
+
 let hasError = false;
 const normalize = (s) => s.replace(/\r\n/g, '\n');
 
@@ -109,6 +129,6 @@ if (hasError) {
 
 console.log(
   checkOnly
-    ? 'CI Guard PASSED: All 3 repositories are in sync with VSP.App/design-tokens.json.'
-    : 'Successfully synced canonical design tokens across all 3 required repositories.'
+    ? `CI Guard PASSED: ${targets.map((target) => target.name).join(', ')} in sync with VSP.App/design-tokens.json.`
+    : `Successfully synced canonical design tokens to ${targets.map((target) => target.name).join(', ')}.`
 );
