@@ -9,6 +9,12 @@ import { fileURLToPath } from 'node:url';
 const script = "design_lint.mjs";
 const sourceScript = fileURLToPath(new URL('./' + script, import.meta.url));
 const cases = [
+  ["lib/features/player/screens/sample.dart", "final image = Image.asset('assets/images/shields/shield_gold.png');", false, "must use VspShieldBadge"],
+  ["lib/features/player/screens/sample.dart", "final image = Image.asset(VSPDSGamificationAssets.shieldImmortal);", false, "must use VspShieldBadge"],
+  ["lib/features/player/screens/sample.dart", "final image = Image.asset(currentTier.assetPath!);", false, "must use VspShieldBadge"],
+  ["lib/features/player/screens/sample.dart", "final badge = VspShieldBadge(tier: tier, size: 32);", true, ""],
+  ["lib/shared/widgets/shields/vsp_shield_badge.dart", "final image = Image.asset(tier.assetPath!);", true, ""],
+  ["lib/data/models/team_gamification_models.dart", "final path = VSPDSGamificationAssets.shieldGold;", true, ""],
   [
     "lib/features/player/screens/sample.dart",
     "final color = Color(0xFF123456);",

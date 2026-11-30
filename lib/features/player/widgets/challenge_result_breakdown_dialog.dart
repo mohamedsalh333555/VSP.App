@@ -165,44 +165,39 @@ Future<void> showChallengeResultBreakdownDialog(
                       color: VSPColors.divider,
                     ),
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       VspShieldBadge(
                         tier: currentShield,
-                        size: 64,
+                        size: 112,
                         isArabic: isArabic,
                         displayState: VspShieldState.newUnlock,
                         animateReveal: true,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isArabic
-                                  ? 'ترقية درع جديدة: ${currentShield.label(true)}'
-                                  : 'New Shield Unlocked: ${currentShield.label(false)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 13,
-                              ),
-                            ),
-                            if (currentShield == TeamShieldTier.immortal)
-                              Text(
-                                isArabic
-                                    ? 'تأهل فريقك لاستحقاق جائزة خاصة من VSP!'
-                                    : 'Your team qualified for a Special VSP Reward!',
-                                style: const TextStyle(
-                                  color: VSPColors.accent,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                          ],
+                      const SizedBox(height: 10),
+                      Text(
+                        isArabic
+                            ? 'ترقية درع جديدة: ${currentShield.label(true)}'
+                            : 'New Shield Unlocked: ${currentShield.label(false)}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15,
                         ),
                       ),
+                      if (currentShield == TeamShieldTier.immortal)
+                        Text(
+                          isArabic
+                              ? 'تأهل فريقك لاستحقاق جائزة خاصة من VSP!'
+                              : 'Your team qualified for a Special VSP Reward!',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: VSPColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
                     ],
                   ),
                 ),

@@ -14,6 +14,17 @@ for (const file of files) {
   const relative = path.relative(root, file).replaceAll('\\', '/');
   const source = fs.readFileSync(file, 'utf8');
   const tokenFile = relative.startsWith('lib/core/ui/tokens/');
+  // Annual shield art has a single production rendering boundary.
+  // Model and token declarations may reference the canonical source; UI may not.
+  const shieldSource = tokenFile ||
+    relative === 'lib/data/models/team_gamification_models.dart' ||
+    relative === 'lib/shared/widgets/shields/vsp_shield_badge.dart';
+  const shieldCode = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  if (!shieldSource && (
+    /assets\/images\/(?:shields\/shield_|gamification\/shield_)/.test(shieldCode) ||
+    /\bVSPDSGamificationAssets\s*\.\s*shield(?:Gold|Platinum|Silver|Diamond|Elite|Legendary|Immortal)\b/.test(shieldCode) ||
+    /\b(?:Image\.asset|AssetImage)\s*\(\s*(?:[\w.]*[Tt]ier|[\w.]*[Ss]hield)\s*\.\s*assetPath\b/.test(shieldCode)
+  )) violations.push(`${relative}: annual shield art must use VspShieldBadge`);
   if (!tokenFile && /\bColor\s*\(\s*0x[0-9a-f]+\s*\)|\bColor\.from(?:ARGB|RGBO)\s*\(/i.test(source)) violations.push(`${relative}: raw color`);
   if (!tokenFile && /\bColors\.(?:green|lightGreen|lime|teal)\b/.test(source)) violations.push(`${relative}: Material green`);
   if (/(?:25D366|22C55E|8BC402)/i.test(source)) violations.push(`${relative}: forbidden green`);
