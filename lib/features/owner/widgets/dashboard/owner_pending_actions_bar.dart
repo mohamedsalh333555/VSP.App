@@ -50,7 +50,7 @@ class OwnerPendingActionsBar extends StatelessWidget {
         color: VSPColors.surface, // #18181B الفحمي
         borderRadius: BorderRadius.circular(VSPRadius.card),
         border: Border.all(
-          color: VSPColors.accent.withValues(alpha: 0.4),
+          color: VSPColors.divider,
           width: 1.2,
         ),
       ),
@@ -66,11 +66,11 @@ class OwnerPendingActionsBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                // أيقونة الحجوزات الأونلاين بالأخضر النيون
+                // Neutral booking icon; reserve neon for primary actions.
                 const Icon(
                   Iconsax.calendar_tick_copy,
                   size: 20,
-                  color: VSPColors.accent, // #9FDF02 الأخضر نيون
+                  color: VSPColors.textSecondary,
                 ),
                 const SizedBox(width: 12),
 

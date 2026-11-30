@@ -27,6 +27,7 @@ import '../widgets/dashboard/owner_operational_finance_card.dart';
 import '../widgets/dashboard/owner_today_pitch_schedule_card.dart';
 import '../widgets/dashboard/owner_pending_actions_bar.dart';
 import '../widgets/dashboard/owner_dashboard_header.dart';
+import '../widgets/dashboard/owner_pro_segmented_tabs.dart';
 
 /// لوحة تحكم المالك المتجاوبة مع باقات الاشتراك (Basic vs Pro)
 class OwnerDashboardScreen extends StatefulWidget {
@@ -374,78 +375,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 ),
                 const SizedBox(height: 14),
 
-                // 3. شريط التبديل بين [ التشغيل اليومي ] و [ التحليلات والقرارات ]
-                Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: VSPColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(21),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedDashboardTab = 0);
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: _selectedDashboardTab == 0
-                                  ? VSPColors.accent
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(21),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              isArabic ? 'التشغيل اليومي' : 'Operations',
-                              style: TextStyle(
-                                color: _selectedDashboardTab == 0
-                                    ? Colors.black
-                                    : VSPColors.textSecondary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedDashboardTab = 1);
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: _selectedDashboardTab == 1
-                                  ? VSPColors.proAccent
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(21),
-                            ),
-                            alignment: Alignment.center,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  isArabic ? 'التحليلات الذكية' : 'Insights',
-                                  style: TextStyle(
-                                    color: _selectedDashboardTab == 1
-                                        ? Colors.black
-                                        : VSPColors.textSecondary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                OwnerProSegmentedTabs(
+                  selectedIndex: _selectedDashboardTab,
+                  isArabic: isArabic,
+                  onTabSelected: (index) =>
+                      setState(() => _selectedDashboardTab = index),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VSPSpacing.md),
 
                 // ── TAB 0: التشغيل اليومي الموحد (مفتوح للباقتين لإدارة الملاعب) ──
                 if (_selectedDashboardTab == 0) ...[
@@ -537,10 +473,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                           : (isArabic
                                 ? 'تم اعتماد البطولة'
                                 : 'Tournament approved');
-                      final badge = isPending
-                          ? (isArabic ? 'قيد المراجعة' : 'Pending')
-                          : (isArabic ? 'معتمدة' : 'Approved');
-
                       return Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
@@ -548,9 +480,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                           color: VSPColors.surface,
                           borderRadius: BorderRadius.circular(VSPRadius.card),
                           border: Border.all(
-                            color: isPending
-                                ? VSPColors.divider
-                                : VSPColors.accent.withValues(alpha: 0.35),
+                            color: VSPColors.divider,
                           ),
                         ),
                         child: Column(
@@ -564,7 +494,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                       : Icons.verified_rounded,
                                   color: isPending
                                       ? VSPColors.textSecondary
-                                      : VSPColors.accent,
+                                      : VSPColors.info,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
@@ -578,16 +508,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                     ),
                                   ),
                                 ),
-                                Text(
-                                  badge,
-                                  style: TextStyle(
-                                    color: isPending
-                                        ? VSPColors.textSecondary
-                                        : VSPColors.accent,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
                               ],
                             ),
                             const SizedBox(height: 12),
@@ -599,20 +519,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                 color: VSPColors.textPrimary,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              isPending
-                                  ? (isArabic
-                                        ? 'ستظل ظاهرة حتى اعتماد الأدمن.'
-                                        : 'This notice stays until admin approval.')
-                                  : (isArabic
-                                        ? 'سيظل التنبيه ظاهرًا لمدة 24 ساعة من أول زيارة للرئيسية.'
-                                        : 'Shown for 24 hours from your first Home visit.'),
-                              style: const TextStyle(
-                                color: VSPColors.textSecondary,
-                                fontSize: 12,
                               ),
                             ),
                           ],
