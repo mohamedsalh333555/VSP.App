@@ -14,6 +14,7 @@ if (!fs.existsSync(canonicalPath)) {
 }
 const canonical = JSON.parse(fs.readFileSync(canonicalPath, 'utf8'));
 const payload = {
+  version: canonical.version,
   colors: canonical.colors,
   typography: canonical.typography,
   spacing: canonical.spacing,
@@ -34,6 +35,22 @@ const targets = [
         content:
           `// AUTO-GENERATED FROM VSP.App/design-tokens.json — DO NOT EDIT MANUALLY\n` +
           `export const VSP_GENERATED_TOKENS = ${JSON.stringify(payload, null, 2)} as const;\n`,
+      },
+      {
+        rel: path.join('src', 'styles', 'generated_tokens.css'),
+        content:
+          `/* AUTO-GENERATED FROM VSP.App/design-tokens.json — DO NOT EDIT MANUALLY */\n` +
+          `:root {\n` +
+          `  --vsp-color-background: ${canonical.colors.background};\n` +
+          `  --vsp-color-surface: ${canonical.colors.surface};\n` +
+          `  --vsp-color-surface-raised: ${canonical.colors.surfaceRaised};\n` +
+          `  --vsp-color-surface-elevated: ${canonical.colors.surfaceElevated};\n` +
+          `  --vsp-color-accent: ${canonical.colors.accent};\n` +
+          `  --vsp-color-text-primary: ${canonical.colors.textPrimary};\n` +
+          `  --vsp-color-text-secondary: ${canonical.colors.textSecondary};\n` +
+          `  --vsp-color-text-muted: ${canonical.colors.textMuted};\n` +
+          `  --vsp-color-border: ${canonical.colors.border};\n` +
+          `}\n`,
       },
     ],
   },
