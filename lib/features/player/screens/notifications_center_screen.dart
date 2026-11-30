@@ -199,7 +199,7 @@ class _NotificationCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: VSPColors.iconBadgeBg,
                 shape: BoxShape.circle,
               ),

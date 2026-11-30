@@ -595,7 +595,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           Expanded(
             child: Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 color: VSPColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
