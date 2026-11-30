@@ -23,7 +23,7 @@ class TournamentChampionBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         border: Border.all(color: VSPColors.accent, width: 2),
         boxShadow: [
-          BoxShadow(color: VSPColors.accent.withValues(alpha: 0.25), blurRadius: 12),
+          BoxShadow(color: VSPColors.black80, blurRadius: 12),
         ],
       ),
       child: Row(

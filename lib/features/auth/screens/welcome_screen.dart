@@ -86,7 +86,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: VSPColors.accent.withValues(alpha: 0.35),
+                color: VSPColors.black80,
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),

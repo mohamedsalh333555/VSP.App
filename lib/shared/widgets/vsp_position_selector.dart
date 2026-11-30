@@ -48,7 +48,7 @@ class VSPPositionSelector extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? VSPColors.accent.withValues(alpha: 0.15)
+                          ? VSPColors.black80
                           : VSPColors.surface,
                       borderRadius: BorderRadius.circular(VSPRadius.md),
                       border: Border.all(
@@ -58,7 +58,7 @@ class VSPPositionSelector extends StatelessWidget {
                       boxShadow: isSelected
                           ? [
                               BoxShadow(
-                                color: VSPColors.accent.withValues(alpha: 0.25),
+                                color: VSPColors.black80,
                                 blurRadius: 10,
                                 offset: const Offset(0, 3),
                               ),

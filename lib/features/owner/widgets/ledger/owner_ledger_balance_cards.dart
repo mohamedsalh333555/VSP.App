@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// Card displaying withdrawable digital balance and payout action.
 class OwnerDigitalBalanceCard extends StatelessWidget {
@@ -63,11 +64,10 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(
-              '${digitalBalance.toStringAsFixed(0)} ${isAr ? "ج.م" : "EGP"}',
-              style: VSPTypography.numericStyle.copyWith(
+              VSPFinancialFormatter.formatCurrency(digitalBalance, isArabic: isAr, decimals: 2),
+              style: VSPTypography.priceHero.copyWith(
                 color: VSPColors.textPrimary,
                 fontWeight: FontWeight.w900,
-                fontSize: 30,
               ),
             ),
           ),
@@ -252,12 +252,8 @@ class OwnerPitchCashCard extends StatelessWidget {
             ],
           ),
           Text(
-            '${pitchCash.toStringAsFixed(0)} ${isAr ? "ج.م" : "EGP"}',
-            style: const TextStyle(
-              color: VSPColors.textPrimary,
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-            ),
+            VSPFinancialFormatter.formatCurrency(pitchCash, isArabic: isAr, decimals: 2),
+            style: VSPTypography.priceHero,
           ),
         ],
       ),

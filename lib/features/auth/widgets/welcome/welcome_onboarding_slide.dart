@@ -124,7 +124,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
-                    color: VSPColors.accent,
+                    color: VSPColors.textPrimary,
                     height: 1.2,
                     letterSpacing: -0.5,
                   ),
@@ -199,13 +199,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: VSPColors.accent,
                               borderRadius: BorderRadius.circular(VSPRadius.lg),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: VSPColors.accent.withValues(alpha: 0.25),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              boxShadow: const [VSPShadow.subtle],
                             ),
                             child: Center(
                               child: Text(

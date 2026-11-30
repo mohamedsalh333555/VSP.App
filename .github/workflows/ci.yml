@@ -60,6 +60,8 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Enforce design system policy
+        run: node scripts/design_lint.mjs
       - name: Generate localizations
         run: flutter gen-l10n
       - name: Verify real Firebase client options
@@ -84,10 +86,10 @@ jobs:
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
             --dart-define=GOOGLE_IOS_CLIENT_ID="${{ secrets.GOOGLE_IOS_CLIENT_ID }}"
       - name: Save review APK
-        if: github.ref == 'refs/heads/feat/charcoal-player-owner-review'
+        if: github.ref == 'refs/heads/feat/charcoal-player-owner-review' || github.ref == 'refs/heads/fix/design-system-governance-enforcement'
         uses: actions/upload-artifact@v4
         with:
-          name: vsp-charcoal-android
+          name: vsp-design-system-android
           path: build/app/outputs/flutter-apk/app-prod-debug.apk
           if-no-files-found: error
           retention-days: 7

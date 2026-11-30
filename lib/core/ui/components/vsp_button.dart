@@ -12,6 +12,9 @@ class VSPPrimaryButton extends StatelessWidget {
   final Color? color;
   final Color? textColor;
   final double? height;
+  final double? width;
+  final EdgeInsetsGeometry? padding;
+  final IconData? icon;
   final List<Color>? gradientColors;
 
   const VSPPrimaryButton({
@@ -22,6 +25,9 @@ class VSPPrimaryButton extends StatelessWidget {
     this.color,
     this.textColor,
     this.height,
+    this.width,
+    this.padding,
+    this.icon,
     this.gradientColors,
   });
 
@@ -34,7 +40,7 @@ class VSPPrimaryButton extends StatelessWidget {
 
     return SizedBox(
       height: resolvedHeight,
-      width: double.infinity,
+      width: width ?? double.infinity,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(VSPDSRadius.button),
@@ -64,7 +70,7 @@ class VSPPrimaryButton extends StatelessWidget {
             elevation: VSPDSElevation.none,
             shadowColor: Colors.transparent,
             minimumSize: Size.zero,
-            padding: EdgeInsets.zero,
+            padding: padding ?? EdgeInsets.zero,
             shape: const StadiumBorder(),
             overlayColor: VSPDSColors.white12,
           ),
@@ -77,11 +83,24 @@ class VSPPrimaryButton extends StatelessWidget {
                     color: resolvedTextColor,
                   ),
                 )
-              : Text(
-                  text,
-                  style: VSPDSTypography.button.copyWith(
-                    color: resolvedTextColor,
-                  ),
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (icon != null) ...<Widget>[
+                      Icon(icon, size: VSPDSizes.iconMd),
+                      const SizedBox(width: VSPDSSpacing.xs),
+                    ],
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          text,
+                          style: VSPDSTypography.button.copyWith(color: resolvedTextColor),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ),

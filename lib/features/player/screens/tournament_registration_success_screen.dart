@@ -537,7 +537,7 @@ class _TournamentRegistrationSuccessScreenState
         ),
         boxShadow: const [
           BoxShadow(
-            color: VSPColors.accentGlow,
+            color: VSPColors.black80,
             blurRadius: 18,
             offset: Offset(0, 4),
           ),

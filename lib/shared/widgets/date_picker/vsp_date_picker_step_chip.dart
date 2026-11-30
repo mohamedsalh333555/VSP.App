@@ -47,13 +47,13 @@ class VspDatePickerStepChip extends StatelessWidget {
             border: Border.all(
               color: isCurrent
                   ? VSPColors.accent
-                  : (isDone ? VSPColors.accent.withValues(alpha: 0.3) : VSPColors.divider),
+                  : (isDone ? VSPColors.black80 : VSPColors.divider),
               width: isCurrent ? 2.0 : 1.0,
             ),
             boxShadow: isCurrent
                 ? [
                     BoxShadow(
-                      color: VSPColors.accent.withValues(alpha: 0.2),
+                      color: VSPColors.black80,
                       blurRadius: 10,
                       spreadRadius: 1,
                     )
