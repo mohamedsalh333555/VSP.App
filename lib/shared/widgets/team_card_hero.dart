@@ -260,7 +260,7 @@ class TeamCardHero extends StatelessWidget {
 class _TelemetryCell extends StatelessWidget {
   final String value;
   final String label;
-    final bool isNarrow;
+  final bool isNarrow;
 
   const _TelemetryCell({
     required this.value,

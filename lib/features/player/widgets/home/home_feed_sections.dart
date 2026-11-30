@@ -179,7 +179,7 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Iconsax.calendar_copy, size: 24, color: VSPColors.textSecondary),
+                      const Icon(Icons.event_outlined, size: 24, color: VSPColors.textSecondary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

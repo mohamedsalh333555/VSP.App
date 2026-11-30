@@ -19,7 +19,7 @@ class OwnerProSegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(VSPSpacing.xxs),
+      padding: const EdgeInsets.all(VSPDSSpacing.xxs),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.md),
