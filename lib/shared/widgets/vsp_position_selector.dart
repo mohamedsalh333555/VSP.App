@@ -57,10 +57,10 @@ class VSPPositionSelector extends StatelessWidget {
                       ),
                       boxShadow: isSelected
                           ? [
-                              BoxShadow(
+                              const BoxShadow(
                                 color: VSPColors.black80,
                                 blurRadius: 10,
-                                offset: const Offset(0, 3),
+                                offset: Offset(0, 3),
                               ),
                             ]
                           : [],

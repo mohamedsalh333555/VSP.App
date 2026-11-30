@@ -86,11 +86,11 @@ class ChatMessageBubble extends StatelessWidget {
             ),
             boxShadow: isHost
                 ? [
-                    BoxShadow(
+                    const BoxShadow(
                       color: VSPColors.black80,
                       blurRadius: 8,
                       spreadRadius: 1,
-                      offset: const Offset(0, 2),
+                      offset: Offset(0, 2),
                     ),
                   ]
                 : null,

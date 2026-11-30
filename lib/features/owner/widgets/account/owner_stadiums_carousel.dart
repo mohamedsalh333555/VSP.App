@@ -37,10 +37,10 @@ class OwnerStadiumsCarousel extends StatelessWidget {
             width: 1.5,
           ),
           boxShadow: [
-            BoxShadow(
+            const BoxShadow(
               color: VSPColors.black80,
               blurRadius: 16,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -55,7 +55,7 @@ class OwnerStadiumsCarousel extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: VSPColors.accent, width: 2),
                 boxShadow: [
-                  BoxShadow(
+                  const BoxShadow(
                     color: VSPColors.black80,
                     blurRadius: 12,
                     spreadRadius: 2,

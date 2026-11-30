@@ -37,7 +37,7 @@ class OtpBox extends StatelessWidget {
         ),
         boxShadow: isFilled
             ? [
-                BoxShadow(
+                const BoxShadow(
                   color: VSPColors.black80,
                   blurRadius: 8,
                 )

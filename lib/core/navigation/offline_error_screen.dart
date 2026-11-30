@@ -112,7 +112,7 @@ class _OfflineErrorScreenState extends State<OfflineErrorScreen> with SingleTick
  width: 2,
  ),
  boxShadow: [
- BoxShadow(
+ const BoxShadow(
  color: VSPColors.black80,
  blurRadius: 20,
  spreadRadius: 2,

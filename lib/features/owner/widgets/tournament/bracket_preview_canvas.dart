@@ -118,7 +118,7 @@ class BracketPreviewCanvas extends StatelessWidget {
                         borderRadius: BorderRadius.circular(VSPRadius.lg),
                         border: Border.all(color: VSPColors.accent, width: 1.5),
                         boxShadow: [
-                          BoxShadow(
+                          const BoxShadow(
                             color: VSPColors.black80,
                             blurRadius: 10,
                             spreadRadius: 1,
@@ -176,10 +176,10 @@ class _BracketMatchCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPColors.divider, width: 1),
         boxShadow: [
-          BoxShadow(
+          const BoxShadow(
             color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 4,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),

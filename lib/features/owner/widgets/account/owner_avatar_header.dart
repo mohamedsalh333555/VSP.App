@@ -70,7 +70,7 @@ class OwnerAvatarHeader extends StatelessWidget {
                 border: isPro ? null : Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1.5),
                 boxShadow: isPro
                     ? [
-                        BoxShadow(color: VSPColors.black80, blurRadius: 14),
+                        const BoxShadow(color: VSPColors.black80, blurRadius: 14),
                       ]
                     : null,
               ),

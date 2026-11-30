@@ -52,7 +52,7 @@ class VspDatePickerStepChip extends StatelessWidget {
             ),
             boxShadow: isCurrent
                 ? [
-                    BoxShadow(
+                    const BoxShadow(
                       color: VSPColors.black80,
                       blurRadius: 10,
                       spreadRadius: 1,
