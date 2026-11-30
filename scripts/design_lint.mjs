@@ -17,11 +17,32 @@ for (const file of files) {
   if (!tokenFile && /\bColor\s*\(\s*0x[0-9a-f]+\s*\)|\bColor\.from(?:ARGB|RGBO)\s*\(/i.test(source)) violations.push(`${relative}: raw color`);
   if (!tokenFile && /\bColors\.(?:green|lightGreen|lime|teal)\b/.test(source)) violations.push(`${relative}: Material green`);
   if (/(?:25D366|22C55E|8BC402)/i.test(source)) violations.push(`${relative}: forbidden green`);
-  const home = relative.includes('/player/widgets/home/') || relative.endsWith('/player_home_screen.dart') || relative.endsWith('/vsp_ambient_background.dart');
-  if (!home) {
-    const lines = source.split('\n');
-    for (let i = 0; i < lines.length; i += 1) {
-      if (lines[i].includes('BoxShadow(') && /color:\s*(?:VSPColors\.(?:accent|accentGlow|proAccent)|VSPDSSemanticColors\.accent)/.test(lines.slice(i, i + 6).join('\n'))) violations.push(`${relative}:${i + 1}: green glow is Home-only`);
+  const home = relative.startsWith('lib/features/player/widgets/home/') ||
+    relative === 'lib/features/player/screens/player_home_screen.dart' ||
+    relative === 'lib/shared/widgets/vsp_ambient_background.dart';
+  if (!home && !tokenFile) {
+    // Explicit decorative tokens must never escape the Home feature.
+    const greenGlowToken = /\b(?:VSPColors\s*\.\s*(?:accentGlow|glassGlow|backgroundAura)|VSPDSColors\s*\.\s*glassGlow|VSPDSGradients\s*\.\s*backgroundAura)\b/;
+    const greenColor = /\b(?:VSPColors\s*\.\s*(?:accent|primary|accentSoft|accentMuted|accentGlow|proAccent|proAccentSoft|glassGlow|borderAccent|glassBorderAccent|whatsApp)|VSPDSSemanticColors\s*\.\s*(?:accent|accentSoft|accentBorder)|VSPDSColors\s*\.\s*(?:voltGreen|voltGreenSoft|voltGreenMuted|voltGreenBorder|glassGlow|glassBorderAccent))\b/;
+    // Ignore line/block comments; this is a targeted source guard, not a Dart AST parser.
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    if (greenGlowToken.test(code)) violations.push(`${relative}: green glow token is Home-only`);
+    // Match the entire call, including nested alpha methods and multiline gradients.
+    for (const match of code.matchAll(/\b(?:BoxShadow|RadialGradient|VSPAmbientBackground)\s*\(/g)) {
+      let depth = 1;
+      let cursor = match.index + match[0].length;
+      const begin = cursor;
+      while (cursor < code.length && depth > 0) {
+        if (code[cursor] === '(') depth++;
+        if (code[cursor] === ')') depth--;
+        cursor++;
+      }
+      const args = code.slice(begin, cursor - 1);
+      if (match[0].startsWith('VSPAmbientBackground')) {
+        if (/\bshow(?:Top|Bottom)Glow\s*:\s*(?!false\b|\s)\S/.test(args)) violations.push(`${relative}: ambient glow is Home-only`);
+      } else if (greenColor.test(args)) {
+        violations.push(`${relative}: green glow is Home-only`);
+      }
     }
   }
 }

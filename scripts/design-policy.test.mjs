@@ -38,7 +38,15 @@ const cases = [
     "final shadow = BoxShadow(\ncolor: VSPColors.accent,\n);",
     true,
     ""
-  ]
+  ],
+  ["lib/features/player/screens/other_screen.dart","final shadow = BoxShadow(\n offset: Offset(0, 4),\n blurRadius: 4,\n spreadRadius: 1,\n blurStyle: BlurStyle.normal,\n // note\n color: VSPDSColors.voltGreenSoft.withValues(alpha: 0.3),\n);",false,"Home-only"],
+  ["lib/features/owner/screens/sample.dart","final aura = VSPDSGradients.backgroundAura;",false,"Home-only"],
+  ["lib/features/player/screens/sample.dart","final glow = RadialGradient(colors: [VSPColors.primary, Colors.transparent]);",false,"Home-only"],
+  ["lib/features/player/screens/sample.dart","final background = VSPAmbientBackground(showTopGlow: true, child: x);",false,"Home-only"],
+  ["lib/features/player/screens/sample.dart","final background = VSPAmbientBackground(showTopGlow: false, child: x);",true,""],
+  ["lib/features/player/screens/sample.dart","final shadow = BoxShadow(color: VSPColors.black80);",true,""],
+  ["lib/features/player/screens/sample.dart","final c = VSPColors.accent;",true,""],
+  ["lib/features/player/screens/player_home_screen.dart","final background = VSPAmbientBackground(showTopGlow: selected == 0, child: x);",true,""]
 ];
 for (const [file, source, allowed, diagnostic] of cases) {
   test((allowed ? 'accepts ' : 'rejects ') + file + ': ' + source, () => {
