@@ -217,6 +217,8 @@ void main() {
 
     expect(find.text('+3 نقطة'), findsOneWidget);
     expect(find.text('+240 XP'), findsOneWidget);
+    await tester.tap(find.text('تفاصيل خبرة المباراة'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('تمنح نصف خبرة المباراة'), findsOneWidget);
     expect(find.textContaining('ترقية درع جديدة: الذهبي'), findsOneWidget);
   });
