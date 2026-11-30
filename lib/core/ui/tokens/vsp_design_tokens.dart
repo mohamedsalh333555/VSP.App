@@ -790,7 +790,8 @@ abstract final class VSPDSGamificationAssets {
   static const String _base = 'assets/images/gamification';
 
   static const String shieldSilver = 'assets/images/shields/shield_gold.png';
-  static const String shieldGold = 'assets/images/shields/shield_platinum.png';
+  static const String shieldGold = 'assets/images/shields/shield_gold.png';
+  static const String shieldPlatinum = 'assets/images/shields/shield_platinum.png';
   static const String shieldDiamond = 'assets/images/shields/shield_diamond.png';
   static const String shieldElite = 'assets/images/shields/shield_elite.png';
   static const String shieldLegendary = 'assets/images/shields/shield_legendary.png';

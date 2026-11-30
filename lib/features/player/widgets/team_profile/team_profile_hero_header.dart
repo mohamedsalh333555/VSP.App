@@ -11,12 +11,14 @@ class TeamProfileHeroHeader extends StatelessWidget {
   final Team team;
   final TeamShieldTier? currentShield;
   final int? monthlyRank;
+  final int? monthlyPoints;
 
   const TeamProfileHeroHeader({
     super.key,
     required this.team,
     this.currentShield,
     this.monthlyRank,
+    this.monthlyPoints,
   });
 
   @override
@@ -40,7 +42,7 @@ class TeamProfileHeroHeader extends StatelessWidget {
             Text(team.name, style: Theme.of(context).textTheme.titleLarge),
             Text('$govLabel · $sportLabel'),
             if (monthlyRank != null)
-              Text(isArabic ? 'المركز $monthlyRank هذا الشهر' : 'Rank $monthlyRank this month'),
+              Text([isArabic ? 'المركز $monthlyRank هذا الشهر' : 'Rank $monthlyRank this month', if (monthlyPoints != null) (isArabic ? '$monthlyPoints نقطة' : '$monthlyPoints pts')].join(' · ')),
           ],
         )),
         if (effectiveShield != TeamShieldTier.none)

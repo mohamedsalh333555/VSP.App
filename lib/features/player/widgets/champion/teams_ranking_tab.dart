@@ -569,28 +569,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: VSPColors.accent,
-                                borderRadius: BorderRadius.circular(
-                                  VSPRadius.full,
-                                ),
-                              ),
-                              child: Text(
-                                isArabic
-                                    ? '${myEntry.rankingPoints} نقطة ترتيب'
-                                    : '${myEntry.rankingPoints} pts',
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
+                            Text(isArabic ? '${myEntry.rankingPoints} نقطة' : '${myEntry.rankingPoints} pts'),
                           ],
                         ),
                       ),
@@ -640,171 +619,26 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     required bool isMyTeam,
     required bool isArabic,
   }) {
-    final zone = VspSeasonRewards.zoneForRank(entry.rank);
-    final rewardLabel = VspSeasonRewards.rewardBadgeLabel(
-      entry.rank,
-      isArabic: isArabic,
-    );
-
-    final displayTeamName = entry.teamName
-        .replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '')
-        .trim();
-    final rankAccent = entry.rank <= 3
-        ? VSPDSGamification.podiumColor(entry.rank)
-        : (isMyTeam ? VSPDSGamification.podiumGold : VSPColors.textSecondary);
-
-    return InkWell(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => TeamProfileScreen(teamId: entry.teamId),
-        ),
-      ),
-      borderRadius: BorderRadius.circular(VSPRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          gradient: isMyTeam
-              ? VSPDSGamification.shieldSurfaceGradient(
-                  VSPDSGamification.podiumGold,
-                )
-              : VSPDSGamification.arenaCardGradient,
-          borderRadius: BorderRadius.circular(VSPRadius.lg),
-          border: Border.all(
-            color: isMyTeam
-                ? VSPDSGamification.podiumGold.withValues(alpha: 0.72)
-                : VSPDSColors.white10,
-            width: isMyTeam ? 1.4 : 1.0,
-          ),
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 30,
-              child: Text(
-                '#${entry.rank}',
-                style: VSPTypography.numericStyle.copyWith(
-                  color: rankAccent,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-            VspTeamMonogram(
-              teamName: displayTeamName,
-              logoUrl: entry.logoUrl,
-              size: 38,
-              accentColor: entry.currentShield != TeamShieldTier.none
-                  ? entry.currentShield.primaryColor
-                  : VSPDSSemanticColors.border,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          displayTeamName.isNotEmpty
-                              ? displayTeamName
-                              : entry.teamName,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: isMyTeam
-                                    ? VSPDSGamification.podiumGoldLight
-                                    : VSPColors.textPrimary,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (entry.currentShield != TeamShieldTier.none) ...[
-                        const SizedBox(width: 5),
-                        VspShieldBadge(
-                          tier: entry.currentShield,
-                          size: 20,
-                          showGlow: false,
-                          isArabic: isArabic,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          isArabic
-                              ? '${EgyptGovernorates.getLocalizedName(entry.governorate, true)} • ف ${entry.wins} ت ${entry.draws} خ ${entry.losses}'
-                              : '${EgyptGovernorates.getLocalizedName(entry.governorate, false)} • W${entry.wins} D${entry.draws} L${entry.losses}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: VSPColors.textSecondary,
-                                fontSize: 11,
-                              ),
-                        ),
-                      ),
-                      if (zone != RankingRewardZone.competition) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: VSPDSGamification.arenaDark,
-                            borderRadius: BorderRadius.circular(VSPRadius.sm),
-                            border: Border.all(
-                              color: (zone == RankingRewardZone.cashRewards
-                                      ? VSPDSGamification.podiumGold
-                                      : VSPDSGamification.podiumSilver)
-                                  .withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Text(
-                            rewardLabel,
-                            style: TextStyle(
-                              color: zone == RankingRewardZone.cashRewards
-                                  ? VSPDSGamification.podiumGold
-                                  : VSPDSGamification.podiumSilver,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 9.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: VSPDSGamification.arenaDark,
-                borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(color: VSPDSColors.white10),
-              ),
-              child: Text(
-                isArabic
-                    ? '${entry.rankingPoints} نقطة'
-                    : '${entry.rankingPoints} pts',
-                style: VSPTypography.numericStyle.copyWith(
-                  color: isMyTeam
-                      ? VSPDSGamification.podiumGold
-                      : VSPColors.textPrimary,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final name = entry.teamName.replaceFirst(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final reward = VspSeasonRewards.cashPrizeForRank(entry.rank);
+    final city = EgyptGovernorates.getLocalizedName(entry.governorate, isArabic);
+    return ListTile(
+      tileColor: isMyTeam ? VSPColors.surface : Colors.transparent,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      leading: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text('#${entry.rank}'),
+        const SizedBox(width: 6),
+        VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
+      ]),
+      title: Text(name.isEmpty ? entry.teamName : name),
+      subtitle: Text(isArabic
+        ? '$city · ${entry.wins} فوز · ${entry.draws} تعادل · ${entry.losses} خسارة'
+        : '$city · ${entry.wins}W ${entry.draws}D ${entry.losses}L'),
+      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(isArabic ? '${entry.rankingPoints} نقطة' : '${entry.rankingPoints} pts'),
+        if (reward != null) Text(isArabic ? '$reward ج.م' : '$reward EGP', style: Theme.of(context).textTheme.labelSmall),
+      ]),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TeamProfileScreen(teamId: entry.teamId))),
     );
   }
 }

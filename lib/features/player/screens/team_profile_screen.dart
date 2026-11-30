@@ -233,6 +233,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               team: team,
               currentShield: _gamificationProfile?.currentShield,
               monthlyRank: _gamificationProfile?.monthlyRank,
+              monthlyPoints: _gamificationProfile?.monthlyRankingPoints,
             ),
 
             if (team.bio.trim().isNotEmpty && !RegExp(r'^فريق كرة قدم من (.+?)\s*[—–-]\s*محافظة \1[.،。]?$').hasMatch(team.bio.trim()))

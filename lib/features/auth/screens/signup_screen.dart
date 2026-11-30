@@ -311,6 +311,12 @@ class _SignupScreenState extends State<SignupScreen> {
   ],
  
  const SizedBox(height: 16),
+ if (!widget.isOwner) ...[
+   const Divider(height: 32),
+   Text(Localizations.localeOf(context).languageCode == 'ar' ? 'بيانات الدخول' : 'Sign-in details',
+       style: Theme.of(context).textTheme.titleMedium),
+   const SizedBox(height: 12),
+ ],
  _buildLabel(AppLocalizations.of(context)!.emailAddress),
  CustomTextField(
  controller: _emailController,

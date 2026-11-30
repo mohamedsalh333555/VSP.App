@@ -31,7 +31,9 @@ void main() {
       for (final tier in TeamShieldTier.values) {
         expect(TeamShieldTier.fromCode(tier.code), tier);
       }
-      expect(TeamShieldTier.fromCode('platinum'), TeamShieldTier.platinum);
+      expect(TeamShieldTier.fromCode('silver'), TeamShieldTier.gold);
+      expect(TeamShieldTier.fromCode('gold').requiredXp, 1500);
+      expect(TeamShieldTier.fromCode('platinum').requiredXp, 3000);
     });
 
     test('Repeat opponent reduces Season XP to 50% and Challenge weight to 0.5, NOT Monthly Ranking', () {
@@ -150,7 +152,7 @@ void main() {
       expect(team.maxPlayers, equals(8));
       expect(team.currentSeasonXp, equals(3450.5));
       expect(team.lifetimeXp, equals(8200.0));
-      expect(team.shieldTier, equals(TeamShieldTier.gold));
+      expect(team.shieldTier, equals(TeamShieldTier.platinum));
       expect(team.highestShieldTier, equals(TeamShieldTier.diamond));
     });
 

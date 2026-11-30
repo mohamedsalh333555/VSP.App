@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "source": "lib/core/ui/tokens/vsp_design_tokens.dart",
   "colors": {
-    "background": "#09090B",
-    "surface": "#18181B",
+    "background": "#151618",
+    "surface": "#202124",
     "surfaceRaised": "#27272A",
     "surfaceElevated": "#323238",
     "accent": "#9FDF02",

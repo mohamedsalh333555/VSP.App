@@ -12,10 +12,9 @@ enum TeamShieldTier {
 
   static TeamShieldTier fromCode(String? code) {
     switch ((code ?? '').trim().toLowerCase()) {
-      // Database codes retain their original 1,500 and 3,000 XP slots.
-      case 'silver':
-        return TeamShieldTier.gold;
+      case 'silver': // Older demo data used silver for the first tier.
       case 'gold':
+        return TeamShieldTier.gold;
       case 'platinum':
         return TeamShieldTier.platinum;
       case 'diamond':
@@ -31,11 +30,7 @@ enum TeamShieldTier {
     }
   }
 
-  String get code => switch (this) {
-    TeamShieldTier.gold => 'silver',
-    TeamShieldTier.platinum => 'gold',
-    _ => name,
-  };
+  String get code => name;
 
   String label(bool isArabic) {
     switch (this) {

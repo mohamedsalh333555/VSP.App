@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/providers/booking_provider.dart';
@@ -20,7 +21,8 @@ class HomeFeedContent extends StatelessWidget {
     final upcoming = context.watch<BookingProvider>().upcomingBookings.toList()
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
     final next = upcoming.firstOrNull;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final locale = Localizations.localeOf(context).languageCode;
+    final ar = locale == 'ar';
     return Column(
       children: [
         HomeTopBar(onNavigate: onNavigate),
@@ -42,7 +44,7 @@ class HomeFeedContent extends StatelessWidget {
                   if (next != null)
                     ListTile(
                       title: Text(next.stadiumName),
-                      subtitle: Text('${ar ? "حجزي القادم" : "Upcoming booking"} · ${next.formattedDate} · ${next.formattedTimeRange}'),
+                      subtitle: Text('${ar ? "حجزي القادم" : "Upcoming booking"} · ${AppDateFormatter.formatDayMonth(next.startTime, locale)} · ${AppDateFormatter.formatTime(next.startTime, locale)} – ${AppDateFormatter.formatTime(next.endTime, locale)}'),
                       leading: const Icon(Icons.event_outlined),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlayerBookingDetailsScreen(booking: next))),

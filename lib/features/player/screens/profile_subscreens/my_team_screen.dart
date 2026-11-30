@@ -393,7 +393,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           const SizedBox(height: VSPSpacing.lg),
         ],
         if (team == null || _editing)
-        TeamActionButtons(
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _teamNameController,
+          builder: (context, name, _) => TeamActionButtons(
+          hasEdits: team == null || name.text.trim() != team.name || _selectedSport != team.sportType || _selectedLogo != null,
           team: team,
           isCaptain: isCaptain,
           isSaving: _isSaving,
@@ -411,6 +414,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               if (mounted) setState(() => _isSaving = false);
             },
           ),
+        ),
         ),
         const SizedBox(height: VSPSpacing.md),
       ],

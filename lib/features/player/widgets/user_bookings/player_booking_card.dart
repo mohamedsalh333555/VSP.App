@@ -477,6 +477,8 @@ class PlayerBookingCard extends StatelessWidget {
               Expanded(
                 child: VSPAnimatedButton(
                   text: l10n.chat,
+                  color: VSPColors.surfaceAlt,
+                  textColor: VSPColors.textPrimary,
                     onPressed: () => _openChat(context),
                   ),
                 ),

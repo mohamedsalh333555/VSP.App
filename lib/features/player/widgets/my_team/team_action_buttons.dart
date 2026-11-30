@@ -11,6 +11,7 @@ class TeamActionButtons extends StatelessWidget {
   final Team? team;
   final bool isCaptain;
   final bool isSaving;
+  final bool hasEdits;
   final bool hasOtherMembers;
   final VoidCallback onCreateTeam;
   final VoidCallback onUpdateTeam;
@@ -22,6 +23,7 @@ class TeamActionButtons extends StatelessWidget {
     required this.team,
     required this.isCaptain,
     required this.isSaving,
+    this.hasEdits = true,
     required this.hasOtherMembers,
     required this.onCreateTeam,
     required this.onUpdateTeam,
@@ -73,7 +75,7 @@ class TeamActionButtons extends StatelessWidget {
           const SizedBox(height: VSPSpacing.md),
         ],
         if (isCaptain) ...[
-          PrimaryButton(text: l10n.saveChanges, isLoading: isSaving, onPressed: isSaving ? null : onUpdateTeam),
+          if (hasEdits) PrimaryButton(text: l10n.saveChanges, isLoading: isSaving, onPressed: isSaving ? null : onUpdateTeam),
           TextButton(onPressed: isSaving ? null : onDeleteTeam, child: Text(l10n.deleteTeam, style: const TextStyle(color: VSPColors.error))),
         ],
         if (!isCaptain || hasOtherMembers)

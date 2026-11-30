@@ -66,25 +66,7 @@ class ChallengeResultActions extends StatelessWidget {
   }
 
   static Widget buildStatusBadge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: VSPSpacing.sm,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
+    return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w600));
   }
 
   Widget _openResultModal(BuildContext context, String teamId) {

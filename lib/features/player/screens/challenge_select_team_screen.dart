@@ -377,17 +377,6 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                     isArabic ? 'تأكيد الخصم عبر كود التحدي' : 'Confirm Opponent by Challenge Code',
                     style: Theme.of(context).textTheme.displaySmall,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    isArabic
-                        ? 'مباريات التحدي تتم حصرياً عبر كود صادر من كابتن الفريق المنافس لضمان الجدية والأهلية.'
-                        : 'Challenge matches are created exclusively using a code issued by the opponent captain.',
-                    style: TextStyle(
-                      color: VSPColors.textSecondary.withValues(alpha: 0.7),
-                      fontSize: 13,
-                      height: 1.4,
-                    ),
-                  ),
                   const SizedBox(height: 20),
 
                   // كرت كود فريق الكابتن الحالي للمشاركة
@@ -415,7 +404,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isArabic ? 'كود التحدي لفريقك' : 'Your Team Challenge Code',
+                                  isArabic ? 'شارك كود فريقك' : 'Share your team code',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
@@ -478,7 +467,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                             const Icon(Iconsax.key_copy, color: VSPColors.accent, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              isArabic ? 'كود التحدي من كابتن الخصم' : 'Opponent Challenge Code',
+                              isArabic ? 'أدخل كود الخصم' : 'Enter the opponent’s code',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,

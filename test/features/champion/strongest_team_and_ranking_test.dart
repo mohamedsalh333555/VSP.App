@@ -132,12 +132,17 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة خاصة من VSP'), findsOneWidget);
-    expect(find.text('أهداف الشهر التنافسية'), findsOneWidget);
-    expect(find.text('التحديات المكتملة'), findsOneWidget);
+    expect(find.textContaining('هدف الشهر'), findsOneWidget);
+    await tester.ensureVisible(find.text('إكمال التحديات'));
+    await tester.tap(find.text('إكمال التحديات'));
+    await tester.pumpAndSettle();
+    expect(find.text('إكمال التحديات'), findsWidgets);
     expect(find.text('مواجهة فرق مختلفة'), findsOneWidget);
     expect(find.textContaining('جوائز بطل الشهر'), findsOneWidget);
-    expect(find.textContaining('61.5 / 60'), findsOneWidget);
-    expect(find.textContaining('إجمالي التحديات: 74'), findsOneWidget);
+    await tester.ensureVisible(find.text('دروع الموسم وتفاصيل التقدم'));
+    await tester.tap(find.text('دروع الموسم وتفاصيل التقدم'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تحديات معتمدة 74 · موزونة 61.5'), findsOneWidget);
     // Must never leak physical components like "تيشيرت" / "ميدالية" on user reward card
     expect(find.textContaining('ميدالية'), findsNothing);
   });
@@ -159,6 +164,10 @@ void main() {
     expect(find.text('التحديات المكتملة'), findsNothing);
     expect(find.text('مواجهة فرق مختلفة'), findsNothing);
     expect(find.textContaining('جوائز بطل الشهر'), findsNothing);
+    expect(find.textContaining('الخالدون'), findsNothing);
+    await tester.ensureVisible(find.text('سجل الأوسمة (1)'));
+    await tester.tap(find.text('سجل الأوسمة (1)'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('الخالدون'), findsOneWidget);
     expect(find.textContaining('أقوى فريق أسوان'), findsOneWidget);
   });
@@ -208,7 +217,7 @@ void main() {
 
     expect(find.text('+3 نقطة'), findsOneWidget);
     expect(find.text('+240 XP'), findsOneWidget);
-    expect(find.textContaining('50% من XP المباراة'), findsOneWidget);
+    expect(find.textContaining('تمنح نصف خبرة المباراة'), findsOneWidget);
     expect(find.textContaining('ترقية درع جديدة: الذهبي'), findsOneWidget);
   });
 }
