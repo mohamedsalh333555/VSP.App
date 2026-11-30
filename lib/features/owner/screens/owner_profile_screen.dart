@@ -143,13 +143,15 @@ class OwnerProfileScreen extends StatelessWidget {
                           color: isVerified ? VSPColors.info : VSPColors.textSecondary,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          isVerified
-                              ? (isArabic ? 'شريك معتمد' : 'Verified partner')
-                              : (isArabic ? 'قيد التدقيق' : 'Pending verification'),
-                          style: const TextStyle(
-                            color: VSPColors.textSecondary,
-                            fontSize: 12,
+                        Flexible(
+                          child: Text(
+                            isVerified
+                                ? (isArabic ? 'شريك معتمد' : 'Verified partner')
+                                : (isArabic ? 'قيد التدقيق' : 'Pending verification'),
+                            style: const TextStyle(
+                              color: VSPColors.textSecondary,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ],
