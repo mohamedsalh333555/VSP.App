@@ -86,6 +86,10 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
   @override
   Widget build(BuildContext context) {
     final disableAnim = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final assetTier = TeamShieldTier.values.where(
+      (tier) => tier.assetPath != null && tier.assetPath == widget.assetPath,
+    ).firstOrNull;
+    final displayTier = widget.shieldTier ?? assetTier;
     final card = Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -117,9 +121,9 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
                 ),
               ),
             ),
-            if (widget.shieldTier != null)
+            if (displayTier != null)
               VspShieldBadge(
-                tier: widget.shieldTier!,
+                tier: displayTier,
                 size: 120,
                 animateReveal: !disableAnim,
                 showGlow: true,
