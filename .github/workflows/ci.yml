@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify design policy negative controls
-        run: node --test scripts/design-policy.test.mjs
+        run: node --test scripts/design-policy.test.mjs scripts/token-sync.test.mjs
       - name: Enforce design system policy
         run: node scripts/design_lint.mjs
       - name: Generate localizations
