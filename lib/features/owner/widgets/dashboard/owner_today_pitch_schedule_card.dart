@@ -28,7 +28,11 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
 
     // 1. استخراج حجوزات اليوم الحالي (مع استبعاد الملغي وتطبيق فلتر الملعب)
     final todayBookings = allBookings.where((b) {
-      if (b.status == BookingStatus.cancelled) return false;
+      if (b.status == BookingStatus.cancelled ||
+          b.status == BookingStatus.expired ||
+          b.status == BookingStatus.completed ||
+          b.status == BookingStatus.noShow ||
+          !b.endTime.isAfter(now)) return false;
       if (selectedStadiumFilter != 'all' && b.stadiumId != selectedStadiumFilter) {
         return false;
       }
@@ -77,7 +81,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         if (todayBookings.isEmpty)
           _buildEmptyTodayState(context)
         else
-          ...todayBookings.map((b) => _buildBookingRow(context, b)),
+          ...todayBookings.take(5).map((b) => _buildBookingRow(context, b)),
       ],
     );
   }
@@ -95,7 +99,11 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         ? VSPColors.warning // برتقالي هادئ للمنتظر
         : (isConfirmed ? VSPColors.accent : VSPColors.textMuted);
 
-    final String statusLabel = isPending
+    final now = DateTime.now();
+    final isCurrent = !booking.startTime.isAfter(now) && booking.endTime.isAfter(now) && isConfirmed && !isPending;
+    final String statusLabel = booking.bookingType == BookingType.maintenance
+        ? (isArabic ? 'صيانة' : 'Maintenance')
+        : isCurrent ? (isArabic ? 'موعد جارٍ' : 'Scheduled now') : isPending
         ? (isArabic ? 'في انتظار الدفع' : 'Awaiting Payment')
         : (isConfirmed ? (isArabic ? 'مؤكد' : 'Confirmed') : (isArabic ? 'غير مؤكد' : 'Unconfirmed'));
 
@@ -105,7 +113,9 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
 
     // استخراج الاسم وتوقيت الحجز
     final timeStr = DateFormat('h:mm a', isArabic ? 'ar' : 'en').format(booking.startTime.toLocal());
-    final partyName = booking.playerTeamName ?? booking.hostName ?? (isArabic ? 'حجز ملعب' : 'Booking');
+    final partyName = booking.bookingType == BookingType.maintenance
+        ? (isArabic ? 'مغلق للصيانة' : 'Closed for maintenance')
+        : booking.playerTeamName ?? booking.hostName ?? (isArabic ? 'حجز ملعب' : 'Booking');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -125,10 +135,12 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
               return;
             }
 
-            final stadium = stadiums.firstWhere(
-              (s) => s.id == booking.stadiumId,
-              orElse: () => stadiums.first,
-            );
+            final matching = stadiums.where((s) => s.id == booking.stadiumId);
+            if (matching.isEmpty) {
+              onNavigateToBookings();
+              return;
+            }
+            final stadium = matching.first;
 
             showOwnerBookingModal(
               context: context,

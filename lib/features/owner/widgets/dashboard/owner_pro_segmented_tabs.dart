@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 
-/// Neutral segmented navigation. Reserve neon for the primary action.
+/// Owner dashboard segmented navigation — approved pill selection.
 class OwnerProSegmentedTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
@@ -19,10 +18,10 @@ class OwnerProSegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(VSPDSSpacing.xxs),
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
+        borderRadius: BorderRadius.circular(VSPRadius.full),
       ),
       child: Row(
         children: [
@@ -56,13 +55,13 @@ class OwnerProSegmentedTabs extends StatelessWidget {
               vertical: VSPSpacing.sm,
             ),
             backgroundColor: selected
-                ? VSPDSSemanticColors.surfaceElevated
+                ? VSPColors.accent
                 : Colors.transparent,
             foregroundColor: selected
-                ? VSPColors.textPrimary
+                ? Colors.black
                 : VSPColors.textSecondary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(VSPRadius.sm),
+              borderRadius: BorderRadius.circular(VSPRadius.full),
             ),
           ),
           child: Text(
