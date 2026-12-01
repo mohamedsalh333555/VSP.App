@@ -18,26 +18,25 @@ jobs:
   demo:
     if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201' || github.head_ref == 'demo/shields-design-excellence-20261201'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify the exact approved shield assets
-        run: python3 scripts/verify_reviewed_shields.py
-      - name: Verify isolated demo configuration
+      - name: Verify approved artwork and demo isolation
         shell: bash
         run: |
           set -euo pipefail
+          python3 scripts/verify_reviewed_shields.py
           grep -F 'static bool get isDemo => true' lib/core/config/app_env.dart
           grep -F 'demo_payments_disabled' lib/core/config/app_env.dart
-          grep -F 'applicationIdSuffix = ".staging"' android/app/build.gradle.kts
+          grep -F 'applicationIdSuffix = ".shieldreview"' android/app/build.gradle.kts
           test ! -f android/key.properties
-      - name: Prepare build-only dummy Firebase config
+      - name: Prepare build-only Firebase configuration
         run: |
           mkdir -p android/app/src/staging
           cat > android/app/src/staging/google-services.json <<'EOF'
-          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports.staging"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports.shieldreview"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
           EOF
           cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
@@ -60,25 +59,67 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
-      - name: Run shield contract and rendering tests
+      - name: Test shield contracts and rendering
         run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart
-      - name: Build separate Android staging debug APK
-        run: flutter build apk --flavor staging --debug --build-name=1.0.0 --build-number=20261201
-      - name: Verify package identity and collect APK
+      - name: Configure demo-only signing
+        env:
+          DEMO_KEYSTORE: ${{ secrets.VSP_DEMO_KEYSTORE_BASE64 }}
+          DEMO_STORE_PASSWORD: ${{ secrets.VSP_DEMO_KEYSTORE_PASSWORD }}
+          DEMO_KEY_ALIAS: ${{ secrets.VSP_DEMO_KEY_ALIAS }}
+          DEMO_KEY_PASSWORD: ${{ secrets.VSP_DEMO_KEY_PASSWORD }}
         shell: bash
         run: |
           set -euo pipefail
-          apk=build/app/outputs/flutter-apk/app-staging-debug.apk
+          if [[ -n "$DEMO_KEYSTORE" && -n "$DEMO_STORE_PASSWORD" && -n "$DEMO_KEY_ALIAS" && -n "$DEMO_KEY_PASSWORD" ]]; then
+            umask 077
+            printf '%s' "$DEMO_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/vsp-demo.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/vsp-demo.jks" "$DEMO_STORE_PASSWORD" "$DEMO_KEY_ALIAS" "$DEMO_KEY_PASSWORD" > android/key.properties
+            echo 'DEMO_SIGNING_MODE=dedicated' >> "$GITHUB_ENV"
+          else
+            echo 'VSP_TEST_RELEASE_APK=true' >> "$GITHUB_ENV"
+            echo 'DEMO_SIGNING_MODE=temporary-test' >> "$GITHUB_ENV"
+            echo '::warning::Dedicated demo signing secret is not configured; this build uses a temporary QA certificate. Future upgrades require the same certificate.'
+          fi
+      - name: Build optimized ARM64 staging Release APK
+        run: flutter build apk --flavor staging --release --target-platform android-arm64 --build-name=1.0.1 --build-number=20261202
+      - name: Verify APK identity, ABI, signature, artwork and size
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-staging-release.apk
           test -s "$apk"
+          mkdir -p demo-output
+          cp "$apk" demo-output/VSP-Demo-Review-ARM64.apk
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
-          "$aapt" dump badging "$apk" | grep -F "package: name='app.vsp.sports.staging'"
-          mkdir -p demo-output
-          cp "$apk" demo-output/VSP-Demo-Shields.apk
-          (cd demo-output && sha256sum VSP-Demo-Shields.apk > SHA256SUMS.txt)
+          apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='app.vsp.sports.shieldreview'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/apk-badging.txt"
+          ! grep -F 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > demo-output/SIGNATURE.txt
+          cp "$RUNNER_TEMP/apk-badging.txt" demo-output/APK-METADATA.txt
+          echo "Signing mode: $DEMO_SIGNING_MODE" >> demo-output/APK-METADATA.txt
+          stat -c 'APK bytes: %s' "$apk" | tee -a demo-output/APK-METADATA.txt
+          python3 - <<'PY'
+          import hashlib, sys, zipfile
+          sys.path.insert(0, 'scripts')
+          from import_reviewed_shields import APPROVED
+          with zipfile.ZipFile('demo-output/VSP-Demo-Review-ARM64.apk') as z:
+              for tier, (expected, _) in APPROVED.items():
+                  path = f'assets/flutter_assets/assets/images/shields/shield_{tier}.png'
+                  assert hashlib.sha256(z.read(path)).hexdigest() == expected, path
+              abis = {p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.endswith('.so')}
+              assert abis == {'arm64-v8a'}, abis
+          print('Six original PNGs and ARM64 libraries verified inside APK')
+          PY
+          (cd demo-output && sha256sum VSP-Demo-Review-ARM64.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: VSP-Demo-Shields
+          name: VSP-Demo-Review-ARM64
           path: demo-output/
           if-no-files-found: error
           retention-days: 7
+      - name: Clean temporary signing files
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/vsp-demo.jks"

@@ -60,11 +60,11 @@ android {
         }
         create("staging") {
             dimension = "env"
-            applicationIdSuffix = ".staging"
+            applicationIdSuffix = ".shieldreview"
             versionNameSuffix = "-staging"
-            manifestPlaceholders["appName"] = "VSP Demo"
+            manifestPlaceholders["appName"] = "VSP Demo Review"
             manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp.staging"
-            manifestPlaceholders["appScheme"] = "vspapp.staging"
+            manifestPlaceholders["appScheme"] = "vspapp.shieldreview"
         }
     }
 
