@@ -85,7 +85,6 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
             return VSPEmptyState(
               icon: Iconsax.notification_copy,
               title: AppLocalizations.of(context)!.noNotificationsTitle,
-              subtitle: AppLocalizations.of(context)!.noNotificationsSubtitle,
               buttonText: auth.isOwner
                   ? (isArabic ? 'العودة للوحة التحكم' : 'Back to Dashboard')
                   : AppLocalizations.of(context)!.backToDashboard,
@@ -192,26 +191,16 @@ class _NotificationCard extends StatelessWidget {
               ? VSPColors.surface.withValues(alpha: 0.5)
               : VSPColors.surfaceAlt,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
-          border: Border.all(
-            color: notification.isRead
-                ? VSPColors.divider.withValues(alpha: 0.1)
-                : VSPColors.accent.withValues(alpha: 0.3),
-          ),
+          border: Border.all(color: VSPColors.divider),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: _getIconColor(notification.type).withValues(alpha: 0.15),
+              decoration: const BoxDecoration(
+                color: VSPColors.iconBadgeBg,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: _getIconColor(
-                    notification.type,
-                  ).withValues(alpha: 0.3),
-                  width: 1,
-                ),
               ),
               child: Icon(
                 _getIcon(notification.type),
@@ -224,24 +213,24 @@ class _NotificationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: VSPSpacing.sm,
+                    runSpacing: VSPSpacing.xs,
                     children: [
-                      Flexible(
-                        child: Text(
-                          _localizeText(context, notification.title),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: VSPColors.textPrimary,
-                                fontWeight: notification.isRead
-                                    ? FontWeight.w600
-                                    : FontWeight.bold,
-                              ),
+                      if (!notification.isRead)
+                        const Icon(Icons.circle, size: 8, color: VSPColors.info),
+                      Text(
+                        _localizeText(context, notification.title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: VSPColors.textPrimary,
+                          fontWeight: notification.isRead
+                              ? FontWeight.w600
+                              : FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Text(
                         _formatTime(context, notification.createdAt),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(

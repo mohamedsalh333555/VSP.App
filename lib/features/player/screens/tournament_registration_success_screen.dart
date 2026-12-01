@@ -267,7 +267,8 @@ class _TournamentRegistrationSuccessScreenState
 
   @override
   Widget build(BuildContext context) {
-    const participantLabel = 'الفريق';
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final participantLabel = isArabic ? 'الفريق' : 'Team';
 
     return PopScope(
       canPop: false,
@@ -278,15 +279,6 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية رياضية معدنية داكنة
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: VSPDSGamification.campaignBannerGradient,
-                ),
-              ),
-            ),
-
             // تأثير الكونفيتي المتساقط
             Align(
               alignment: Alignment.topCenter,
@@ -319,14 +311,14 @@ class _TournamentRegistrationSuccessScreenState
                             minimumSize: const Size(48, 40),
                             foregroundColor: VSPColors.textSecondary,
                           ),
-                          child: const Text(
-                            'تخطي',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          child: Text(
+                            isArabic ? 'تخطي' : 'Skip',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
-                        const Text(
-                          'تأكيد الاشتراك',
-                          style: TextStyle(
+                        Text(
+                          isArabic ? 'تأكيد الاشتراك' : 'Registration',
+                          style: const TextStyle(
                             color: VSPColors.textPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -356,23 +348,9 @@ class _TournamentRegistrationSuccessScreenState
                             child: Container(
                               width: 104,
                               height: 104,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: VSPDSGamification.shieldSurfaceGradient(
-                                  VSPDSGamification.podiumGold,
-                                ),
-                                border: Border.all(
-                                  color: VSPDSGamification.podiumGold,
-                                  width: 2.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: VSPDSGamification.podiumGold
-                                        .withValues(alpha: 0.25),
-                                    blurRadius: 24,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
+                                color: VSPColors.surfaceAlt,
                               ),
                               child: const Center(
                                 child: Icon(
@@ -387,23 +365,14 @@ class _TournamentRegistrationSuccessScreenState
                           const SizedBox(height: 20),
 
                           // عنوان التهاني
-                          const Text(
-                            'تم تأكيد الاشتراك بنجاح',
+                          Text(
+                            isArabic ? 'تم التسجيل' : 'Registration confirmed',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w900,
                               fontSize: 22,
                               height: 1.25,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'تم تسجيلك رسميًا في البطولة',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: VSPColors.textSecondary.withValues(alpha: 0.9),
-                              fontSize: 13,
                             ),
                           ),
 
@@ -433,8 +402,8 @@ class _TournamentRegistrationSuccessScreenState
                               ),
                               child: Text(
                                 widget.tournamentType == 'strongest_team'
-                                    ? 'عرض بطولة أقوى فريق'
-                                    : 'فتح البطولة وإدارة الفريق',
+                                    ? (isArabic ? 'عرض بطولة أقوى فريق' : 'View strongest team tournament')
+                                    : (isArabic ? 'عرض البطولة' : 'View tournament'),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
@@ -452,9 +421,9 @@ class _TournamentRegistrationSuccessScreenState
                             child: OutlinedButton.icon(
                               onPressed: _shareViaWhatsApp,
                               icon: const Icon(Iconsax.message_copy, size: 19),
-                              label: const Text(
-                                'مشاركة تسجيل الفريق',
-                                style: TextStyle(
+                              label: Text(
+                                isArabic ? 'مشاركة' : 'Share',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
                                 ),
@@ -472,9 +441,9 @@ class _TournamentRegistrationSuccessScreenState
                           // زر العودة للرئيسية
                           TextButton(
                             onPressed: _returnHome,
-                            child: const Text(
-                              'العودة للصفحة الرئيسية',
-                              style: TextStyle(
+                            child: Text(
+                              isArabic ? 'الرئيسية' : 'Home',
+                              style: const TextStyle(
                                 color: VSPColors.textSecondary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -531,17 +500,7 @@ class _TournamentRegistrationSuccessScreenState
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
-        border: Border.all(
-          color: VSPColors.accent.withValues(alpha: 0.4),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: VSPColors.accentGlow,
-            blurRadius: 18,
-            offset: Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: VSPColors.divider),
       ),
       child: Column(
         children: [
@@ -554,7 +513,7 @@ class _TournamentRegistrationSuccessScreenState
                   color: VSPColors.accentSoft,
                   borderRadius: BorderRadius.circular(VSPRadius.full),
                   border: Border.all(
-                      color: VSPColors.accent.withValues(alpha: 0.4)),
+                      color: VSPColors.divider),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

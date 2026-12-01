@@ -150,7 +150,7 @@ class ChampionshipCard extends StatelessWidget {
 
                     if (isCompleted) {
                       badgeText = isArabic ? 'مكتملة' : 'COMPLETED';
-                      badgeColor = VSPColors.accent;
+                      badgeColor = VSPColors.textSecondary;
                     } else if (isFull) {
                       badgeText = AppLocalizations.of(
                         context,
@@ -160,7 +160,7 @@ class ChampionshipCard extends StatelessWidget {
                       badgeText = AppLocalizations.of(
                         context,
                       )!.open.toUpperCase();
-                      badgeColor = VSPColors.accent;
+                      badgeColor = VSPColors.textSecondary;
                     }
 
                     return _buildStatusBadge(badgeText, badgeColor);
@@ -485,14 +485,7 @@ class ChampionshipCard extends StatelessWidget {
     ),
   );
 
-  Widget _buildStatusBadge(String text, Color color) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: VSPColors.iconBadgeBg,
-      borderRadius: BorderRadius.circular(VSPRadius.full),
-      border: Border.all(color: color.withValues(alpha: 0.35)),
-    ),
-    child: Row(
+  Widget _buildStatusBadge(String text, Color color) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -510,7 +503,6 @@ class ChampionshipCard extends StatelessWidget {
           ),
         ),
       ],
-    ),
   );
 
   Widget _buildCompactInfo(IconData? icon, String headerTitle, String value) {

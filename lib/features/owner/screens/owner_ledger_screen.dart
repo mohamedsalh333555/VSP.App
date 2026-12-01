@@ -238,8 +238,7 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return VSPStateView(
               state: VSPUiState.loading,
-              title: isAr ? 'جاري تحميل السجل المالي' : 'Loading financial ledger',
-              message: isAr ? 'بنحدّث الرصيد والمعاملات من المصدر المالي.' : 'Refreshing balance and transactions from the financial source.',
+              title: isAr ? 'جاري التحميل' : 'Loading',
             );
           }
 
@@ -276,9 +275,6 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
               state: VSPUiState.empty,
               icon: Iconsax.receipt_2_1_copy,
               title: isAr ? 'لا توجد معاملات مالية بعد' : 'No financial transactions yet',
-              message: isAr
-                  ? 'ستظهر هنا التحصيلات والسحوبات والتسويات بعد تسجيلها.'
-                  : 'Collections, payouts, and settlements will appear here once recorded.',
             );
           }
 

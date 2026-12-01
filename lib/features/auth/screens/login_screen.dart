@@ -124,14 +124,6 @@ class _LoginScreenState extends State<LoginScreen> {
  height: 1.0,
  ),
  ),
- const SizedBox(height: 8),
- Text(
- AppLocalizations.of(context)!.signInSubtitle,
- style: Theme.of(context).textTheme.bodyMedium?.copyWith(
- color: VSPColors.textSecondary,
- height: 1.4,
- ),
- ),
 
  SizedBox(height: compact ? 24 : 48),
 

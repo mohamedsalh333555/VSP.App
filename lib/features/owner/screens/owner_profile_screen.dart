@@ -88,7 +88,7 @@ class OwnerProfileScreen extends StatelessWidget {
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: VSPColors.accent, width: 2),
+              border: Border.all(color: VSPColors.divider, width: 1),
             ),
             child: ClipOval(
               child: photoUrl != null && photoUrl.isNotEmpty
@@ -134,41 +134,27 @@ class OwnerProfileScreen extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 4,
                   children: [
-                    // Verification Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: isVerified
-                            ? VSPColors.accent.withValues(alpha: 0.12)
-                            : VSPColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(VSPRadius.full),
-                        border: Border.all(
-                          color: isVerified
-                              ? VSPColors.accent.withValues(alpha: 0.3)
-                              : VSPColors.divider,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isVerified ? Iconsax.verify_copy : Iconsax.clock_copy,
+                          size: 14,
+                          color: isVerified ? VSPColors.info : VSPColors.textSecondary,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isVerified ? Iconsax.verify_copy : Iconsax.clock_copy,
-                            size: 11,
-                            color: isVerified ? VSPColors.accent : VSPColors.textSecondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
                             isVerified
-                                ? (isArabic ? 'شريك معتمد' : 'Verified Partner')
-                                : (isArabic ? 'قيد التدقيق' : 'Pending Verification'),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: isVerified ? VSPColors.accent : VSPColors.textSecondary,
+                                ? (isArabic ? 'شريك معتمد' : 'Verified partner')
+                                : (isArabic ? 'قيد التدقيق' : 'Pending verification'),
+                            style: const TextStyle(
+                              color: VSPColors.textSecondary,
+                              fontSize: 12,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
 
                     // Managed Stadiums Count
@@ -178,14 +164,7 @@ class OwnerProfileScreen extends StatelessWidget {
                           : Stream.value([]),
                       builder: (context, snapshot) {
                         final count = snapshot.data?.length ?? 0;
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: VSPColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(VSPRadius.full),
-                            border: Border.all(color: VSPColors.divider.withValues(alpha: 0.2)),
-                          ),
-                          child: Row(
+                        return Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Iconsax.building_copy, size: 11, color: VSPColors.textSecondary),
@@ -199,7 +178,6 @@ class OwnerProfileScreen extends StatelessWidget {
                                 ),
                               ),
                             ],
-                          ),
                         );
                       },
                     ),
@@ -223,7 +201,7 @@ class OwnerProfileScreen extends StatelessWidget {
         style: const TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.bold,
-          color: VSPColors.accent,
+          color: VSPColors.textPrimary,
         ),
       ),
     );
@@ -269,9 +247,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.user_edit_copy,
                 title: isArabic ? 'بيانات المالك والمنشأة' : l10n.profileAccountLabel,
-                subtitle: isArabic
-                    ? 'الاسم، رقم الهاتف، والملاعب المسجلة'
-                    : l10n.profileAccountSubtitle,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -286,9 +261,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.receipt_2_1_copy,
                 title: isArabic ? 'سجل السحوبات' : 'Withdrawal History',
-                subtitle: isArabic
-                    ? 'عرض المبالغ التي تمت تسويتها وسحبها'
-                    : 'View completed and requested withdrawals',
                 onTap: () {
                   Navigator.push(
                     context,
@@ -308,7 +280,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.notification_copy,
                 title: l10n.profileNotificationsLabel,
-                subtitle: l10n.profileNotificationsSubtitle,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -322,7 +293,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.security_safe_copy,
                 title: l10n.profilePrivacyLabel,
-                subtitle: l10n.profilePrivacySubtitle,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -336,7 +306,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.global_copy,
                 title: l10n.profileLanguageLabel,
-                subtitle: l10n.profileLanguageSubtitle,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -356,7 +325,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.info_circle_copy,
                 title: l10n.profileHelpCenterLabel,
-                subtitle: l10n.profileHelpCenterSubtitle,
                 onTap: () {
                   Navigator.push(
                     context,
@@ -374,7 +342,6 @@ class OwnerProfileScreen extends StatelessWidget {
               child: VSPMenuItem(
                 icon: Iconsax.logout_copy,
                 title: l10n.profileLogoutLabel,
-                subtitle: l10n.profileLogoutSubtitle,
                 isLogout: true,
                 onTap: () => _confirmSignOut(context),
               ),

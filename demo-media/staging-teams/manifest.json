@@ -1,0 +1,397 @@
+{
+  "scope": "Synthetic vsp-staging only",
+  "teams": [
+    {
+      "name": "[DEMO] فريق أسوان 01",
+      "path": "demo-media/teams/team-01.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 02",
+      "path": "demo-media/teams/team-02.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 03",
+      "path": "demo-media/teams/team-03.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 04",
+      "path": "demo-media/teams/team-04.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 05",
+      "path": "demo-media/teams/team-05.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 06",
+      "path": "demo-media/teams/team-06.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 07",
+      "path": "demo-media/teams/team-07.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 08",
+      "path": "demo-media/teams/team-08.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 09",
+      "path": "demo-media/teams/team-09.png"
+    },
+    {
+      "name": "[DEMO] فريق أسوان 10",
+      "path": "demo-media/teams/team-10.png"
+    },
+    {
+      "name": "أبطال أسوان",
+      "path": "demo-media/staging-teams/club-011.png"
+    },
+    {
+      "name": "أبطال الشلال",
+      "path": "demo-media/staging-teams/club-012.png"
+    },
+    {
+      "name": "أبطال العقاد",
+      "path": "demo-media/staging-teams/club-013.png"
+    },
+    {
+      "name": "أبطال الكرنك",
+      "path": "demo-media/staging-teams/club-014.png"
+    },
+    {
+      "name": "أبطال دراو",
+      "path": "demo-media/staging-teams/club-015.png"
+    },
+    {
+      "name": "أبطال كوم أمبو",
+      "path": "demo-media/staging-teams/club-016.png"
+    },
+    {
+      "name": "أسود أسوان",
+      "path": "demo-media/staging-teams/club-017.png"
+    },
+    {
+      "name": "أسود الأهرام",
+      "path": "demo-media/staging-teams/club-018.png"
+    },
+    {
+      "name": "أسود الجنوب",
+      "path": "demo-media/staging-teams/club-019.png"
+    },
+    {
+      "name": "أسود الرمال",
+      "path": "demo-media/staging-teams/club-020.png"
+    },
+    {
+      "name": "أسود العزيمة",
+      "path": "demo-media/staging-teams/club-021.png"
+    },
+    {
+      "name": "أسود القمة",
+      "path": "demo-media/staging-teams/club-022.png"
+    },
+    {
+      "name": "أسود فيلة",
+      "path": "demo-media/staging-teams/club-023.png"
+    },
+    {
+      "name": "أسود كوم أمبو",
+      "path": "demo-media/staging-teams/club-024.png"
+    },
+    {
+      "name": "أسود كيما",
+      "path": "demo-media/staging-teams/club-025.png"
+    },
+    {
+      "name": "أشبال إدفو",
+      "path": "demo-media/staging-teams/club-026.png"
+    },
+    {
+      "name": "أشبال الرمال",
+      "path": "demo-media/staging-teams/club-027.png"
+    },
+    {
+      "name": "أشبال العزيمة",
+      "path": "demo-media/staging-teams/club-028.png"
+    },
+    {
+      "name": "أشبال الواحة",
+      "path": "demo-media/staging-teams/club-029.png"
+    },
+    {
+      "name": "اتحاد أسوان",
+      "path": "demo-media/staging-teams/club-030.png"
+    },
+    {
+      "name": "اتحاد الأهرام",
+      "path": "demo-media/staging-teams/club-031.png"
+    },
+    {
+      "name": "اتحاد السد العالي",
+      "path": "demo-media/staging-teams/club-032.png"
+    },
+    {
+      "name": "اتحاد النوبة",
+      "path": "demo-media/staging-teams/club-033.png"
+    },
+    {
+      "name": "اتحاد دراو",
+      "path": "demo-media/staging-teams/club-034.png"
+    },
+    {
+      "name": "اتحاد كيما",
+      "path": "demo-media/staging-teams/club-035.png"
+    },
+    {
+      "name": "ذهب السد العالي",
+      "path": "demo-media/staging-teams/club-036.png"
+    },
+    {
+      "name": "ذهب فيلة",
+      "path": "demo-media/staging-teams/club-037.png"
+    },
+    {
+      "name": "ذهب كوم أمبو",
+      "path": "demo-media/staging-teams/club-038.png"
+    },
+    {
+      "name": "رواد إدفو",
+      "path": "demo-media/staging-teams/club-039.png"
+    },
+    {
+      "name": "رواد البرق",
+      "path": "demo-media/staging-teams/club-040.png"
+    },
+    {
+      "name": "رواد النصر",
+      "path": "demo-media/staging-teams/club-041.png"
+    },
+    {
+      "name": "رواد دراو",
+      "path": "demo-media/staging-teams/club-042.png"
+    },
+    {
+      "name": "رواد كيما",
+      "path": "demo-media/staging-teams/club-043.png"
+    },
+    {
+      "name": "زعماء الرمال",
+      "path": "demo-media/staging-teams/club-044.png"
+    },
+    {
+      "name": "زعماء الشلال",
+      "path": "demo-media/staging-teams/club-045.png"
+    },
+    {
+      "name": "زعماء كيما",
+      "path": "demo-media/staging-teams/club-046.png"
+    },
+    {
+      "name": "شباب أسوان",
+      "path": "demo-media/staging-teams/club-047.png"
+    },
+    {
+      "name": "شباب الأهرام",
+      "path": "demo-media/staging-teams/club-048.png"
+    },
+    {
+      "name": "شباب الجزيرة",
+      "path": "demo-media/staging-teams/club-049.png"
+    },
+    {
+      "name": "شباب المجد",
+      "path": "demo-media/staging-teams/club-050.png"
+    },
+    {
+      "name": "شباب النوبة",
+      "path": "demo-media/staging-teams/club-051.png"
+    },
+    {
+      "name": "شمس أسوان",
+      "path": "demo-media/staging-teams/club-052.png"
+    },
+    {
+      "name": "شمس البرق",
+      "path": "demo-media/staging-teams/club-053.png"
+    },
+    {
+      "name": "شمس الشلال",
+      "path": "demo-media/staging-teams/club-054.png"
+    },
+    {
+      "name": "شمس المجد",
+      "path": "demo-media/staging-teams/club-055.png"
+    },
+    {
+      "name": "شمس النصر",
+      "path": "demo-media/staging-teams/club-056.png"
+    },
+    {
+      "name": "شمس فيلة",
+      "path": "demo-media/staging-teams/club-057.png"
+    },
+    {
+      "name": "صقور السد العالي",
+      "path": "demo-media/staging-teams/club-058.png"
+    },
+    {
+      "name": "صقور العزيمة",
+      "path": "demo-media/staging-teams/club-059.png"
+    },
+    {
+      "name": "صقور الكرنك",
+      "path": "demo-media/staging-teams/club-060.png"
+    },
+    {
+      "name": "صقور كوم أمبو",
+      "path": "demo-media/staging-teams/club-061.png"
+    },
+    {
+      "name": "طلائع الجنوب",
+      "path": "demo-media/staging-teams/club-062.png"
+    },
+    {
+      "name": "طلائع القمة",
+      "path": "demo-media/staging-teams/club-063.png"
+    },
+    {
+      "name": "عاصفة أسوان",
+      "path": "demo-media/staging-teams/club-064.png"
+    },
+    {
+      "name": "عاصفة البرق",
+      "path": "demo-media/staging-teams/club-065.png"
+    },
+    {
+      "name": "عاصفة الرمال",
+      "path": "demo-media/staging-teams/club-066.png"
+    },
+    {
+      "name": "عاصفة المستقبل",
+      "path": "demo-media/staging-teams/club-067.png"
+    },
+    {
+      "name": "عاصفة كوم أمبو",
+      "path": "demo-media/staging-teams/club-068.png"
+    },
+    {
+      "name": "عاصفة كيما",
+      "path": "demo-media/staging-teams/club-069.png"
+    },
+    {
+      "name": "فخر إدفو",
+      "path": "demo-media/staging-teams/club-070.png"
+    },
+    {
+      "name": "فخر الشلال",
+      "path": "demo-media/staging-teams/club-071.png"
+    },
+    {
+      "name": "فخر القمة",
+      "path": "demo-media/staging-teams/club-072.png"
+    },
+    {
+      "name": "فخر كوم أمبو",
+      "path": "demo-media/staging-teams/club-073.png"
+    },
+    {
+      "name": "فرسان الجنوب",
+      "path": "demo-media/staging-teams/club-074.png"
+    },
+    {
+      "name": "فرسان العزيمة",
+      "path": "demo-media/staging-teams/club-075.png"
+    },
+    {
+      "name": "فرسان كوم أمبو",
+      "path": "demo-media/staging-teams/club-076.png"
+    },
+    {
+      "name": "فرسان كيما",
+      "path": "demo-media/staging-teams/club-077.png"
+    },
+    {
+      "name": "ملوك كيما",
+      "path": "demo-media/staging-teams/club-078.png"
+    },
+    {
+      "name": "موج الرمال",
+      "path": "demo-media/staging-teams/club-079.png"
+    },
+    {
+      "name": "موج القمة",
+      "path": "demo-media/staging-teams/club-080.png"
+    },
+    {
+      "name": "نجوم أسوان",
+      "path": "demo-media/staging-teams/club-081.png"
+    },
+    {
+      "name": "نجوم إدفو",
+      "path": "demo-media/staging-teams/club-082.png"
+    },
+    {
+      "name": "نجوم الجنوب",
+      "path": "demo-media/staging-teams/club-083.png"
+    },
+    {
+      "name": "نجوم النصر",
+      "path": "demo-media/staging-teams/club-084.png"
+    },
+    {
+      "name": "نجوم النوبة",
+      "path": "demo-media/staging-teams/club-085.png"
+    },
+    {
+      "name": "نجوم دراو",
+      "path": "demo-media/staging-teams/club-086.png"
+    },
+    {
+      "name": "نجوم فيلة",
+      "path": "demo-media/staging-teams/club-087.png"
+    },
+    {
+      "name": "نسور أبو سمبل",
+      "path": "demo-media/staging-teams/club-088.png"
+    },
+    {
+      "name": "نسور الجنوب",
+      "path": "demo-media/staging-teams/club-089.png"
+    },
+    {
+      "name": "نسور العزيمة",
+      "path": "demo-media/staging-teams/club-090.png"
+    },
+    {
+      "name": "نسور المجد",
+      "path": "demo-media/staging-teams/club-091.png"
+    },
+    {
+      "name": "نمور السد العالي",
+      "path": "demo-media/staging-teams/club-092.png"
+    },
+    {
+      "name": "نمور دراو",
+      "path": "demo-media/staging-teams/club-093.png"
+    },
+    {
+      "name": "نمور كوم أمبو",
+      "path": "demo-media/staging-teams/club-094.png"
+    },
+    {
+      "name": "نيل المجد",
+      "path": "demo-media/staging-teams/club-095.png"
+    },
+    {
+      "name": "نيل النيل",
+      "path": "demo-media/staging-teams/club-096.png"
+    },
+    {
+      "name": "نيل كوم أمبو",
+      "path": "demo-media/staging-teams/club-097.png"
+    },
+    {
+      "name": "نيل كيما",
+      "path": "demo-media/staging-teams/club-098.png"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/ui/components/vsp_button.dart';
 import '../../core/ui/tokens/vsp_design_tokens.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -44,13 +45,16 @@ class _PrimaryButtonState extends State<PrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final bool isButtonDisabled = widget.isLoading || _isDebouncing || widget.onPressed == null;
-    return AbsorbPointer(
-      absorbing: isButtonDisabled,
-      child: SizedBox(
-        width: widget.width ?? double.infinity,
-        height: widget.height ?? VSPDSizes.buttonHeight,
-        child: ElevatedButton(
-          onPressed: isButtonDisabled ? null : () {
+    return VSPPrimaryButton(
+      text: widget.text,
+      isLoading: widget.isLoading,
+      color: widget.color,
+      textColor: widget.textColor ?? VSPDSSemanticColors.background,
+      width: widget.width,
+      height: widget.height,
+      padding: widget.padding,
+      icon: widget.icon,
+      onPressed: isButtonDisabled ? null : () {
             HapticFeedback.mediumImpact();
             setState(() => _isDebouncing = true);
             widget.onPressed?.call();
@@ -61,51 +65,6 @@ class _PrimaryButtonState extends State<PrimaryButton> {
               }
             });
           },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: widget.color ?? VSPDSSemanticColors.accent,
-            foregroundColor: widget.textColor ?? VSPDSSemanticColors.background,
-            shape: const StadiumBorder(),
-            elevation: 0,
-            disabledBackgroundColor: (widget.color ?? VSPDSSemanticColors.accent).withValues(alpha: VSPDSOpacity.disabled),
-            disabledForegroundColor: (widget.textColor ?? VSPDSSemanticColors.background).withValues(alpha: VSPDSOpacity.disabled),
-            overlayColor: VSPDSColors.white12,
-            padding: widget.padding,
-          ),
-          child: widget.isLoading
-              ? const SizedBox(
-                  height: VSPDSizes.iconLg,
-                  width: VSPDSizes.iconLg,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      VSPDSSemanticColors.background,
-                    ),
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.icon != null) ...[
-                      Icon(widget.icon, size: VSPDSizes.iconMd),
-                      const SizedBox(width: VSPDSSpacing.xs),
-                    ],
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          widget.text,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: widget.textColor ?? VSPDSSemanticColors.background,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-        ),
-      ),
     );
   }
 }

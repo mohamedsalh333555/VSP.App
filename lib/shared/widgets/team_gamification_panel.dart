@@ -20,6 +20,7 @@ class TeamGamificationPanel extends StatefulWidget {
   final TeamGamificationProfile profile;
   final Team team;
   final bool isPrivateView;
+  final bool showCurrentShield;
   final String? currentUserId;
   final Future<bool> Function(
     String entitlementId,
@@ -33,6 +34,7 @@ class TeamGamificationPanel extends StatefulWidget {
     required this.profile,
     required this.team,
     required this.isPrivateView,
+    this.showCurrentShield = true,
     this.currentUserId,
     this.onSubmitImmortalSize,
     this.onRedeemFreeHour,
@@ -134,20 +136,40 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: VSPSpacing.md),
         ],
-        ListTile(
+        if (widget.showCurrentShield)
+          ListTile(
           contentPadding: EdgeInsets.zero,
           leading: VspShieldBadge(tier: p.currentShield, size: 54, isArabic: isArabic),
           title: Text(p.currentShield.label(isArabic)),
           subtitle: Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
           onTap: p.currentShield == TeamShieldTier.none ? null : reveal,
-        ),
+        )
+        else
+          Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
+        if (next != null) ...[
+          const SizedBox(height: VSPSpacing.sm),
+          LinearProgressIndicator(
+            value: (p.seasonXp / next.requiredXp).clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: isArabic ? 'تقدم الخبرة' : 'XP progress',
+            color: VSPColors.textPrimary,
+            backgroundColor: VSPColors.surfaceAlt,
+          ),
+        ],
         if (next != null && remaining > 0)
           Text(isArabic ? 'باقي ${_fmtNum(remaining)} نقطة خبرة لدرع ${next.label(true)}' : '${_fmtNum(remaining)} XP to ${next.label(false)}'),
-        if (next == TeamShieldTier.immortal && p.weightedChallenges < next!.requiredWeightedChallenges)
+        if (next == TeamShieldTier.immortal) ...[
+          const SizedBox(height: VSPSpacing.sm),
           Text(isArabic ? 'التحديات الموزونة: ${_fmtNum(p.weightedChallenges)} من 60' : 'Weighted challenges: ${_fmtNum(p.weightedChallenges)} of 60'),
+          LinearProgressIndicator(
+            value: (p.weightedChallenges / 60).clamp(0.0, 1.0).toDouble(),
+            semanticsLabel: isArabic ? 'تقدم التحديات الموزونة' : 'Weighted challenge progress',
+            color: VSPColors.textPrimary,
+            backgroundColor: VSPColors.surfaceAlt,
+          ),
+        ],
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: Text(isArabic ? 'دروع الموسم وتفاصيل التقدم' : 'Season shields and progress'),
+          title: Text(isArabic ? 'دروع الموسم' : 'Season shields'),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(isArabic ? 'خبرة الموسم ${_fmtNum(p.seasonXp)} · التراكمية ${_fmtNum(p.lifetimeXp)}' : 'Season XP ${_fmtNum(p.seasonXp)} · Lifetime XP ${_fmtNum(p.lifetimeXp)}'),
@@ -156,11 +178,21 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             for (final tier in TeamShieldTier.values.where((tier) => tier != TeamShieldTier.none))
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: VspShieldBadge(tier: tier, size: 40, isArabic: isArabic),
+                leading: VspShieldBadge(
+                  tier: tier,
+                  size: 40,
+                  isArabic: isArabic,
+                  displayState: shieldStateForTier(tier, p.currentShield),
+                  showStateMarker: true,
+                ),
                 title: Text(tier.label(isArabic)),
                 subtitle: Text(tier.requiredWeightedChallenges == 0 ? '${_fmtNum(tier.requiredXp)} XP' :
                   (isArabic ? '${_fmtNum(tier.requiredXp)} XP و60 تحديًا موزونًا' : '${_fmtNum(tier.requiredXp)} XP and 60 weighted challenges')),
-                trailing: tier == p.currentShield ? const Icon(Icons.check) : null,
+                trailing: tier == p.currentShield
+                    ? Text(isArabic ? 'الحالي' : 'Current')
+                    : tier == next
+                        ? Text(isArabic ? 'التالي' : 'Next')
+                        : null,
               ),
           ],
         ),
@@ -179,11 +211,9 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       width: double.infinity,
       padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
-        gradient: VSPDSGamification.shieldSurfaceGradient(immortalColor),
+        color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(
-          color: immortalColor.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: VSPColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,10 +223,9 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: immortalColor.withValues(alpha: 0.16),
-                  border: Border.all(color: immortalColor.withValues(alpha: 0.45)),
+                  color: VSPColors.surfaceAlt,
                 ),
                 alignment: Alignment.center,
                 child: Icon(Iconsax.crown_1_copy, color: immortalColor, size: 20),
@@ -204,7 +233,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  isArabic ? 'جائزة خاصة من VSP' : 'Special VSP Reward',
+                  isArabic ? 'جائزة الخالد' : 'Immortal reward',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -213,15 +242,10 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 ),
               ),
               if (reward != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: VSPDSGamification.arenaDark,
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
-                    border: Border.all(color: immortalColor.withValues(alpha: 0.35)),
-                  ),
+                Flexible(
                   child: Text(
                     _localizeStatus(reward.deliveryStatus, isArabic),
+                    textAlign: TextAlign.end,
                     style: TextStyle(
                       color: immortalColor,
                       fontSize: 11,
@@ -234,8 +258,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           const SizedBox(height: 8),
           Text(
             isArabic
-                ? 'تأهل فريقك في درع Immortal للحصول على جائزة خاصة من VSP. يرجى تحديد المقاس المطلوب لكل لاعب.'
-                : 'Your team qualified at Immortal Shield for a Special VSP Reward. Please select a size for each roster member.',
+                ? 'حدد مقاس القميص لكل لاعب.'
+                : 'Select a shirt size for each player.',
             style: const TextStyle(
               color: VSPColors.textSecondary,
               fontSize: 12,
@@ -676,7 +700,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isArabic ? 'تاريخ المواسم السابقة' : 'Season History',
+            isArabic ? 'سجل المواسم' : 'Season History',
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
@@ -688,6 +712,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 contentPadding: EdgeInsets.zero,
                 leading: VspShieldBadge(
                   tier: h.finalShield,
+                  displayState: VspShieldState.historical,
                   size: 40,
                   isArabic: isArabic,
                 ),

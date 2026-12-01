@@ -20,7 +20,7 @@ void main() {
         ),
       );
 
-      expect(find.text('2500 EGP'), findsOneWidget);
+      expect(find.text('2500.00 EGP'), findsOneWidget);
       expect(find.text('Request Payout Settlement'), findsOneWidget);
 
       await tester.tap(find.text('Request Payout Settlement'));
@@ -40,7 +40,7 @@ void main() {
         ),
       );
 
-      expect(find.text('1200 EGP'), findsOneWidget);
+      expect(find.text('1200.00 EGP'), findsOneWidget);
       expect(find.text('Pitch Cash Collected'), findsOneWidget);
     });
 

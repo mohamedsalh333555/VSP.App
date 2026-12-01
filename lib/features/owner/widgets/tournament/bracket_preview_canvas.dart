@@ -114,12 +114,12 @@ class BracketPreviewCanvas extends StatelessWidget {
                       width: 145,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: VSPColors.accent.withValues(alpha: 0.12),
+                        color: VSPColors.black80,
                         borderRadius: BorderRadius.circular(VSPRadius.lg),
                         border: Border.all(color: VSPColors.accent, width: 1.5),
                         boxShadow: [
-                          BoxShadow(
-                            color: VSPColors.accent.withValues(alpha: 0.2),
+                          const BoxShadow(
+                            color: VSPColors.black80,
                             blurRadius: 10,
                             spreadRadius: 1,
                           ),

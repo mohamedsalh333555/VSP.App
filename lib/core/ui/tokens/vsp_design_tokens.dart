@@ -27,6 +27,7 @@ abstract final class VSPDSColors {
   static const Color zinc100 = Color(0xFFE4E4E7);
   static const Color zinc400 = Color(0xFFA1A1AA);
   static const Color gray500 = Color(0xFF6B7280);
+  static const Color slateMutedAccessible = Color(0xFF8E97A8);
 
   static const Color red500 = Color(0xFFEF4444);
   static const Color amber500 = Color(0xFFF59E0B);
@@ -80,7 +81,7 @@ abstract final class VSPDSSemanticColors {
 
   static const Color textPrimary = VSPDSColors.zinc100;
   static const Color textSecondary = VSPDSColors.zinc400;
-  static const Color textMuted = VSPDSColors.gray500;
+  static const Color textMuted = VSPDSColors.slateMutedAccessible;
 
   static const Color border = Color(0xFF262626);
   static const Color borderMedium = Color(0x33262626);
@@ -238,7 +239,7 @@ abstract final class VSPDSElevation {
 
 abstract final class VSPDSComponentEffects {
   static const BoxShadow buttonShadow = BoxShadow(
-    color: Color(0x2E9FDF02),
+    color: Color(0x59000000),
     blurRadius: 12.0,
     offset: Offset(0, 4),
   );
@@ -257,7 +258,7 @@ abstract final class VSPDSComponentEffects {
   );
 
   static const BoxShadow glassShadow = BoxShadow(
-    color: VSPDSColors.glassGlow,
+    color: Color(0x40000000),
     blurRadius: 16.0,
     spreadRadius: 0.0,
     offset: Offset(0, 4),

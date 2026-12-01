@@ -7,12 +7,28 @@ concurrency:
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
   push:
-    branches: [main, 'feat/**']
+    branches: [main, 'feat/**', 'fix/**']
 
 jobs:
+  design-policy:
+    name: Design policy preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify design policy negative controls
+        run: node --test scripts/design-policy.test.mjs scripts/token-sync.test.mjs
+      - name: Enforce design system policy
+        run: node scripts/design_lint.mjs
+
   analyze-test-build:
+    needs: design-policy
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -68,6 +84,14 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test --coverage
+      - name: Upload gamification visual review captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-gamification-visual-review
+          path: docs/audits/gamification-v3.2/flutter_renders/flutter_shields_*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload Golden Failure Artifacts
         if: failure()
         uses: actions/upload-artifact@v4
@@ -84,10 +108,10 @@ jobs:
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
             --dart-define=GOOGLE_IOS_CLIENT_ID="${{ secrets.GOOGLE_IOS_CLIENT_ID }}"
       - name: Save review APK
-        if: github.ref == 'refs/heads/feat/charcoal-player-owner-review'
+        if: github.ref == 'refs/heads/feat/charcoal-player-owner-review' || github.ref == 'refs/heads/fix/design-system-governance-enforcement'
         uses: actions/upload-artifact@v4
         with:
-          name: vsp-charcoal-android
+          name: vsp-design-system-android
           path: build/app/outputs/flutter-apk/app-prod-debug.apk
           if-no-files-found: error
           retention-days: 7

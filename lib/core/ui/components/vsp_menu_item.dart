@@ -13,7 +13,7 @@ class VSPMenuItem extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle = '',
     required this.onTap,
     this.isLogout = false,
   });
@@ -23,7 +23,7 @@ class VSPMenuItem extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final accent = isLogout
         ? VSPDSSemanticColors.error
-        : VSPDSSemanticColors.accent;
+        : VSPDSSemanticColors.textSecondary;
 
     return InkWell(
       onTap: onTap,
@@ -68,15 +68,17 @@ class VSPMenuItem extends StatelessWidget {
                           : VSPDSSemanticColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: VSPDSSpacing.xxs),
-                  Text(
-                    subtitle,
-                    style: VSPDSTypography.bodyMedium.copyWith(
-                      color: isLogout
-                          ? accent.withValues(alpha: VSPDSOpacity.secondaryText)
-                          : VSPDSSemanticColors.textSecondary,
+                  if (subtitle.trim().isNotEmpty) ...[
+                    const SizedBox(height: VSPDSSpacing.xxs),
+                    Text(
+                      subtitle,
+                      style: VSPDSTypography.bodyMedium.copyWith(
+                        color: isLogout
+                            ? accent.withValues(alpha: VSPDSOpacity.secondaryText)
+                            : VSPDSSemanticColors.textSecondary,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

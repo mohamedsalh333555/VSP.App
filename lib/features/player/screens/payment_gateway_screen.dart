@@ -105,7 +105,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             final isArabic = Localizations.localeOf(context).languageCode == 'ar';
             VSPFeedback.showError(
               context,
-              isArabic ? 'الموعد تحرّر مؤقتاً. لا تقلق — يمكنك حجزه مجدداً إذا كان متاحاً!' : 'Slot released. No worries — you can book it again if still available!',
+              isArabic ? 'الموعد متاح للحجز مجددًا إذا لم يحجزه آخر.' : 'Slot released. Book again if available.',
             );
             Navigator.pop(context);
           }
@@ -577,8 +577,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                 const SizedBox(height: 3),
                                 Text(
                                   isArabic
-                                      ? 'هتختار وسيلة الدفع المناسبة داخل بوابة Paymob الرسمية.'
-                                      : 'Choose your preferred method inside the official Paymob gateway.',
+                                      ? 'اختر وسيلة الدفع داخل Paymob.'
+                                      : 'Choose a payment method in Paymob.',
                                   style: const TextStyle(
                                     color: VSPColors.textSecondary,
                                     fontSize: 11.5,

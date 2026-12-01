@@ -110,8 +110,15 @@ enum TeamShieldTier {
     }
   }
 
-  String? get assetPath =>
-      this == TeamShieldTier.none ? null : 'assets/images/shields/shield_$name.png';
+  String? get assetPath => switch (this) {
+        TeamShieldTier.none => null,
+        TeamShieldTier.gold => VSPDSGamificationAssets.shieldGold,
+        TeamShieldTier.platinum => VSPDSGamificationAssets.shieldPlatinum,
+        TeamShieldTier.diamond => VSPDSGamificationAssets.shieldDiamond,
+        TeamShieldTier.elite => VSPDSGamificationAssets.shieldElite,
+        TeamShieldTier.legendary => VSPDSGamificationAssets.shieldLegendary,
+        TeamShieldTier.immortal => VSPDSGamificationAssets.shieldImmortal,
+      };
 }
 
 class MonthlyRankingEntry {

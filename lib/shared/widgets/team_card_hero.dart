@@ -56,9 +56,7 @@ class TeamCardHero extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: VSPDSGamification.arenaSurface,
                   border: Border.all(
-                    color: shieldTier == TeamShieldTier.none
-                        ? VSPDSColors.white15
-                        : tierColor.withValues(alpha: 0.36),
+                    color: VSPDSColors.white15,
                     width: 1.0,
                   ),
                 ),
@@ -67,7 +65,7 @@ class TeamCardHero extends StatelessWidget {
                     // Stadium tunnel backdrop
                     Positioned.fill(
                       child: Opacity(
-                        opacity: shieldTier == TeamShieldTier.none ? 0.16 : 0.30,
+                        opacity: shieldTier == TeamShieldTier.none ? 0.10 : 0.16,
                         child: Image.asset(
                           VSPDSGamificationAssets.campaignArenaHero,
                           fit: BoxFit.cover,
@@ -104,63 +102,8 @@ class TeamCardHero extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Top bar: Season badge & Titles pill
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: tierColor.withValues(alpha: 0.12),
-                                  border: BorderDirectional(
-                                    start: BorderSide(
-                                      color: tierColor,
-                                      width: 2,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  'VSP // S01',
-                                  style: VSPTypography.numericStyle.copyWith(
-                                    color: tierColor,
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: tierColor.withValues(alpha: 0.10),
-                                  borderRadius:
-                                      BorderRadius.circular(VSPRadius.full),
-                                  border: Border.all(
-                                    color: tierColor.withValues(alpha: 0.30),
-                                  ),
-                                ),
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    '${l10n.gldLabel}: ${team.championshipsWon}',
-                                    style: VSPTypography.numericStyle.copyWith(
-                                      color: tierColor,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: shieldSize * 0.44),
+                          // The floating crest owns the top of the card.
+                          SizedBox(height: shieldSize * 0.60),
 
                           // Team Name
                           Text(
@@ -244,7 +187,6 @@ class TeamCardHero extends StatelessWidget {
                                 _TelemetryCell(
                                   value: team.currentWinningStreak.toString(),
                                   label: l10n.strkLabel,
-                                  valueColor: tierColor,
                                   isNarrow: isNarrow,
                                 ),
                                 _TelemetryDivider(),
@@ -294,7 +236,7 @@ class TeamCardHero extends StatelessWidget {
                 child: VspShieldBadge(
                   tier: shieldTier,
                   size: shieldSize,
-                  showGlow: true,
+                  showGlow: false,
                   isArabic: isArabic,
                 ),
               ),
@@ -318,13 +260,11 @@ class TeamCardHero extends StatelessWidget {
 class _TelemetryCell extends StatelessWidget {
   final String value;
   final String label;
-  final Color? valueColor;
   final bool isNarrow;
 
   const _TelemetryCell({
     required this.value,
     required this.label,
-    this.valueColor,
     this.isNarrow = false,
   });
 
@@ -339,7 +279,7 @@ class _TelemetryCell extends StatelessWidget {
             child: Text(
               value,
               style: VSPTypography.numericStyle.copyWith(
-                color: valueColor ?? VSPColors.white,
+                color: VSPColors.white,
                 fontSize: isNarrow ? 13 : 14.5,
                 fontWeight: FontWeight.w800,
               ),
@@ -395,41 +335,26 @@ class _TierLadderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = _tiers.indexOf(currentTier);
     return Row(
       children: List.generate(_tiers.length, (i) {
         final t = _tiers[i];
         final isCur = t == currentTier;
-        final isDone = currentIndex >= 0 && i <= currentIndex;
-        final asset = t.assetPath;
         return Expanded(
           child: Container(
             margin: EdgeInsetsDirectional.only(end: i == _tiers.length - 1 ? 0 : 4),
             padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
-            child: Opacity(
-              opacity: isCur ? 1.0 : (isDone ? 0.86 : 0.48),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (asset != null)
-                    Image.asset(
-                      asset,
-                      width: isNarrow ? 20 : 24,
-                      height: isNarrow ? 20 : 24,
-                      fit: BoxFit.contain,
-                    ),
-                  const SizedBox(height: 3),
-                  Text(
-                    t.label(isArabic),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: VSPColors.textPrimary,
-                      fontSize: isNarrow ? 7.0 : 8.0,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+            child: Tooltip(
+              message: t.label(isArabic),
+              child: Semantics(
+                label: t.label(isArabic),
+                selected: isCur,
+                child: VspShieldBadge(
+                  tier: t,
+                  size: isNarrow ? 28 : 32,
+                  isArabic: isArabic,
+                  displayState: shieldStateForTier(t, currentTier),
+                  showStateMarker: true,
+                ),
               ),
             ),
           ),

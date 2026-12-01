@@ -270,18 +270,6 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              isArabic
-                  ? 'شارك هذا الكود مع كابتن الفريق المنافس ليحجز ضدكم الماتش فوراً'
-                  : 'Share this code with opponent captain to book the challenge match directly',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                fontSize: 13,
-                height: 1.4,
-              ),
-            ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -374,7 +362,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isArabic ? 'تأكيد الخصم عبر كود التحدي' : 'Confirm Opponent by Challenge Code',
+                    isArabic ? 'كود التحدي' : 'Challenge code',
                     style: Theme.of(context).textTheme.displaySmall,
                   ),
                   const SizedBox(height: 20),
@@ -574,7 +562,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          isArabic ? 'الفريق المنافس المعتمد' : 'Verified Opponent Team',
+                          isArabic ? 'الفريق المنافس' : 'Opponent team',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         TextButton.icon(
@@ -609,8 +597,8 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                           const SizedBox(height: 16),
                           Text(
                             isArabic
-                                ? 'أدخل كود التحدي من كابتن الفريق المنافس للتحقق'
-                                : 'Enter the challenge code from opponent captain to verify',
+                                ? 'احصل على الكود من كابتن الفريق المنافس.'
+                                : 'Get the code from the opponent captain.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: VSPColors.textSecondary.withValues(alpha: 0.6),

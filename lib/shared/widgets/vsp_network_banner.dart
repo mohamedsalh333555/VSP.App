@@ -42,37 +42,22 @@ class VSPNetworkBanner extends StatelessWidget {
                           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [VSPColors.error, VSPColors.error.withValues(alpha: 0.8)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            color: VSPColors.surfaceAlt,
                             borderRadius: BorderRadius.circular(VSPRadius.lg),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                            border: Border.all(
-                              color: VSPColors.borderLight,
-                              width: 1,
-                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.max,
                             children: [
                               const Icon(
                                 Iconsax.wifi_square_copy,
-                                color: VSPColors.textPrimary,
+                                color: VSPColors.error,
                                 size: 20,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   isArabic
-                                      ? 'لا يوجد اتصال بالإنترنت — البيانات قد تكون غير محدثة'
+                                      ? 'لا يوجد اتصال — قد لا تكون البيانات محدثة'
                                       : 'No internet connection — data may be outdated',
                                   style: const TextStyle(
                                     color: VSPColors.textPrimary,

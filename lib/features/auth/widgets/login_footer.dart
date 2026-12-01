@@ -100,7 +100,7 @@ class _RoleSelectionSheet extends StatelessWidget {
           _RoleCard(
             icon: Iconsax.cup_copy,
             title: isAr ? 'لاعب' : 'Player',
-            subtitle: isAr ? 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك' : 'Book pitches, join matches, and track your stats',
+            subtitle: isAr ? 'احجز والعب ونافس' : 'Book, play and compete',
             onTap: () {
               Navigator.pop(context);
               context.push('/create-account-player');

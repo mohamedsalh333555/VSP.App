@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 
-/// Pill segmented switcher for Pro Owners: Overview vs Insights
+/// Neutral segmented navigation. Reserve neon for the primary action.
 class OwnerProSegmentedTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
@@ -18,43 +19,20 @@ class OwnerProSegmentedTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(VSPDSSpacing.xxs),
       decoration: BoxDecoration(
         color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.full),
-        border: Border.all(color: VSPColors.divider, width: 0.5),
+        borderRadius: BorderRadius.circular(VSPRadius.md),
       ),
-      child: Stack(
+      child: Row(
         children: [
-          AnimatedAlign(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            alignment: selectedIndex == 0
-                ? AlignmentDirectional.centerStart
-                : AlignmentDirectional.centerEnd,
-            child: FractionallySizedBox(
-              widthFactor: 0.5,
-              child: Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  color: VSPColors.accent,
-                  borderRadius: BorderRadius.circular(VSPRadius.full),
-                ),
-              ),
-            ),
+          _buildTabButton(
+            title: isArabic ? 'التشغيل اليومي' : 'Operations',
+            index: 0,
           ),
-          Row(
-            children: [
-              _buildTabButton(
-                title: isArabic ? 'نظرة عامة' : 'Overview',
-                index: 0,
-              ),
-              _buildTabButton(
-                title: isArabic ? 'التحليلات' : 'Insights',
-                index: 1,
-              ),
-            ],
+          _buildTabButton(
+            title: isArabic ? 'التحليلات' : 'Insights',
+            index: 1,
           ),
         ],
       ),
@@ -62,22 +40,36 @@ class OwnerProSegmentedTabs extends StatelessWidget {
   }
 
   Widget _buildTabButton({required String title, required int index}) {
-    final isSelected = selectedIndex == index;
+    final selected = selectedIndex == index;
     return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTabSelected(index);
-        },
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          alignment: Alignment.center,
+      child: Semantics(
+        selected: selected,
+        child: TextButton(
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            onTabSelected(index);
+          },
+          style: TextButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(
+              horizontal: VSPSpacing.xs,
+              vertical: VSPSpacing.sm,
+            ),
+            backgroundColor: selected
+                ? VSPDSSemanticColors.surfaceElevated
+                : Colors.transparent,
+            foregroundColor: selected
+                ? VSPColors.textPrimary
+                : VSPColors.textSecondary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(VSPRadius.sm),
+            ),
+          ),
           child: Text(
             title,
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: isSelected ? Colors.black : VSPColors.textSecondary,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-              fontSize: 14,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),

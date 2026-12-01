@@ -215,7 +215,7 @@ class AddStadiumStep1Details extends StatelessWidget {
           _buildTextField(
             context,
             l10n.playersTeam,
-            isArabic ? 'اكتب رقم عدد الفريق الواحد' : 'Write the number of players for a single team',
+            isArabic ? 'عدد لاعبي الفريق' : 'Players per team',
             controller: capacityController,
             maxLength: 2,
             keyboardType: TextInputType.number,

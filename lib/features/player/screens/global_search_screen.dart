@@ -200,9 +200,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(ar ? 'لديك كود تجميعية؟' : 'Have a collective code?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 3),
-                                Text(ar ? 'افتح الدعوة مباشرة بالكود.' : 'Open a private invitation by code.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+                                Text(ar ? 'كود التجميعية' : 'Collective match code', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                               ],
                             ),
                           ),

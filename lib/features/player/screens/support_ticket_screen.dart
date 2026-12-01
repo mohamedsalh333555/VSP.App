@@ -197,8 +197,8 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                   ),
                   child: Text(
                     ar
-                        ? 'تم إغلاق التذكرة. يمكنك الاحتفاظ بالرسائل السابقة كمراجع.'
-                        : 'This ticket is closed. Previous messages remain available.',
+                        ? 'التذكرة مغلقة'
+                        : 'Ticket closed',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12.5),
                   ),

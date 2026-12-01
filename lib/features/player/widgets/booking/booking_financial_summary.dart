@@ -23,17 +23,17 @@ class BookingFinancialSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
+        border: Border.all(color: VSPColors.divider),
       ),
       child: Row(
         children: [
-          const Icon(Iconsax.card_pos_copy, color: VSPColors.accent, size: 18),
+          const Icon(Iconsax.card_pos_copy, color: VSPColors.textSecondary, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               isArabic
-                  ? 'الدفع الإلكتروني الكامل 100% لتأكيد حجزك فوراً (بالفيزا أو المحفظة)'
-                  : '100% Online Payment (Card or Mobile Wallet) to confirm instantly',
+                  ? 'الدفع الإلكتروني فقط. يُؤكد الحجز بعد التحقق من الدفع.'
+                  : 'Online payment only. Booking is confirmed after payment verification.',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

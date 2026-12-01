@@ -316,8 +316,8 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
             const SizedBox(height: 8),
             Text(
               widget.isAr
-                  ? 'تتم مراجعة طلبات التسوية وإتمام التحويل من قِبل الإدارة خلال 24 ساعة.'
-                  : 'Settlements are reviewed and disbursed by administration within 24 hours.',
+                  ? 'التسوية في يوم العمل البنكي التالي، مع مراعاة العطلات البنكية.'
+                  : 'Settlement on the next banking business day, subject to bank holidays.',
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, height: 1.4),
             ),
           ],

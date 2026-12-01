@@ -71,15 +71,15 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
               DropdownButtonFormField<String>(
                 value: category,
                 decoration: InputDecoration(labelText: isArabic ? 'التصنيف' : 'Category'),
-                items: const [
-                  DropdownMenuItem(value: 'account', child: Text('Account / الحساب')),
-                  DropdownMenuItem(value: 'booking', child: Text('Booking / حجز')),
-                  DropdownMenuItem(value: 'payment', child: Text('Payment / دفع')),
-                  DropdownMenuItem(value: 'refund', child: Text('Refund / استرداد')),
-                  DropdownMenuItem(value: 'tournament', child: Text('Tournament / بطولة')),
-                  DropdownMenuItem(value: 'report', child: Text('Report / بلاغ')),
-                  DropdownMenuItem(value: 'technical', child: Text('Technical / تقني')),
-                  DropdownMenuItem(value: 'general', child: Text('General / عام')),
+                items: [
+                  DropdownMenuItem(value: 'account', child: Text(isArabic ? 'الحساب' : 'Account')),
+                  DropdownMenuItem(value: 'booking', child: Text(isArabic ? 'الحجز' : 'Booking')),
+                  DropdownMenuItem(value: 'payment', child: Text(isArabic ? 'الدفع' : 'Payment')),
+                  DropdownMenuItem(value: 'refund', child: Text(isArabic ? 'استرداد' : 'Refund')),
+                  DropdownMenuItem(value: 'tournament', child: Text(isArabic ? 'بطولة' : 'Tournament')),
+                  DropdownMenuItem(value: 'report', child: Text(isArabic ? 'بلاغ' : 'Report')),
+                  DropdownMenuItem(value: 'technical', child: Text(isArabic ? 'تقني' : 'Technical')),
+                  DropdownMenuItem(value: 'general', child: Text(isArabic ? 'عام' : 'General')),
                 ],
                 onChanged: (v) => setSheetState(() => category = v ?? category),
               ),
@@ -153,7 +153,6 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
           ? VSPEmptyState(
               icon: Iconsax.warning_2_copy,
               title: isArabic ? 'سجّل الدخول أولاً' : 'Please sign in',
-              subtitle: isArabic ? 'يجب تسجيل الدخول لاستخدام الدعم داخل التطبيق.' : 'Sign in to use in-app support.',
             )
           : StreamBuilder<List<Map<String, dynamic>>>(
               stream: _repo.streamSupportTickets(userId),
@@ -163,7 +162,6 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
                   return VSPEmptyState(
                     icon: Iconsax.messages_3_copy,
                     title: isArabic ? 'لا توجد تذاكر دعم' : 'No support tickets',
-                    subtitle: isArabic ? 'افتح تذكرة وسيقوم فريق VSP بمتابعتها هنا.' : 'Open a ticket and the VSP team will follow it here.',
                     buttonText: isArabic ? 'فتح تذكرة' : 'Open Ticket',
                     onButtonPressed: _newTicket,
                   );

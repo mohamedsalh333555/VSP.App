@@ -149,6 +149,8 @@ class VSPGlass {
 
 class VSPTypography {
   static const TextStyle numericStyle = VSPDSTypography.numeric;
+  static const TextStyle priceHero = VSPDSTypography.priceHero;
+  static const TextStyle priceCompact = VSPDSTypography.priceCompact;
 }
 
 class VSPScrollPadding {

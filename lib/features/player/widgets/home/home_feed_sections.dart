@@ -179,7 +179,7 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Iconsax.cup_copy, size: 24, color: VSPColors.accent),
+                      const Icon(Icons.event_outlined, size: 24, color: VSPColors.textSecondary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -188,11 +188,6 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                             Text(
                               isArabic ? 'لا توجد مباريات مفتوحة حالياً' : 'No open matches right now',
                               style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isArabic ? 'احجز ملعبك وشارك رابط الدعوة مع فريقك.' : 'Book a pitch and share the invite link.',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11.5),
                             ),
                           ],
                         ),
@@ -212,7 +207,7 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                     alignment: Alignment.topCenter,
                     child: Container(
                       width: 320,
-                      margin: const EdgeInsets.only(right: 6),
+                      margin: const EdgeInsetsDirectional.only(end: 6),
                       child: PublicMatchCard(booking: matches[i]),
                     ),
                   ),
@@ -296,7 +291,7 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Iconsax.cup_copy, size: 24, color: VSPColors.accent),
+                      const Icon(Iconsax.cup_copy, size: 24, color: VSPColors.textSecondary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -305,11 +300,6 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                             Text(
                               isArabic ? 'لا توجد بطولات متاحة حالياً' : 'No tournaments available right now',
                               style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isArabic ? 'ترقب قريباً — البطولة القادمة في الطريق!' : 'Stay tuned — the next tournament is on the way!',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11.5),
                             ),
                           ],
                         ),
@@ -329,7 +319,7 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                     alignment: Alignment.topCenter,
                     child: Container(
                       width: 320,
-                      margin: const EdgeInsets.only(right: 6),
+                      margin: const EdgeInsetsDirectional.only(end: 6),
                       child: ChampionshipCard(championship: championships[i]),
                     ),
                   ),

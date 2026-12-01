@@ -40,26 +40,65 @@ class HomeFeedContent extends StatelessWidget {
               padding: EdgeInsets.only(bottom: VSPScrollPadding.bottom(context, hasFloatingNavBar: true)),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  if (next != null)
-                    ListTile(
-                      title: Text(next.stadiumName),
-                      subtitle: Text('${ar ? "حجزي القادم" : "Upcoming booking"} · ${AppDateFormatter.formatDayMonth(next.startTime, locale)} · ${AppDateFormatter.formatTime(next.startTime, locale)} – ${AppDateFormatter.formatTime(next.endTime, locale)}'),
-                      leading: const Icon(Icons.event_outlined),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlayerBookingDetailsScreen(booking: next))),
-                    )
-                  else
-                    Align(alignment: AlignmentDirectional.centerStart, child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
-                      child: Text(ar ? 'احجز ملعب' : 'Book a pitch', style: Theme.of(context).textTheme.titleLarge),
-                    )),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VSPSpacing.sm),
+                  if (next != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: VSPSpacing.md,
+                      ),
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        color: VSPColors.surface,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(VSPRadius.md),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: VSPSpacing.md,
+                            vertical: VSPSpacing.xs,
+                          ),
+                          leading: const Icon(
+                            Icons.event_outlined,
+                            color: VSPColors.textSecondary,
+                          ),
+                          title: Text(
+                            ar ? 'حجزك القادم' : 'Upcoming booking',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(next.stadiumName),
+                              Text(
+                                '${AppDateFormatter.formatDayMonth(next.startTime, locale)} · '
+                                '${AppDateFormatter.formatTime(next.startTime, locale)} – '
+                                '${AppDateFormatter.formatTime(next.endTime, locale)}',
+                              ),
+                            ],
+                          ),
+                          trailing: Icon(
+                            ar ? Icons.chevron_left : Icons.chevron_right,
+                          ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PlayerBookingDetailsScreen(
+                                booking: next,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: VSPSpacing.lg),
+                  ],
                   const HomeStadiumsSection(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   const BannerSliderWidget(placement: 'home_slider'),
+                  const SizedBox(height: VSPSpacing.sm),
                   HomeMatchesSection(onNavigate: onNavigate),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   HomeChampionshipsSection(onNavigate: onNavigate),
                 ],
               ),

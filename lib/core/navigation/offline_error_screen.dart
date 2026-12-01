@@ -108,12 +108,12 @@ class _OfflineErrorScreenState extends State<OfflineErrorScreen> with SingleTick
  color: VSPColors.accent.withValues(alpha: 0.08),
  shape: BoxShape.circle,
  border: Border.all(
- color: VSPColors.accent.withValues(alpha: 0.25),
+ color: VSPColors.black80,
  width: 2,
  ),
  boxShadow: [
- BoxShadow(
- color: VSPColors.accent.withValues(alpha: 0.15),
+ const BoxShadow(
+ color: VSPColors.black80,
  blurRadius: 20,
  spreadRadius: 2,
  )
@@ -168,7 +168,7 @@ class _OfflineErrorScreenState extends State<OfflineErrorScreen> with SingleTick
  style: ElevatedButton.styleFrom(
  backgroundColor: VSPColors.accent,
  foregroundColor: VSPColors.background,
- shadowColor: VSPColors.accent.withValues(alpha: 0.3),
+ shadowColor: VSPColors.black80,
  elevation: 8,
  shape: RoundedRectangleBorder(
  borderRadius: BorderRadius.circular(VSPRadius.md),

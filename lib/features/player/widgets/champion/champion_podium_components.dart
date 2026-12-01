@@ -4,6 +4,8 @@ import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
+import '../../../../data/models/team_gamification_models.dart';
+import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 
 /// Translates filter items (governorates and sports) according to current locale.
 String championTranslateItem(BuildContext context, String item, {bool isSport = false}) {
@@ -69,6 +71,7 @@ class ChampionPodiumItem extends StatelessWidget {
   final String name;
   final String logo;
   final int points;
+  final TeamShieldTier? currentShield;
   final IconData badgeIcon;
   final Color borderColor;
   final Color bgColor;
@@ -83,6 +86,7 @@ class ChampionPodiumItem extends StatelessWidget {
     required this.name,
     required this.logo,
     required this.points,
+    this.currentShield,
     required this.badgeIcon,
     required this.borderColor,
     required this.bgColor,
@@ -140,25 +144,9 @@ class ChampionPodiumItem extends StatelessWidget {
                   Container(
                     width: discSize,
                     height: discSize,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.3, -0.4),
-                        colors: [
-                          metalColor.withValues(alpha: rank == 1 ? 0.44 : 0.36),
-                          VSPDSGamification.podiumSurface(rank)
-                              .withValues(alpha: 0.65),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.62, 1.0],
-                      ),
-                      border: Border.all(
-                        color: metalColor.withValues(
-                          alpha: rank == 1 ? 0.62 : 0.48,
-                        ),
-                        width: rank == 1 ? 2.0 : 1.5,
-                      ),
-                      boxShadow: const [VSPDSElevation.strong],
+                      color: VSPDSSemanticColors.surfaceElevated,
                     ),
                     alignment: Alignment.center,
                     child: Image.asset(
@@ -217,26 +205,13 @@ class ChampionPodiumItem extends StatelessWidget {
                   ),
                   if (isMyTeam) ...[
                     const SizedBox(width: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: metalColor.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(VSPRadius.full),
-                        border: Border.all(
-                          color: metalColor.withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: Text(
+                    Text(
                         isArabic ? 'فريقك' : 'You',
                         style: TextStyle(
                           color: metalColor,
                           fontSize: 8,
                           fontWeight: FontWeight.w900,
                         ),
-                      ),
                     ),
                   ],
                 ],
@@ -260,24 +235,16 @@ class ChampionPodiumItem extends StatelessWidget {
 
               const SizedBox(height: 4),
 
+              if (currentShield != null) ...[
+                VspShieldBadge(
+                  tier: currentShield!,
+                  size: 24,
+                  isArabic: isArabic,
+                ),
+                const SizedBox(height: 4),
+              ],
               // 4. Points Pill (LTR isolated)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isNarrow ? 6 : 8,
-                  vertical: 2.5,
-                ),
-                decoration: BoxDecoration(
-                  color: rank == 1
-                      ? metalColor.withValues(alpha: 0.12)
-                      : VSPDSColors.white08,
-                  borderRadius: BorderRadius.circular(VSPRadius.full),
-                  border: Border.all(
-                    color: rank == 1
-                        ? metalColor.withValues(alpha: 0.42)
-                        : VSPDSColors.white12,
-                  ),
-                ),
-                child: FittedBox(
+              FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Directionality(
                     textDirection: TextDirection.ltr,
@@ -290,7 +257,6 @@ class ChampionPodiumItem extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
               ),
             ],
           ),

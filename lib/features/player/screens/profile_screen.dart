@@ -112,7 +112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  const SizedBox(height: 16),
  Text(
- isArabic ? 'تحديد المحافظة والموقع ' : 'Select Location / Governorate ',
+ isArabic ? 'اختر المحافظة' : 'Select governorate',
  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
  ),
  const SizedBox(height: 8),
@@ -402,7 +402,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.edit_copy,
  title: l10n.editProfile,
- subtitle: l10n.editProfileSubtitle,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen())),
  ),
  ),
@@ -411,7 +410,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.people_copy,
  title: l10n.myTeam,
- subtitle: l10n.manageTeamInfo,
  onTap: _openMyTeam,
  ),
  ),
@@ -420,7 +418,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.heart_copy,
  title: l10n.favoriteStadiums,
- subtitle: l10n.viewLikedFacilities,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FavoritesScreen())),
  ),
  ),
@@ -429,7 +426,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.slash_copy,
  title: isArabic ? 'المستخدمون المحظورون' : 'Blocked Users',
- subtitle: isArabic ? 'إدارة قائمة الحظر وإلغائه' : 'Manage and unblock users',
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BlockedUsersScreen())),
  ),
  ),
@@ -463,7 +459,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.notification_copy,
  title: l10n.notifications,
- subtitle: l10n.manageNotificationSettings,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
  ),
  ),
@@ -472,7 +467,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.security_safe_copy,
  title: isArabic ? 'الشروط والخصوصية' : l10n.privacy,
- subtitle: isArabic ? 'الشروط والأحكام وسياسة الخصوصية' : l10n.privacyPolicy,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TermsAndPrivacyScreen())),
  ),
  ),
@@ -481,7 +475,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.global_copy,
  title: l10n.language,
- subtitle: l10n.manageLanguagePreferences,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LanguageScreen())),
  ),
  ),
@@ -490,7 +483,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.info_circle_copy,
  title: l10n.helpCenter,
- subtitle: isArabic ? 'الأسئلة الشائعة وتواصل مع فريق الدعم' : l10n.getHelpSupport,
  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FAQAndSupportScreen())),
  ),
  ),
@@ -503,7 +495,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: VSPMenuItem(
  icon: Iconsax.logout_copy,
  title: l10n.logout,
- subtitle: l10n.signOutAccount,
  isLogout: true,
  onTap: () => _confirmSignOut(context),
  ),

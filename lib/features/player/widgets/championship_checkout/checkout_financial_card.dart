@@ -52,7 +52,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    isArabic ? 'شفافية رسوم خدمات المنصة' : 'Platform Service Fee Transparency',
+                    isArabic ? 'رسوم المنصة' : 'Platform fee',
                     style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -100,15 +100,15 @@ class CheckoutFinancialCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'تفاصيل الرسوم والاشتراك',
+            isArabic ? 'تفاصيل الرسوم' : 'Fee breakdown',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           const Divider(color: VSPColors.divider, height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('رسوم اشتراك البطولة:', style: TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
-              Text('${entryFee.toInt()} ج.م', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              Text(isArabic ? 'اشتراك البطولة' : 'Entry fee', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
+              Text(VSPFinancialFormatter.formatCurrency(entryFee, isArabic: isArabic), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ],
           ),
           const SizedBox(height: 8),
@@ -143,7 +143,7 @@ class CheckoutFinancialCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                isArabic ? 'المبلغ الإجمالي المطلوب:' : 'Total Amount Due:',
+                isArabic ? 'الإجمالي' : 'Total due',
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
               ),
               Text(

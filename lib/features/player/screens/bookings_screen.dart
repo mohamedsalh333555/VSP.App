@@ -52,7 +52,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
     return VSPEmptyState(
       icon: Iconsax.calendar_1_copy,
       title: l10n.noBookings,
-      subtitle: l10n.noBookingsSubtitle,
       buttonText: l10n.exploreStadiums,
       onButtonPressed: () {
         if (playerHomeScreenKey.currentState != null) {

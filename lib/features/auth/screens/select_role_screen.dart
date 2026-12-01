@@ -47,7 +47,7 @@ class SelectRoleScreen extends StatelessWidget {
 
               // العنوان
               Text(
-                isAr ? 'أنت هنا عشان إيه؟' : 'How will you use VSP?',
+                isAr ? 'اختر نوع الحساب' : 'Choose account type',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.bold,
@@ -68,7 +68,7 @@ class SelectRoleScreen extends StatelessWidget {
               _RoleCard(
                 icon: Iconsax.cup_copy,
                 title: isAr ? 'لاعب' : 'Player',
-                subtitle: isAr ? 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك' : 'Book pitches, join matches, and track your stats',
+                subtitle: isAr ? 'احجز والعب ونافس' : 'Book, play and compete',
                 onTap: () => _selectRole(context, 'player'),
               ),
               const SizedBox(height: 16),

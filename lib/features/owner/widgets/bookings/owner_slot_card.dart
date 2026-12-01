@@ -69,15 +69,6 @@ class OwnerSlotCard extends StatelessWidget {
 
     if (slot['type'] == 'empty' || slot['type'] == 'break') {
       final bool isBreak = slot['type'] == 'break';
-      final Color badgeColor = isBreak
-          ? VSPColors.textSecondary
-          : (isNowSlot
-              ? VSPColors.info
-              : (isPast ? VSPColors.textMuted : VSPColors.info));
-
-      final String badgeText = isBreak
-          ? l10n.closedBadge
-          : (isNowSlot ? (isAr ? 'الآن' : 'NOW') : (isPast ? (isAr ? 'منقضي' : 'Expired') : l10n.openBadge));
 
       return Container(
         height: 54,
@@ -112,22 +103,8 @@ class OwnerSlotCard extends StatelessWidget {
                   ),
             ),
             const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: badgeColor.withValues(alpha: isPast ? 0.08 : 0.15),
-                borderRadius: BorderRadius.circular(VSPRadius.sm),
-                border: isNowSlot ? Border.all(color: VSPColors.info.withValues(alpha: 0.4)) : null,
-              ),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  color: badgeColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            if (isNowSlot && !isBreak)
+              Text(isAr ? 'الآن' : 'Now', style: const TextStyle(color: VSPColors.info, fontSize: 11)),
           ],
         ),
       );
@@ -237,21 +214,13 @@ class OwnerSlotCard extends StatelessWidget {
                         badgeColor = VSPColors.warning;
                       }
 
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(VSPRadius.xs),
-                          border: Border.all(color: badgeColor.withValues(alpha: 0.25), width: 0.5),
-                        ),
-                        child: Text(
+                      return Text(
                           badgeLabel,
                           style: TextStyle(
                             color: badgeColor,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
-                        ),
                       );
                     }),
                   ],

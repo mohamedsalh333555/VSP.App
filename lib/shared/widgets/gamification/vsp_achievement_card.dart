@@ -3,6 +3,15 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../vsp_reward_reveal_overlay.dart';
+import '../../../data/models/team_gamification_models.dart';
+import '../shields/vsp_shield_badge.dart';
+
+TeamShieldTier? achievementShieldTier(String? code, [String? category]) {
+  final c = (code ?? '').trim().toLowerCase().replaceFirst(RegExp(r'^shield_'), '');
+  final tier = TeamShieldTier.fromCode(c);
+  if (tier != TeamShieldTier.none) return tier;
+  return category == 'immortal' ? TeamShieldTier.immortal : null;
+}
 
 /// Resolves original VSP artwork from a stable achievement identifier.
 String resolveAchievementAsset({
@@ -14,20 +23,8 @@ String resolveAchievementAsset({
   final c = (code ?? '').trim().toLowerCase();
   final fallback = (category ?? '').trim().toLowerCase();
 
-  // Specific shield identifiers must not all display the Immortal artwork.
-  final shieldAsset = switch (c) {
-    'silver' || 'shield_silver' => VSPDSGamificationAssets.shieldSilver,
-    'gold' || 'shield_gold' => VSPDSGamificationAssets.shieldGold,
-    'platinum' || 'shield_platinum' => VSPDSGamificationAssets.shieldPlatinum,
-    'diamond' || 'shield_diamond' => VSPDSGamificationAssets.shieldDiamond,
-    'elite' || 'shield_elite' => VSPDSGamificationAssets.shieldElite,
-    'legendary' || 'shield_legendary' =>
-      VSPDSGamificationAssets.shieldLegendary,
-    'immortal' || 'shield_immortal' =>
-      VSPDSGamificationAssets.shieldImmortal,
-    _ => null,
-  };
-  if (shieldAsset != null) return shieldAsset;
+  final shieldTier = achievementShieldTier(c, fallback);
+  if (shieldTier != null) return shieldTier.assetPath!;
   if (c.contains('explorer') ||
       c.contains('rival') ||
       c.contains('distinct') ||
@@ -39,9 +36,6 @@ String resolveAchievementAsset({
       c.contains('win') ||
       c.contains('victory')) {
     return VSPDSGamificationAssets.badgeStreak;
-  }
-  if (fallback == 'immortal') {
-    return VSPDSGamificationAssets.shieldImmortal;
   }
   if (fallback == 'streak') {
     return VSPDSGamificationAssets.badgeStreak;
@@ -72,13 +66,15 @@ class VspAchievementSpotlight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedAsset = assetPath ?? VSPDSGamificationAssets.badgeChampion;
+    final shield = TeamShieldTier.values.where((t) => t.assetPath == resolvedAsset).firstOrNull;
     return InkWell(
       onTap: () => VspRewardRevealOverlay.show(
         context,
         title: title,
         subtitle: description,
         badgeLabel: isArabic ? 'أبرز وسام مفتوح' : 'Featured Unlocked Trophy',
-        assetPath: resolvedAsset,
+        shieldTier: shield,
+        assetPath: shield == null ? resolvedAsset : null,
         accentColor: accentColor,
         isArabic: isArabic,
       ),
@@ -87,55 +83,34 @@ class VspAchievementSpotlight extends StatelessWidget {
         padding: const EdgeInsets.all(VSPDSSpacing.md),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(VSPDSRadius.lg),
-          gradient: RadialGradient(
-            center: const AlignmentDirectional(-0.7, 0.0),
-            radius: 1.2,
-            colors: [
-              accentColor.withValues(alpha: 0.20),
-              VSPDSGamification.arenaSurface,
-            ],
-          ),
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.45),
-          ),
+          color: VSPDSGamification.arenaSurface,
+          border: Border.all(color: VSPColors.divider),
         ),
         child: Row(
           children: [
-            Image.asset(
-              resolvedAsset,
-              width: 72,
-              height: 72,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-            ),
+            if (shield != null)
+              VspShieldBadge(tier: shield, size: 72, isArabic: isArabic, displayState: VspShieldState.historical)
+            else
+              Image.asset(
+                resolvedAsset,
+                width: 72,
+                height: 72,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              ),
             const SizedBox(width: VSPDSSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 2.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(VSPRadius.full),
-                      border: Border.all(
-                        color: accentColor.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Text(
-                      isArabic ? 'أبرز وسام مفتوح' : 'Featured Unlocked Trophy',
-                      style: TextStyle(
-                        color: accentColor,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Text(
+                    isArabic ? 'أبرز إنجاز' : 'Featured achievement',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: VSPColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: VSPDSSpacing.xxs),
                   Text(
                     title,
                     maxLines: 1,
@@ -205,6 +180,8 @@ class VspAchievementCard extends StatelessWidget {
           code: achievementCode ?? title,
           isUnlocked: isUnlocked,
         );
+    final shield = TeamShieldTier.values.where((t) => t.assetPath == resolvedAsset).firstOrNull ??
+        achievementShieldTier(achievementCode ?? title);
 
     return Semantics(
       button: true,
@@ -227,7 +204,8 @@ class VspAchievementCard extends StatelessWidget {
               : (progressText != null
                     ? (isArabic ? 'التقدم: $progressText' : 'Progress: $progressText')
                     : (isArabic ? 'مقفل' : 'Locked')),
-          assetPath: resolvedAsset,
+          shieldTier: shield,
+          assetPath: shield == null ? resolvedAsset : null,
           icon: icon,
           accentColor: isUnlocked ? accentColor : VSPDSColors.blue500,
           isArabic: isArabic,
@@ -237,76 +215,46 @@ class VspAchievementCard extends StatelessWidget {
           width: width,
           padding: const EdgeInsets.fromLTRB(VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm, VSPDSSpacing.sm),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isUnlocked
-                  ? [
-                      Color.alphaBlend(
-                        accentColor.withValues(alpha: 0.14),
-                        VSPDSGamification.arenaElevated,
-                      ),
-                      VSPDSGamification.arenaDark,
-                    ]
-                  : [
-                      VSPDSGamification.arenaPanel,
-                      VSPDSGamification.arenaDark,
-                    ],
-            ),
+            color: VSPDSGamification.arenaSurface,
             borderRadius: BorderRadius.circular(VSPDSRadius.md),
-            border: Border.all(
-              color: isUnlocked
-                  ? accentColor.withValues(alpha: 0.34)
-                  : VSPDSColors.white10,
-            ),
+            border: Border.all(color: VSPColors.divider),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                  decoration: BoxDecoration(
-                    color: isUnlocked
-                        ? accentColor.withValues(alpha: 0.14)
-                        : VSPDSColors.white08,
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
-                    border: Border.all(
-                      color: isUnlocked
-                          ? accentColor.withValues(alpha: 0.36)
-                          : VSPDSColors.white12,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isUnlocked ? Iconsax.tick_circle_copy : Iconsax.lock_1_copy,
+                      size: VSPDSizes.statusIcon,
+                      color: isUnlocked ? VSPColors.info : VSPColors.textSecondary,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isUnlocked ? Iconsax.tick_circle_copy : Iconsax.lock_1_copy,
-                        size: 10,
-                        color: isUnlocked
-                            ? accentColor
-                            : VSPDSGamification.arenaTextSecondary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
+                    const SizedBox(width: VSPDSSpacing.xxs),
+                    Flexible(
+                      child: Text(
                         isUnlocked
                             ? (isArabic ? 'مفتوح' : 'Unlocked')
                             : (progressText ?? (isArabic ? 'مقفل' : 'Locked')),
-                        style: TextStyle(
-                          color: isUnlocked
-                              ? accentColor
-                              : VSPDSGamification.arenaTextSecondary,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: VSPColors.textSecondary,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 6),
-              Opacity(
+              const SizedBox(height: VSPDSSpacing.xs),
+              if (shield != null)
+                VspShieldBadge(
+                  tier: shield,
+                  size: 60,
+                  isArabic: isArabic,
+                  displayState: isUnlocked ? VspShieldState.historical : VspShieldState.locked,
+                )
+              else Opacity(
                 opacity: isUnlocked ? 1.0 : 0.85,
                 child: Image.asset(
                   resolvedAsset,
@@ -327,28 +275,14 @@ class VspAchievementCard extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: VSPColors.white,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (description.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: VSPDSGamification.arenaTextSecondary,
-                    fontSize: 10,
-                    height: 1.35,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

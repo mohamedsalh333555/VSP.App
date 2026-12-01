@@ -1,6 +1,6 @@
 {
   "$schema": "https://vsp.app/schemas/design-tokens.json",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "source": "lib/core/ui/tokens/vsp_design_tokens.dart",
   "colors": {
     "background": "#151618",
@@ -8,10 +8,10 @@
     "surfaceRaised": "#27272A",
     "surfaceElevated": "#323238",
     "accent": "#9FDF02",
-    "accentHover": "#8BC402",
+    "accentHover": "#9FDF02",
     "textPrimary": "#E4E4E7",
     "textSecondary": "#A1A1AA",
-    "textMuted": "#6B7280",
+    "textMuted": "#8E97A8",
     "border": "#262626",
     "error": "#EF4444",
     "warning": "#F59E0B",

@@ -220,17 +220,9 @@ class OwnerCupCard extends StatelessWidget {
 
   Widget _buildStatusBadge(BuildContext context, Championship tourney, bool isArabic) {
     if (!tourney.isApproved) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: VSPColors.warning.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: VSPColors.warning.withValues(alpha: 0.5), width: 0.5),
-        ),
-        child: Text(
+      return Text(
           isArabic ? 'قيد المراجعة' : 'Pending',
           style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
-        ),
       );
     }
 
@@ -239,7 +231,7 @@ class OwnerCupCard extends StatelessWidget {
     final String label;
 
     if (status == 'ongoing') {
-      badgeColor = VSPColors.accent;
+      badgeColor = VSPColors.textPrimary;
       label = isArabic ? 'جارية' : 'Ongoing';
     } else if (status == 'completed' || status == 'finished') {
       badgeColor = VSPColors.textSecondary;
@@ -249,17 +241,9 @@ class OwnerCupCard extends StatelessWidget {
       label = isArabic ? 'مفتوحة للتسجيل' : 'Open';
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: badgeColor.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: badgeColor.withValues(alpha: 0.5), width: 0.5),
-      ),
-      child: Text(
+    return Text(
         label,
         style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.bold),
-      ),
     );
   }
 }

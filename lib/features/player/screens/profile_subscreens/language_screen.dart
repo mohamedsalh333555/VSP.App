@@ -89,22 +89,17 @@ class _LanguageScreenState extends State<LanguageScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: VSPColors.surface,
+          color: isSelected ? VSPColors.surfaceAlt : VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.md),
-          border: isSelected ? Border.all(color: VSPColors.accent) : Border.all(color: VSPColors.divider.withValues(alpha: 0.3)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(name, style: Theme.of(context).textTheme.bodyLarge),
-            Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: isSelected ? VSPColors.accent : VSPColors.divider, width: 2),
-              ),
-              child: isSelected ? Center(child: Container(width: 12, height: 12, decoration: const BoxDecoration(color: VSPColors.accent, shape: BoxShape.circle))) : null,
+            Icon(
+              isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: isSelected ? VSPColors.textPrimary : VSPColors.textSecondary,
+              size: 24,
             )
           ],
         ),

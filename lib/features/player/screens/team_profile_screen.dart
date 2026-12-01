@@ -43,6 +43,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
   Team? _fetchedTeam;
   bool _isLoadingTeam = false;
   TeamGamificationProfile? _gamificationProfile;
+  bool _loadingGamification = true;
   List<Map<String, dynamic>> _headToHeadRecords = [];
   bool _isGeneratingCode = false;
 
@@ -77,14 +78,17 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
   }
 
   Future<void> _loadGamificationProfile(String teamId) async {
+    if (mounted) setState(() => _loadingGamification = true);
     try {
       final profile = await GamificationRepository.instance.getTeamGamificationProfile(teamId);
       if (mounted) {
         setState(() {
           _gamificationProfile = profile;
+          _loadingGamification = false;
         });
       }
     } catch (e) {
+      if (mounted) setState(() => _loadingGamification = false);
       debugPrint('Error loading gamification profile in team profile: $e');
     }
   }
@@ -232,6 +236,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
             TeamProfileHeroHeader(
               team: team,
               currentShield: _gamificationProfile?.currentShield,
+              seasonXp: _gamificationProfile?.seasonXp,
               monthlyRank: _gamificationProfile?.monthlyRank,
               monthlyPoints: _gamificationProfile?.monthlyRankingPoints,
             ),
@@ -259,10 +264,20 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                 profile: _gamificationProfile!,
                 team: team,
                 isPrivateView: false,
+                showCurrentShield: false,
               ),
               const SizedBox(height: 24),
-            ] else
+            ] else ...[
+              if (_loadingGamification)
+                const Center(child: CircularProgressIndicator())
+              else
+                TextButton.icon(
+                  onPressed: () => _loadGamificationProfile(team.id),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(isArabic ? 'تعذر تحميل الدروع — إعادة المحاولة' : 'Shield data unavailable — retry'),
+                ),
               TeamProfileAchievementsSection(team: team),
+            ],
 
             ExpansionTile(
               title: Text(isArabic ? 'سجل الفريق' : 'Team record'),

@@ -68,7 +68,7 @@ class OwnerMainScreenState extends State<OwnerMainScreen> {
  ),
  title: Row(
  children: [
- const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 28),
+ const Icon(Iconsax.verify_copy, color: VSPColors.info, size: 28),
  const SizedBox(width: 12),
  Expanded(
  child: Text(
@@ -151,9 +151,9 @@ class OwnerMainScreenState extends State<OwnerMainScreen> {
  blastDirectionality: BlastDirectionality.explosive,
  shouldLoop: false,
  colors: const [
- VSPColors.accent,
+ VSPColors.info,
  Colors.white,
- VSPColors.accentGlow,
+ VSPColors.textSecondary,
  ],
  ),
  ),

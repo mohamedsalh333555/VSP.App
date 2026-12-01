@@ -146,7 +146,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: 12),
                   Text(
                     isArabic
-                        ? 'الفرق الأكثر نشاطاً (التصنيف السنوي)'
+                        ? 'الأكثر نشاطًا هذا الموسم'
                         : 'Most Active Teams (Annual)',
                     style: const TextStyle(
                       color: Colors.white,
@@ -157,7 +157,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: 4),
                   Text(
                     isArabic
-                        ? 'يعتمد على العدد الفعلي للتحديات المعتمدة خلال الموسم (مستقل عن ترتيب الشهر وعن الـ XP).'
+                        ? 'حسب عدد التحديات المعتمدة خلال الموسم.'
                         : 'Ranked by verified completed challenges this season (independent of monthly rank and XP).',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
@@ -290,15 +290,18 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
 
     final headerBanner = Padding(
       padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
-      child: Row(children: [
-        Expanded(child: Text(isArabic ? 'الترتيب الشهري' : 'Monthly standings', style: Theme.of(context).textTheme.titleMedium)),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: VSPSpacing.xs,
+        children: [
+        Text(isArabic ? 'الترتيب الشهري' : 'Monthly standings', style: Theme.of(context).textTheme.titleMedium),
         TextButton(
           onPressed: () => showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
             child: Padding(padding: const EdgeInsets.all(VSPSpacing.lg), child: Text(isArabic
               ? 'المراكز 1–5: مجموع الجوائز 1,500 ج.م. المراكز 6–10: ساعة حجز مجانية. الفوز 3 نقاط، التعادل نقطة، الخسارة صفر.'
               : 'Ranks 1–5 share EGP 1,500. Ranks 6–10 earn a free hour. Win 3 points, draw 1, loss 0.')),
           )),
-          child: Text(isArabic ? 'الجوائز' : 'Rewards'),
+          child: Text(isArabic ? 'الجوائز والقواعد' : 'Rewards & rules'),
         ),
         TextButton(onPressed: () => _showMostActiveModal(context, isArabic), child: Text(isArabic ? 'الأكثر نشاطًا' : 'Most active')),
       ]),
@@ -358,14 +361,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.5),
-                  radius: 1.1,
-                  colors: [
-                    VSPDSColors.tierImmortal.withValues(alpha: 0.08),
-                    VSPDSGamification.arenaDark.withValues(alpha: 0.92),
-                  ],
-                ),
+                color: VSPDSGamification.arenaSurface,
                 border: const Border(
                   bottom: BorderSide(color: VSPDSColors.white08),
                 ),
@@ -382,6 +378,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[1].teamName,
                         logo: top3[1].logoUrl,
                         points: top3[1].rankingPoints,
+                        currentShield: top3[1].currentShield,
                         badgeIcon: Iconsax.medal_star_copy,
                         borderColor: VSPDSGamification.podiumSilver,
                         bgColor: VSPDSGamification.podiumSilverSurface,
@@ -404,6 +401,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[0].teamName,
                         logo: top3[0].logoUrl,
                         points: top3[0].rankingPoints,
+                        currentShield: top3[0].currentShield,
                         badgeIcon: Iconsax.crown_1_copy,
                         borderColor: VSPDSGamification.podiumGold,
                         bgColor: VSPDSGamification.podiumGoldSurface,
@@ -427,6 +425,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[2].teamName,
                         logo: top3[2].logoUrl,
                         points: top3[2].rankingPoints,
+                        currentShield: top3[2].currentShield,
                         badgeIcon: Iconsax.award_copy,
                         borderColor: VSPDSGamification.podiumBronze,
                         bgColor: VSPDSGamification.podiumBronzeSurface,
@@ -447,8 +446,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
             _buildZoneHeader(
               icon: Iconsax.money_recive_copy,
               title: isArabic
-                  ? 'منطقة الجوائز النقدية (المراكز 1–5)'
-                  : 'Cash Rewards Zone (Ranks 1–5)',
+                  ? 'جوائز نقدية · 1–5'
+                  : 'Cash rewards · 1–5',
               color: VSPColors.medalGold,
             ),
             const SizedBox(height: 8),
@@ -466,8 +465,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     _buildZoneHeader(
                       icon: Iconsax.ticket_discount_copy,
                       title: isArabic
-                          ? 'منطقة الساعة المجانية (المراكز 6–10)'
-                          : 'Free Booking Zone (Ranks 6–10)',
+                          ? 'حجز مجاني · 6–10'
+                          : 'Free booking · 6–10',
                       color: VSPColors.medalSilver,
                     ),
                     const SizedBox(height: 8),
@@ -477,8 +476,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     _buildZoneHeader(
                       icon: Iconsax.ranking_1_copy,
                       title: isArabic
-                          ? 'منطقة المنافسة (11 فأكثر)'
-                          : 'Competition Zone (Ranks 11+)',
+                          ? 'المنافسة · +11'
+                          : 'Competition · 11+',
                       color: VSPColors.textSecondary,
                     ),
                     const SizedBox(height: 8),
@@ -587,12 +586,10 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     required String title,
     required Color color,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.divider),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: VSPSpacing.sm,
+        vertical: VSPSpacing.xs,
       ),
       child: Row(
         children: [
@@ -601,9 +598,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           Expanded(
             child: Text(
               title,
-              style: TextStyle(
-                color: color,
-                fontSize: 11.5,
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -630,7 +627,19 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         const SizedBox(width: 6),
         VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
       ]),
-      title: Text(name.isEmpty ? entry.teamName : name),
+      title: Row(
+        children: [
+          Expanded(
+            child: Text(
+              name.isEmpty ? entry.teamName : name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 4),
+          VspShieldBadge(tier: entry.currentShield, size: 24, isArabic: isArabic),
+        ],
+      ),
       subtitle: Text(isArabic
         ? '$city · ${entry.wins} فوز · ${entry.draws} تعادل · ${entry.losses} خسارة'
         : '$city · ${entry.wins}W ${entry.draws}D ${entry.losses}L'),
