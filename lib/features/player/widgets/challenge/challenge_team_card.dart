@@ -46,7 +46,7 @@ class ChallengeTeamCard extends StatelessWidget {
               : VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
           border: Border.all(
-            color: isSelected ? VSPColors.accent : VSPColors.divider,
+            color: isSelected ? VSPColors.textSecondary : VSPColors.divider,
             width: 1.5,
           ),
         ),
@@ -147,16 +147,15 @@ class ChallengeTeamCard extends StatelessWidget {
   ) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final isRepeat = status.isRepeat;
-    final color = isRepeat ? VSPColors.warning : VSPColors.accent;
+    final color = isRepeat ? VSPColors.warning : VSPColors.textSecondary;
     String fmt(num n) => n % 1 == 0 ? n.toInt().toString() : n.toStringAsFixed(1);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.sm),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,11 +170,11 @@ class ChallengeTeamCard extends StatelessWidget {
             child: Text(
               isRepeat
                   ? (isArabic
-                      ? 'تواجهتَ مع هذا الفريق من قبل هذا الموسم (${status.seasonMatches} مرة): نقاط الترتيب الشهري تبقى كاملة 100% (3/1/0)، أما XP المباراة فتُحتسب بالنصف (${fmt(status.winXp)} فوز / ${fmt(status.drawXp)} تعادل / ${fmt(status.lossXp)} خسارة).'
-                      : 'Repeat opponent this season (${status.seasonMatches}x): Monthly Ranking points remain 100% (3/1/0), while match XP is 50% (${fmt(status.winXp)}W / ${fmt(status.drawXp)}D / ${fmt(status.lossXp)}L).')
+                      ? 'منافس مكرر (${status.seasonMatches}): XP بالنصف، ونقاط الترتيب كاملة (3/1/0). (${fmt(status.winXp)} فوز / ${fmt(status.drawXp)} تعادل / ${fmt(status.lossXp)} خسارة).'
+                      : 'Repeat opponent (${status.seasonMatches}x): 50% XP, full ranking points (3/1/0). (${fmt(status.winXp)}W / ${fmt(status.drawXp)}D / ${fmt(status.lossXp)}L).')
                   : (isArabic
-                      ? 'منافس جديد في هذا الموسم! نقاط الترتيب (3/1/0) وXP كاملة 100% (${fmt(status.winXp)} فوز / ${fmt(status.drawXp)} تعادل / ${fmt(status.lossXp)} خسارة).'
-                      : 'New opponent this season! Full 100% Monthly Ranking (3/1/0) & Match XP (${fmt(status.winXp)}W / ${fmt(status.drawXp)}D / ${fmt(status.lossXp)}L).'),
+                      ? 'منافس جديد: XP كاملة ونقاط الترتيب (3/1/0). (${fmt(status.winXp)} فوز / ${fmt(status.drawXp)} تعادل / ${fmt(status.lossXp)} خسارة).'
+                      : 'New opponent: full XP and ranking points (3/1/0). (${fmt(status.winXp)}W / ${fmt(status.drawXp)}D / ${fmt(status.lossXp)}L).'),
               style: TextStyle(
                 color: color,
                 fontSize: 11.5,

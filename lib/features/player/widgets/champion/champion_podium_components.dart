@@ -146,23 +146,7 @@ class ChampionPodiumItem extends StatelessWidget {
                     height: discSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.3, -0.4),
-                        colors: [
-                          metalColor.withValues(alpha: rank == 1 ? 0.44 : 0.36),
-                          VSPDSGamification.podiumSurface(rank)
-                              .withValues(alpha: 0.65),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.62, 1.0],
-                      ),
-                      border: Border.all(
-                        color: metalColor.withValues(
-                          alpha: rank == 1 ? 0.62 : 0.48,
-                        ),
-                        width: rank == 1 ? 2.0 : 1.5,
-                      ),
-                      boxShadow: const [VSPDSElevation.strong],
+                      color: VSPDSSemanticColors.surfaceElevated,
                     ),
                     alignment: Alignment.center,
                     child: Image.asset(
@@ -221,26 +205,13 @@ class ChampionPodiumItem extends StatelessWidget {
                   ),
                   if (isMyTeam) ...[
                     const SizedBox(width: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: metalColor.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(VSPRadius.full),
-                        border: Border.all(
-                          color: metalColor.withValues(alpha: 0.5),
-                        ),
-                      ),
-                      child: Text(
+                    Text(
                         isArabic ? 'فريقك' : 'You',
                         style: TextStyle(
                           color: metalColor,
                           fontSize: 8,
                           fontWeight: FontWeight.w900,
                         ),
-                      ),
                     ),
                   ],
                 ],
@@ -273,23 +244,7 @@ class ChampionPodiumItem extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
               // 4. Points Pill (LTR isolated)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isNarrow ? 6 : 8,
-                  vertical: 2.5,
-                ),
-                decoration: BoxDecoration(
-                  color: rank == 1
-                      ? metalColor.withValues(alpha: 0.12)
-                      : VSPDSColors.white08,
-                  borderRadius: BorderRadius.circular(VSPRadius.full),
-                  border: Border.all(
-                    color: rank == 1
-                        ? metalColor.withValues(alpha: 0.42)
-                        : VSPDSColors.white12,
-                  ),
-                ),
-                child: FittedBox(
+              FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Directionality(
                     textDirection: TextDirection.ltr,
@@ -302,7 +257,6 @@ class ChampionPodiumItem extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
               ),
             ],
           ),

@@ -275,9 +275,6 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
               state: VSPUiState.empty,
               icon: Iconsax.receipt_2_1_copy,
               title: isAr ? 'لا توجد معاملات مالية بعد' : 'No financial transactions yet',
-              message: isAr
-                  ? 'ستظهر هنا التحصيلات والسحوبات والتسويات بعد تسجيلها.'
-                  : 'Collections, payouts, and settlements will appear here once recorded.',
             );
           }
 

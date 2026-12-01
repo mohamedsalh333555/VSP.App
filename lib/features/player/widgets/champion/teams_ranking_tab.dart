@@ -146,7 +146,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: 12),
                   Text(
                     isArabic
-                        ? 'الفرق الأكثر نشاطاً (التصنيف السنوي)'
+                        ? 'الأكثر نشاطًا هذا الموسم'
                         : 'Most Active Teams (Annual)',
                     style: const TextStyle(
                       color: Colors.white,
@@ -157,7 +157,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: 4),
                   Text(
                     isArabic
-                        ? 'يعتمد على العدد الفعلي للتحديات المعتمدة خلال الموسم (مستقل عن ترتيب الشهر وعن الـ XP).'
+                        ? 'حسب عدد التحديات المعتمدة خلال الموسم.'
                         : 'Ranked by verified completed challenges this season (independent of monthly rank and XP).',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
@@ -301,7 +301,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               ? 'المراكز 1–5: مجموع الجوائز 1,500 ج.م. المراكز 6–10: ساعة حجز مجانية. الفوز 3 نقاط، التعادل نقطة، الخسارة صفر.'
               : 'Ranks 1–5 share EGP 1,500. Ranks 6–10 earn a free hour. Win 3 points, draw 1, loss 0.')),
           )),
-          child: Text(isArabic ? 'الجوائز' : 'Rewards'),
+          child: Text(isArabic ? 'الجوائز والقواعد' : 'Rewards & rules'),
         ),
         TextButton(onPressed: () => _showMostActiveModal(context, isArabic), child: Text(isArabic ? 'الأكثر نشاطًا' : 'Most active')),
       ]),

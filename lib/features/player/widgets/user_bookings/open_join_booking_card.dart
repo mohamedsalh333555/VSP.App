@@ -284,10 +284,6 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
       statusText = isArabic ? 'مفتوحة للانضمام' : 'Open to join';
     }
 
-    final isInactive =
-        booking.status == BookingStatus.cancelled ||
-        _isEnded ||
-        widget.isHistory;
 
     return Material(
       color: Colors.transparent,
@@ -299,65 +295,26 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
           decoration: BoxDecoration(
             color: VSPColors.surface,
             borderRadius: BorderRadius.circular(VSPRadius.card),
-            border: Border.all(
-              color: booking.status == BookingStatus.cancelled
-                  ? VSPColors.error.withValues(alpha: 0.25)
-                  : isInactive
-                  ? VSPColors.divider
-                  : VSPColors.accent.withValues(alpha: 0.22),
-            ),
-            boxShadow: isInactive ? null : const [VSPShadow.subtle],
+            border: Border.all(color: VSPColors.divider),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: VSPSpacing.sm,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: VSPColors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(VSPRadius.full),
-                      border: Border.all(
-                        color: VSPColors.divider.withValues(alpha: 0.65),
-                      ),
-                    ),
+                  Expanded(
                     child: Text(
-                      isArabic ? 'تجميعية خاصة' : 'PRIVATE COLLECTIVE',
+                      booking.isPrivate
+                          ? (isArabic ? 'تجميعية خاصة' : 'Private match')
+                          : (isArabic ? 'تجميعية' : 'Collective match'),
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   const SizedBox(width: VSPSpacing.sm),
-                  if (booking.isPrivate)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: VSPSpacing.sm,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: VSPColors.warning.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(VSPRadius.full),
-                        border: Border.all(
-                          color: VSPColors.warning.withValues(alpha: 0.28),
-                        ),
-                      ),
-                      child: Text(
-                        l10n.private,
-                        style: const TextStyle(
-                          color: VSPColors.warning,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  const Spacer(),
                   _statusPill(statusText, statusColor),
                 ],
               ),
@@ -529,25 +486,6 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                 const SizedBox(height: VSPSpacing.md),
                 RescheduleActionBanner(booking: booking),
               ],
-              const SizedBox(height: VSPSpacing.sm),
-              Row(
-                children: [
-                  const Icon(
-                    Iconsax.arrow_right_3_copy,
-                    size: 16,
-                    color: VSPColors.textSecondary,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      isArabic
-                          ? 'اضغط على الكارت لعرض التفاصيل'
-                          : 'Tap the card to view details',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
                     ),
                   ),
                 ],

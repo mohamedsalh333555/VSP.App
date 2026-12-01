@@ -155,7 +155,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  ),
  const SizedBox(height: VSPSpacing.sm),
  Text(
- isAr ? 'يجب أن لا تقل كلمة المرور الجديدة عن 8 أحرف أو أرقام.' : 'Your new password must be at least 8 characters long.',
+ isAr ? '8 أحرف على الأقل' : 'At least 8 characters',
  style: Theme.of(context).textTheme.bodySmall?.copyWith(
  color: VSPColors.textSecondary,
  height: 1.5,

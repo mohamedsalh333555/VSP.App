@@ -62,9 +62,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         ? AppLocalizations.of(context)!.hiSporty
         : AppLocalizations.of(context)!.hiPitch;
 
-    final String subtitle = !isUserOwner
-        ? AppLocalizations.of(context)!.playerSubtitle
-        : AppLocalizations.of(context)!.ownerSubtitle;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -123,20 +120,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                     SizedBox(height: compact ? 16 : 24),
 
-                    // Subtitle
-                    VSPFadeInItem(
-                      index: 2,
-                      child: Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: VSPColors.textSecondary,
-                              height: 1.5,
-                              fontSize: 15,
-                            ),
-                      ),
-                    ),
-
-                    SizedBox(height: compact ? 20 : 32),
 
                     // Action Button: Continue with email
                     VSPFadeInItem(

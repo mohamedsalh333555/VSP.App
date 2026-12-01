@@ -365,14 +365,6 @@ class _TournamentRegistrationSuccessScreenState
                                   color: VSPDSGamification.podiumGold,
                                   width: 2.5,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: VSPDSGamification.podiumGold
-                                        .withValues(alpha: 0.25),
-                                    blurRadius: 24,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
                               ),
                               child: const Center(
                                 child: Icon(
@@ -388,7 +380,7 @@ class _TournamentRegistrationSuccessScreenState
 
                           // عنوان التهاني
                           const Text(
-                            'تم تأكيد الاشتراك بنجاح',
+                            'تم التسجيل',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: VSPColors.textPrimary,
@@ -397,14 +389,6 @@ class _TournamentRegistrationSuccessScreenState
                               height: 1.25,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'تم تسجيلك رسميًا في البطولة',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: VSPColors.textSecondary.withValues(alpha: 0.9),
-                              fontSize: 13,
-                            ),
                           ),
 
                           const SizedBox(height: 24),
@@ -531,17 +515,7 @@ class _TournamentRegistrationSuccessScreenState
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
-        border: Border.all(
-          color: VSPColors.accent.withValues(alpha: 0.4),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: VSPColors.black80,
-            blurRadius: 18,
-            offset: Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: VSPColors.divider),
       ),
       child: Column(
         children: [
@@ -554,7 +528,7 @@ class _TournamentRegistrationSuccessScreenState
                   color: VSPColors.accentSoft,
                   borderRadius: BorderRadius.circular(VSPRadius.full),
                   border: Border.all(
-                      color: VSPColors.accent.withValues(alpha: 0.4)),
+                      color: VSPColors.divider),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
