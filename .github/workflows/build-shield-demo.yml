@@ -1,0 +1,82 @@
+name: VSP Shield Demo APK
+
+on:
+  push:
+    branches: ['demo/shields-design-excellence-20261201']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vsp-shield-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact approved shield assets
+        run: python3 scripts/verify_reviewed_shields.py
+      - name: Verify isolated demo configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -F 'static bool get isDemo => true' lib/core/config/app_env.dart
+          grep -F 'demo_payments_disabled' lib/core/config/app_env.dart
+          grep -F 'applicationIdSuffix = ".staging"' android/app/build.gradle.kts
+          test ! -f android/key.properties
+      - name: Prepare build-only dummy Firebase config
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<'EOF'
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports.staging"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          EOF
+          cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+            <application>
+              <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
+              <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+              <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+              <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+            </application>
+          </manifest>
+          EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Run shield contract and rendering tests
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart
+      - name: Build separate Android staging debug APK
+        run: flutter build apk --flavor staging --debug --build-name=1.0.0 --build-number=20261201
+      - name: Verify package identity and collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-staging-debug.apk
+          test -s "$apk"
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" | grep -F "package: name='app.vsp.sports.staging'"
+          mkdir -p demo-output
+          cp "$apk" demo-output/VSP-Demo-Shields.apk
+          (cd demo-output && sha256sum VSP-Demo-Shields.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Demo-Shields
+          path: demo-output/
+          if-no-files-found: error
+          retention-days: 7
