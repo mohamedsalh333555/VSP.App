@@ -39,17 +39,17 @@ class TeamMembersSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
+            Expanded(child: Text(
               l10n.teamMembersHeader(totalCount, team?.maxPlayers ?? 8),
               style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            )),
             if (isCaptain && totalCount < (team?.maxPlayers ?? 8))
               TextButton.icon(
                 onPressed: onAddMember,
-                icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.accent),
+                icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.textSecondary),
                 label: Text(
                   l10n.addMember,
-                  style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
           ],
@@ -71,8 +71,11 @@ class TeamMembersSection extends StatelessWidget {
               title: Text(team?.captainName ?? captainUser?.name ?? ''),
               subtitle: Text(isArabic ? 'كابتن الفريق' : 'Captain'),
             ),
+            if (team != null && totalCount > teamMembers.length + 1)
+              Padding(padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm), child: Text(isArabic ? 'تعذر عرض بعض بيانات الأعضاء' : 'Some roster details are unavailable', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary))),
             for (final member in teamMembers)
               ListTile(
+                leading: const Icon(Iconsax.user_copy),
                 contentPadding: EdgeInsets.zero,
                 title: Text(member.name ?? (isArabic ? 'لاعب' : 'Player')),
                 trailing: isCaptain ? IconButton(

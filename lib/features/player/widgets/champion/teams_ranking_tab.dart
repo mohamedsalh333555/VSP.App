@@ -341,7 +341,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           16,
           MediaQuery.of(context).padding.bottom + (myEntry != null ? 90 : 24),
         ),
-        physics: const BouncingScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         itemCount: _entries.length,
         itemBuilder: (ctx, i) => VSPFadeInItem(
           index: i,
@@ -358,7 +358,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       );
     } else {
       content = SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
         padding: VSPScrollPadding.forList(
           context,
           hasFloatingNavBar: true,
@@ -518,7 +518,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           child: myEntry != null
               ? Stack(
                   children: [
-                    content,
+                    RefreshIndicator(onRefresh: _loadRanking, child: content),
                     Positioned(
                       bottom: 12,
                       left: 16,
@@ -581,7 +581,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                     ),
                   ],
                 )
-              : content,
+              : RefreshIndicator(onRefresh: _loadRanking, child: content),
         ),
       ],
     );
@@ -626,10 +626,11 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     final reward = VspSeasonRewards.cashPrizeForRank(entry.rank);
     final city = EgyptGovernorates.getLocalizedName(entry.governorate, isArabic);
     return ListTile(
-      tileColor: isMyTeam ? VSPColors.surface : Colors.transparent,
+      tileColor: isMyTeam ? VSPColors.surfaceAlt : VSPColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('#${entry.rank}'),
+        SizedBox(width: 30, child: Text('#${entry.rank}', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelLarge)),
         const SizedBox(width: 6),
         VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
       ]),

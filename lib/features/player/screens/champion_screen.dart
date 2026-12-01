@@ -108,7 +108,7 @@ class ChampionScreenState extends State<ChampionScreen>
                           ? const ['البطولات', 'ترتيب الفرق', 'أقوى فريق']
                           : const ['Tournaments', 'Rankings', 'Strongest Team'])
                         Tab(
-                          height: VSPDSizes.touchTarget + VSPDSSpacing.xs,
+                          height: VSPDSizes.touchTarget,
                           child: Text(
                             label,
                             textAlign: TextAlign.center,
@@ -151,7 +151,7 @@ class ChampionScreenState extends State<ChampionScreen>
               ),
             ),
 
-            const SizedBox(height: VSPSpacing.lg),
+            const SizedBox(height: VSPSpacing.md),
 
             // Tab Views with smooth swipe gestures
             Expanded(

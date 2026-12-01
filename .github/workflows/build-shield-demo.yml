@@ -60,7 +60,7 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - name: Test shield contracts and rendering
-        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart test/widget/vsp_compact_section_test.dart
       - name: Configure demo-only signing
         env:
           DEMO_KEYSTORE: ${{ secrets.VSP_DEMO_KEYSTORE_BASE64 }}

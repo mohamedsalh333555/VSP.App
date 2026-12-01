@@ -19,6 +19,8 @@ import '../../../../data/models/team_gamification_models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/team_gamification_panel.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
+import '../../../../shared/widgets/vsp_compact_section.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 import '../../screens/player_home_screen.dart';
 import '../../widgets/my_team/my_team_controller.dart';
 import '../../widgets/my_team/team_achievements_section.dart';
@@ -257,9 +259,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           VSPSpacing.md,
           VSPSpacing.md,
           VSPSpacing.md,
-          (MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom : 16) +
-              100 +
-              MediaQuery.of(context).viewInsets.bottom,
+          MediaQuery.of(context).padding.bottom + VSPSpacing.lg,
         ),
         child: _buildBody(context, auth, team, isCaptain, isArabic, uid),
       ),
@@ -275,7 +275,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
       actions: [
         if (team != null)
           IconButton(
-            icon: const Icon(Iconsax.share_copy, color: VSPColors.accent),
+            icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary),
             onPressed: () => SharingService.shareTeam(
               context,
               teamId: team.id,
@@ -327,7 +327,25 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ),
         ],
         if (team != null) ...[
-          Text(team.name, style: Theme.of(context).textTheme.headlineSmall),
+          Container(
+            padding: const EdgeInsets.all(VSPSpacing.lg),
+            decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.md)),
+            child: Column(children: [
+              Row(children: [
+                VspTeamMonogram(teamName: team.name, logoUrl: team.logoUrl, size: 64),
+                const SizedBox(width: VSPSpacing.md),
+                Expanded(child: Text(team.name, style: Theme.of(context).textTheme.headlineSmall)),
+              ]),
+              const SizedBox(height: VSPSpacing.md),
+              Row(children: [
+                for (final stat in [(team.rosterCount, isArabic ? 'الأعضاء' : 'Members'), (team.wins, isArabic ? 'انتصارات' : 'Wins'), (team.championshipsWon, isArabic ? 'بطولات' : 'Titles')])
+                  Expanded(child: Column(children: [
+                    Text('${stat.$1}', style: Theme.of(context).textTheme.titleLarge),
+                    Text(stat.$2, style: Theme.of(context).textTheme.labelSmall),
+                  ])),
+              ]),
+            ]),
+          ),
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[
             Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
@@ -337,7 +355,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           const SizedBox(height: VSPSpacing.md),
         ],
         if (team != null)
-          TextButton.icon(
+          OutlinedButton.icon(
             onPressed: () => setState(() {
               _editing = !_editing;
               _selectedLogo = null;
@@ -362,7 +380,19 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             if (image != null && mounted) setState(() => _selectedLogo = image);
           },
         ),
-        const SizedBox(height: VSPSpacing.lg),
+        if (!_editing) ...[
+        const SizedBox(height: VSPSpacing.md),
+        if (team != null && isCaptain)
+          SizedBox(width: double.infinity, child: FilledButton.icon(
+            onPressed: () => showAddPlayerSheet(team),
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            label: Text(isArabic ? 'دعوة لاعبين' : 'Invite players'),
+          )),
+        const SizedBox(height: VSPSpacing.md),
+        VspCompactSection(
+          title: Text(isArabic ? 'أعضاء الفريق' : 'Team roster'),
+          subtitle: Text(team == null ? '' : '${team.rosterCount} / ${team.maxPlayers}', textDirection: TextDirection.ltr),
+          children: [
         TeamMembersSection(
           team: team,
           captainUser: auth.userModel,
@@ -373,7 +403,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           onAddMember: () => showAddPlayerSheet(team),
           onRemoveMember: handleRemoveMember,
         ),
-        const SizedBox(height: VSPSpacing.lg),
+          ],
+        ),
+        const SizedBox(height: VSPSpacing.md),
         if (team != null) ...[
           if (_gamificationProfile != null) ...[
             TeamGamificationPanel(
@@ -411,7 +443,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               icon: const Icon(Icons.refresh),
               label: Text(isArabic ? 'تعذر تحميل الدروع — إعادة المحاولة' : 'Shield data unavailable — retry'),
             ),
-          ExpansionTile(
+          VspCompactSection(
             title: Text(isArabic ? 'سجل الفريق وإنجازاته' : 'Team record and achievements'),
             children: [
               TeamStatsHeader(team: team, membersCount: team.rosterCount, isArabic: isArabic),
@@ -419,6 +451,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             ],
           ),
           const SizedBox(height: VSPSpacing.lg),
+        ],
         ],
         if (team == null || _editing)
         ValueListenableBuilder<TextEditingValue>(
