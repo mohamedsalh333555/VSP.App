@@ -38,7 +38,7 @@ class FavoritesScreen extends StatelessWidget {
             return VSPEmptyState(
               icon: Iconsax.heart_copy,
               title: isAr ? 'لا توجد ملاعب مفضلة بعد' : 'No Favorites Yet',
-              subtitle: isAr ? 'تصفح الملاعب واضغط على رمز القلب لإضافتها إلى مفضلتك هنا.' : 'Explore stadiums and heart your favorites to see them here.',
+              subtitle: isAr ? 'اضغط على القلب لحفظ ملعب.' : 'Tap a heart to save a pitch.',
             );
           }
 
@@ -55,7 +55,6 @@ class FavoritesScreen extends StatelessWidget {
                 return VSPEmptyState(
                   icon: Iconsax.search_normal_copy,
                   title: isAr ? 'تعذر تحميل الملاعب المفضلة' : 'Stadiums Not Found',
-                  subtitle: isAr ? 'لم نتمكن من العثور على بيانات الملاعب المفضلة حالياً.' : 'Your favorite stadiums could not be loaded.',
                 );
               }
 

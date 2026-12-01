@@ -42,9 +42,9 @@ class DocStepNationalId extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DocExplanationCard(
-            title: isArabic ? 'مرحلة 3: بطاقة الرقم القومي' : 'Stage 3: National ID',
+            title: isArabic ? 'بطاقة الرقم القومي' : 'National ID',
             description: isArabic
-                ? 'يرجى رفع صورتين واضحتين للوجهين الأمامي والخلفي لبطاقة الرقم القومي الخاصة بمالك المنشأة لإتمام عملية التحقق من الهوية.'
+                ? 'صورتان واضحتان لوجهي بطاقة مالك المنشأة.'
                 : 'Please upload clear photos of both the front and back of the owner\'s National ID to complete the verification process.',
             icon: Iconsax.user_copy,
           ),

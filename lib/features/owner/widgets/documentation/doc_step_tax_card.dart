@@ -34,9 +34,9 @@ class DocStepTaxCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DocExplanationCard(
-            title: isArabic ? 'مرحلة 2: البطاقة الضريبية' : 'Stage 2: Tax Card',
+            title: isArabic ? 'البطاقة الضريبية' : 'Tax card',
             description: isArabic
-                ? 'يرجى رفع صورة واضحة أو ملف PDF للبطاقة الضريبية الخاصة بالمنشأة. يجب أن يظهر الرقم الضريبي بوضوح للمطابقة والتحقق.'
+                ? 'صورة أو PDF يظهر فيه الرقم الضريبي بوضوح.'
                 : 'Please upload a clear photo or PDF of your facility\'s tax card. The tax number must be clearly visible for verification.',
             icon: Iconsax.document_text_copy,
           ),

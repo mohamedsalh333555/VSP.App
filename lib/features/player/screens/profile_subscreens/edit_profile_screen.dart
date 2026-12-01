@@ -154,7 +154,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  height: 100,
  decoration: BoxDecoration(
  shape: BoxShape.circle,
- border: Border.all(color: VSPColors.accent, width: 2),
+ border: Border.all(color: VSPColors.divider, width: 1),
  color: VSPColors.surface,
  ),
  child: ClipOval(

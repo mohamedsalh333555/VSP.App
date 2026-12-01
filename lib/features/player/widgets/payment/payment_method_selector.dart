@@ -43,7 +43,7 @@ class PaymentMethodSelector extends StatelessWidget {
             icon: Iconsax.card_copy,
             title: isArabic ? 'البطاقات البنكية وكارت ميزة' : 'Bank Cards & Meeza',
             subtitle: isArabic
-                ? 'فيزا، ماستركارد، كارت ميزة الوطني'
+                ? 'فيزا، ماستركارد، ميزة'
                 : 'Visa, Mastercard & Meeza Debit/Credit Cards',
           ),
 
@@ -55,7 +55,7 @@ class PaymentMethodSelector extends StatelessWidget {
           // ── 2. المحافظ الإلكترونية الذكية ──
           _buildMethodItem(
             icon: Iconsax.mobile_copy,
-            title: isArabic ? 'المحافظ الذكية الإلكترونية' : 'Smart Mobile Wallets',
+            title: isArabic ? 'المحافظ الإلكترونية' : 'Mobile wallets',
             subtitle: isArabic
                 ? 'فودافون كاش، أورنج، اتصالات، وي كاش، ومحافظ البنوك'
                 : 'Vodafone Cash, Orange, Etisalat, WE & Bank Wallets',

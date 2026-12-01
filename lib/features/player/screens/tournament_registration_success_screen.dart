@@ -267,7 +267,8 @@ class _TournamentRegistrationSuccessScreenState
 
   @override
   Widget build(BuildContext context) {
-    const participantLabel = 'الفريق';
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final participantLabel = isArabic ? 'الفريق' : 'Team';
 
     return PopScope(
       canPop: false,
@@ -278,15 +279,6 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية رياضية معدنية داكنة
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: VSPDSGamification.campaignBannerGradient,
-                ),
-              ),
-            ),
-
             // تأثير الكونفيتي المتساقط
             Align(
               alignment: Alignment.topCenter,
@@ -320,12 +312,12 @@ class _TournamentRegistrationSuccessScreenState
                             foregroundColor: VSPColors.textSecondary,
                           ),
                           child: const Text(
-                            'تخطي',
+                            isArabic ? 'تخطي' : 'Skip',
                             style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                         const Text(
-                          'تأكيد الاشتراك',
+                          isArabic ? 'تأكيد الاشتراك' : 'Registration',
                           style: TextStyle(
                             color: VSPColors.textPrimary,
                             fontWeight: FontWeight.bold,
@@ -379,10 +371,10 @@ class _TournamentRegistrationSuccessScreenState
                           const SizedBox(height: 20),
 
                           // عنوان التهاني
-                          const Text(
-                            'تم التسجيل',
+                          Text(
+                            isArabic ? 'تم التسجيل' : 'Registration confirmed',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w900,
                               fontSize: 22,
@@ -437,7 +429,7 @@ class _TournamentRegistrationSuccessScreenState
                               onPressed: _shareViaWhatsApp,
                               icon: const Icon(Iconsax.message_copy, size: 19),
                               label: const Text(
-                                'مشاركة تسجيل الفريق',
+                                isArabic ? 'مشاركة' : 'Share',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
@@ -457,7 +449,7 @@ class _TournamentRegistrationSuccessScreenState
                           TextButton(
                             onPressed: _returnHome,
                             child: const Text(
-                              'العودة للصفحة الرئيسية',
+                              isArabic ? 'الرئيسية' : 'Home',
                               style: TextStyle(
                                 color: VSPColors.textSecondary,
                                 fontSize: 13,

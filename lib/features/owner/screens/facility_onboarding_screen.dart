@@ -99,14 +99,6 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 24,
  ),
  ),
- const SizedBox(height: 12),
- Text(
- isAr ? 'أضف ملعبك الأول للبدء' : 'Add your first stadium to start',
- textAlign: TextAlign.center,
- style: Theme.of(context).textTheme.bodyLarge?.copyWith(
- color: VSPColors.textSecondary, fontSize: 16,
- ),
- ),
  const Spacer(),
  SizedBox(
  width: double.infinity, height: 56,

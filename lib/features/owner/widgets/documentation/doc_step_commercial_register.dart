@@ -34,9 +34,9 @@ class DocStepCommercialRegister extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DocExplanationCard(
-            title: isArabic ? 'مرحلة 1: السجل التجاري' : 'Stage 1: Commercial Register',
+            title: isArabic ? 'السجل التجاري' : 'Commercial register',
             description: isArabic
-                ? 'يرجى رفع صورة واضحة أو ملف PDF للسجل التجاري الخاص بملعبك/منشأتك. تأكد من أن المستند ساري المفعول ويحتوي على اسم المالك بشكل مقروء.'
+                ? 'صورة أو PDF لسجل تجاري ساري، واسم المالك واضح.'
                 : 'Please upload a clear photo or PDF of your commercial register. Ensure the document is valid and clearly shows the owner\'s name.',
             icon: Iconsax.document_text_copy,
           ),

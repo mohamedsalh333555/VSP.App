@@ -213,9 +213,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(
-          color: immortalColor.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: VSPColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,8 +225,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: immortalColor.withValues(alpha: 0.16),
-                  border: Border.all(color: immortalColor.withValues(alpha: 0.45)),
+                  color: VSPColors.surfaceAlt,
                 ),
                 alignment: Alignment.center,
                 child: Icon(Iconsax.crown_1_copy, color: immortalColor, size: 20),
@@ -245,21 +242,13 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 ),
               ),
               if (reward != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: VSPDSGamification.arenaDark,
-                    borderRadius: BorderRadius.circular(VSPRadius.full),
-                    border: Border.all(color: immortalColor.withValues(alpha: 0.35)),
-                  ),
-                  child: Text(
+                Flexible(child: Text(
                     _localizeStatus(reward.deliveryStatus, isArabic),
                     style: TextStyle(
                       color: immortalColor,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                )),
                 ),
             ],
           ),
@@ -267,7 +256,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           Text(
             isArabic
                 ? 'حدد مقاس القميص لكل لاعب.'
-                : 'Your team qualified at Immortal Shield for a Special VSP Reward. Please select a size for each roster member.',
+                : 'Select a shirt size for each player.',
             style: const TextStyle(
               color: VSPColors.textSecondary,
               fontSize: 12,

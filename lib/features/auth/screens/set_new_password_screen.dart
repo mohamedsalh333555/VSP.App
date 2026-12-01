@@ -134,26 +134,17 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  width: 72,
  height: 72,
  decoration: BoxDecoration(
- color: VSPColors.accent.withValues(alpha: 0.1),
+ color: VSPColors.surfaceAlt,
  shape: BoxShape.circle,
- border: Border.all(
- color: VSPColors.accent.withValues(alpha: 0.3)),
+ 
  ),
  child: const Icon(Iconsax.lock_1_copy,
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  size: 32,
  ),
  ),
  ),
  const SizedBox(height: VSPSpacing.xl),
-
- Text(
- isAr ? 'إنشاء كلمة مرور قوية' : 'Create a strong password',
- style: Theme.of(context).textTheme.titleLarge?.copyWith(
- fontWeight: FontWeight.bold,
- ),
- ),
- const SizedBox(height: VSPSpacing.sm),
  Text(
  isAr ? '8 أحرف على الأقل' : 'At least 8 characters',
  style: Theme.of(context).textTheme.bodySmall?.copyWith(

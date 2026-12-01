@@ -105,15 +105,6 @@ class OwnerSlotCard extends StatelessWidget {
             const Spacer(),
             if (isNowSlot && !isBreak)
               Text(isAr ? 'الآن' : 'Now', style: const TextStyle(color: VSPColors.info, fontSize: 11)),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  color: badgeColor,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
           ],
         ),
       );
@@ -223,21 +214,13 @@ class OwnerSlotCard extends StatelessWidget {
                         badgeColor = VSPColors.warning;
                       }
 
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(VSPRadius.xs),
-                          border: Border.all(color: badgeColor.withValues(alpha: 0.25), width: 0.5),
-                        ),
-                        child: Text(
+                      return Text(
                           badgeLabel,
                           style: TextStyle(
                             color: badgeColor,
                             fontSize: 9.5,
                             fontWeight: FontWeight.bold,
                           ),
-                        ),
                       );
                     }),
                   ],
