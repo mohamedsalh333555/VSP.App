@@ -3,6 +3,8 @@ name: VSP Shield Demo APK
 on:
   push:
     branches: ['demo/shields-design-excellence-20261201']
+  pull_request:
+    branches: ['qa/shields-demo-baseline-20261201']
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,7 @@ concurrency:
 
 jobs:
   demo:
-    if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201'
+    if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201' || github.head_ref == 'demo/shields-design-excellence-20261201'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
