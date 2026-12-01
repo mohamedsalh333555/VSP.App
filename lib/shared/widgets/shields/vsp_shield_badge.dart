@@ -161,7 +161,7 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
                 height: markerSize,
                 decoration: BoxDecoration(
                   color: VSPDSSemanticColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(VSPRadius.sm),
+                  borderRadius: BorderRadius.circular(VSPDSRadius.sm),
                 ),
                 child: Icon(
                   locked
