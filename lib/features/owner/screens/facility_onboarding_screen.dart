@@ -93,7 +93,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  children: [
  const Spacer(),
  Text(
- isAr ? 'ستظهر جميع ملاعبك هنا.' : 'All your stadiums will appear here.',
+ isAr ? 'أضف ملعبك الأول' : 'Add your first stadium',
  textAlign: TextAlign.center,
  style: Theme.of(context).textTheme.displaySmall?.copyWith(
  color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 24,
@@ -185,7 +185,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  decoration: BoxDecoration(
  color: VSPColors.surface,
  borderRadius: BorderRadius.circular(VSPRadius.lg),
- border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
+ border: Border.all(color: VSPColors.divider),
  ),
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,8 +237,8 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  const SizedBox(height: 8),
  Text(
  isAr
- ? 'أحسنت! قطعنا $progressPct% من الإعداد. تابع رفع الوثائق لتصل لـ 100% وتفعل شارة المالك الموثوق '
- : '$progressPct% complete! Finish uploading documents to reach 100% and earn your Verified Badge ',
+ ? 'تابع رفع الوثائق لإكمال التوثيق.'
+ : 'Upload the remaining documents to complete verification.',
  style: const TextStyle(
  color: VSPColors.textSecondary,
  fontSize: 11,
@@ -256,7 +256,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  decoration: BoxDecoration(
  color: VSPColors.accent.withValues(alpha: 0.1),
  borderRadius: BorderRadius.circular(VSPRadius.md),
- border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
+ border: Border.all(color: VSPColors.divider),
  ),
  child: Row(
  children: [
@@ -265,8 +265,8 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  Expanded(
  child: Text(
  isAr
- ? 'هكذا ستظهر ملاعبك وتفاصيلها أمام اللاعبين في التطبيق.'
- : 'This is how your stadiums will appear to players.',
+ ? 'معاينة الملعب'
+ : 'Stadium preview',
  style: const TextStyle(
  color: VSPColors.accent, fontSize: 13, fontWeight: FontWeight.bold,
  ),

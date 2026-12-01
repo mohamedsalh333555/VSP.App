@@ -244,7 +244,9 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
                     ),
                     const SizedBox(height: VSPSpacing.xs),
                     Text(
-                      l10n.createTeamSubtitle,
+                      Localizations.localeOf(context).languageCode == 'ar'
+                           ? 'يمكنك إضافة اللاعبين لاحقًا. تحتاج 5 لاعبين على الأقل للتحدي.'
+                           : 'Add players later. Challenges require at least 5 players.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context)
@@ -277,7 +279,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
                     controller: _nameController,
                     style: Theme.of(context).textTheme.bodyMedium,
                     decoration: InputDecoration(
-                      hintText: 'e.g. Star Team',
+                      hintText: Localizations.localeOf(context).languageCode == 'ar' ? 'مثال: نجوم أسوان' : 'e.g. Star Team',
                       hintStyle: Theme.of(context)
                           .textTheme
                           .bodyMedium

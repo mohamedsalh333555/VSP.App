@@ -236,7 +236,7 @@ class TeamCardHero extends StatelessWidget {
                 child: VspShieldBadge(
                   tier: shieldTier,
                   size: shieldSize,
-                  showGlow: true,
+                  showGlow: false,
                   isArabic: isArabic,
                 ),
               ),

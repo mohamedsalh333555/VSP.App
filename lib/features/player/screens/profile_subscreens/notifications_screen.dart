@@ -110,7 +110,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   const SizedBox(height: 20),
                   _buildSwitchTile(
                     isAr ? 'تنبيهات صوتية' : 'Sound Alerts',
-                    isAr ? 'تفعيل التنبيهات الصوتية للإشعارات' : 'Enable sound alerts for notifications',
+                    '',
                     _soundAlerts,
                     (v) {
                       setState(() => _soundAlerts = v);
@@ -200,7 +200,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     const SizedBox(height: 20),
                     _buildSwitchTile(
                       isAr ? 'تذكيرات المباريات (قبل ساعتين)' : 'Match Reminders (2 Hours Before)',
-                      isAr ? 'تذكير تلقائي على جهازك قبل بدء المباراة بساعتين' : 'Automatic reminder 2 hours before your match kickoff',
+                      '',
                       _playerMatchReminders,
                       _generalNotifications
                           ? (v) {
@@ -272,6 +272,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
+              if (subtitle.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
                 subtitle,
@@ -281,6 +282,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       height: 1.3,
                     ),
               ),
+              ],
             ],
           ),
         ),

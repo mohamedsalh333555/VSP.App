@@ -172,15 +172,6 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
   Widget _statusPill(String text, Color color) {
     return Container(
       constraints: const BoxConstraints(maxWidth: 150),
-      padding: const EdgeInsets.symmetric(
-        horizontal: VSPSpacing.sm,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(VSPRadius.full),
-        border: Border.all(color: color.withValues(alpha: 0.38)),
-      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -271,7 +262,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
       statusColor = VSPColors.textSecondary;
       statusText = isArabic ? 'انتهت المباراة' : 'Match ended';
     } else if (isHost) {
-      statusColor = VSPColors.accent;
+      statusColor = VSPColors.textPrimary;
       statusText = isArabic ? 'أنت المنظّم' : 'You are the host';
     } else if (hasJoined) {
       statusColor = VSPColors.info;
@@ -284,6 +275,9 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
       statusText = isArabic ? 'مفتوحة للانضمام' : 'Open to join';
     }
 
+
+    final isInactive = booking.status == BookingStatus.cancelled ||
+        _isEnded || widget.isHistory;
 
     return Material(
       color: Colors.transparent,

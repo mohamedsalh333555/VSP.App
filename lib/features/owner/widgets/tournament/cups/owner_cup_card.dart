@@ -239,7 +239,7 @@ class OwnerCupCard extends StatelessWidget {
     final String label;
 
     if (status == 'ongoing') {
-      badgeColor = VSPColors.accent;
+      badgeColor = VSPColors.textPrimary;
       label = isArabic ? 'جارية' : 'Ongoing';
     } else if (status == 'completed' || status == 'finished') {
       badgeColor = VSPColors.textSecondary;

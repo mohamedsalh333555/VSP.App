@@ -169,7 +169,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
         ],
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: Text(isArabic ? 'دروع الموسم وتفاصيل التقدم' : 'Season shields and progress'),
+          title: Text(isArabic ? 'دروع الموسم' : 'Season shields'),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(isArabic ? 'خبرة الموسم ${_fmtNum(p.seasonXp)} · التراكمية ${_fmtNum(p.lifetimeXp)}' : 'Season XP ${_fmtNum(p.seasonXp)} · Lifetime XP ${_fmtNum(p.lifetimeXp)}'),
@@ -211,7 +211,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       width: double.infinity,
       padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
-        gradient: VSPDSGamification.shieldSurfaceGradient(immortalColor),
+        color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
         border: Border.all(
           color: immortalColor.withValues(alpha: 0.45),
@@ -236,7 +236,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  isArabic ? 'جائزة خاصة من VSP' : 'Special VSP Reward',
+                  isArabic ? 'جائزة الخالد' : 'Immortal reward',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -266,7 +266,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           const SizedBox(height: 8),
           Text(
             isArabic
-                ? 'تأهل فريقك في درع Immortal للحصول على جائزة خاصة من VSP. يرجى تحديد المقاس المطلوب لكل لاعب.'
+                ? 'حدد مقاس القميص لكل لاعب.'
                 : 'Your team qualified at Immortal Shield for a Special VSP Reward. Please select a size for each roster member.',
             style: const TextStyle(
               color: VSPColors.textSecondary,
@@ -708,7 +708,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isArabic ? 'تاريخ المواسم السابقة' : 'Season History',
+            isArabic ? 'سجل المواسم' : 'Season History',
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
