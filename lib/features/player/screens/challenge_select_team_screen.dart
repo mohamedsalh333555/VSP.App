@@ -270,7 +270,6 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            ),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

@@ -684,7 +684,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               fontWeight: FontWeight.bold,
             ),
           ),
-          ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,

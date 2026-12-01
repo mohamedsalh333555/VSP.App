@@ -223,7 +223,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: VSPColors.surfaceAlt,
                 ),

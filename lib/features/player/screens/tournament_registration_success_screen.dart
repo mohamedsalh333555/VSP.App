@@ -348,7 +348,7 @@ class _TournamentRegistrationSuccessScreenState
                             child: Container(
                               width: 104,
                               height: 104,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: VSPColors.surfaceAlt,
                               ),

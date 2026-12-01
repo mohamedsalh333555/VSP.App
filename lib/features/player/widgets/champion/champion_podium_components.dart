@@ -144,7 +144,7 @@ class ChampionPodiumItem extends StatelessWidget {
                   Container(
                     width: discSize,
                     height: discSize,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       color: VSPDSSemanticColors.surfaceElevated,
                     ),

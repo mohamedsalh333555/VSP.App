@@ -480,10 +480,6 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                 const SizedBox(height: VSPSpacing.md),
                 RescheduleActionBanner(booking: booking),
               ],
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: VSPSpacing.md),
               if (widget.isHistory ||
                   _isEnded ||

@@ -133,7 +133,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  child: Container(
  width: 72,
  height: 72,
- decoration: BoxDecoration(
+ decoration: const BoxDecoration(
  color: VSPColors.surfaceAlt,
  shape: BoxShape.circle,
  
