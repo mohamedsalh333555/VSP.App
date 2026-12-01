@@ -10,6 +10,7 @@ import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/public_match_card.dart';
+import '../../../../shared/widgets/vsp_horizontal_card_rail.dart';
 import '../../screens/notifications_center_screen.dart';
 import '../championship_card.dart';
 
@@ -197,12 +198,12 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                 ),
               )
             else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.page),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (final item in matches.take(2))
-                    Padding(padding: const EdgeInsets.only(bottom: VSPSpacing.sm), child: PublicMatchCard(booking: item)),
-                ]),
+              VspHorizontalCardRail(
+                key: const ValueKey('home-matches-rail'),
+                children: [
+                  for (final item in matches.take(5))
+                    PublicMatchCard(key: ValueKey(item.id), booking: item),
+                ],
               ),
           ],
         );
@@ -300,12 +301,12 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                 ),
               )
             else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.page),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (final item in championships.take(2))
-                    Padding(padding: const EdgeInsets.only(bottom: VSPSpacing.sm), child: ChampionshipCard(championship: item, width: double.infinity)),
-                ]),
+              VspHorizontalCardRail(
+                key: const ValueKey('home-championships-rail'),
+                children: [
+                  for (final item in championships.take(5))
+                    ChampionshipCard(key: ValueKey(item.id), championship: item, width: double.infinity),
+                ],
               ),
           ],
         );
