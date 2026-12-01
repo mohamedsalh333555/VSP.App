@@ -217,11 +217,13 @@ void main() async {
  runApp(const VSPApplication());
 
  // Background non-critical services (Notifications & Crashlytics)
- if (!AppEnv.isDemo) unawaited(
- NotificationService().initialize(navigatorKey).catchError((e) {
- VSPLogger.w(" Warning: Notification service failed to initialize: $e");
- }),
- );
+ if (!AppEnv.isDemo) {
+   unawaited(
+     NotificationService().initialize(navigatorKey).catchError((e) {
+       VSPLogger.w(" Warning: Notification service failed to initialize: $e");
+     }),
+   );
+ }
 }
 
 class VSPApplication extends StatelessWidget {
