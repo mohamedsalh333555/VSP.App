@@ -61,10 +61,18 @@ android {
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".shieldreview"
+            ndk { abiFilters.clear(); abiFilters.add("arm64-v8a") }
             versionNameSuffix = "-staging"
             manifestPlaceholders["appName"] = "VSP Demo Review"
             manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp.staging"
             manifestPlaceholders["appScheme"] = "vspapp.shieldreview"
+        }
+    }
+
+    // Isolated review branch: exclude bundled third-party native libraries for other ABIs.
+    packaging {
+        jniLibs {
+            excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
         }
     }
 
