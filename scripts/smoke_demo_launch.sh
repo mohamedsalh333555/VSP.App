@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-pkg=app.vsp.sports.shieldreview2
+pkg="${VSP_DEMO_PACKAGE:?missing isolated package ID}"
 mkdir -p demo-diagnostics
 collect() {
   adb logcat -d > demo-diagnostics/EMULATOR-LOG.txt || true
@@ -10,7 +10,28 @@ collect() {
   adb shell uiautomator dump /sdcard/vsp-final.xml >/dev/null 2>&1 && adb pull /sdcard/vsp-final.xml demo-diagnostics/EMULATOR-WINDOW.xml >/dev/null || true
 }
 trap collect EXIT
-adb install -r -g "$RUNNER_TEMP/vsp-emulator.apk"
+# Install a minimal, separately signed legacy-ID package first.
+# This checks coexistence with the old identity, not the full previous APK.
+sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
+apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+jar="$(find "$sdk/platforms" -type f -name android.jar | sort -V | tail -1)"
+fixture="$(mktemp -d)"
+cat > "$fixture/AndroidManifest.xml" <<'EOF'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.vsp.sports.shieldreview2" android:versionCode="1" android:versionName="1">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="33"/>
+  <application android:label="Legacy demo fixture" android:hasCode="false"/>
+</manifest>
+EOF
+"$aapt" package -f -M "$fixture/AndroidManifest.xml" -I "$jar" -F "$fixture/legacy-unsigned.apk"
+keytool -genkeypair -keystore "$fixture/legacy.jks" -storepass fixture-only -keypass fixture-only -alias legacy -dname "CN=Legacy QA Fixture" -keyalg RSA -keysize 2048 -validity 30 >/dev/null 2>&1
+"$apksigner" sign --ks "$fixture/legacy.jks" --ks-pass pass:fixture-only --key-pass pass:fixture-only --ks-key-alias legacy --out "$fixture/legacy.apk" "$fixture/legacy-unsigned.apk"
+adb install "$fixture/legacy.apk"
+adb install -g "$RUNNER_TEMP/vsp-emulator.apk"
+adb shell pm path app.vsp.sports.shieldreview2 | grep -F 'package:'
+adb shell pm path "$pkg" | grep -F 'package:'
+echo "Fresh install succeeded beside independently signed legacy-ID fixture: $pkg"
+rm -rf "$fixture"
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS || true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true
@@ -31,9 +52,10 @@ for i in $(seq 1 15); do
   adb shell dumpsys activity activities > demo-diagnostics/ACTIVITIES.txt
   if adb shell uiautomator dump /sdcard/vsp-window.xml && adb pull /sdcard/vsp-window.xml demo-diagnostics/EMULATOR-WINDOW.xml; then
     if python3 - <<'PY'
+import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
-pkg='app.vsp.sports.shieldreview2'
+pkg=os.environ['VSP_DEMO_PACKAGE']
 root=ET.parse('demo-diagnostics/EMULATOR-WINDOW.xml')
 nodes=list(root.iter('node'))
 print('Visible UI packages:', sorted({n.get('package','') for n in nodes}))

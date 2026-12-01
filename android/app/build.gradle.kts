@@ -17,6 +17,8 @@ val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
     it.contains("release", ignoreCase = true)
 }
 val isTestReleaseApk = System.getenv("VSP_TEST_RELEASE_APK") == "true"
+val demoSuffix = System.getenv("VSP_DEMO_PACKAGE_SUFFIX") ?: ".designreview"
+require(Regex("""\.designreview(?:\.r[0-9]+\.a[0-9]+)?""").matches(demoSuffix)) { "Invalid review package suffix" }
 
 android {
     namespace = "app.vsp.sports"
@@ -60,12 +62,12 @@ android {
         }
         create("staging") {
             dimension = "env"
-            applicationIdSuffix = ".shieldreview2"
+            applicationIdSuffix = demoSuffix
             ndk { abiFilters.clear(); abiFilters.add(if (System.getenv("VSP_DEMO_EMULATOR") == "true") "x86_64" else "arm64-v8a") }
             versionNameSuffix = "-staging"
-            manifestPlaceholders["appName"] = "VSP Demo Review"
+            manifestPlaceholders["appName"] = "VSP Design Review"
             manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp.staging"
-            manifestPlaceholders["appScheme"] = "vspapp.shieldreview"
+            manifestPlaceholders["appScheme"] = "vspapp" + demoSuffix
         }
     }
 
