@@ -60,8 +60,8 @@ android {
         }
         create("staging") {
             dimension = "env"
-            applicationIdSuffix = ".shieldreview"
-            ndk { abiFilters.clear(); abiFilters.add("arm64-v8a") }
+            applicationIdSuffix = ".shieldreview2"
+            ndk { abiFilters.clear(); abiFilters.add(if (System.getenv("VSP_DEMO_EMULATOR") == "true") "x86_64" else "arm64-v8a") }
             versionNameSuffix = "-staging"
             manifestPlaceholders["appName"] = "VSP Demo Review"
             manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp.staging"
@@ -72,7 +72,9 @@ android {
     // Isolated review branch: exclude bundled third-party native libraries for other ABIs.
     packaging {
         jniLibs {
-            excludes += setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+            excludes += if (System.getenv("VSP_DEMO_EMULATOR") == "true")
+                setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/arm64-v8a/**")
+            else setOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
         }
     }
 

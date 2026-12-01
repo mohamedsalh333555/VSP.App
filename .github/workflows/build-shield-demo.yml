@@ -18,7 +18,7 @@ jobs:
   demo:
     if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201' || github.head_ref == 'demo/shields-design-excellence-20261201'
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,13 +30,13 @@ jobs:
           python3 scripts/verify_reviewed_shields.py
           grep -F 'static bool get isDemo => true' lib/core/config/app_env.dart
           grep -F 'demo_payments_disabled' lib/core/config/app_env.dart
-          grep -F 'applicationIdSuffix = ".shieldreview"' android/app/build.gradle.kts
+          grep -F 'applicationIdSuffix = ".shieldreview2"' android/app/build.gradle.kts
           test ! -f android/key.properties
       - name: Prepare build-only Firebase configuration
         run: |
           mkdir -p android/app/src/staging
           cat > android/app/src/staging/google-services.json <<'EOF'
-          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports.shieldreview"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports.shieldreview2"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
           EOF
           cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
@@ -60,7 +60,7 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - name: Test shield contracts and rendering
-        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart
       - name: Configure demo-only signing
         env:
           DEMO_KEYSTORE: ${{ secrets.VSP_DEMO_KEYSTORE_BASE64 }}
@@ -81,7 +81,7 @@ jobs:
             echo '::warning::Dedicated demo signing secret is not configured; this build uses a temporary QA certificate. Future upgrades require the same certificate.'
           fi
       - name: Build optimized ARM64 staging Release APK
-        run: flutter build apk --flavor staging --release --target-platform android-arm64 --build-name=1.0.1 --build-number=20261202
+        run: flutter build apk --flavor staging --release --target-platform android-arm64 --build-name=1.0.2 --build-number=20261203
       - name: Verify APK identity, ABI, signature, artwork and size
         shell: bash
         run: |
@@ -94,7 +94,7 @@ jobs:
           aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
           apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
-          grep -F "package: name='app.vsp.sports.shieldreview'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='app.vsp.sports.shieldreview2'" "$RUNNER_TEMP/apk-badging.txt"
           grep -E '^native-code:' "$RUNNER_TEMP/apk-badging.txt" || true
           if grep -Fq 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"; then
             echo '::error::APK is debuggable'; exit 1
@@ -117,6 +117,26 @@ jobs:
           print('Six original PNGs and ARM64 libraries verified inside APK')
           PY
           (cd demo-output && sha256sum VSP-Demo-Review-ARM64.apk > SHA256SUMS.txt)
+      - name: Build matching x86_64 Release for emulator launch test
+        env:
+          VSP_DEMO_EMULATOR: 'true'
+        run: |
+          flutter build apk --flavor staging --release --target-platform android-x64 --build-name=1.0.2 --build-number=20261203
+          cp build/app/outputs/flutter-apk/app-staging-release.apk "$RUNNER_TEMP/vsp-emulator.apk"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch Release build on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/smoke_demo_launch.sh
       - uses: actions/upload-artifact@v4
         with:
           name: VSP-Demo-Review-ARM64

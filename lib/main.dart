@@ -35,6 +35,26 @@ import 'shared/widgets/vsp_network_banner.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+class _StartupLoadingApp extends StatelessWidget {
+  const _StartupLoadingApp();
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.darkTheme,
+    home: const Scaffold(
+      backgroundColor: VSPColors.background,
+      body: Center(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('VSP', style: TextStyle(color: VSPColors.accent, fontSize: 40, fontWeight: FontWeight.bold)),
+          SizedBox(height: VSPSpacing.lg),
+          CircularProgressIndicator(color: VSPColors.accent),
+        ],
+      )),
+    ),
+  );
+}
+
 class _StartupFailureApp extends StatelessWidget {
   const _StartupFailureApp({required this.message});
   final String message;
@@ -78,8 +98,14 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await DevicePerformance.init();
-  usePathUrlStrategy();
+  // Render immediately, even if a platform plugin or network is slow.
+  runApp(const _StartupLoadingApp());
+  try {
+    await DevicePerformance.init().timeout(const Duration(seconds: 3));
+    usePathUrlStrategy();
+  } catch (e) {
+    VSPLogger.w('Noncritical device initialization: $e');
+  }
  
   try {
     await Supabase.initialize(
@@ -112,12 +138,11 @@ void main() async {
   }
   
   // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
+  // Remote config must not delay the first navigable screen.
   final configService = RemoteConfigService();
-  try {
-    await configService.initialize().timeout(const Duration(seconds: 5));
-  } catch (e) {
-    VSPLogger.w("RemoteConfig initialization notice (using defaults): $e");
-  }
+  unawaited(configService.initialize().timeout(const Duration(seconds: 5)).catchError((Object e) {
+    VSPLogger.w('RemoteConfig initialization notice (using defaults): $e');
+  }));
  
  // System UI Style
  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -142,14 +167,14 @@ void main() async {
     }
     VSPLogger.e('Uncaught Flutter Error: ${details.exception}', details.exception, details.stack);
     try {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     } catch (_) {}
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     VSPLogger.e('Uncaught Platform Error: $error', error, stack);
     try {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     } catch (_) {}
     return true;
   };
@@ -157,7 +182,7 @@ void main() async {
  ErrorWidget.builder = (FlutterErrorDetails details) {
  // Log to Crashlytics for internal tracking - never expose to UI
  try {
-   FirebaseCrashlytics.instance.recordError(
+   if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(
      details.exception,
      details.stack,
      reason: 'Flutter ErrorWidget caught',

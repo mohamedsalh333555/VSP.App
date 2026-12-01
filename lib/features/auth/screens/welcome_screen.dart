@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/ui/vsp_ui.dart';
+import '../../../core/config/app_env.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (AppEnv.isDemo) debugPrint('VSP_DEMO_WELCOME_RENDERED');
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final hasError = auth.errorMessage != null && auth.errorMessage!.isNotEmpty;
 
