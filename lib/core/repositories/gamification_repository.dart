@@ -13,6 +13,7 @@ class GamificationRepository {
     String? governorate,
     int limit = 50,
     int offset = 0,
+    bool throwOnError = false,
   }) async {
     try {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
@@ -24,7 +25,7 @@ class GamificationRepository {
         'p_limit': limit,
         'p_offset': offset,
       });
-      if (res is Map) {
+      if (res is Map && res['teams'] is List) {
         final mk = (res['month_key'] ?? '').toString();
         final list = (res['teams'] as List<dynamic>? ?? [])
             .map((e) => MonthlyRankingEntry.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -33,7 +34,9 @@ class GamificationRepository {
       }
     } catch (e) {
       VSPLogger.w('getMonthlyCompetitiveRanking error: $e');
+      if (throwOnError) rethrow;
     }
+    if (throwOnError) throw StateError('Invalid monthly ranking response');
     return (monthKey: '', teams: <MonthlyRankingEntry>[]);
   }
 
@@ -42,6 +45,7 @@ class GamificationRepository {
     String? governorate,
     int limit = 50,
     int offset = 0,
+    bool throwOnError = false,
   }) async {
     try {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
@@ -53,14 +57,16 @@ class GamificationRepository {
         'p_limit': limit,
         'p_offset': offset,
       });
-      if (res is Map) {
+      if (res is Map && res['teams'] is List) {
         return (res['teams'] as List<dynamic>? ?? [])
             .map((e) => MostActiveTeamEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
     } catch (e) {
       VSPLogger.w('getMostActiveTeamsRanking error: $e');
+      if (throwOnError) rethrow;
     }
+    if (throwOnError) throw StateError('Invalid activity ranking response');
     return [];
   }
 

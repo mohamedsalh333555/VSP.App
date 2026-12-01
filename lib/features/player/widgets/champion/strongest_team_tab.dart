@@ -520,7 +520,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: VSPDSGamification.arenaCardGradient,
+        color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
         border: Border.all(color: VSPDSColors.white10),
       ),
@@ -597,10 +597,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: VSPDSGamification.arenaCardGradient,
+        color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
         border: Border.all(color: VSPDSColors.white10),
-        boxShadow: const [VSPDSElevation.subtle],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,11 +653,8 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: VSPColors.success.withValues(alpha: 0.14),
+                color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(
-                  color: VSPColors.success.withValues(alpha: 0.4),
-                ),
               ),
               child: Row(
                 children: [
@@ -720,11 +716,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 decoration: BoxDecoration(
                   color: VSPDSGamification.arenaDark,
                   borderRadius: BorderRadius.circular(VSPRadius.md),
-                  border: Border.all(
-                    color: rank != null && rank <= 3
-                        ? rankColor.withValues(alpha: 0.4)
-                        : VSPDSColors.white10,
-                  ),
+
                 ),
                 child: Row(
                   children: [
@@ -781,7 +773,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: VSPDSGamification.arenaCardGradient,
+        color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPDSColors.white10),
       ),

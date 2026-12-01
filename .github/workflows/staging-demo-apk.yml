@@ -1,7 +1,7 @@
 name: VSP staging demo APK
 on:
   push:
-    branches: [demo/staging-ui-review-20261201]
+    branches: [demo/staging-ui-review-20261201, demo/shields-design-excellence-20261201]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +51,8 @@ jobs:
       - run: flutter gen-l10n
       - name: Analyze staging demo
         run: flutter analyze
+      - name: Shield and design contract tests
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/decluttered_ui_contract_test.dart
       - name: Build isolated Android demo
         run: flutter build apk --debug --flavor staging
       - name: Verify and name demo APK

@@ -235,10 +235,10 @@ class ChampionPodiumItem extends StatelessWidget {
 
               const SizedBox(height: 4),
 
-              if (currentShield != null) ...[
+              if (currentShield != null && currentShield != TeamShieldTier.none) ...[
                 VspShieldBadge(
                   tier: currentShield!,
-                  size: 24,
+                  size: 36,
                   isArabic: isArabic,
                 ),
                 const SizedBox(height: 4),
