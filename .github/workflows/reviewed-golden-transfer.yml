@@ -1,0 +1,26 @@
+name: Reviewed golden transfer
+on:
+  push:
+    branches: [fix/design-system-governance-enforcement]
+    paths: [.github/workflows/reviewed-golden-transfer.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read previously reviewed PNG from exact CI artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/mohamedsalh333555/VSP.App/actions/artifacts/15438847810/zip > /tmp/review.zip
+          python - <<'PY'
+          import zipfile, hashlib, base64
+          with zipfile.ZipFile('/tmp/review.zip') as z:
+              b=z.read('unit/failures/vsp_primary_button_and_state_view_testImage.png')
+          assert hashlib.sha256(b).hexdigest()=='ee6bbc27cb63fed654e69a8e9011415dd40c7890b0b83972f417daee0acedc25'
+          enc=base64.b64encode(b).decode()
+          for i in range(0,len(enc),2000):
+              print(f'REVIEWED_PNG_{i//2000:03d} {enc[i:i+2000]}')
+          PY
