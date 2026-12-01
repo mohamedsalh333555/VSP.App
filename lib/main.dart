@@ -94,7 +94,8 @@ void main() async {
     return;
   }
 
-  // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
+  // Demo builds must not initialize production Firebase.
+  if (!AppEnv.isDemo) {
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
@@ -107,6 +108,7 @@ void main() async {
     }
   } catch (e) {
     VSPLogger.w("Firebase auxiliary initialization notice: $e");
+  }
   }
   
   // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
@@ -134,7 +136,7 @@ void main() async {
     if (isFontError) {
       VSPLogger.w('Font loader non-fatal notice: ${details.exception}');
       try {
-        FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
+        if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
       } catch (_) {}
       return;
     }
@@ -215,7 +217,7 @@ void main() async {
  runApp(const VSPApplication());
 
  // Background non-critical services (Notifications & Crashlytics)
- unawaited(
+ if (!AppEnv.isDemo) unawaited(
  NotificationService().initialize(navigatorKey).catchError((e) {
  VSPLogger.w(" Warning: Notification service failed to initialize: $e");
  }),
@@ -357,7 +359,7 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  final languageProvider = Provider.of<LanguageProvider>(context);
  return MaterialApp.router(
  routerConfig: _router,
- title: 'VSP',
+ title: 'VSP Demo',
  debugShowCheckedModeBanner: false,
  theme: AppTheme.darkTheme,
  builder: (context, child) => VSPNetworkBanner(child: child ?? const SizedBox()),

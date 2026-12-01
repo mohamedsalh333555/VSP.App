@@ -1,0 +1,71 @@
+name: VSP staging demo APK
+on:
+  push:
+    branches: [demo/staging-ui-review-20261201]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vsp-staging-demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Generate isolated staging build configuration
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<'EOF'
+          {
+            "project_info": {
+              "project_number": "123456789012",
+              "project_id": "visual-fixture-only",
+              "storage_bucket": "visual-fixture-only.invalid"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:123456789012:android:0000000000000000",
+                "android_client_info": {
+                  "package_name": "app.vsp.sports.staging"
+                }
+              },
+              "api_key": [{"current_key": "visual-fixture-not-a-real-api-key"}]
+            }]
+          }
+          EOF
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Analyze staging demo
+        run: flutter analyze
+      - name: Build isolated Android demo
+        run: flutter build apk --debug --flavor staging
+      - name: Verify and name demo APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-staging-debug.apk
+          test -s "$APK"
+          mkdir -p demo-artifact
+          cp "$APK" demo-artifact/VSP-Demo.apk
+          sha256sum demo-artifact/VSP-Demo.apk > demo-artifact/SHA256SUMS
+          aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          "$aapt" dump badging demo-artifact/VSP-Demo.apk > demo-artifact/package.txt
+          grep -F "package: name='app.vsp.sports.staging'" demo-artifact/package.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Demo-staging-android
+          path: demo-artifact/
+          if-no-files-found: error
+          retention-days: 14

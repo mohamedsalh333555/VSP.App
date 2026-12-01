@@ -130,30 +130,9 @@ class PaymobService {
     bool isTournamentPayment = false,
     bool isFullPayment = false,
   }) async {
-    try {
-      final response = await Supabase.instance.client.functions.invoke(
-        'create_paymob_intention',
-        body: {
-          'booking_id': bookingId,
-          'is_tournament_payment': isTournamentPayment,
-          'is_full_payment': isFullPayment,
-          'amount_egp': amountInEgp,
-          'user_email': userEmail,
-          'user_name': userName,
-          'user_phone': userPhone,
-          'integration_id': integrationId,
-        },
-      );
 
-      if (response.status == 200 && response.data is Map<String, dynamic>) {
-        final checkoutUrl = (response.data as Map<String, dynamic>)['checkout_url'];
-        if (checkoutUrl is String && checkoutUrl.isNotEmpty) return checkoutUrl;
-      }
-      return null;
-    } catch (e) {
-      debugPrint('[PaymobService] Checkout error: $e');
-      return null;
-    }
+    // Demo: no real payment intention or checkout URL is requested.
+    return null;
   }
 
   // Legacy test helpers; production UI reads the same policy row via fetchFeePolicy().
