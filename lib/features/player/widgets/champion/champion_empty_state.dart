@@ -14,15 +14,16 @@ class ChampionEmptyState extends StatelessWidget {
     required this.icon,
     required this.titleArabic,
     required this.titleEnglish,
-    required this.descriptionArabic,
-    required this.descriptionEnglish,
+    this.descriptionArabic = '',
+    this.descriptionEnglish = '',
   });
 
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final description = isArabic ? descriptionArabic : descriptionEnglish;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -33,9 +34,6 @@ class ChampionEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: VSPColors.surface,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: VSPColors.divider.withValues(alpha: 0.28),
-                ),
               ),
               child: Icon(icon, size: 38, color: VSPColors.textSecondary),
             ),
@@ -50,9 +48,10 @@ class ChampionEmptyState extends StatelessWidget {
                 height: 1.3,
               ),
             ),
+            if (description.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              isArabic ? descriptionArabic : descriptionEnglish,
+              description,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: VSPColors.textSecondary,
@@ -60,6 +59,7 @@ class ChampionEmptyState extends StatelessWidget {
                 height: 1.55,
               ),
             ),
+            ],
           ],
         ),
       ),
@@ -87,12 +87,8 @@ class ChampionshipsEmptyState extends StatelessWidget {
         Expanded(
           child: ChampionEmptyState(
             icon: Iconsax.cup_copy,
-            titleArabic: 'لا توجد بطولات حالياً',
-            titleEnglish: 'No tournaments available',
-            descriptionArabic:
-                'لا توجد بطولات متاحة حالياً في $locationName. ستظهر هنا البطولات الجديدة عند توفرها.',
-            descriptionEnglish:
-                'There are no tournaments available in $locationName right now. New tournaments will appear here when available.',
+            titleArabic: 'لا توجد بطولات في $locationName',
+            titleEnglish: 'No tournaments in $locationName',
           ),
         ),
         if (showReturnButton && onReturn != null)
@@ -123,10 +119,7 @@ class TeamsEmptyState extends StatelessWidget {
       icon: Iconsax.people_copy,
       titleArabic: 'لا توجد فرق حالياً',
       titleEnglish: 'No teams available',
-      descriptionArabic:
-          'لا توجد فرق مسجلة ضمن النطاق المحدد حالياً. ستظهر الفرق هنا عند توفرها.',
-      descriptionEnglish:
-          'There are no teams in the selected area right now. Teams will appear here when available.',
+
     );
   }
 }

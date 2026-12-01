@@ -132,10 +132,6 @@ class VspBottomNavBar extends StatelessWidget {
                               decoration: const BoxDecoration(
                                 color: VSPDSSemanticColors.error,
                                 shape: BoxShape.circle,
-                                boxShadow: <BoxShadow>[
-                                  VSPDSComponentEffects
-                                      .navigationNotificationGlow,
-                                ],
                               ),
                             ),
                           ),

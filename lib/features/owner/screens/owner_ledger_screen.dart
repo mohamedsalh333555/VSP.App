@@ -238,8 +238,7 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return VSPStateView(
               state: VSPUiState.loading,
-              title: isAr ? 'جاري تحميل السجل المالي' : 'Loading financial ledger',
-              message: isAr ? 'بنحدّث الرصيد والمعاملات من المصدر المالي.' : 'Refreshing balance and transactions from the financial source.',
+              title: isAr ? 'جاري التحميل' : 'Loading',
             );
           }
 

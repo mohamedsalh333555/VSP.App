@@ -34,7 +34,8 @@ class VSPPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedHeight = height ?? VSPDSizes.buttonHeight;
-    final resolvedColor = color ?? VSPDSSemanticColors.accent;
+    final resolvedColor = color ??
+        gradientColors?.firstOrNull ?? VSPDSSemanticColors.accent;
     final resolvedTextColor = textColor ?? VSPDSColors.black;
     final isDisabled = onPressed == null || isLoading;
 
@@ -44,21 +45,9 @@ class VSPPrimaryButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(VSPDSRadius.button),
-          gradient: gradientColors == null
-              ? null
-              : LinearGradient(
-                  colors: gradientColors!,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-          color: gradientColors == null
-              ? (isDisabled
-                  ? resolvedColor.withValues(alpha: VSPDSOpacity.disabled)
-                  : resolvedColor)
-              : null,
-          boxShadow: isDisabled
-              ? const <BoxShadow>[]
-              : const <BoxShadow>[VSPDSComponentEffects.buttonShadow],
+          color: isDisabled
+              ? resolvedColor.withValues(alpha: VSPDSOpacity.disabled)
+              : resolvedColor,
         ),
         child: ElevatedButton(
           onPressed: isLoading ? null : onPressed,

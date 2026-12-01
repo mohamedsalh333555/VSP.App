@@ -85,7 +85,6 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
             return VSPEmptyState(
               icon: Iconsax.notification_copy,
               title: AppLocalizations.of(context)!.noNotificationsTitle,
-              subtitle: AppLocalizations.of(context)!.noNotificationsSubtitle,
               buttonText: auth.isOwner
                   ? (isArabic ? 'العودة للوحة التحكم' : 'Back to Dashboard')
                   : AppLocalizations.of(context)!.backToDashboard,

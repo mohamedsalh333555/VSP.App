@@ -48,22 +48,13 @@ class VSPPositionSelector extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? VSPColors.black80
+                          ? VSPColors.surfaceAlt
                           : VSPColors.surface,
                       borderRadius: BorderRadius.circular(VSPRadius.md),
                       border: Border.all(
-                        color: isSelected ? VSPColors.accent : VSPColors.borderLight,
+                        color: isSelected ? VSPColors.textSecondary : VSPColors.borderLight,
                         width: isSelected ? 1.8 : 1.0,
                       ),
-                      boxShadow: isSelected
-                          ? [
-                              const BoxShadow(
-                                color: VSPColors.black80,
-                                blurRadius: 10,
-                                offset: Offset(0, 3),
-                              ),
-                            ]
-                          : [],
                     ),
                     child: Center(
                       child: FittedBox(
@@ -72,7 +63,7 @@ class VSPPositionSelector extends StatelessWidget {
                           label,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: isSelected ? VSPColors.accent : VSPColors.textPrimary,
+                            color: VSPColors.textPrimary,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                             fontSize: 13,
                           ),

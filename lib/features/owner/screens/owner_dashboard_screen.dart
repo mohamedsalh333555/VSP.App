@@ -684,17 +684,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            isArabic
-                ? 'أضف بيانات الملعب ومواعيد العمل لتتمكن من استقبال الحجوزات وإدارتها بكل سهولة.'
-                : 'Add stadium details and operating hours to start receiving and managing bookings.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: VSPColors.textSecondary,
-              fontSize: 12.5,
-              height: 1.4,
-            ),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -709,7 +698,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               },
               icon: const Icon(Icons.add, size: 18),
               label: Text(
-                isArabic ? 'إضافة ملعب الآن' : 'Add Stadium Now',
+                isArabic ? 'إضافة ملعب' : 'Add stadium',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13.5,

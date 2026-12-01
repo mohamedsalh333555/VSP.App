@@ -112,7 +112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  const SizedBox(height: 16),
  Text(
- isArabic ? 'تحديد المحافظة والموقع ' : 'Select Location / Governorate ',
+ isArabic ? 'اختر المحافظة' : 'Select governorate',
  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
  ),
  const SizedBox(height: 8),
