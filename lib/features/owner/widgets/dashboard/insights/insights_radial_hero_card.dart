@@ -47,10 +47,13 @@ class InsightsRadialHeroCard extends StatelessWidget {
             ])),
           ])),
         ),
-        if (change != null) ...[
+        if (previous != null) ...[
           const SizedBox(height: VSPSpacing.sm),
-          Text('${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}% · ${isArabic ? 'مقارنة بفترة سابقة مماثلة' : 'vs preceding equal period'}',
-            textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+          Text('${isArabic ? 'الفترة السابقة المماثلة' : 'Preceding equal period'}: ${previous.toStringAsFixed(2)} $currency',
+            textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+          if (change != null)
+            Text('${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}%',
+              textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ]),
     );

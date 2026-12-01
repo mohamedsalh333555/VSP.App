@@ -173,7 +173,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                     final picked = await showDateRangePicker(
                       context: context,
                       firstDate: DateTime(2024),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      lastDate: DateTime.now(),
                       locale: isArabic ? const Locale('ar') : const Locale('en'),
                       builder: (context, child) {
                         return Theme(

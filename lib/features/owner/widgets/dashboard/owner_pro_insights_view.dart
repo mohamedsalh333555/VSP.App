@@ -19,6 +19,7 @@ class OwnerProInsightsView extends StatelessWidget {
   final void Function(DateTime start, DateTime end)? onCustomRangeSelected;
   final DashboardAnalytics? analytics;
   final DashboardAnalytics? previousAnalytics;
+  final List<OwnerTrendPoint> trend;
   final bool isLoading;
   final DashboardFilter? dashboardFilter;
   final Function(int)? onNavigateTab;
@@ -36,6 +37,7 @@ class OwnerProInsightsView extends StatelessWidget {
     this.onCustomRangeSelected,
     this.analytics,
     this.previousAnalytics,
+    this.trend = const [],
     this.isLoading = false,
     this.dashboardFilter,
     this.onNavigateTab,
@@ -45,7 +47,6 @@ class OwnerProInsightsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = analytics;
-    final currency = isArabic ? 'ج.م' : 'EGP';
     final filter = dashboardFilter;
     final dateLabel = filter == null ? '' :
         '${filter.startDate.day}/${filter.startDate.month}/${filter.startDate.year} – '
@@ -86,25 +87,13 @@ class OwnerProInsightsView extends StatelessWidget {
           const SizedBox(height: VSPSpacing.md),
           OwnerDailySummary(analytics: data, isArabic: isArabic, isPeriod: true),
           const SizedBox(height: VSPSpacing.md),
-          if (previousAnalytics != null)
-            _metric(context, isArabic ? 'قيمة الحجوزات المدفوعة في الفترة السابقة المماثلة'
-                : 'Paid booking value in preceding equal period',
-                '${previousAnalytics!.revenue.onlineCollected.toStringAsFixed(2)} $currency'),
+          if (trend.isNotEmpty)
+            OwnerBookingTrend(points: trend, isArabic: isArabic),
         ],
       ],
     );
   }
 
-  Widget _metric(BuildContext context, String label, String value) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(VSPSpacing.md),
-    decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.card)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: VSPSpacing.xs),
-      Text(value, style: Theme.of(context).textTheme.titleLarge),
-    ]),
-  );
 }
 
 /// Server-reported scheduled utilization, not attendance or profit.
@@ -128,8 +117,10 @@ class OwnerDailySummary extends StatelessWidget {
       Row(children: [
         Expanded(child: _tile(context, '${analytics.bookings.totalCount}', isArabic ? 'حجوزات مسجلة' : 'Bookings')),
         const SizedBox(width: VSPSpacing.sm),
-        Expanded(child: _tile(context, valid ? hours(capacity.bookedHours) : '—', isArabic ? 'ساعات محجوزة' : 'Booked hours')),
-        const SizedBox(width: VSPSpacing.sm),
+        if (valid && (capacity.bookedHours - analytics.bookings.totalCount).abs() > 0.01) ...[
+          Expanded(child: _tile(context, hours(capacity.bookedHours), isArabic ? 'ساعات محجوزة' : 'Booked hours')),
+          const SizedBox(width: VSPSpacing.sm),
+        ],
         Expanded(child: _tile(context, valid ? hours(capacity.unbookedHours) : '—', isArabic ? 'ساعات غير محجوزة' : 'Unbooked hours')),
       ]),
       if (valid) ...[
@@ -150,4 +141,46 @@ class OwnerDailySummary extends StatelessWidget {
       Text(label, style: Theme.of(context).textTheme.bodySmall, maxLines: 2),
     ]),
   );
+}
+
+class OwnerTrendPoint {
+  final DashboardFilter filter;
+  final int bookings;
+  const OwnerTrendPoint({required this.filter, required this.bookings});
+}
+
+class OwnerBookingTrend extends StatelessWidget {
+  final List<OwnerTrendPoint> points;
+  final bool isArabic;
+  const OwnerBookingTrend({super.key, required this.points, required this.isArabic});
+
+  @override
+  Widget build(BuildContext context) {
+    final maximum = points.fold<int>(1, (max, point) => point.bookings > max ? point.bookings : max);
+    String date(DateTime d) => '${d.day}/${d.month}';
+    return Container(
+      padding: const EdgeInsets.all(VSPSpacing.md),
+      decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.card)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(isArabic ? 'توزيع الحجوزات خلال الفترة' : 'Bookings across the period',
+          style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: VSPSpacing.md),
+        for (final point in points) ...[
+          Row(children: [
+            Expanded(child: Text(
+              point.filter.endDate.difference(point.filter.startDate).inDays <= 1
+                ? date(point.filter.startDate)
+                : '${date(point.filter.startDate)} – ${date(DateTime(point.filter.endDate.year, point.filter.endDate.month, point.filter.endDate.day - 1))}',
+              style: Theme.of(context).textTheme.bodySmall)),
+            Text('${point.bookings}', style: Theme.of(context).textTheme.titleSmall),
+          ]),
+          const SizedBox(height: VSPSpacing.xs),
+          ClipRRect(borderRadius: BorderRadius.circular(VSPRadius.full),
+            child: LinearProgressIndicator(value: point.bookings / maximum,
+              color: VSPColors.accent, backgroundColor: VSPColors.divider, minHeight: 7)),
+          const SizedBox(height: VSPSpacing.sm),
+        ],
+      ]),
+    );
+  }
 }

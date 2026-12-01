@@ -13,6 +13,18 @@ void main() {
     expect(previous.endDate, DateTime(2026, 11, 28));
     expect(previous.courtId, 'court');
   });
+  test('trend buckets cover the range without overlap or a different court', () {
+    final filter = DashboardFilter.custom(DateTime(2026, 11, 1), DateTime(2026, 11, 30)).copyWith(courtId: 'court');
+    final slices = filter.trendSlices();
+    expect(slices.length, lessThanOrEqualTo(7));
+    expect(slices.first.startDate, filter.startDate);
+    expect(slices.last.endDate, filter.endDate);
+    for (var i = 0; i < slices.length; i++) {
+      expect(slices[i].courtId, 'court');
+      if (i > 0) expect(slices[i - 1].endDate, slices[i].startDate);
+    }
+    expect(DashboardFilter.today().trendSlices(), isEmpty);
+  });
   test('current month and year stop at the end of today', () {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);

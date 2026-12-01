@@ -138,6 +138,23 @@ class DashboardFilter {
     );
   }
 
+  /// Non-overlapping calendar ranges, bounded to at most seven buckets.
+  List<DashboardFilter> trendSlices() {
+    final days = DateTime.utc(endDate.year, endDate.month, endDate.day)
+        .difference(DateTime.utc(startDate.year, startDate.month, startDate.day)).inDays;
+    if (days <= 1) return const [];
+    final size = (days / 7).ceil();
+    return [
+      for (var offset = 0; offset < days; offset += size)
+        DashboardFilter(
+          type: DateFilterType.custom,
+          startDate: DateTime(startDate.year, startDate.month, startDate.day + offset),
+          endDate: DateTime(startDate.year, startDate.month, startDate.day + (offset + size < days ? offset + size : days)),
+          courtId: courtId,
+        ),
+    ];
+  }
+
   DashboardFilter copyWith({String? courtId}) => DashboardFilter(
         type: type,
         startDate: startDate,

@@ -147,6 +147,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   DashboardAnalytics? _dashboardAnalytics;
   DashboardAnalytics? _dailyAnalytics;
   DashboardAnalytics? _previousAnalytics;
+  List<OwnerTrendPoint> _trend = const [];
   int _analyticsRequest = 0;
   int _dailyRequest = 0;
 
@@ -196,6 +197,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       _analyticsError = null;
       _dashboardAnalytics = null;
       _previousAnalytics = null;
+      _trend = const [];
     });
     try {
       final analytics = await _readAnalytics(uid, activeFilter);
@@ -212,6 +214,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
         }
       } catch (e) {
         VSPLogger.w('Owner comparison unavailable: $e');
+      }
+      if (!mounted || request != _analyticsRequest) return;
+      final slices = activeFilter.trendSlices();
+      if (slices.isNotEmpty) {
+        try {
+          final points = await Future.wait(slices.map((slice) async {
+            final data = await _readAnalytics(uid, slice);
+            return OwnerTrendPoint(filter: slice, bookings: data.bookings.totalCount);
+          }));
+          if (mounted && request == _analyticsRequest) {
+            setState(() => _trend = points);
+          }
+        } catch (e) {
+          VSPLogger.w('Owner trend unavailable: $e');
+        }
       }
     } catch (e) {
       VSPLogger.w('Failed to load dashboard analytics: $e');
@@ -591,6 +608,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     selectedStadiumFilter: _selectedStadiumFilter,
                     analytics: _dashboardAnalytics,
                     previousAnalytics: _previousAnalytics,
+                    trend: _trend,
                     isLoading: _isLoadingAnalytics,
                     dashboardFilter: _currentFilter,
                     onCustomRangeSelected: (start, end) {
