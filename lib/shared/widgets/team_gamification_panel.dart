@@ -242,13 +242,16 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 ),
               ),
               if (reward != null)
-                Flexible(child: Text(
+                Flexible(
+                  child: Text(
                     _localizeStatus(reward.deliveryStatus, isArabic),
+                    textAlign: TextAlign.end,
                     style: TextStyle(
                       color: immortalColor,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                )),
+                    ),
+                  ),
                 ),
             ],
           ),

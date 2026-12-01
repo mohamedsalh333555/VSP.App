@@ -311,14 +311,14 @@ class _TournamentRegistrationSuccessScreenState
                             minimumSize: const Size(48, 40),
                             foregroundColor: VSPColors.textSecondary,
                           ),
-                          child: const Text(
+                          child: Text(
                             isArabic ? 'تخطي' : 'Skip',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
-                        const Text(
+                        Text(
                           isArabic ? 'تأكيد الاشتراك' : 'Registration',
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: VSPColors.textPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -350,13 +350,7 @@ class _TournamentRegistrationSuccessScreenState
                               height: 104,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: VSPDSGamification.shieldSurfaceGradient(
-                                  VSPDSGamification.podiumGold,
-                                ),
-                                border: Border.all(
-                                  color: VSPDSGamification.podiumGold,
-                                  width: 2.5,
-                                ),
+                                color: VSPColors.surfaceAlt,
                               ),
                               child: const Center(
                                 child: Icon(
@@ -380,7 +374,6 @@ class _TournamentRegistrationSuccessScreenState
                               fontSize: 22,
                               height: 1.25,
                             ),
-                          ),
                           ),
 
                           const SizedBox(height: 24),
@@ -409,8 +402,8 @@ class _TournamentRegistrationSuccessScreenState
                               ),
                               child: Text(
                                 widget.tournamentType == 'strongest_team'
-                                    ? 'عرض بطولة أقوى فريق'
-                                    : 'فتح البطولة وإدارة الفريق',
+                                    ? (isArabic ? 'عرض بطولة أقوى فريق' : 'View strongest team tournament')
+                                    : (isArabic ? 'عرض البطولة' : 'View tournament'),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
@@ -428,9 +421,9 @@ class _TournamentRegistrationSuccessScreenState
                             child: OutlinedButton.icon(
                               onPressed: _shareViaWhatsApp,
                               icon: const Icon(Iconsax.message_copy, size: 19),
-                              label: const Text(
+                              label: Text(
                                 isArabic ? 'مشاركة' : 'Share',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 14,
                                 ),
@@ -448,9 +441,9 @@ class _TournamentRegistrationSuccessScreenState
                           // زر العودة للرئيسية
                           TextButton(
                             onPressed: _returnHome,
-                            child: const Text(
+                            child: Text(
                               isArabic ? 'الرئيسية' : 'Home',
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: VSPColors.textSecondary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,

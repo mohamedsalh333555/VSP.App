@@ -100,9 +100,6 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
  return VSPEmptyState(
  icon: Iconsax.messages_3_copy,
  title: isArabic ? 'لا توجد محادثات نشطة' : 'No active chats',
- subtitle: isArabic 
- ? 'ستظهر هنا المحادثات مع اللاعبين والدعم الفني.' 
- : 'Chats with players and support will appear here.',
  buttonText: isArabic ? 'تواصل مع الدعم الفني' : 'Contact Support',
  onButtonPressed: () => _openSupportChat(context),
  );
