@@ -194,13 +194,15 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
         members: teamMembers,
       );
 
-      await TeamRepository().updateTeam(team.id, payload);
+      final saved = await TeamRepository().updateTeam(team.id, payload);
+      if (!saved) throw StateError('Team update was not accepted');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.teamUpdatedSuccess), backgroundColor: VSPColors.accent));
         clearSelectedLogo();
-        setState(() {});
+        await reloadTeam();
+        if (mounted) setState(() {});
       }
     } catch (e) {
       if (mounted) {

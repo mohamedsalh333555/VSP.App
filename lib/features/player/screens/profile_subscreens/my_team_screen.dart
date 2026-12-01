@@ -223,9 +223,28 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   Future<void> _loadMemberDetails(Team team) async {
     final ids = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
     final members = ids.isEmpty ? <UserModel>[] : await UserRepository().getUsersByIds(ids.toList());
+    // The public projection can be incomplete in staging or during profile sync.
+    // Fall back to the existing authenticated, membership-gated roster RPC.
+    // Retain only fields required for this screen, not telephone numbers.
+    final byId = {for (final member in members) member.uid: member};
+    if (byId.length < ids.length) {
+      final roster = await TeamRepository().getTeamMemberProfiles(team.id);
+      for (final row in roster) {
+        final id = row['uid'] ?? '';
+        if (ids.contains(id) && !byId.containsKey(id)) {
+          byId[id] = UserModel(
+            uid: id,
+            email: '',
+            role: 'player',
+            name: row['name'],
+            position: row['position'],
+          );
+        }
+      }
+    }
     if (!mounted || localTeam?.id != team.id) return;
     setState(() {
-      teamMembers..clear()..addAll(members);
+      teamMembers..clear()..addAll(ids.map((id) => byId[id]).whereType<UserModel>());
       _isLoadingMembers = false;
     });
   }
@@ -349,8 +368,6 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[
             Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
-            if (isCaptain)
-              FilledButton(onPressed: () => showAddPlayerSheet(team), child: Text(isArabic ? 'ادعُ لاعبين' : 'Invite players')),
           ],
           const SizedBox(height: VSPSpacing.md),
         ],
@@ -363,7 +380,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               _selectedSport = team.sportType;
             }),
             icon: Icon(_editing ? Icons.close : Icons.settings_outlined),
-            label: Text(_editing ? (isArabic ? 'إغلاق الإدارة' : 'Close management') : (isArabic ? 'إدارة الفريق' : 'Manage team')),
+            label: Text(_editing ? (isArabic ? 'رجوع لعرض الفريق' : 'Back to team') : (isCaptain ? (isArabic ? 'إدارة الفريق' : 'Manage team') : (isArabic ? 'خيارات العضوية' : 'Membership options'))),
           ),
         if (team == null || (_editing && isCaptain))
         TeamProfileForm(
@@ -382,7 +399,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         ),
         if (!_editing) ...[
         const SizedBox(height: VSPSpacing.md),
-        if (team != null && isCaptain)
+        if (team != null && isCaptain && team.rosterCount < team.maxPlayers)
           SizedBox(width: double.infinity, child: FilledButton.icon(
             onPressed: () => showAddPlayerSheet(team),
             icon: const Icon(Icons.person_add_alt_1_outlined),
@@ -461,7 +478,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           team: team,
           isCaptain: isCaptain,
           isSaving: _isSaving,
-          hasOtherMembers: teamMembers.isNotEmpty,
+          hasOtherMembers: team != null ? team.rosterCount > 1 : teamMembers.isNotEmpty,
           onCreateTeam: () => handleCreateTeam(auth.userModel),
           onUpdateTeam: () => handleUpdateTeam(team!),
           onDeleteTeam: () => TeamDialogs.showDeleteConfirmation(context, team: team!),

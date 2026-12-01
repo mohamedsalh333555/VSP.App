@@ -48,7 +48,7 @@ class TeamActionButtons extends StatelessWidget {
 
     return Column(
       children: [
-        if (isCaptain) ...[
+        if (isCaptain && team!.rosterCount < team!.maxPlayers) ...[
           SizedBox(
             width: double.infinity,
             height: 48,
