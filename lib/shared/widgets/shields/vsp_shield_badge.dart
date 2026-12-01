@@ -41,12 +41,12 @@ class VspShieldBadge extends StatefulWidget {
   /// The asset contract test detects changed artwork/padding.
   static Rect artworkBounds(TeamShieldTier tier) => switch (tier) {
     TeamShieldTier.none => const Rect.fromLTRB(70, 31, 441, 481),
-    TeamShieldTier.gold => const Rect.fromLTRB(47, 11, 465, 501),
-    TeamShieldTier.platinum => const Rect.fromLTRB(69, 31, 443, 481),
-    TeamShieldTier.diamond => const Rect.fromLTRB(90, 47, 422, 462),
-    TeamShieldTier.elite => const Rect.fromLTRB(99, 67, 413, 449),
-    TeamShieldTier.legendary => const Rect.fromLTRB(74, 49, 438, 464),
-    TeamShieldTier.immortal => const Rect.fromLTRB(110, 45, 402, 449),
+    TeamShieldTier.gold => const Rect.fromLTRB(60, 32, 452, 480),
+    TeamShieldTier.platinum => const Rect.fromLTRB(59, 32, 452, 480),
+    TeamShieldTier.diamond => const Rect.fromLTRB(63, 32, 449, 480),
+    TeamShieldTier.elite => const Rect.fromLTRB(64, 32, 448, 480),
+    TeamShieldTier.legendary => const Rect.fromLTRB(62, 32, 450, 480),
+    TeamShieldTier.immortal => const Rect.fromLTRB(56, 32, 455, 480),
   };
 
   @override
