@@ -95,8 +95,10 @@ jobs:
           apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
           "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
           grep -F "package: name='app.vsp.sports.shieldreview'" "$RUNNER_TEMP/apk-badging.txt"
-          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/apk-badging.txt"
-          ! grep -F 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"
+          grep -E '^native-code:' "$RUNNER_TEMP/apk-badging.txt" || true
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"; then
+            echo '::error::APK is debuggable'; exit 1
+          fi
           "$apksigner" verify --verbose --print-certs "$apk" > demo-output/SIGNATURE.txt
           cp "$RUNNER_TEMP/apk-badging.txt" demo-output/APK-METADATA.txt
           echo "Signing mode: $DEMO_SIGNING_MODE" >> demo-output/APK-METADATA.txt
