@@ -144,7 +144,9 @@ class BookingSlotCalculator {
     required Stadium stadium,
     required DateTime selectedDate,
     required List<Booking> existingBookings,
+    DateTime? now,
   }) {
+    final referenceTime = now ?? DateTime.now();
     final selectedTimeSlots = List<String>.from(currentSelectedSlots);
     final isAlreadySelected = selectedTimeSlots.contains(slotKey);
     final idxTapped = timeSlots.indexWhere((s) => s.key == slotKey);
@@ -200,7 +202,7 @@ class BookingSlotCalculator {
           stadium: stadium,
           selectedDate: selectedDate,
         );
-        final isPast = slotDateTime.isBefore(DateTime.now());
+        final isPast = slotDateTime.isBefore(referenceTime);
         final isBooked = isSlotBooked(
           slotKey: checkItem.key,
           stadium: stadium,
