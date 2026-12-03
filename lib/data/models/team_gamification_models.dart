@@ -126,6 +126,7 @@ class MonthlyRankingEntry {
   final int losses;
   final TeamShieldTier currentShield;
   final String monthKey;
+  final bool needsTieReview;
 
   const MonthlyRankingEntry({
     required this.rank,
@@ -141,6 +142,7 @@ class MonthlyRankingEntry {
     required this.losses,
     required this.currentShield,
     required this.monthKey,
+    this.needsTieReview = false,
   });
 
   factory MonthlyRankingEntry.fromJson(Map<String, dynamic> j) => MonthlyRankingEntry(
@@ -157,6 +159,7 @@ class MonthlyRankingEntry {
         losses: (j['losses'] as num?)?.toInt() ?? 0,
         currentShield: TeamShieldTier.fromCode(j['current_shield']?.toString()),
         monthKey: (j['month_key'] ?? '').toString(),
+        needsTieReview: j['needs_tie_review'] == true,
       );
 }
 

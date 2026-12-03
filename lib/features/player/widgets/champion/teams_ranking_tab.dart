@@ -44,6 +44,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
   bool _isLoading = true;
   String? _error;
   String _monthKey = '';
+  int _requestSerial = 0;
   List<MonthlyRankingEntry> _entries = const [];
   Set<String> _myTeamIds = const {};
 
@@ -63,6 +64,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
   }
 
   Future<void> _loadRanking() async {
+    final request = ++_requestSerial;
     if (mounted) {
       setState(() {
         _isLoading = true;
@@ -72,9 +74,36 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
-      final res = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
-        governorate: widget.selectedLocation,
+      const pageSize = 100;
+      final location = widget.selectedLocation;
+      final sport = widget.selectedSport;
+      final repository = GamificationRepository.instance;
+      final res = await repository.getMonthlyCompetitiveRanking(
+        governorate: location,
+        sport: sport,
+        limit: pageSize,
+        throwOnError: true,
       );
+      final teams = res.teams.toList();
+      final seen = teams.map((entry) => entry.teamId).toSet();
+      var pageLength = teams.length;
+      var offset = pageLength;
+      while (pageLength == pageSize) {
+        if (!mounted || request != _requestSerial) return;
+        final page = await repository.getMonthlyCompetitiveRanking(
+          governorate: location,
+          sport: sport,
+          monthKey: res.monthKey,
+          limit: pageSize,
+          offset: offset,
+          throwOnError: true,
+        );
+        pageLength = page.teams.length;
+        offset += pageLength;
+        final additional = page.teams.where((entry) => seen.add(entry.teamId)).toList();
+        if (additional.isEmpty) break;
+        teams.addAll(additional);
+      }
 
       final Set<String> myIds = {};
       if (uid != null && uid.isNotEmpty) {
@@ -82,23 +111,18 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         myIds.addAll(myTeams.map((t) => t.id));
       }
 
-      if (!mounted) return;
-      final filtered = widget.selectedSport == 'All'
-          ? res.teams
-          : res.teams
-              .where((t) => t.sportType.toLowerCase() == widget.selectedSport.toLowerCase())
-              .toList();
-
+      if (!mounted || request != _requestSerial) return;
       setState(() {
         _monthKey = res.monthKey;
-        _entries = filtered;
+        _entries = teams;
         _myTeamIds = myIds;
         _isLoading = false;
       });
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted || request != _requestSerial) return;
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       setState(() {
-        _error = e.toString();
+        _error = isArabic ? 'تعذر تحميل الترتيب. حاول مرة أخرى.' : 'Could not load standings. Please try again.';
         _isLoading = false;
       });
     }
@@ -259,8 +283,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       const SizedBox(height: 2),
                       Text(
                         isArabic
-                            ? 'جائزة متصدر المحافظة: ساعة حجز ملعب مجانية • الفوز 3 / التعادل 1 / الخسارة 0'
-                            : 'Governorate Leader Prize: 1 Free Pitch Hour • Win 3 / Draw 1 / Loss 0',
+                            ? 'الدخول من أول تحدٍ مؤكد • الفوز 3 / التعادل 1 / الخسارة 0'
+                            : 'First confirmed challenge qualifies • Win 3 / Draw 1 / Loss 0',
                         style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
                       ),
                     ],
@@ -290,12 +314,15 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     }
 
     final top3 = _entries.take(3).toList();
-    final rest = _entries.skip(3).toList();
+    final showPodium = top3.length == 3 &&
+        top3.map((entry) => entry.governorate).toSet().length == 1 &&
+        [0, 1, 2].every((i) => top3[i].rank == i + 1 && !top3[i].needsTieReview);
+    final rest = _entries.skip(showPodium ? 3 : 0).toList();
     final myEntryIndex = _entries.indexWhere((e) => _myTeamIds.contains(e.teamId));
     final myEntry = myEntryIndex != -1 ? _entries[myEntryIndex] : null;
 
     Widget content;
-    if (_entries.length < 3) {
+    if (!showPodium) {
       content = ListView.builder(
         padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.of(context).padding.bottom + (myEntry != null ? 90 : 24)),
         physics: const BouncingScrollPhysics(),
@@ -540,8 +567,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: 2),
                   Text(
                     isArabic
-                        ? '${entry.governorate} • لعب ${entry.matchesPlayed} • ف ${entry.wins} • ت ${entry.draws} • خ ${entry.losses}'
-                        : '${entry.governorate} • P ${entry.matchesPlayed} • W ${entry.wins} • D ${entry.draws} • L ${entry.losses}',
+                        ? '${entry.needsTieReview ? 'تعادل • ' : ''}${entry.governorate} • لعب ${entry.matchesPlayed} • ف ${entry.wins} • ت ${entry.draws} • خ ${entry.losses}'
+                        : '${entry.needsTieReview ? 'Tied • ' : ''}${entry.governorate} • P ${entry.matchesPlayed} • W ${entry.wins} • D ${entry.draws} • L ${entry.losses}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary),
                   ),
                 ],

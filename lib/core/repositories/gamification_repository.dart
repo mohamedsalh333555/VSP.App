@@ -11,6 +11,8 @@ class GamificationRepository {
   Future<({String monthKey, List<MonthlyRankingEntry> teams})> getMonthlyCompetitiveRanking({
     String? monthKey,
     String? governorate,
+    String? sport,
+    bool throwOnError = false,
     int limit = 50,
     int offset = 0,
   }) async {
@@ -18,13 +20,14 @@ class GamificationRepository {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
           ? null
           : governorate.trim();
-      final res = await _db.rpc('get_monthly_competitive_ranking', params: {
+      final res = await _db.rpc('get_monthly_league_standings', params: {
         'p_month_key': monthKey,
         'p_governorate': govParam,
+        'p_sport': sport == null || sport.toLowerCase() == 'all' ? null : sport,
         'p_limit': limit,
         'p_offset': offset,
       });
-      if (res is Map) {
+      if (res is Map && res['teams'] is List) {
         final mk = (res['month_key'] ?? '').toString();
         final list = (res['teams'] as List<dynamic>? ?? [])
             .map((e) => MonthlyRankingEntry.fromJson(Map<String, dynamic>.from(e as Map)))
@@ -33,7 +36,9 @@ class GamificationRepository {
       }
     } catch (e) {
       VSPLogger.w('getMonthlyCompetitiveRanking error: $e');
+      if (throwOnError) rethrow;
     }
+    if (throwOnError) throw StateError('Invalid monthly standings response');
     return (monthKey: '', teams: <MonthlyRankingEntry>[]);
   }
 
