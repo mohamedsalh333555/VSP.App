@@ -82,23 +82,31 @@ void main() {
 
         await pump(0);
         final payout = find.text(payoutLabel);
-        await tester.ensureVisible(payout);
-        await tester.tap(payout);
+        expect(payout.hitTestable(), findsOneWidget);
+        await tester.tap(payout.hitTestable());
         await tester.pumpAndSettle();
         expect(payoutRequests, 0);
+        expect(
+          find.text(
+            isArabic
+                ? 'لا يوجد رصيد متاح للسحب حالياً'
+                : 'No balance is currently available for withdrawal',
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
         await tester.pump(const Duration(seconds: 3));
 
         await pump(150);
-        await tester.ensureVisible(payout);
-        await tester.tap(payout);
+        expect(payout.hitTestable(), findsOneWidget);
+        await tester.tap(payout.hitTestable());
         await tester.pumpAndSettle();
         expect(payoutRequests, 1);
         final collectedAmount = tester.widget<Text>(find.text('123456789'));
         expect(collectedAmount.style?.color, VSPDSSemanticColors.textPrimary);
 
         final points = find.text(pointsLabel);
-        await tester.ensureVisible(points);
+        await tester.scrollUntilVisible(points, 200);
         expect(points, findsOneWidget);
         expect(find.text('18'), findsOneWidget);
         expect(tester.takeException(), isNull);

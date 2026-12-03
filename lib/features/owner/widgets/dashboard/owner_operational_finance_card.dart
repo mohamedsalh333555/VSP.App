@@ -128,23 +128,6 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: VSPDSSpacing.md),
-          // Only online collected — no cash column
-          _MoneySplit(
-            icon: Iconsax.card_copy,
-            label: isArabic ? 'أونلاين متحصل' : 'Online collected',
-            value: collectedOnline,
-            currency: currency,
-          ),
-          const SizedBox(height: VSPDSSpacing.md),
-          _buildProCollectionIntelligence(
-            currency: currency,
-            cashDue: 0.0, // always 0 — no cash
-            onlinePending: onlinePending,
-            onlineHeld: onlineHeld,
-            dueTotal: dueTotal,
-            hasDueMoney: hasDueMoney,
-          ),
-          const SizedBox(height: VSPDSSpacing.md),
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: VSPDSSpacing.sm,
@@ -189,8 +172,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                GestureDetector(
-                  onTap: () {
+                TextButton(
+                  onPressed: () {
                     HapticFeedback.lightImpact();
                     if (hasBalance) {
                       onRequestPayout();
@@ -203,29 +186,30 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                       );
                     }
                   },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(
+                      VSPDSAccessibility.minimumTapTarget,
+                      VSPDSAccessibility.minimumTapTarget,
+                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: VSPDSSpacing.sm,
                       vertical: VSPDSSpacing.xs,
                     ),
-                    decoration: BoxDecoration(
-                      color: hasBalance
-                          ? VSPColors.accent
-                          : Colors.white.withValues(alpha: 0.05),
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(VSPDSRadius.sm),
                     ),
-                    child: Text(
-                      isArabic ? 'سحب' : 'Withdraw',
-                      style: TextStyle(
-                        color: hasBalance
-                            ? Colors.black
-                            : VSPColors.textSecondary,
-                        fontSize: VSPDSTypeScale.label,
-                        fontWeight: FontWeight.w900,
-                      ),
+                    backgroundColor: hasBalance
+                        ? VSPColors.accent
+                        : VSPDSColors.white05,
+                    foregroundColor: hasBalance
+                        ? VSPDSColors.black
+                        : VSPDSSemanticColors.textSecondary,
+                    textStyle: const TextStyle(
+                      fontSize: VSPDSTypeScale.label,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
+                  child: Text(isArabic ? 'سحب' : 'Withdraw'),
                 ),
               ],
             ),
@@ -248,6 +232,23 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: VSPDSSpacing.md),
+          // Only online collected — no cash column
+          _MoneySplit(
+            icon: Iconsax.card_copy,
+            label: isArabic ? 'أونلاين متحصل' : 'Online collected',
+            value: collectedOnline,
+            currency: currency,
+          ),
+          const SizedBox(height: VSPDSSpacing.md),
+          _buildProCollectionIntelligence(
+            currency: currency,
+            cashDue: 0.0, // always 0 — no cash
+            onlinePending: onlinePending,
+            onlineHeld: onlineHeld,
+            dueTotal: dueTotal,
+            hasDueMoney: hasDueMoney,
+          ),
           if (upcomingValue > 0.009) ...[
             const SizedBox(height: VSPDSSpacing.sm),
             Text(

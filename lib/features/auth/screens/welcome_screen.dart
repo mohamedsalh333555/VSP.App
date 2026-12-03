@@ -77,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       child: Container(
         width: 54,
         height: 54,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: VSPColors.accent,
           shape: BoxShape.circle,
         ),

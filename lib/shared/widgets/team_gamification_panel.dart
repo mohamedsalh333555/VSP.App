@@ -165,7 +165,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                     const SizedBox(height: 4),
                     Text(
                       p.currentShield.label(isArabic),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: VSPColors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
