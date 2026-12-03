@@ -104,19 +104,19 @@ void main() async {
 
   // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
   if (!AppEnv.isDemo) {
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ).timeout(const Duration(seconds: 8));
-    VSPLogger.i("Firebase initialized successfully");
     try {
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 8));
+      VSPLogger.i("Firebase initialized successfully");
+      try {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      } catch (e) {
+        VSPLogger.w("Firebase Messaging handler notice: $e");
+      }
     } catch (e) {
-      VSPLogger.w("Firebase Messaging handler notice: $e");
+      VSPLogger.w("Firebase auxiliary initialization notice: $e");
     }
-  } catch (e) {
-    VSPLogger.w("Firebase auxiliary initialization notice: $e");
-  }
   }
   
   // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
@@ -225,7 +225,7 @@ void main() async {
  runApp(const VSPApplication());
 
  // Background non-critical services (Notifications & Crashlytics)
- if (!AppEnv.isDemo) unawaited(
+ unawaited(
  NotificationService().initialize(navigatorKey).catchError((e) {
  VSPLogger.w(" Warning: Notification service failed to initialize: $e");
  }),

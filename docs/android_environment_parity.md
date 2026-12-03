@@ -11,7 +11,7 @@ Android refuses to initialize Supabase if the Flutter flavor and installed packa
 
 ## Rollout gates
 
-- GitHub's normal Flutter CI builds the prod flavor. A separate PR-only job tests the configuration, builds a staging APK without app-service credentials and checks package/callbacks in its compiled manifest. Neither job publishes or deploys. Install both on a test device and confirm independent login/reset storage, links and actual endpoints before publishing anything. Stage password-reset allowlisting must be checked in staging; social sign-in/payments remain off pending sandbox setup.
+- GitHub's normal Flutter CI builds the prod flavor. A separate PR-only job tests the configuration, builds a staging APK without app-service credentials and checks package/callbacks in its compiled manifest, and smoke-launches staging on an Android emulator. Neither job publishes or deploys. Install both on a test device and confirm independent login/reset storage, links and actual endpoints before publishing anything. Stage password-reset allowlisting must be checked in staging; social sign-in/payments remain off pending sandbox setup.
 - Live Firebase setup already exists in the production workflow; there is no verified staging Firebase configuration. Don't copy production Firebase to the staging folder.
 - Do not send this native change as a Shorebird patch to an older binary. Adapt the manual Shorebird workflows and validate an Android flavor-specific native release as a separate rollout gate. See [Shorebird's flavor guidance](https://docs.shorebird.dev/flavors/).
 - iOS/web builds remain production-only. Separate iOS build schemes/signing and staging service identifiers are out of scope.
