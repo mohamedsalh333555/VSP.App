@@ -159,6 +159,7 @@ abstract final class VSPDSizes {
 }
 
 abstract final class VSPDSRadius {
+  static const double grabHandle = 2.0;
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 16.0;
@@ -279,6 +280,10 @@ abstract final class VSPDSOpacity {
 /// Sizes shared by the first audited player, owner and team patterns.
 abstract final class VSPDSTypeScale {
   static const double heroValue = 38;
+  static const double screenHeading = 22;
+  static const double subheading = 18;
+  static const double dayNumber = 20;
+  static const double confirmationCode = 24;
   static const double metricValue = 26;
   static const double emphasizedValue = 17;
   static const double title = 16;

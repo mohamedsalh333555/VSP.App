@@ -5,6 +5,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:confetti/confetti.dart';
 import 'dart:math';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../data/models.dart';
@@ -150,13 +151,13 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  Text(
  l10n.bookingSuccess,
  textAlign: TextAlign.center,
- style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 22),
+ style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VSPDSTypeScale.screenHeading),
  ),
  
  const SizedBox(height: 12),
 
  Container(
-   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+   padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.sm, vertical: VSPDSSpacing.xs),
    decoration: BoxDecoration(
      color: VSPColors.accentSoft,
      borderRadius: BorderRadius.circular(VSPRadius.full),
@@ -172,7 +173,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
          style: const TextStyle(
            color: VSPColors.accent,
            fontWeight: FontWeight.w800,
-           fontSize: 12,
+           fontSize: VSPDSTypeScale.label,
          ),
        ),
      ],
@@ -233,8 +234,8 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  ),
  const Divider(color: VSPColors.divider, height: 16),
  Container(
- margin: const EdgeInsets.only(top: 4),
- padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+ margin: const EdgeInsets.only(top: VSPDSSpacing.xxs),
+ padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.xs, vertical: VSPDSSpacing.xs),
  decoration: BoxDecoration(
  color: VSPColors.accent.withValues(alpha: 0.12),
  borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -249,7 +250,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  isArabic
  ? 'تنبيه: تم سداد العربون فقط. يرجى سداد المبلغ المتبقي (${(widget.booking.totalPrice - widget.booking.depositPaid).toInt()} ج.م) نقداً عند شباك الملعب.'
  : 'Notice: Deposit only paid. Please pay the remaining balance (${(widget.booking.totalPrice - widget.booking.depositPaid).toInt()} EGP) in cash at the pitch.',
- style: const TextStyle(color: VSPColors.accent, fontSize: 11.5, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.accent, fontSize: VSPDSTypeScale.label, fontWeight: FontWeight.bold),
  ),
  ),
  ],
@@ -259,8 +260,8 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  ] else if (widget.booking.paymentMethod.toLowerCase() == 'cash') ...[
  const Divider(color: VSPColors.divider, height: 16),
  Container(
- margin: const EdgeInsets.only(top: 4),
- padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+ margin: const EdgeInsets.only(top: VSPDSSpacing.xxs),
+ padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.xs, vertical: VSPDSSpacing.xs),
  decoration: BoxDecoration(
  color: VSPColors.warning.withValues(alpha: 0.15),
  borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -275,7 +276,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  isArabic
  ? 'تنبيه: يلزم سداد كامل المبلغ (${widget.booking.totalPrice.toInt()} ج.م) نقداً عند شباك الملعب قبل النزول.'
  : 'Notice: Full payment (${widget.booking.totalPrice.toInt()} EGP) must be paid in cash at the pitch before the match.',
- style: const TextStyle(color: VSPColors.warning, fontSize: 11.5, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.warning, fontSize: VSPDSTypeScale.label, fontWeight: FontWeight.bold),
  ),
  ),
  ],
@@ -302,44 +303,44 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  decoration: BoxDecoration(
  color: VSPColors.surfaceAlt,
  borderRadius: BorderRadius.circular(VSPRadius.md),
- border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
+ border: Border.all(color: VSPColors.divider),
  ),
  child: Row(
  mainAxisAlignment: MainAxisAlignment.spaceBetween,
  children: [
- Row(
+ Expanded(
+ child: Wrap(
+ spacing: VSPDSSpacing.xxs,
+ crossAxisAlignment: WrapCrossAlignment.center,
  children: [
- const Icon(Iconsax.tag_copy, color: VSPColors.accent, size: 16),
- const SizedBox(width: 6),
+ const Icon(Iconsax.tag_copy, color: VSPColors.textSecondary, size: VSPDSizes.iconSm),
  Text(
- isArabic ? 'مرجع الحجز: ' : 'Ref #: ',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+ isArabic ? 'مرجع الحجز:' : 'Ref #:',
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VSPDSTypeScale.label),
  ),
  Directionality(
  textDirection: TextDirection.ltr,
  child: Text(
  shortRef,
  style: const TextStyle(
- color: VSPColors.accent,
+ color: VSPColors.textPrimary,
  fontWeight: FontWeight.bold,
- fontSize: 14,
+ fontSize: VSPDSTypeScale.sectionLabel,
  letterSpacing: 1.2,
  ),
  ),
  ),
  ],
  ),
- InkWell(
- onTap: _copyLink,
- borderRadius: BorderRadius.circular(VSPRadius.xs),
- child: Container(
- padding: const EdgeInsets.all(8),
- decoration: BoxDecoration(
- color: VSPColors.accent,
- borderRadius: BorderRadius.circular(VSPRadius.xs),
  ),
- child: const Icon(Iconsax.copy_copy, color: VSPColors.background, size: 16),
+ IconButton(
+ onPressed: _copyLink,
+ tooltip: isArabic ? 'نسخ رابط الحجز' : 'Copy booking link',
+ constraints: const BoxConstraints(
+ minWidth: VSPDSizes.touchTarget,
+ minHeight: VSPDSizes.touchTarget,
  ),
+ icon: const Icon(Iconsax.copy_copy, color: VSPColors.textPrimary, size: VSPDSizes.iconMd),
  ),
  ],
  ),
@@ -469,7 +470,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  const SizedBox(width: 10),
  Text(
  '$label: ',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VSPDSTypeScale.label),
  ),
  Expanded(
  child: isDirectionalText
@@ -478,13 +479,13 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  child: Text(
  value,
  textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VSPDSTypeScale.body),
  ),
  )
  : Text(
  value,
  textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VSPDSTypeScale.body),
  overflow: TextOverflow.ellipsis,
  ),
  ),

@@ -6,6 +6,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // Borrowed feature code is inventoried, not approved. Only verified patterns
 // are added to the enforced scope after migrating their style literals.
 const guarded = new Set([
+  'lib/features/player/screens/all_stadiums_screen.dart',
+  'lib/features/player/screens/booking_success_screen.dart',
+  'lib/features/player/screens/challenge_select_team_screen.dart',
+  'lib/features/owner/widgets/bookings/owner_bookings_filter_bar.dart',
+  'lib/features/owner/widgets/bookings/owner_time_slot_row.dart',
   'lib/shared/widgets/vsp_segmented_tabs.dart',
   'lib/shared/widgets/vsp_surface_style.dart',
   'lib/shared/widgets/vsp_horizontal_card_rail.dart',

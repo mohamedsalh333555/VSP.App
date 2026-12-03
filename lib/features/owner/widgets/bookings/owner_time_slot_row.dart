@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/services/vsp_time_service.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
@@ -56,7 +57,7 @@ class OwnerTimeSlotRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: VSPColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: VSPDSTypeScale.label,
                       ),
                 ),
                 if (isMerged) ...[
@@ -65,7 +66,7 @@ class OwnerTimeSlotRow extends StatelessWidget {
                     slot['endTimeStr'] as String,
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 10,
+                      fontSize: VSPDSTypeScale.caption,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -77,7 +78,7 @@ class OwnerTimeSlotRow extends StatelessWidget {
                     style: const TextStyle(
                       color: VSPColors.warning,
                       fontWeight: FontWeight.bold,
-                      fontSize: 9,
+                      fontSize: VSPDSTypeScale.caption,
                     ),
                   ),
                 ],
