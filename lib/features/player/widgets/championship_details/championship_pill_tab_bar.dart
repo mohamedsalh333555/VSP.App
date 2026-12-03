@@ -18,8 +18,8 @@ class ChampionshipPillTabBar extends StatelessWidget {
         animation: tabController,
         builder: (context, _) => VspSegmentedTabs(
           labels: isArabic
-              ? const ['المباريات', 'الترتيب', 'القواعد']
-              : const ['Matches', 'Standings', 'Rules'],
+              ? const ['المباريات', 'الهدافين', 'القواعد']
+              : const ['Matches', 'Scorers', 'Rules'],
           selectedIndex: tabController.index,
           onSelected: (index) => tabController.animateTo(index),
         ),
