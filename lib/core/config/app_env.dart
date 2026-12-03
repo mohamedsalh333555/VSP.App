@@ -1,4 +1,6 @@
-/// Compile-time configuration with safe SSOT fallbacks for local and production builds.
+import 'package:flutter/services.dart' show appFlavor;
+
+/// The two Android flavors share Dart code but never share data endpoints.
 class AppEnv {
   static const String _defaultSupabaseUrl = 'https://mktqkddbcddrxjxabdua.supabase.co';
   static const String _defaultSupabaseAnonKey = 'sb_publishable_ht3eLKZoEiQ49hh413Yfgw_E-S4k3-k';
@@ -7,29 +9,89 @@ class AppEnv {
       '860837572098-uad28p5kb2n567utmk382ogqorpn6vid.apps.googleusercontent.com';
   static const String _defaultGoogleIosClientId =
       '860837572098-2uv3tlten0tq4tp4ff7g0d79dmi94qnk.apps.googleusercontent.com';
+  static const String _stagingSupabaseUrl = 'https://vtwgqyxglevcsxwdmhop.supabase.co';
+  static const String _stagingSupabaseKey = 'sb_publishable_PZazWl2p0qR5lsqh6jr83A_cq-ov516';
 
-  static String get supabaseUrl {
-    const value = String.fromEnvironment('SUPABASE_URL', defaultValue: _defaultSupabaseUrl);
-    return value.isNotEmpty ? value : _defaultSupabaseUrl;
+  static const String prodPackage = 'app.vsp.sports';
+  static const String stagingPackage = 'app.vsp.sports.designreview';
+  static const String prodOauthScheme = 'io.supabase.fluttervsp';
+  static const String stagingOauthScheme = 'io.supabase.fluttervsp.staging';
+  static const String prodAppScheme = 'vspapp';
+  static const String stagingAppScheme = 'vspapp.designreview';
+
+  static const String _urlOverride = String.fromEnvironment('SUPABASE_URL');
+  static const String _keyOverride = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String _paymobOverride =
+      String.fromEnvironment('PAYMOB_PUBLIC_KEY');
+  static const String _googleWebOverride =
+      String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+  static const String _googleIosOverride =
+      String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
+
+  static bool get isDemo => appFlavor == 'staging';
+  static bool get paymentsEnabled => !isDemo;
+  static String get oauthRedirectScheme =>
+      isDemo ? stagingOauthScheme : prodOauthScheme;
+  static String get appLinkScheme => isDemo ? stagingAppScheme : prodAppScheme;
+
+  static String get supabaseUrl => isDemo ? _stagingSupabaseUrl : _defaultSupabaseUrl;
+  static String get supabaseAnonKey =>
+      isDemo ? _stagingSupabaseKey : _defaultSupabaseAnonKey;
+  static String get paymobPublicKey => isDemo
+      ? 'demo_payments_disabled'
+      : (_paymobOverride.isEmpty ? _defaultPaymobPublicKey : _paymobOverride);
+  static String? get googleWebClientId => isDemo
+      ? null
+      : (_googleWebOverride.isEmpty ? _defaultGoogleWebClientId : _googleWebOverride);
+  static String? get googleIosClientId => isDemo
+      ? null
+      : (_googleIosOverride.isEmpty ? _defaultGoogleIosClientId : _googleIosOverride);
+
+  /// Invoke before SDK startup. A missing Android flavor is not production.
+  static void verifyBeforeStartup({required bool isAndroid, String? packageName}) {
+    verifyConfiguration(
+      isAndroid: isAndroid,
+      packageName: packageName,
+      flavor: appFlavor,
+      urlOverride: _urlOverride,
+      keyOverride: _keyOverride,
+      hasExternalOverrides: _paymobOverride.isNotEmpty ||
+          _googleWebOverride.isNotEmpty ||
+          _googleIosOverride.isNotEmpty,
+    );
   }
 
-  static String get supabaseAnonKey {
-    const value = String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: _defaultSupabaseAnonKey);
-    return value.isNotEmpty ? value : _defaultSupabaseAnonKey;
-  }
-
-  static String get paymobPublicKey {
-    const value = String.fromEnvironment('PAYMOB_PUBLIC_KEY', defaultValue: _defaultPaymobPublicKey);
-    return value.isNotEmpty ? value : _defaultPaymobPublicKey;
-  }
-
-  static String? get googleWebClientId {
-    const value = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
-    return value.isNotEmpty ? value : _defaultGoogleWebClientId;
-  }
-
-  static String? get googleIosClientId {
-    const value = String.fromEnvironment('GOOGLE_IOS_CLIENT_ID');
-    return value.isNotEmpty ? value : _defaultGoogleIosClientId;
+  /// Validate the native package/flavor pair and its immutable project binding.
+  /// Non-Android apps retain their existing production configuration.
+  static void verifyConfiguration({
+    required bool isAndroid,
+    required String? flavor,
+    String? packageName,
+    String urlOverride = '',
+    String keyOverride = '',
+    bool hasExternalOverrides = false,
+  }) {
+    if (isAndroid) {
+      final package = switch (flavor) {
+        'prod' => prodPackage,
+        'staging' => stagingPackage,
+        _ => null,
+      };
+      if (package == null || packageName != package) {
+        throw StateError('VSP Android package/flavor mismatch.');
+      }
+    } else if (flavor != null) {
+      throw StateError('VSP flavors are only supported on Android.');
+    }
+    final staging = flavor == 'staging';
+    final expectedUrl = staging ? _stagingSupabaseUrl : _defaultSupabaseUrl;
+    final expectedKey = staging ? _stagingSupabaseKey : _defaultSupabaseAnonKey;
+    if ((urlOverride.isNotEmpty &&
+            urlOverride != expectedUrl &&
+            urlOverride != '$expectedUrl/') ||
+        (keyOverride.isNotEmpty && keyOverride != expectedKey) ||
+        (staging && hasExternalOverrides)) {
+      throw StateError('VSP configuration does not match its build environment.');
+    }
   }
 }

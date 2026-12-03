@@ -1,3 +1,4 @@
+import '../config/app_env.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../providers/auth_provider.dart';
@@ -39,7 +40,7 @@ class AppRouter {
  navigatorKey: navigatorKey,
  initialLocation: '/splash',
  refreshListenable: authProvider,
- observers: [AnalyticsService.observer],
+ observers: [if (!AppEnv.isDemo) AnalyticsService.observer],
  errorBuilder: (context, state) => const RootScreen(),
  routes: [
  GoRoute(

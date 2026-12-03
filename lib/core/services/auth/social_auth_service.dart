@@ -20,6 +20,12 @@ class SocialAuthService {
 
   /// Sign In with Google (Native Google Play Sheet on Mobile + Web OAuth Fallback)
   Future<Map<String, dynamic>> signInWithGoogle({String? role}) async {
+    if (AppEnv.isDemo) {
+      return {
+        'success': false,
+        'message': 'تسجيل الدخول الخارجي غير متاح في النسخة التجريبية.',
+      };
+    }
     try {
       // 1. Mobile (Android / iOS): Native Google Play Services Sheet (Fast & No Browser)
       if (!kIsWeb) {
@@ -61,8 +67,8 @@ class SocialAuthService {
       final String redirectUrl = kIsWeb
           ? '${Uri.base.origin}/'
           : (role != null
-                ? 'io.supabase.fluttervsp://login-callback/?role=$role'
-                : 'io.supabase.fluttervsp://login-callback/');
+                ? '${AppEnv.oauthRedirectScheme}://login-callback/?role=$role'
+                : '${AppEnv.oauthRedirectScheme}://login-callback/');
 
       final success = await _supabase.auth.signInWithOAuth(
         OAuthProvider.google,
@@ -84,8 +90,8 @@ class SocialAuthService {
       if (!kIsWeb) {
         try {
           final String redirectUrl = role != null
-              ? 'io.supabase.fluttervsp://login-callback/?role=$role'
-              : 'io.supabase.fluttervsp://login-callback/';
+              ? '${AppEnv.oauthRedirectScheme}://login-callback/?role=$role'
+              : '${AppEnv.oauthRedirectScheme}://login-callback/';
           final success = await _supabase.auth.signInWithOAuth(
             OAuthProvider.google,
             redirectTo: redirectUrl,
@@ -104,6 +110,12 @@ class SocialAuthService {
 
   /// Sign In with Apple (Native iOS with Face ID / Touch ID + Web fallback)
   Future<Map<String, dynamic>> signInWithApple({String? role}) async {
+    if (AppEnv.isDemo) {
+      return {
+        'success': false,
+        'message': 'تسجيل الدخول الخارجي غير متاح في النسخة التجريبية.',
+      };
+    }
     try {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
         // 1. Generate Nonce for Supabase cryptographic verification
@@ -144,8 +156,8 @@ class SocialAuthService {
         final String redirectUrl = kIsWeb
             ? '${Uri.base.origin}/'
             : (role != null
-                  ? 'io.supabase.fluttervsp://login-callback/?role=$role'
-                  : 'io.supabase.fluttervsp://login-callback/');
+                  ? '${AppEnv.oauthRedirectScheme}://login-callback/?role=$role'
+                  : '${AppEnv.oauthRedirectScheme}://login-callback/');
 
         final success = await _supabase.auth.signInWithOAuth(
           OAuthProvider.apple,
