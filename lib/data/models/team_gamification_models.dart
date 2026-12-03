@@ -135,6 +135,8 @@ class MonthlyRankingEntry {
   final int losses;
   final TeamShieldTier currentShield;
   final String monthKey;
+  final bool needsTieReview;
+  final int? expectedCashEgp;
 
   const MonthlyRankingEntry({
     required this.rank,
@@ -150,6 +152,8 @@ class MonthlyRankingEntry {
     required this.losses,
     required this.currentShield,
     required this.monthKey,
+    this.needsTieReview = false,
+    this.expectedCashEgp,
   });
 
   factory MonthlyRankingEntry.fromJson(Map<String, dynamic> j) => MonthlyRankingEntry(
@@ -166,6 +170,8 @@ class MonthlyRankingEntry {
         losses: (j['losses'] as num?)?.toInt() ?? 0,
         currentShield: TeamShieldTier.fromCode(j['current_shield']?.toString()),
         monthKey: (j['month_key'] ?? '').toString(),
+        needsTieReview: j['needs_tie_review'] == true,
+        expectedCashEgp: (j['expected_cash_egp'] as num?)?.toInt(),
       );
 }
 
@@ -704,3 +710,4 @@ class StrongestTeamEvent {
         scores: List<Map<String, dynamic>>.from((j['strongest_team_scores'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map))),
       );
 }
+

@@ -8,9 +8,10 @@ class GamificationRepository {
 
   SupabaseClient get _db => Supabase.instance.client;
 
-  Future<({String monthKey, List<MonthlyRankingEntry> teams})> getMonthlyCompetitiveRanking({
+  Future<({String monthKey, List<MonthlyRankingEntry> teams, int? cashPoolEgp})> getMonthlyCompetitiveRanking({
     String? monthKey,
     String? governorate,
+    String? sport,
     int limit = 50,
     int offset = 0,
     bool throwOnError = false,
@@ -22,6 +23,7 @@ class GamificationRepository {
       final res = await _db.rpc('get_monthly_competitive_ranking', params: {
         'p_month_key': monthKey,
         'p_governorate': govParam,
+        'p_sport': sport == null || sport.toLowerCase() == 'all' ? null : sport,
         'p_limit': limit,
         'p_offset': offset,
       });
@@ -30,14 +32,14 @@ class GamificationRepository {
         final list = (res['teams'] as List<dynamic>? ?? [])
             .map((e) => MonthlyRankingEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
-        return (monthKey: mk, teams: list);
+        return (monthKey: mk, teams: list, cashPoolEgp: (res['cash_pool_egp'] as num?)?.toInt());
       }
     } catch (e) {
       VSPLogger.w('getMonthlyCompetitiveRanking error: $e');
       if (throwOnError) rethrow;
     }
     if (throwOnError) throw StateError('Invalid monthly ranking response');
-    return (monthKey: '', teams: <MonthlyRankingEntry>[]);
+    return (monthKey: '', teams: <MonthlyRankingEntry>[], cashPoolEgp: null);
   }
 
   Future<List<MostActiveTeamEntry>> getMostActiveTeamsRanking({
@@ -240,3 +242,4 @@ class GamificationRepository {
     return {'success': false, 'error': 'UNKNOWN_ERROR'};
   }
 }
+

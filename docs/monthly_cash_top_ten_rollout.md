@@ -1,0 +1,11 @@
+# Monthly VSP league and cash rewards
+
+Teams enter automatically after a confirmed challenge in the official season. A first loss counts as one match and zero points. No signup or minimum score is required. Unplayed teams are excluded, including from award calculations. The filter for a specific sport is applied before ranking and pagination.
+
+Order within the selected governorate/sport: points descending, wins descending, head-to-head points descending (confirmed matches between teams tied on points and wins, 3/1/0), then fewest matches. For a full tie, the app shows the shared rank and no definitive prize. If any exact tie reaches the prize positions, award generation stops before recording entitlements. The team ID is used only for stable pagination, never to decide a winner.
+
+For new official single-governorate monthly reward periods, the approved schedule is 400, 200, 150, then 100 EGP each for positions 4–10. Total 1,450 EGP, no free-hour rewards. An opted-in period has `prize_config.policy = monthly_cash_top_ten_v1`, one month key, one governorate, VSP funding and a 1,450 EGP cap. The app shows server-provided amounts only when such a matching official football period exists; the award-generation preview uses the same standings. The migrations create no periods, modify no previously issued rewards, and do not move money.
+
+Deploy the database migrations before the new mobile build on a non-production environment; check both together. Verify that there is no overlapping period and that the new official period covers the separate legacy monthly closer for the matching governorate and month. Confirm an explicit resolution policy for exact ties before activation. The older reward flows and previously issued free-hour vouchers are not revoked.
+
+Local disposable PostgreSQL regression: install `@electric-sql/pglite` in a scratch environment and run `node scripts/test_monthly_cash_top_ten.mjs supabase/migrations/20261203214202_vsp_monthly_cash_top_ten.sql supabase/migrations/20261203214508_vsp_monthly_league_standings.sql`. The fixture covers eligibility, filters, the tie-break order, unresolved-tie blocking, payout amounts, zero vouchers, budget, duplicate prevention, and historical-policy compatibility. It does not use a hosted database or pay anyone.
