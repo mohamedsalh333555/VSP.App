@@ -1,3 +1,4 @@
+import '../config/app_env.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -65,6 +66,7 @@ class PaymobService {
     bool isTournamentPayment = false,
     bool isFullPayment = false,
   }) async {
+    if (!AppEnv.paymentsEnabled) return null;
     try {
       final response = await Supabase.instance.client.functions.invoke(
         'create_paymob_intention',

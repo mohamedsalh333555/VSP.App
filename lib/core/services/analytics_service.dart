@@ -1,3 +1,4 @@
+import '../config/app_env.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'logger_service.dart';
 
@@ -9,6 +10,7 @@ class AnalyticsService {
  required String name,
  Map<String, Object>? parameters,
  }) async {
+ if (AppEnv.isDemo) return;
  try {
  await _analytics.logEvent(name: name, parameters: parameters);
  VSPLogger.i(' Analytics Event: $name | $parameters');
@@ -22,6 +24,7 @@ class AnalyticsService {
  String? role,
  String? governorate,
  }) async {
+ if (AppEnv.isDemo) return;
  await _analytics.setUserId(id: userId);
  if (role != null) await _analytics.setUserProperty(name: 'user_role', value: role);
  if (governorate != null) await _analytics.setUserProperty(name: 'governorate', value: governorate);

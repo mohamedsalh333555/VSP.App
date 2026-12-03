@@ -1,3 +1,4 @@
+import '../config/app_env.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -42,7 +43,7 @@ class NotificationService {
  }
 
  Future<String?> getToken() async {
-   if (kIsWeb) return null;
+   if (kIsWeb || AppEnv.isDemo) return null;
    try {
      NotificationSettings settings = await _firebaseMessaging.getNotificationSettings();
      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {
@@ -82,54 +83,56 @@ class NotificationService {
  Future<void> initialize(GlobalKey<NavigatorState> navKey) async {
    _navigatorKey = navKey;
    if (kIsWeb) return;
-   try {
-     _latestFcmToken = await getToken();
-     final user = Supabase.instance.client.auth.currentUser;
-     if (_latestFcmToken != null && user != null) await _registerTokenForUser(user.id, _latestFcmToken!);
-   } catch (e) {
-     VSPLogger.w('Failed to initialize FCM token: $e');
+   if (!AppEnv.isDemo) {
+     try {
+       _latestFcmToken = await getToken();
+       final user = Supabase.instance.client.auth.currentUser;
+       if (_latestFcmToken != null && user != null) await _registerTokenForUser(user.id, _latestFcmToken!);
+     } catch (e) {
+       VSPLogger.w('Failed to initialize FCM token: $e');
+     }
+
+     _authStateSubscription ??= Supabase.instance.client.auth.onAuthStateChange.listen((authState) async {
+       final user = authState.session?.user ?? Supabase.instance.client.auth.currentUser;
+       if (user == null) return;
+       try {
+         final token = _latestFcmToken ?? await getToken();
+         _latestFcmToken = token;
+         if (token != null) await _registerTokenForUser(user.id, token);
+       } catch (e) {
+         VSPLogger.w('Failed to register FCM token after authentication: $e');
+       }
+     });
+
+     _tokenRefreshSubscription ??= _firebaseMessaging.onTokenRefresh.listen((newToken) async {
+       _latestFcmToken = newToken;
+       final user = Supabase.instance.client.auth.currentUser;
+       if (user == null) return;
+       try {
+         await _registerTokenForUser(user.id, newToken);
+       } catch (e) {
+         VSPLogger.w('Failed to update refreshed FCM token: $e');
+       }
+     });
+
+     _foregroundMessageSubscription ??= FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+       final bookingId = message.data['bookingId']?.toString();
+       final type = message.data['type']?.toString();
+       if (type == 'chat' && ChatScreen.activeBookingId == bookingId) return;
+       if (!await _shouldShowNotification(type)) return;
+       if (message.notification != null) {
+         await _showLocalNotification(message);
+         NotificationUiHelper.showInAppAlert(context: _navigatorKey?.currentContext, message: message);
+       }
+     });
+
+     _openedMessageSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+       _handleNotificationClick(message.data);
+     });
+
+     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+     if (initialMessage != null) _handleNotificationClick(initialMessage.data);
    }
-
-   _authStateSubscription ??= Supabase.instance.client.auth.onAuthStateChange.listen((authState) async {
-     final user = authState.session?.user ?? Supabase.instance.client.auth.currentUser;
-     if (user == null) return;
-     try {
-       final token = _latestFcmToken ?? await getToken();
-       _latestFcmToken = token;
-       if (token != null) await _registerTokenForUser(user.id, token);
-     } catch (e) {
-       VSPLogger.w('Failed to register FCM token after authentication: $e');
-     }
-   });
-
-   _tokenRefreshSubscription ??= _firebaseMessaging.onTokenRefresh.listen((newToken) async {
-     _latestFcmToken = newToken;
-     final user = Supabase.instance.client.auth.currentUser;
-     if (user == null) return;
-     try {
-       await _registerTokenForUser(user.id, newToken);
-     } catch (e) {
-       VSPLogger.w('Failed to update refreshed FCM token: $e');
-     }
-   });
-
-   _foregroundMessageSubscription ??= FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-     final bookingId = message.data['bookingId']?.toString();
-     final type = message.data['type']?.toString();
-     if (type == 'chat' && ChatScreen.activeBookingId == bookingId) return;
-     if (!await _shouldShowNotification(type)) return;
-     if (message.notification != null) {
-       await _showLocalNotification(message);
-       NotificationUiHelper.showInAppAlert(context: _navigatorKey?.currentContext, message: message);
-     }
-   });
-
-   _openedMessageSubscription ??= FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-     _handleNotificationClick(message.data);
-   });
-
-   final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-   if (initialMessage != null) _handleNotificationClick(initialMessage.data);
 
    const initializationSettings = InitializationSettings(
      android: AndroidInitializationSettings('@mipmap/ic_launcher'),

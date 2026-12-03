@@ -74,6 +74,13 @@ class StadiumWizardTimeUtils {
             timePickerTheme: TimePickerThemeData(
               backgroundColor: VSPColors.surface,
               dialBackgroundColor: VSPColors.surfaceAlt,
+              dayPeriodBorderSide: const BorderSide(color: VSPColors.divider),
+              dayPeriodShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(VSPRadius.md),
+              ),
+              hourMinuteShape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(VSPRadius.md),
+              ),
               dayPeriodColor: WidgetStateColor.resolveWith((states) =>
                   states.contains(WidgetState.selected)
                       ? VSPColors.accent
