@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../screens/player_home_screen.dart';
@@ -59,12 +61,11 @@ class TeamStatsHeader extends StatelessWidget {
 
   Widget _buildStatCard(BuildContext context, String value, String label, {bool showInfoIcon = false}) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
-        color: VSPColors.surface.withValues(alpha: 0.5),
+      padding: const EdgeInsets.symmetric(
+        vertical: VSPDSSpacing.sm,
+        horizontal: VSPDSSpacing.xxs,
       ),
+      decoration: VspSurfaceStyle.card(),
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,

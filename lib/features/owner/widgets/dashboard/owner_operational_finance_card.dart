@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/utils/vsp_feedback.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 
 /// Owner home finance panel.
 /// Shows collected online revenue, available withdrawal balance,
@@ -49,12 +51,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.card),
-        border: Border.all(color: VSPColors.divider),
-      ),
+      padding: const EdgeInsets.all(VSPDSSpacing.cardPadding),
+      decoration: VspSurfaceStyle.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

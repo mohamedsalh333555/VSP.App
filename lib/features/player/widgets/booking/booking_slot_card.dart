@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 import 'booking_slot_models.dart';
 
 /// بطاقة تمثيل شريحة زمنية مفردة مع كافة حالاتها البصرية والتفاعلية
@@ -32,143 +34,74 @@ class BookingSlotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    final slotWidget = GestureDetector(
-      onTap: (isBooked || isPast) ? null : onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        alignment: Alignment.center,
-        margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
-        padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md, horizontal: VSPSpacing.lg),
-        decoration: BoxDecoration(
-          color: isBooked
-              ? VSPColors.error.withValues(alpha: 0.08)
-              : (isPast
-                  ? VSPColors.surface.withValues(alpha: 0.3)
-                  : (isSelected ? VSPColors.accent.withValues(alpha: 0.18) : Colors.transparent)),
-          borderRadius: BorderRadius.circular(VSPRadius.md),
-          border: Border.all(
-            color: isBooked
-                ? VSPColors.error.withValues(alpha: 0.3)
-                : (isPast
-                    ? Colors.transparent
-                    : (isSelected
-                        ? VSPColors.accent
-                        : (isNextAvailable ? VSPColors.accent.withValues(alpha: 0.5) : VSPColors.divider))),
-            width: isSelected ? 2 : 1,
+    final enabled = !isBooked && !isPast;
+    final status = isBooked
+        ? (isArabic ? 'محجوز' : 'Booked')
+        : isCurrentOngoing
+            ? (isArabic ? 'الآن' : 'Now')
+            : isNextAvailable
+                ? (isArabic ? 'الأقرب' : 'Next available')
+                : isPast
+                    ? (isArabic ? 'منقضي' : 'Past')
+                    : null;
+    final statusColor = isBooked
+        ? VSPColors.error
+        : isCurrentOngoing
+            ? VSPColors.warning
+            : VSPColors.textSecondary;
+    final timeColor = isBooked
+        ? VSPColors.error
+        : isPast
+            ? VSPColors.textMuted
+            : VSPColors.textPrimary;
+
+    final slotWidget = Semantics(
+      button: true,
+      enabled: enabled,
+      selected: isSelected,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          constraints: const BoxConstraints(minHeight: VSPDSizes.touchTarget),
+          alignment: Alignment.center,
+          margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            vertical: VSPDSSpacing.sm,
+            horizontal: VSPDSSpacing.md,
           ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isSelected) ...[
-              const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.accent),
-              const SizedBox(width: 8),
-            ],
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  slotItem.startTime,
-                  style: TextStyle(
-                    color: isBooked
-                        ? VSPColors.error.withValues(alpha: 0.7)
-                        : (isPast
-                            ? VSPColors.textSecondary.withValues(alpha: 0.4)
-                            : (isSelected ? VSPColors.textPrimary : VSPColors.textPrimary)),
-                    fontSize: 15,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    decoration: (isBooked || isPast) ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    '–',
-                    style: TextStyle(
-                      color: isBooked
-                          ? VSPColors.error.withValues(alpha: 0.7)
-                          : (isSelected ? VSPColors.accent : VSPColors.textSecondary),
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Text(
-                  slotItem.endTime,
-                  style: TextStyle(
-                    color: isBooked
-                        ? VSPColors.error.withValues(alpha: 0.7)
-                        : (isPast
-                            ? VSPColors.textSecondary.withValues(alpha: 0.4)
-                            : (isSelected ? VSPColors.textPrimary : VSPColors.textPrimary)),
-                    fontSize: 15,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    decoration: (isBooked || isPast) ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),
-                ),
-              ],
-            ),
-            if (isBooked) ...[
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: VSPColors.error.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(VSPRadius.xs),
-                  border: Border.all(color: VSPColors.error.withValues(alpha: 0.4)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Iconsax.lock_copy, size: 12, color: VSPColors.error),
-                    const SizedBox(width: 4),
-                    Text(
-                      isArabic ? ' محجوز' : ' Booked',
-                      style: const TextStyle(color: VSPColors.error, fontSize: 11, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
-            ] else if (isCurrentOngoing) ...[
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: VSPColors.warning.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(VSPRadius.xs),
-                  border: Border.all(color: VSPColors.warning),
-                ),
+          decoration: VspSurfaceStyle.card(selected: isSelected),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: VSPSpacing.sm,
+            runSpacing: VSPSpacing.xs,
+            children: [
+              if (isSelected)
+                const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.accent),
+              Directionality(
+                textDirection: TextDirection.ltr,
                 child: Text(
-                  isArabic ? ' الآن' : ' NOW',
-                  style: const TextStyle(color: VSPColors.warning, fontSize: 11, fontWeight: FontWeight.bold),
+                  '${slotItem.startTime} – ${slotItem.endTime}',
+                  textAlign: TextAlign.center,
+                  style: VSPTypography.numericStyle.copyWith(
+                    color: timeColor,
+                    fontSize: 15,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    decoration: enabled ? TextDecoration.none : TextDecoration.lineThrough,
+                  ),
                 ),
               ),
-            ] else if (isNextAvailable) ...[
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: VSPColors.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(VSPRadius.xs),
-                  border: Border.all(color: VSPColors.accent.withValues(alpha: 0.5)),
+              if (status != null)
+                Text(
+                  status,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: statusColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                child: Text(
-                  isArabic ? ' الأقرب' : ' Next Available',
-                  style: const TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ] else if (isPast) ...[
-              const SizedBox(width: 12),
-              Text(
-                isArabic ? 'منقضي' : 'Past',
-                style: TextStyle(
-                  color: VSPColors.textSecondary.withValues(alpha: 0.4),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -178,7 +111,7 @@ class BookingSlotCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 10, right: 4, left: 4),
+            padding: const EdgeInsetsDirectional.only(top: VSPDSSpacing.md, bottom: VSPDSSpacing.xs, start: VSPDSSpacing.xxs, end: VSPDSSpacing.xxs),
             child: Text(
               isArabic ? 'بعد منتصف الليل ($nextDayName)' : 'After Midnight ($nextDayName)',
               style: const TextStyle(
