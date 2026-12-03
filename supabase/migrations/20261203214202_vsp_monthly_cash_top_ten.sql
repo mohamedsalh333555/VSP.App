@@ -107,6 +107,38 @@ BEGIN
     );
   END IF;
 
+  -- New cash periods and the app's monthly table use the same official ranking.
+  IF v_cash_only THEN
+    SELECT COALESCE(jsonb_agg(
+      to_jsonb(q) || jsonb_build_object(
+        'rank', q.position_order,
+        'display_rank', q.standing_rank,
+        'dense_rank', q.standing_rank,
+        'reward_zone', CASE WHEN q.position_order BETWEEN 1 AND 10 THEN 'cash_rewards' ELSE 'competition' END,
+        'expected_cash_egp', CASE WHEN q.needs_tie_review THEN NULL
+          ELSE COALESCE((v_cash_cfg->>(q.position_order::text))::int, 0) END,
+        'is_snapshot', false
+      ) ORDER BY q.position_order
+    ), '[]'::jsonb)
+    INTO v_teams
+    FROM (
+      SELECT * FROM public.vsp_monthly_league_rows(
+        v_season_id, v_months[1], v_period.participating_governorates[1], 'Football'
+      )
+      WHERE v_months[2] IS NULL AND v_period.participating_governorates[2] IS NULL
+        AND (p_governorate IS NULL OR lower(btrim(p_governorate)) = lower(btrim(governorate)))
+        AND (p_sport_type IS NULL OR lower(btrim(p_sport_type)) = 'football')
+      ORDER BY position_order
+      LIMIT GREATEST(1, LEAST(COALESCE(p_limit, 50), 500))
+      OFFSET GREATEST(0, COALESCE(p_offset, 0))
+    ) q;
+
+    RETURN jsonb_build_object(
+      'success', true, 'source', 'canonical_live', 'period_id', p_period_id,
+      'month_keys', to_jsonb(v_months), 'voucher_value_cap_egp', 0, 'teams', v_teams
+    );
+  END IF;
+
   -- Live / Under-Review calculation from team_monthly_rankings + repeat-opponent penalty deduction
   WITH repeat_excess AS (
     SELECT
@@ -288,6 +320,12 @@ BEGIN
       END IF;
     END LOOP;
   END LOOP;
+
+  -- Cash-only periods do not assign entitlements provisionally to an arbitrary team.
+  -- Existing review/payout behavior is unchanged for legacy periods.
+  IF v_cash_only AND v_tie_exists THEN
+    RETURN jsonb_build_object('success', false, 'error', 'UNRESOLVED_MONTHLY_REWARD_TIE');
+  END IF;
 
   v_proj_total := v_proj_cash + CASE WHEN v_period.funding_source = 'vsp' THEN (v_proj_free * v_free_cap) ELSE 0 END;
   IF v_proj_total > COALESCE(v_period.budget_cap_egp, 0) THEN

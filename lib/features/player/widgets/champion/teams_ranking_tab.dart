@@ -50,6 +50,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
   Set<String> _myTeamIds = const {};
   String? _selectedMonth;
   String? _serverMonth;
+  int? _cashPoolEgp;
   int _requestSerial = 0;
 
   static String? _previousMonth(String? month) {
@@ -91,12 +92,36 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
+      const pageSize = 100;
       final res = await GamificationRepository.instance
           .getMonthlyCompetitiveRanking(
             governorate: widget.selectedLocation,
             monthKey: requestedMonth,
+            sport: widget.selectedSport,
+            limit: pageSize,
             throwOnError: true,
           );
+
+      final teams = res.teams.toList();
+      final seenIds = teams.map((team) => team.teamId).toSet();
+      var pageLength = teams.length;
+      var offset = pageLength;
+      while (pageLength == pageSize) {
+        if (!mounted || request != _requestSerial) return;
+        final page = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
+          governorate: widget.selectedLocation,
+          monthKey: res.monthKey,
+          sport: widget.selectedSport,
+          limit: pageSize,
+          offset: offset,
+          throwOnError: true,
+        );
+        pageLength = page.teams.length;
+        offset += pageLength;
+        final newTeams = page.teams.where((team) => seenIds.add(team.teamId)).toList();
+        if (newTeams.isEmpty) break;
+        teams.addAll(newTeams);
+      }
 
       final Set<String> myIds = {};
       if (uid != null && uid.isNotEmpty) {
@@ -106,19 +131,10 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       }
 
       if (!mounted || request != _requestSerial) return;
-      final filtered = widget.selectedSport == 'All'
-          ? res.teams
-          : res.teams
-                .where(
-                  (t) =>
-                      t.sportType.toLowerCase() ==
-                      widget.selectedSport.toLowerCase(),
-                )
-                .toList();
-
       setState(() {
         if (requestedMonth == null) _serverMonth = res.monthKey;
-        _entries = filtered;
+        _entries = teams;
+        _cashPoolEgp = res.cashPoolEgp;
         _myTeamIds = myIds;
         _isLoading = false;
       });
@@ -306,8 +322,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         TextButton(
           onPressed: () => showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
             child: Padding(padding: const EdgeInsets.all(VSPSpacing.lg), child: Text(isArabic
-              ? 'المراكز 1–5: مجموع الجوائز 1,500 ج.م. المراكز 6–10: ساعة حجز مجانية. الفوز 3 نقاط، التعادل نقطة، الخسارة صفر.'
-              : 'Ranks 1–5 share EGP 1,500. Ranks 6–10 earn a free hour. Win 3 points, draw 1, loss 0.')),
+              ? 'أول تحدٍ مؤكد يدخّل الفريق الترتيب تلقائيًا، حتى لو خسر. الفوز 3 نقاط، التعادل نقطة، الخسارة صفر. فك التعادل: الفوز، ثم المواجهات المباشرة، ثم الأقل لعبًا.${_cashPoolEgp == null ? "" : "\nالجوائز النقدية لأول 10 فرق: $_cashPoolEgp ج.م."}'
+              : 'Teams enter automatically after their first confirmed challenge, even with a loss. Win: 3 points; draw: 1; loss: 0. Ties: wins, head-to-head, then fewest matches.${_cashPoolEgp == null ? "" : "\nCash prizes for the top 10 teams: EGP $_cashPoolEgp."}')),
           )),
           style: TextButton.styleFrom(foregroundColor: VSPColors.textPrimary),
           child: Text(isArabic ? 'الجوائز والقواعد' : 'Rewards & rules'),
@@ -326,14 +342,17 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     }
 
     final top3 = _entries.take(3).toList();
-    final rest = _entries.skip(3).toList();
+    final showPodium = top3.length == 3 &&
+        top3.map((team) => team.governorate).toSet().length == 1 &&
+        [0, 1, 2].every((i) => top3[i].rank == i + 1 && !top3[i].needsTieReview);
+    final rest = _entries.skip(showPodium ? 3 : 0).toList();
     final myEntryIndex = _entries.indexWhere(
       (e) => _myTeamIds.contains(e.teamId),
     );
     final myEntry = myEntryIndex != -1 ? _entries[myEntryIndex] : null;
 
     Widget content;
-    if (_entries.length < 3) {
+    if (!showPodium) {
       content = ListView.builder(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -387,6 +406,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[1].teamName,
                         logo: top3[1].logoUrl,
                         points: top3[1].rankingPoints,
+                        rewardLabel: _rewardLabel(top3[1], isArabic),
                         currentShield: top3[1].currentShield,
                         badgeIcon: Iconsax.medal_star_copy,
                         borderColor: VSPDSGamification.podiumSilver,
@@ -410,6 +430,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[0].teamName,
                         logo: top3[0].logoUrl,
                         points: top3[0].rankingPoints,
+                        rewardLabel: _rewardLabel(top3[0], isArabic),
                         currentShield: top3[0].currentShield,
                         badgeIcon: Iconsax.crown_1_copy,
                         borderColor: VSPDSGamification.podiumGold,
@@ -434,6 +455,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                         name: top3[2].teamName,
                         logo: top3[2].logoUrl,
                         points: top3[2].rankingPoints,
+                        rewardLabel: _rewardLabel(top3[2], isArabic),
                         currentShield: top3[2].currentShield,
                         badgeIcon: Iconsax.award_copy,
                         borderColor: VSPDSGamification.podiumBronze,
@@ -452,34 +474,21 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               ),
             ),
             const SizedBox(height: 16),
-            _buildZoneHeader(
-              icon: Iconsax.money_recive_copy,
-              title: isArabic
-                  ? 'جوائز نقدية · 1–5'
-                  : 'Cash rewards · 1–5',
-              color: VSPColors.medalGold,
-            ),
+            if (_cashPoolEgp != null)
+              _buildZoneHeader(
+                icon: Iconsax.money_recive_copy,
+                title: isArabic ? 'الجوائز النقدية · 1–10' : 'Cash prizes · 1–10',
+                color: VSPColors.medalGold,
+              ),
             const SizedBox(height: 8),
             ...List.generate(rest.length, (index) {
               final entry = rest[index];
               final prevRank = index == 0 ? 3 : rest[index - 1].rank;
-              final showFreeZoneHeader =
-                  prevRank <= 5 && entry.rank >= 6 && entry.rank <= 10;
-              final showCompZoneHeader = prevRank <= 10 && entry.rank >= 11;
+              final showCompZoneHeader =
+                  _cashPoolEgp != null && prevRank <= 10 && entry.rank >= 11;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (showFreeZoneHeader) ...[
-                    const SizedBox(height: 8),
-                    _buildZoneHeader(
-                      icon: Iconsax.ticket_discount_copy,
-                      title: isArabic
-                          ? 'حجز مجاني · 6–10'
-                          : 'Free booking · 6–10',
-                      color: VSPColors.medalSilver,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
                   if (showCompZoneHeader) ...[
                     const SizedBox(height: 8),
                     _buildZoneHeader(
@@ -558,11 +567,9 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    VspSeasonRewards.nextTargetSummary(
-                                      myEntry,
-                                      _entries,
-                                      isArabic: isArabic,
-                                    ),
+                                    _rewardLabel(myEntry, isArabic) ?? (isArabic
+                                        ? '${myEntry.matchesPlayed} مباراة'
+                                        : '${myEntry.matchesPlayed} played'),
                                     style: const TextStyle(
                                       color: VSPColors.textSecondary,
                                       fontSize: 11,
@@ -616,6 +623,15 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     );
   }
 
+  String? _rewardLabel(MonthlyRankingEntry entry, bool isArabic) {
+    if (entry.needsTieReview) {
+      return isArabic ? 'تعادل' : 'Tied';
+    }
+    final cash = entry.expectedCashEgp;
+    if (cash == null || cash <= 0) return null;
+    return isArabic ? '$cash ج.م' : '$cash EGP';
+  }
+
   Widget _buildRankListItem(
     BuildContext context,
     MonthlyRankingEntry entry, {
@@ -623,7 +639,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     required bool isArabic,
   }) {
     final name = entry.teamName.replaceFirst(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
-    final reward = VspSeasonRewards.cashPrizeForRank(entry.rank);
+    final reward = _rewardLabel(entry, isArabic);
     final city = EgyptGovernorates.getLocalizedName(entry.governorate, isArabic);
     return ListTile(
       tileColor: isMyTeam ? VSPColors.surfaceAlt : VSPColors.surface,
@@ -653,9 +669,10 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         : '$city · ${entry.wins}W ${entry.draws}D ${entry.losses}L'),
       trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(isArabic ? '${entry.rankingPoints} نقطة' : '${entry.rankingPoints} pts'),
-        if (reward != null) Text(isArabic ? '$reward ج.م' : '$reward EGP', style: Theme.of(context).textTheme.labelSmall),
+        if (reward != null) Text(reward, style: Theme.of(context).textTheme.labelSmall),
       ]),
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TeamProfileScreen(teamId: entry.teamId))),
     );
   }
 }
+

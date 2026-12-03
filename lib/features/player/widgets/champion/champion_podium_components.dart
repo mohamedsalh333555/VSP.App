@@ -77,6 +77,7 @@ class ChampionPodiumItem extends StatelessWidget {
   final Color bgColor;
   final bool isCenter;
   final String? pointsLabel;
+  final String? rewardLabel;
   final bool isMyTeam;
   final VoidCallback? onTap;
 
@@ -92,6 +93,7 @@ class ChampionPodiumItem extends StatelessWidget {
     required this.bgColor,
     this.isCenter = false,
     this.pointsLabel,
+    this.rewardLabel,
     this.isMyTeam = false,
     this.onTap,
   });
@@ -258,6 +260,13 @@ class ChampionPodiumItem extends StatelessWidget {
                     ),
                   ),
               ),
+              if (rewardLabel != null)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(rewardLabel!,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
             ],
           ),
         ),
@@ -265,3 +274,4 @@ class ChampionPodiumItem extends StatelessWidget {
     );
   }
 }
+
