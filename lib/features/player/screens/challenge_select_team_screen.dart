@@ -256,7 +256,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(VSPDSSpacing.sm),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 shape: BoxShape.circle,
               ),
