@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 import 'booking_slot_models.dart';
 
 /// بطاقة تمثيل شريحة زمنية مفردة مع كافة حالاتها البصرية والتفاعلية
@@ -61,21 +63,14 @@ class BookingSlotCard extends StatelessWidget {
         onTap: enabled ? onTap : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: VSPDSizes.touchTarget),
           alignment: Alignment.center,
           margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
           padding: const EdgeInsets.symmetric(
-            vertical: VSPSpacing.md,
-            horizontal: VSPSpacing.md,
+            vertical: VSPDSSpacing.sm,
+            horizontal: VSPDSSpacing.md,
           ),
-          decoration: BoxDecoration(
-            color: isSelected ? VSPColors.surfaceAlt : VSPColors.surface,
-            borderRadius: BorderRadius.circular(VSPRadius.md),
-            border: Border.all(
-              color: isSelected ? VSPColors.textSecondary : VSPColors.divider,
-              width: isSelected ? 2 : 1,
-            ),
-          ),
+          decoration: VspSurfaceStyle.card(selected: isSelected),
           child: Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -83,7 +78,7 @@ class BookingSlotCard extends StatelessWidget {
             runSpacing: VSPSpacing.xs,
             children: [
               if (isSelected)
-                const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.textPrimary),
+                const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.accent),
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(
@@ -100,9 +95,8 @@ class BookingSlotCard extends StatelessWidget {
               if (status != null)
                 Text(
                   status,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: statusColor,
-                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -117,7 +111,7 @@ class BookingSlotCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 10, right: 4, left: 4),
+            padding: const EdgeInsetsDirectional.only(top: VSPDSSpacing.md, bottom: VSPDSSpacing.xs, start: VSPDSSpacing.xxs, end: VSPDSSpacing.xxs),
             child: Text(
               isArabic ? 'بعد منتصف الليل ($nextDayName)' : 'After Midnight ($nextDayName)',
               style: const TextStyle(

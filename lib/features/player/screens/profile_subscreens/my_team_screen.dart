@@ -20,13 +20,13 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/team_gamification_panel.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
 import '../../../../shared/widgets/vsp_compact_section.dart';
-import '../../../../shared/widgets/vsp_team_monogram.dart';
 import '../../screens/player_home_screen.dart';
 import '../../widgets/my_team/my_team_controller.dart';
 import '../../widgets/my_team/team_achievements_section.dart';
 import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
 import '../../widgets/my_team/team_members_section.dart';
+import '../../widgets/my_team/team_overview_card.dart';
 import '../../widgets/my_team/team_profile_form.dart';
 import '../../widgets/my_team/team_stats_header.dart';
 
@@ -346,24 +346,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ),
         ],
         if (team != null) ...[
-          Container(
-            padding: const EdgeInsets.all(VSPSpacing.lg),
-            decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.md)),
-            child: Column(children: [
-              Row(children: [
-                VspTeamMonogram(teamName: team.name, logoUrl: team.logoUrl, size: 64),
-                const SizedBox(width: VSPSpacing.md),
-                Expanded(child: Text(team.name, style: Theme.of(context).textTheme.headlineSmall)),
-              ]),
-              const SizedBox(height: VSPSpacing.md),
-              Row(children: [
-                for (final stat in [(team.rosterCount, isArabic ? 'الأعضاء' : 'Members'), (team.wins, isArabic ? 'انتصارات' : 'Wins'), (team.championshipsWon, isArabic ? 'بطولات' : 'Titles')])
-                  Expanded(child: Column(children: [
-                    Text('${stat.$1}', style: Theme.of(context).textTheme.titleLarge),
-                    Text(stat.$2, style: Theme.of(context).textTheme.labelSmall),
-                  ])),
-              ]),
-            ]),
+          TeamOverviewCard(
+            name: team.name,
+            logoUrl: team.logoUrl,
+            members: team.rosterCount,
+            wins: team.wins,
+            titles: team.championshipsWon,
+            isArabic: isArabic,
           ),
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[

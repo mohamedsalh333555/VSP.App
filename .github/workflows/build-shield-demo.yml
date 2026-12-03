@@ -84,7 +84,17 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - name: Test shield contracts and rendering
-        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart test/widget/vsp_compact_section_test.dart test/unit/owner_dashboard_filter_review_test.dart test/widget/owner_dashboard_review_test.dart test/widget/vsp_horizontal_card_rail_test.dart
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart test/widget/vsp_compact_section_test.dart test/unit/owner_dashboard_filter_review_test.dart test/widget/owner_dashboard_review_test.dart test/widget/vsp_horizontal_card_rail_test.dart test/widget/vsp_shared_surface_pilot_test.dart
+      - name: Capture real Flutter pilot components
+        env:
+          VSP_CAPTURE_DESIGN_PILOT: 'true'
+        run: flutter test --update-goldens test/widget/vsp_shared_surface_pilot_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Three-Screen-Component-Previews
+          path: test/widget/pilot-previews/
+          if-no-files-found: error
+          retention-days: 14
       - name: Build optimized ARM64 staging Release APK
         run: flutter build apk --flavor staging --release --target-platform android-arm64 --build-name=1.0.3 --build-number="$VSP_DEMO_BUILD_NUMBER"
       - name: Verify APK identity, ABI, signature, artwork and size

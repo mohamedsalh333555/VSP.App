@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
+
 /// Owner home finance panel.
 /// Shows collected online revenue, available withdrawal balance,
 /// and online pending/held amounts. Cash columns removed — 100% online payments only.
@@ -48,11 +51,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(VSPSpacing.md),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.card),
-      ),
+      padding: const EdgeInsets.all(VSPDSSpacing.cardPadding),
+      decoration: VspSurfaceStyle.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -61,28 +61,28 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 style: theme.bodyMedium?.copyWith(color: VSPColors.textSecondary))),
             const Icon(Iconsax.wallet_3_copy, color: VSPColors.textSecondary),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPDSSpacing.xs),
           Text(balanceKnown ? money(availableBalance) : '—', style: theme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPDSSpacing.sm),
           if (dailyKnown) ...[
             const Divider(color: VSPColors.divider),
             _line(context, isArabic ? 'قيمة الحجوزات المدفوعة لمواعيد اليوم' : 'Paid bookings scheduled today', money(collectedOnline)),
             if (onlineHeld > 0.009)
               _line(context, isArabic ? 'مدفوع لمواعيد اليوم وغير متاح للسحب بعد' : 'Paid today’s slots, not yet withdrawable', money(onlineHeld)),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPDSSpacing.sm),
           SizedBox(width: double.infinity, child: ElevatedButton(
             onPressed: balanceKnown && availableBalance > 0.009 ? onRequestPayout : null,
             style: ElevatedButton.styleFrom(backgroundColor: VSPColors.accent,
-              foregroundColor: Colors.black, minimumSize: const Size(0, 48),
+              foregroundColor: VSPDSColors.black, minimumSize: const Size(0, VSPDSizes.touchTarget),
               shape: const StadiumBorder()),
             child: Text(isArabic ? 'طلب تحصيل' : 'Request payout'),
           )),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Wrap(spacing: VSPDSSpacing.xs, children: [
             TextButton(onPressed: onOpenLedger, child: Text(isArabic ? 'كشف الحساب' : 'Statement')),
             if (onOpenPayoutHistory != null)
-              Flexible(child: TextButton(onPressed: onOpenPayoutHistory,
-                child: Text(isArabic ? 'سجل التحصيل' : 'Payout history', textAlign: TextAlign.center))),
+              TextButton(onPressed: onOpenPayoutHistory,
+                child: Text(isArabic ? 'سجل التحصيل' : 'Payout history', textAlign: TextAlign.center)),
           ]),
         ],
       ),
