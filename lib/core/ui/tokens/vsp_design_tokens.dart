@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'vsp_foundation_palette.dart';
 import '../../utils/device_performance.dart';
 
 /// VSP Design System V2
@@ -20,14 +21,14 @@ abstract final class VSPDSColors {
   static const Color zinc800 = Color(0xFF27272A);
   static const Color zinc750 = Color(0xFF323238);
 
-  static const Color voltGreen = Color(0xFF9FDF02);
+  static const Color voltGreen = VspFoundationPalette.action;
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
   static const Color white = Color(0xFFFFFFFF);
   static const Color zinc100 = Color(0xFFE4E4E7);
   static const Color zinc400 = Color(0xFFA1A1AA);
   static const Color gray500 = Color(0xFF6B7280);
-  static const Color slateMutedAccessible = Color(0xFF8E97A8);
+  static const Color slateMutedAccessible = VspFoundationPalette.mutedText;
 
   static const Color red500 = Color(0xFFEF4444);
   static const Color amber500 = Color(0xFFF59E0B);
@@ -47,9 +48,9 @@ abstract final class VSPDSColors {
   static const Color tierImmortal = Color(0xFFFFE082);
 
   // Alpha primitives derived from the same palette.
-  static const Color voltGreenSoft = Color(0x1F9FDF02);
-  static const Color voltGreenMuted = Color(0x339FDF02);
-  static const Color voltGreenBorder = Color(0x409FDF02);
+  static const Color voltGreenSoft = VspFoundationPalette.actionSoft;
+  static const Color voltGreenMuted = VspFoundationPalette.actionMuted;
+  static const Color voltGreenBorder = VspFoundationPalette.actionBorder;
 
   static const Color white05 = Color(0x0DFFFFFF);
   static const Color white10 = Color(0x1AFFFFFF);
@@ -64,13 +65,13 @@ abstract final class VSPDSColors {
   static const Color glassSurface = Color(0x73141417);
   static const Color glassSurfaceAlt = Color(0x991C1C20);
   static const Color glassBorder = Color(0x26FFFFFF);
-  static const Color glassBorderAccent = Color(0x409FDF02);
-  static const Color glassGlow = Color(0x1F9FDF02);
+  static const Color glassBorderAccent = VspFoundationPalette.actionBorder;
+  static const Color glassGlow = VspFoundationPalette.actionSoft;
 }
 
 abstract final class VSPDSSemanticColors {
-  static const Color background = Color(0xFF151618);
-  static const Color surface = Color(0xFF202124);
+  static const Color background = VspFoundationPalette.charcoal;
+  static const Color surface = VspFoundationPalette.surface;
   static const Color surfaceRaised = VSPDSColors.zinc800;
   static const Color surfaceElevated = VSPDSColors.zinc750;
   static const Color inputFill = Color(0xFF1E1E22);
@@ -81,7 +82,7 @@ abstract final class VSPDSSemanticColors {
 
   static const Color textPrimary = VSPDSColors.zinc100;
   static const Color textSecondary = VSPDSColors.zinc400;
-  static const Color textMuted = VSPDSColors.slateMutedAccessible;
+  static const Color textMuted = VspFoundationPalette.mutedText;
 
   static const Color border = Color(0xFF262626);
   static const Color borderMedium = Color(0x33262626);
