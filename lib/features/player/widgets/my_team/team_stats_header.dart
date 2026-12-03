@@ -118,7 +118,7 @@ class TeamStatsHeader extends StatelessWidget {
             ],
           ),
           if (showInfoIcon)
-            PositionedDirectional(
+            const PositionedDirectional(
               top: -4,
               end: 0,
               child: Icon(

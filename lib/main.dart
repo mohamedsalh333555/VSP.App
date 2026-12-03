@@ -182,12 +182,14 @@ void main() async {
  ErrorWidget.builder = (FlutterErrorDetails details) {
  // Log to Crashlytics for internal tracking - never expose to UI
  try {
-   if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(
-     details.exception,
-     details.stack,
-     reason: 'Flutter ErrorWidget caught',
-     fatal: false,
-   );
+   if (!AppEnv.isDemo) {
+      FirebaseCrashlytics.instance.recordError(
+        details.exception,
+        details.stack,
+        reason: 'Flutter ErrorWidget caught',
+        fatal: false,
+      );
+    }
  } catch (_) {}
 
  return Scaffold(

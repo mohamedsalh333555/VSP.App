@@ -32,7 +32,9 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
           b.status == BookingStatus.expired ||
           b.status == BookingStatus.completed ||
           b.status == BookingStatus.noShow ||
-          !b.endTime.isAfter(now)) return false;
+          !b.endTime.isAfter(now)) {
+        return false;
+      }
       if (selectedStadiumFilter != 'all' && b.stadiumId != selectedStadiumFilter) {
         return false;
       }
