@@ -5,7 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/champion/champion_podium_components.dart';
 import '../widgets/champion/championships_list_tab.dart';
@@ -80,44 +80,15 @@ class ChampionScreenState extends State<ChampionScreen>
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: VSPDSSpacing.pageHorizontal,
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: VSPColors.surface,
-                  borderRadius: BorderRadius.circular(VSPRadius.md),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(VSPDSSpacing.xxs),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicator: BoxDecoration(
-                      color: VSPDSSemanticColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(VSPRadius.sm),
-                    ),
-                    dividerColor: Colors.transparent,
-                    labelColor: VSPColors.textPrimary,
-                    unselectedLabelColor: VSPColors.textSecondary,
-                    labelPadding: const EdgeInsets.symmetric(
-                      horizontal: VSPDSSpacing.xxs,
-                    ),
-                    tabs: [
-                      for (final label in Localizations.localeOf(context).languageCode == 'ar'
-                          ? const ['البطولات', 'ترتيب الفرق', 'أقوى فريق']
-                          : const ['Tournaments', 'Rankings', 'Strongest Team'])
-                        Tab(
-                          height: VSPDSizes.touchTarget,
-                          child: Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                  ),
+              padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
+              child: AnimatedBuilder(
+                animation: _tabController,
+                builder: (context, _) => VspSegmentedTabs(
+                  labels: Localizations.localeOf(context).languageCode == 'ar'
+                      ? const ['البطولات', 'ترتيب الفرق', 'أقوى فريق']
+                      : const ['Tournaments', 'Rankings', 'Strongest Team'],
+                  selectedIndex: _tabController.index,
+                  onSelected: (index) => _tabController.animateTo(index),
                 ),
               ),
             ),
@@ -190,6 +161,13 @@ class ChampionScreenState extends State<ChampionScreen>
     bool isSport = false,
   }) {
     final effectiveValue = items.contains(value) ? value : items.first;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final allLabel = isSport
+        ? (isArabic ? 'كل الرياضات' : 'All sports')
+        : (isArabic ? 'كل المحافظات' : 'All governorates');
+    String labelFor(String item) => item == 'All'
+        ? allLabel
+        : championTranslateItem(context, item, isSport: isSport);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -217,7 +195,7 @@ class ChampionScreenState extends State<ChampionScreen>
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    championTranslateItem(context, item, isSport: isSport),
+                    labelFor(item),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -231,7 +209,7 @@ class ChampionScreenState extends State<ChampionScreen>
             return DropdownMenuItem<String>(
               value: item,
               child: Text(
-                championTranslateItem(context, item, isSport: isSport),
+                labelFor(item),
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 13),
               ),

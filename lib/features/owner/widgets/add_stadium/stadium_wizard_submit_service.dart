@@ -51,6 +51,20 @@ class StadiumWizardSubmitService {
       return false;
     }
 
+    if (stadiumId == null &&
+        (latitude == null || longitude == null ||
+            !latitude.isFinite || !longitude.isFinite ||
+            latitude.abs() > 90 || longitude.abs() > 180)) {
+      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+      VSPFeedback.showError(
+        context,
+        isArabic
+            ? 'ارجع للخطوة الأولى وأكّد موقع الملعب على الخريطة قبل النشر.'
+            : 'Return to step one and confirm the pitch location on the map before publishing.',
+      );
+      return false;
+    }
+
     try {
       final uploadedUrls = images
           .where((img) => img['url'] != null)

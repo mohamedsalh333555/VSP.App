@@ -8,8 +8,8 @@ import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/services/logger_service.dart';
 
 class LocationResult {
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
   final String address;
   final String? governorate;
 

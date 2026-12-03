@@ -270,14 +270,34 @@ class AddStadiumLocationPickerSheet {
                       ),
                     ),
 
-                    // Fallback to manual entry button
+                    // Location recovery opens alternatives, not a competing primary action.
                     Positioned(
                       bottom: MediaQuery.of(builderContext).padding.bottom + 76,
                       left: 16,
                       right: 16,
                         child: InkWell(
                           onTap: () async {
-                            final manualRes = await showManualAddressDialog(context);
+                            final useManual = await showDialog<bool>(
+                              context: sheetContext,
+                              builder: (dialogContext) => AlertDialog(
+                                title: Text(isArabic ? 'مشكلة في تحديد الموقع؟' : 'Trouble locating the pitch?'),
+                                content: Text(isArabic
+                                    ? 'ارجع للخريطة لضبط العلامة أو احفظ العنوان كمسودة وتأكد من الموقع لاحقًا.'
+                                    : 'Return to adjust the map pin, or save the address as a draft and confirm its location later.'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogContext, false),
+                                    child: Text(isArabic ? 'ضبط العلامة' : 'Adjust map pin'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogContext, true),
+                                    child: Text(isArabic ? 'إدخال العنوان يدويًا' : 'Enter address manually'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (useManual != true || !sheetContext.mounted) return;
+                            final manualRes = await showManualAddressDialog(sheetContext);
                             if (manualRes != null && sheetContext.mounted) {
                               Navigator.pop(sheetContext, manualRes);
                             }
@@ -302,7 +322,7 @@ class AddStadiumLocationPickerSheet {
                                 const Icon(Iconsax.edit_copy, size: 14, color: VSPColors.accent),
                                 const SizedBox(width: 6),
                                 Text(
-                                  isArabic ? 'تعذر تحميل الخريطة؟ اضغط للإدخال اليدوي' : 'Map not loading? Tap for manual entry',
+                                  isArabic ? 'مشكلة في تحديد الموقع؟' : 'Trouble locating the pitch?',
                                   style: const TextStyle(
                                     color: VSPColors.accent,
                                     fontSize: 12,
@@ -409,7 +429,7 @@ class AddStadiumLocationPickerSheet {
                 left: 20,
                 right: 20,
                 top: 16,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+                bottom: MediaQuery.viewInsetsOf(ctx).bottom + MediaQuery.paddingOf(ctx).bottom + 24,
               ),
               decoration: const BoxDecoration(
                 color: VSPColors.background,
@@ -566,13 +586,12 @@ class AddStadiumLocationPickerSheet {
                           });
                           return;
                         }
-                        final coords = StadiumLocationGeocoder.getCoordinatesForGovernorate(selectedGovernorate);
                         final govAr = EgyptGovernorates.governorateToArabic[selectedGovernorate] ?? selectedGovernorate;
                         final fullAddress = isArabic ? '$govAr، $trimmed' : '$selectedGovernorate, $trimmed';
 
                         final result = LocationResult(
-                          latitude: coords.latitude,
-                          longitude: coords.longitude,
+                          latitude: null,
+                          longitude: null,
                           address: fullAddress,
                           governorate: selectedGovernorate,
                         );
@@ -587,7 +606,7 @@ class AddStadiumLocationPickerSheet {
                         ),
                       ),
                       child: Text(
-                        isArabic ? 'تأكيد العنوان والمتابعة' : 'Confirm Address & Proceed',
+                        isArabic ? 'حفظ العنوان كمسودة' : 'Save address as draft',
                         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                     ),

@@ -139,7 +139,6 @@ class StadiumWizardDraftService {
 
       String getStr(String key) => prefs.getString('$prefix$key') ?? prefs.getString('temp_stadium_$key') ?? '';
       bool? getBool(String key) => prefs.getBool('$prefix$key') ?? prefs.getBool('temp_stadium_$key');
-      double? getDouble(String key) => prefs.getDouble('$prefix$key') ?? prefs.getDouble('temp_stadium_$key');
       int? getInt(String key) => prefs.getInt('${prefix}current_step') ?? prefs.getInt('temp_stadium_current_step');
 
       TimeOfDay? parseTime(String? str) {
@@ -199,8 +198,10 @@ class StadiumWizardDraftService {
         currentStep: getInt('current_step') ?? 0,
         name: getStr('name'),
         location: getStr('location'),
-        latitude: getDouble('lat'),
-        longitude: getDouble('lng'),
+        latitude: prefs.getBool('${prefix}map_confirmed') == true
+            ? prefs.getDouble('${prefix}lat') : null,
+        longitude: prefs.getBool('${prefix}map_confirmed') == true
+            ? prefs.getDouble('${prefix}lng') : null,
         governorate: savedGov.isNotEmpty ? savedGov : null,
         price: getStr('price'),
         capacity: getStr('capacity'),

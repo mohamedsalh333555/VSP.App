@@ -40,7 +40,7 @@ jobs:
               "client_info": {
                 "mobilesdk_app_id": "1:123456789012:android:0000000000000000",
                 "android_client_info": {
-                  "package_name": "app.vsp.sports.staging"
+                  "package_name": "app.vsp.sports.designreview"
                 }
               },
               "api_key": [{"current_key": "visual-fixture-not-a-real-api-key"}]
@@ -64,7 +64,7 @@ jobs:
           sha256sum demo-artifact/VSP-Demo.apk > demo-artifact/SHA256SUMS
           aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
           "$aapt" dump badging demo-artifact/VSP-Demo.apk > demo-artifact/package.txt
-          grep -F "package: name='app.vsp.sports.staging'" demo-artifact/package.txt
+          grep -F "package: name='app.vsp.sports.designreview'" demo-artifact/package.txt
       - uses: actions/upload-artifact@v4
         with:
           name: VSP-Demo-staging-android
