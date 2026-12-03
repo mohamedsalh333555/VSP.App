@@ -113,7 +113,7 @@ jobs:
           [[ -z "$PAYMOB_PUBLIC_KEY" ]] || DART_DEFINES+=(--dart-define=PAYMOB_PUBLIC_KEY="$PAYMOB_PUBLIC_KEY")
           [[ -z "$GOOGLE_WEB_CLIENT_ID" ]] || DART_DEFINES+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
           [[ -z "$GOOGLE_IOS_CLIENT_ID" ]] || DART_DEFINES+=(--dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID")
-          flutter build apk --release "${DART_DEFINES[@]}"
+          flutter build apk --flavor prod --release "${DART_DEFINES[@]}"
 
       - name: Locate generated APK
         run: |

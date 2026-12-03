@@ -1,0 +1,44 @@
+name: Android environment boundary
+on:
+  pull_request:
+    paths:
+      - 'android/app/**'
+      - 'lib/core/config/app_env.dart'
+      - 'lib/main.dart'
+      - 'test/unit/app_env_boundary_test.dart'
+      - 'scripts/verify_android_environment.py'
+      - '.github/workflows/android-environment-boundary.yml'
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter test test/unit/app_env_boundary_test.dart
+      - name: Build isolated Android staging debug APK
+        run: flutter build apk --flavor staging --debug
+      - name: Check compiled package, links and Firebase isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          analyzer=$(find "$ANDROID_HOME/cmdline-tools" -name apkanalyzer -type f | sort | tail -n1)
+          test -n "$analyzer"
+          apk=build/app/outputs/flutter-apk/app-staging-debug.apk
+          test -s "$apk"
+          "$analyzer" manifest print "$apk" > "$RUNNER_TEMP/staging-manifest.xml"
+          python3 scripts/verify_android_environment.py staging "$RUNNER_TEMP/staging-manifest.xml"
