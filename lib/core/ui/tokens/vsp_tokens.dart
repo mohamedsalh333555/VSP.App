@@ -14,30 +14,30 @@ import 'vsp_design_tokens.dart';
 /// الأخضر الوحيد المعتمد هو accent (#9FDF02) أو accentSoft.
 /// أي خلفية دائرية محايدة لازم تستخدم iconBadgeBg.
 class VSPColors {
-  static const background = Color(0xFF09090B); // Deep matte Zinc 950 (100% Solid)
-  static const surface = Color(0xFF18181B); // Zinc 900 (100% Solid Opaque)
-  static const surfaceAlt = Color(0xFF27272A); // Zinc 800 (100% Solid Opaque)
+  static const Color background = VSPDSSemanticColors.background;
+  static const Color surface = VSPDSSemanticColors.surface;
+  static const Color surfaceAlt = VSPDSSemanticColors.surfaceRaised;
   static const surfaceLight = surfaceAlt; 
-  static const accent = Color(0xFF9FDF02); 
+  static const Color accent = VSPDSSemanticColors.accent;
   static const primary = accent;
-  static const accentSoft = Color(0x1F9FDF02);
-  static const accentMuted = Color(0x339FDF02);
-  static const accentGlow = Color(0x1F9FDF02);
+  static const Color accentSoft = VSPDSSemanticColors.accentSoft;
+  static const Color accentMuted = VSPDSColors.voltGreenMuted;
+  static const Color accentGlow = VSPDSColors.glassGlow;
 
   /// خلفية دائرية موحدة لأي أيقونة داخل شارة/badge/status circle
   static const iconBadgeBg = surfaceAlt; // #27272A الفحمي
   static const iconBadgeBgElevated = Color(0xFF323238); // درجة أفتح شوية لو محتاج تباين أعلى فوق surface
 
-  static const textPrimary = Color(0xFFE4E4E7);
-  static const textSecondary = Color(0xFFA1A1AA);
-  static const textMuted = Color(0xFF6B7280);
-  static const divider = Color(0xFF262626);
-  static const inputFill = Color(0xFF1E1E22);
-  static const error = Color(0xFFEF4444);
+  static const Color textPrimary = VSPDSSemanticColors.textPrimary;
+  static const Color textSecondary = VSPDSSemanticColors.textSecondary;
+  static const Color textMuted = VSPDSSemanticColors.textMuted;
+  static const Color divider = VSPDSSemanticColors.border;
+  static const Color inputFill = VSPDSSemanticColors.inputFill;
+  static const Color error = VSPDSSemanticColors.error;
   static const success = accent; // Unified green: single source of truth for positive states
-  static const warning = Color(0xFFF59E0B);
-  static const info = Color(0xFF3B82F6);
-  static const Color whatsApp = Color(0xFF25D366);
+  static const Color warning = VSPDSSemanticColors.warning;
+  static const Color info = VSPDSSemanticColors.info;
+  static const Color whatsApp = VSPDSSemanticColors.accent;
   static const Color proAccent = accent; // Unified to Neon Green (#9FDF02)
   static const Color proAccentSoft = accentSoft; // 12% Neon Green Tint
 
