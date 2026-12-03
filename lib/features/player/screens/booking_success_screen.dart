@@ -410,6 +410,9 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
        message: inviteMessage,
      );
    },
+   style: TextButton.styleFrom(
+     foregroundColor: VSPColors.textSecondary,
+   ),
    child: Wrap(
      alignment: WrapAlignment.center,
      crossAxisAlignment: WrapCrossAlignment.center,
@@ -422,9 +425,6 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
          style: const TextStyle(fontWeight: FontWeight.w700),
        ),
      ],
-   ),
-   style: TextButton.styleFrom(
-     foregroundColor: VSPColors.textSecondary,
    ),
  ),
  const SizedBox(height: VSPSpacing.xs),

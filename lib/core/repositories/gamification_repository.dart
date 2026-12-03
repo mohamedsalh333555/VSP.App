@@ -58,15 +58,16 @@ class GamificationRepository {
         'p_limit': limit,
         'p_offset': offset,
       });
-      if (res is Map) {
-        return (res['teams'] as List<dynamic>? ?? [])
+      if (res is Map && res['teams'] is List) {
+        return (res['teams'] as List<dynamic>)
             .map((e) => MostActiveTeamEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
+      throw const FormatException('Invalid annual activity standings response');
     } catch (e) {
       VSPLogger.w('getMostActiveTeamsRanking error: $e');
+      rethrow;
     }
-    return [];
   }
 
   Future<TeamGamificationProfile?> getTeamGamificationProfile(String teamId) async {

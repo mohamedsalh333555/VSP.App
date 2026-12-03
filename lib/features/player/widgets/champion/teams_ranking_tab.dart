@@ -13,6 +13,7 @@ import '../../../../shared/widgets/vsp_fade_in_item.dart';
 import '../../screens/team_profile_screen.dart';
 import 'champion_empty_state.dart';
 import 'champion_podium_components.dart';
+import 'most_active_teams_sheet.dart';
 
 /// Monthly Competitive Ranking Tab (3/1/0 football points per governorate).
 /// Strictly separated from Annual Team XP and Tournament placements.
@@ -128,110 +129,18 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     }
   }
 
-  void _showMostActiveModal(BuildContext context, bool isArabic) {
-    showModalBottomSheet(
+  void _showMostActiveModal(BuildContext context) {
+    final governorate = widget.selectedLocation;
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: VSPColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl)),
       ),
-      builder: (ctx) => DraggableScrollableSheet(
-        initialChildSize: 0.72,
-        maxChildSize: 0.9,
-        minChildSize: 0.45,
-        expand: false,
-        builder: (_, ctrl) => FutureBuilder<List<MostActiveTeamEntry>>(
-          future: GamificationRepository.instance.getMostActiveTeamsRanking(
-            governorate: widget.selectedLocation,
-          ),
-          builder: (ctx, snap) {
-            final rows = snap.data ?? const [];
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    isArabic ? 'الفرق الأكثر نشاطاً (التصنيف السنوي)' : 'Most Active Teams (Annual)',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isArabic
-                        ? 'يعتمد على العدد الفعلي للتحديات المعتمدة خلال الموسم (مستقل عن ترتيب الشهر وعن الـ XP).'
-                        : 'Ranked by verified completed challenges this season (independent of monthly rank and XP).',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  if (snap.connectionState == ConnectionState.waiting)
-                    const Expanded(child: Center(child: CircularProgressIndicator(color: VSPColors.accent)))
-                  else if (rows.isEmpty)
-                    Expanded(
-                      child: Center(
-                        child: Text(
-                          isArabic ? 'لا توجد تحديات مكتملة في هذا الموسم حتى الآن.' : 'No completed challenges recorded yet.',
-                          style: const TextStyle(color: VSPColors.textSecondary),
-                        ),
-                      ),
-                    )
-                  else
-                    Expanded(
-                      child: ListView.separated(
-                        controller: ctrl,
-                        itemCount: rows.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (_, i) {
-                          final r = rows[i];
-                          return ListTile(
-                            tileColor: VSPColors.surfaceAlt,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
-                            leading: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('#${r.activityRank}',
-                                    style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900)),
-                                const SizedBox(width: 8),
-                                VspShieldBadge(tier: r.currentShield, size: 32, isArabic: isArabic),
-                              ],
-                            ),
-                            title: Text(r.teamName,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5)),
-                            subtitle: Text('${r.governorate} • ${r.seasonYear}',
-                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
-                            trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  isArabic ? '${r.approvedChallenges} تحدٍ' : '${r.approvedChallenges} ch',
-                                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 13),
-                                ),
-                                Text(
-                                  '${r.seasonXp.toStringAsFixed(0)} XP',
-                                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            );
-          },
+      builder: (_) => MostActiveTeamsSheet(
+        loadRanking: () => GamificationRepository.instance.getMostActiveTeamsRanking(
+          governorate: governorate,
         ),
       ),
     );
@@ -291,7 +200,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   ),
                 ),
                 TextButton(
-                  onPressed: () => _showMostActiveModal(context, isArabic),
+                  onPressed: () => _showMostActiveModal(context),
                   child: Text(
                     isArabic ? 'الأكثر نشاطاً' : 'Most Active',
                     style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 11.5),
