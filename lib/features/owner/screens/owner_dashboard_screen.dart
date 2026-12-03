@@ -25,7 +25,6 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../widgets/dashboard/owner_pro_insights_view.dart';
 import '../widgets/dashboard/owner_operational_finance_card.dart';
 import '../widgets/dashboard/owner_today_pitch_schedule_card.dart';
-import '../widgets/dashboard/owner_pending_actions_bar.dart';
 import '../widgets/dashboard/owner_dashboard_header.dart';
 import '../widgets/dashboard/owner_pro_segmented_tabs.dart';
 
@@ -145,7 +144,40 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   }
 
   DashboardFilter _currentFilter = DashboardFilter.today();
-  DashboardAnalytics _dashboardAnalytics = const DashboardAnalytics();
+  DashboardAnalytics? _dashboardAnalytics;
+  DashboardAnalytics? _dailyAnalytics;
+  DashboardAnalytics? _previousAnalytics;
+  List<OwnerTrendPoint> _trend = const [];
+  int _analyticsRequest = 0;
+  int _dailyRequest = 0;
+
+  Future<DashboardAnalytics> _readAnalytics(String uid, DashboardFilter filter) async {
+    final response = await Supabase.instance.client.rpc(
+      'get_owner_dashboard_analytics',
+      params: {
+        'p_owner_id': uid,
+        'p_start_date': filter.startIsoUtc,
+        'p_end_date': filter.endIsoUtc,
+        'p_court_id': filter.courtId,
+      },
+    );
+    return DashboardAnalytics.fromJson(Map<String, dynamic>.from(response as Map));
+  }
+
+  Future<void> _loadDailyAnalytics(String uid) async {
+    final request = ++_dailyRequest;
+    try {
+      final result = await _readAnalytics(uid, DashboardFilter.today());
+      if (mounted && request == _dailyRequest) {
+        setState(() => _dailyAnalytics = result);
+      }
+    } catch (e) {
+      VSPLogger.w('Failed to load daily owner analytics: $e');
+      if (mounted && request == _dailyRequest) {
+        setState(() => _dailyAnalytics = null);
+      }
+    }
+  }
   bool _isLoadingAnalytics = false;
   String? _analyticsError;
 
@@ -158,49 +190,52 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
         Provider.of<AuthProvider>(context, listen: false).currentUser?.id;
     if (uid == null) return;
     final activeFilter = filter ?? _currentFilter;
-
-    if (mounted) {
-      setState(() {
-        _isLoadingAnalytics = true;
-        _analyticsError = null;
-      });
-    }
-
+    final request = ++_analyticsRequest;
+    if (!mounted) return;
+    setState(() {
+      _isLoadingAnalytics = true;
+      _analyticsError = null;
+      _dashboardAnalytics = null;
+      _previousAnalytics = null;
+      _trend = const [];
+    });
     try {
-      final response = await Supabase.instance.client.rpc(
-        'get_owner_dashboard_analytics',
-        params: {
-          'p_owner_id': uid,
-          'p_start_date': activeFilter.startIsoUtc,
-          'p_end_date': activeFilter.endIsoUtc,
-          'p_court_id': activeFilter.courtId,
-        },
-      );
-
-      final analytics = DashboardAnalytics.fromJson(
-        Map<String, dynamic>.from(response as Map),
-      );
-
-      // تحقق من تطابق الأرقام في development mode
-      assert(
-        analytics.revenue.isConsistent,
-        'Revenue inconsistency: total=${analytics.revenue.total}, '
-        'cash=${analytics.revenue.cash}, online=${analytics.revenue.online}',
-      );
-
-      if (mounted) {
-        setState(() {
-          _dashboardAnalytics = analytics;
-          _currentFilter = activeFilter;
-          _isLoadingAnalytics = false;
-        });
+      final analytics = await _readAnalytics(uid, activeFilter);
+      if (!mounted || request != _analyticsRequest) return;
+      setState(() {
+        _dashboardAnalytics = analytics;
+        _currentFilter = activeFilter;
+        _isLoadingAnalytics = false;
+      });
+      try {
+        final previous = await _readAnalytics(uid, activeFilter.previousPeriod());
+        if (mounted && request == _analyticsRequest) {
+          setState(() => _previousAnalytics = previous);
+        }
+      } catch (e) {
+        VSPLogger.w('Owner comparison unavailable: $e');
+      }
+      if (!mounted || request != _analyticsRequest) return;
+      final slices = activeFilter.trendSlices();
+      if (slices.isNotEmpty) {
+        try {
+          final points = await Future.wait(slices.map((slice) async {
+            final data = await _readAnalytics(uid, slice);
+            return OwnerTrendPoint(filter: slice, bookings: data.bookings.totalCount);
+          }));
+          if (mounted && request == _analyticsRequest) {
+            setState(() => _trend = points);
+          }
+        } catch (e) {
+          VSPLogger.w('Owner trend unavailable: $e');
+        }
       }
     } catch (e) {
       VSPLogger.w('Failed to load dashboard analytics: $e');
-      if (mounted) {
+      if (mounted && request == _analyticsRequest) {
         setState(() {
           _isLoadingAnalytics = false;
-          _analyticsError = 'تعذر تحميل البيانات، تحقق من الاتصال وحاول مجدداً';
+          _analyticsError = 'analytics_unavailable';
         });
       }
     }
@@ -215,6 +250,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       if (uid != null) {
         _fetchFinancialSummary(uid);
         _loadDashboardAnalytics(ownerId: uid);
+        _loadDailyAnalytics(uid);
         _fetchOwnerChampionships(uid);
         Provider.of<BookingProvider>(
           context,
@@ -249,7 +285,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       listen: false,
     ).currentUser?.id;
     if (uid == null) return;
-    await _fetchOwnerChampionships(uid);
+    await Future.wait([_fetchOwnerChampionships(uid), _fetchFinancialSummary(uid), _loadDailyAnalytics(uid)]);
   }
 
   @override
@@ -304,6 +340,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             }
             await Future.wait([
               _fetchFinancialSummary(uid),
+              _loadDailyAnalytics(uid),
               _loadDashboardAnalytics(ownerId: uid, filter: _currentFilter),
               _fetchOwnerChampionships(uid),
               if (context.mounted)
@@ -322,7 +359,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (_isLoadingAnalytics) ...[
+                if (_selectedDashboardTab == 1 && _isLoadingAnalytics) ...[
                   const LinearProgressIndicator(
                     minHeight: 2,
                     backgroundColor: Colors.transparent,
@@ -330,7 +367,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   ),
                   const SizedBox(height: 8),
                 ],
-                if (_analyticsError != null) ...[
+                if (_selectedDashboardTab == 1 && _analyticsError != null) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.symmetric(
@@ -354,7 +391,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            _analyticsError!,
+                            isArabic ? 'تعذر تحميل التحليلات' : 'Unable to load analytics',
                             style: const TextStyle(
                               color: VSPColors.error,
                               fontSize: 11.5,
@@ -385,26 +422,50 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
                 // ── TAB 0: التشغيل اليومي الموحد (مفتوح للباقتين لإدارة الملاعب) ──
                 if (_selectedDashboardTab == 0) ...[
-                  // د. شريط الإجراء التشغيلي الفوري للحجوزات المعلقة
-                  OwnerPendingActionsBar(
-                    allBookings: allBookings,
-                    selectedStadiumFilter: _selectedStadiumFilter,
-                    isArabic: isArabic,
-                    onActionTap: () {
-                      if (widget.onNavigateTab != null) {
-                        widget.onNavigateTab!(3);
-                      } else {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const OwnerBookingsScreen(),
-                          ),
-                        );
-                      }
+                  OwnerOperationalFinanceCard(
+                    collectedCash: _dailyAnalytics?.revenue.cashCollected ?? 0,
+                    collectedOnline:
+                        _dailyAnalytics?.revenue.onlineCollected ?? 0,
+                    cashDue: _dailyAnalytics?.revenue.cashUncollected ?? 0,
+                    onlinePending: _dailyAnalytics?.revenue.onlinePending ?? 0,
+                    onlineHeld: _dailyAnalytics?.revenue.onlineUnavailable ?? 0,
+                    availableBalance: availableBalance,
+                    balanceKnown: _financialSummary?['success'] == true,
+                    dailyKnown: _dailyAnalytics != null,
+                    upcomingValue:
+                        _dailyAnalytics?.revenue.upcomingConfirmedValue ?? 0,
+                    isProOwner: isProOwner,
+                    onUpgrade: () => _showProUpgradeSheet(context),
+                    onOpenLedger: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const OwnerLedgerScreen(),
+                        ),
+                      );
                     },
+                    onRequestPayout: () {
+                      OwnerPayoutDialog.show(
+                        context,
+                        availableBalance,
+                        isArabic,
+                      );
+                    },
+                    onOpenPayoutHistory: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const OwnerLedgerScreen(payoutOnly: true),
+                        ),
+                      );
+                    },
+                    isArabic: isArabic,
                   ),
                   const SizedBox(height: 16),
-
+                  if (_dailyAnalytics != null)
+                    OwnerDailySummary(analytics: _dailyAnalytics!, isArabic: isArabic),
+                  const SizedBox(height: 16),
                   // ب. كارت جدول مواعيد اليوم بالنقط الملونة أو دعوة لإضافة الملعب الأول
                   if (stadiums.isEmpty)
                     _buildNoStadiumsPrompt(context, isArabic)
@@ -412,7 +473,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     OwnerTodayPitchScheduleCard(
                       allBookings: allBookings,
                       stadiums: stadiums,
-                      selectedStadiumFilter: _selectedStadiumFilter,
+                      selectedStadiumFilter: 'all',
                       isArabic: isArabic,
                       onNavigateToBookings: () {
                         if (widget.onNavigateTab != null) {
@@ -528,44 +589,6 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   ),
                   const SizedBox(height: 16),
 
-                  OwnerOperationalFinanceCard(
-                    collectedCash: _dashboardAnalytics.revenue.cashCollected,
-                    collectedOnline:
-                        _dashboardAnalytics.revenue.onlineCollected,
-                    cashDue: _dashboardAnalytics.revenue.cashUncollected,
-                    onlinePending: _dashboardAnalytics.revenue.onlinePending,
-                    onlineHeld: _dashboardAnalytics.revenue.onlineUnavailable,
-                    availableBalance: availableBalance,
-                    upcomingValue:
-                        _dashboardAnalytics.revenue.upcomingConfirmedValue,
-                    isProOwner: isProOwner,
-                    onUpgrade: () => _showProUpgradeSheet(context),
-                    onOpenLedger: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const OwnerLedgerScreen(),
-                        ),
-                      );
-                    },
-                    onRequestPayout: () {
-                      OwnerPayoutDialog.show(
-                        context,
-                        availableBalance,
-                        isArabic,
-                      );
-                    },
-                    onOpenPayoutHistory: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const OwnerLedgerScreen(payoutOnly: true),
-                        ),
-                      );
-                    },
-                    isArabic: isArabic,
-                  ),
                   const SizedBox(height: 14),
 
                   SizedBox(
@@ -584,6 +607,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     selectedTimePeriod: _selectedTimePeriod,
                     selectedStadiumFilter: _selectedStadiumFilter,
                     analytics: _dashboardAnalytics,
+                    previousAnalytics: _previousAnalytics,
+                    trend: _trend,
+                    isLoading: _isLoadingAnalytics,
                     dashboardFilter: _currentFilter,
                     onCustomRangeSelected: (start, end) {
                       final filter = DashboardFilter.custom(start, end)

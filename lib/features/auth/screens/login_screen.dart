@@ -54,12 +54,18 @@ class _LoginScreenState extends State<LoginScreen> {
  return;
  }
 
+ final email = _emailController.text.trim();
+ if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+   VSPFeedback.showError(context, AppLocalizations.of(context)!.invalidEmail);
+   return;
+ }
+
  HapticFeedback.mediumImpact();
  setState(() => _isLoading = true);
  
  final authProvider = Provider.of<AuthProvider>(context, listen: false);
  final success = await authProvider.signIn(
- email: _emailController.text.trim(),
+ email: email,
  password: _passwordController.text
  );
  
@@ -75,8 +81,10 @@ class _LoginScreenState extends State<LoginScreen> {
  if (mounted) {
  HapticFeedback.vibrate();
  final isAr = Localizations.localeOf(context).languageCode == 'ar';
- final fallbackMsg = isAr ? 'البريد أو كلمة المرور غير صحيحة — جرّب مرة أخرى أو اضغط "نسيت كلمة المرور"' : 'Email or password is incorrect — try again or tap "Forgot password"';
- VSPFeedback.showError(context, authProvider.errorMessage ?? fallbackMsg);
+ final message = isAr
+     ? 'تعذر تسجيل الدخول. راجع البريد وكلمة المرور أو جرّب مرة تانية.'
+     : 'Could not sign in. Check your email and password or try again.';
+ VSPFeedback.showError(context, message);
  }
  }
  }
@@ -169,7 +177,9 @@ class _LoginScreenState extends State<LoginScreen> {
  },
  prefixIcon: Iconsax.lock_copy,
  suffixIcon: IconButton(
- tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+ tooltip: Localizations.localeOf(context).languageCode == 'ar'
+     ? (_obscurePassword ? 'إظهار كلمة المرور' : 'إخفاء كلمة المرور')
+     : (_obscurePassword ? 'Show password' : 'Hide password'),
  icon: Icon(
  _obscurePassword ? Iconsax.eye_slash_copy : Iconsax.eye_copy,
  color: VSPColors.textSecondary,

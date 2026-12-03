@@ -37,24 +37,24 @@ class ChampionshipCard extends StatelessWidget {
           builder: (_) => ChampionshipDetailsScreen(championship: championship),
         ),
       ),
-      child: ClipPath(
-        clipper: const VspChamferClipper(topEndCut: 14),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(VSPRadius.md),
         child: Container(
           width: width ?? (MediaQuery.sizeOf(context).width - 32).clamp(250.0, 320.0),
           margin: margin ?? EdgeInsets.zero,
           decoration: BoxDecoration(
             color: VSPDSGamification.arenaSurface,
             border: Border.all(
-              color: VSPDSColors.tierImmortal.withValues(alpha: 0.28),
+              color: VSPColors.divider,
               width: 1.0,
             ),
-            boxShadow: const [VSPDSComponentEffects.cardShadow],
+            borderRadius: BorderRadius.circular(VSPRadius.md),
           ),
           child: Stack(
             children: [
               Positioned.fill(
                 child: Opacity(
-                  opacity: 0.42,
+                  opacity: 0.10,
                   child: Image.asset(
                     VSPDSGamificationAssets.championshipBg,
                     fit: BoxFit.cover,
@@ -112,7 +112,7 @@ class ChampionshipCard extends StatelessWidget {
                             children: [
                               const Icon(
                                 Iconsax.location_copy,
-                                color: VSPColors.accent,
+                                color: VSPColors.textSecondary,
                                 size: 10,
                               ),
                               const SizedBox(width: 3),

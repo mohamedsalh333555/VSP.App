@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/utils/vsp_feedback.dart';
+
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 
 /// Owner home finance panel.
 /// Shows collected online revenue, available withdrawal balance,
@@ -21,6 +22,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
   final VoidCallback? onOpenPayoutHistory;
   final VoidCallback? onUpgrade;
   final bool isArabic;
+  final bool balanceKnown;
+  final bool dailyKnown;
 
   const OwnerOperationalFinanceCard({
     super.key,
@@ -37,354 +40,63 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
     this.onOpenPayoutHistory,
     this.onUpgrade,
     required this.isArabic,
+    this.balanceKnown = true,
+    this.dailyKnown = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final currency = isArabic ? 'ج.م' : 'EGP';
-    final collectedTotal = collectedOnline; // cash always 0 — 100% online
-    final hasBalance = availableBalance > 0.009;
-    final dueTotal = onlinePending; // cashDue always 0
-    final hasDueMoney = dueTotal > 0.009;
-
+    String money(double value) => '${value.toStringAsFixed(2)} $currency';
+    final theme = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(VSPSpacing.grid2),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.card),
-        border: Border.all(color: VSPColors.divider),
-      ),
+      padding: const EdgeInsets.all(VSPDSSpacing.cardPadding),
+      decoration: VspSurfaceStyle.card(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isArabic ? 'المتحصل اليوم' : 'Collected today',
-                  style: const TextStyle(
-                    color: VSPColors.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  onOpenLedger();
-                },
-                borderRadius: BorderRadius.circular(VSPRadius.sm),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          isArabic ? 'كشف الحساب' : 'Statement',
-                          style: const TextStyle(
-                            color: VSPColors.textSecondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          isArabic ? Icons.arrow_back : Icons.arrow_forward,
-                          size: 14,
-                          color: VSPColors.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                collectedTotal.toStringAsFixed(0),
-                style: const TextStyle(
-                  fontSize: 38,
-                  fontWeight: FontWeight.w900,
-                  color: VSPColors.textPrimary,
-                  letterSpacing: -1.2,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                currency,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: VSPColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          if (hasDueMoney || onlineHeld > 0.009)
-          _buildProCollectionIntelligence(
-            currency: currency,
-            cashDue: 0.0, // always 0 — no cash
-            onlinePending: onlinePending,
-            onlineHeld: onlineHeld,
-            dueTotal: dueTotal,
-            hasDueMoney: hasDueMoney,
-          ),
-          const SizedBox(height: 12),
-          const Divider(color: VSPColors.divider, height: 1),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              const Icon(
-                Iconsax.wallet_3_copy,
-                size: 18,
-                color: VSPColors.textSecondary,
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isArabic
-                          ? 'جاهز للسحب الآن'
-                          : 'Available for withdrawal',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${availableBalance.toStringAsFixed(0)} $currency',
-                      style: const TextStyle(
-                        color: VSPColors.textPrimary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  if (hasBalance) {
-                    onRequestPayout();
-                  } else {
-                    VSPFeedback.showWarning(
-                      context,
-                      isArabic
-                          ? 'لا يوجد رصيد متاح للسحب حالياً'
-                          : 'No balance is currently available for withdrawal',
-                    );
-                  }
-                },
-                borderRadius: BorderRadius.circular(VSPRadius.sm),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: hasBalance
-                        ? VSPColors.accent
-                        : Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(VSPRadius.sm),
-                  ),
-                  child: Text(
-                    isArabic ? 'سحب' : 'Withdraw',
-                    style: TextStyle(
-                      color: hasBalance
-                          ? Colors.black
-                          : VSPColors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (onOpenPayoutHistory != null) ...[
-            const SizedBox(height: 9),
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                onOpenPayoutHistory!();
-              },
-              behavior: HitTestBehavior.opaque,
-              child: Text(
-                isArabic ? 'عرض سجل السحوبات' : 'View withdrawal history',
-                style: const TextStyle(
-                  color: VSPColors.textSecondary,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+          Row(children: [
+            Expanded(child: Text(isArabic ? 'الرصيد المتاح للتحصيل' : 'Available for withdrawal',
+                style: theme.bodyMedium?.copyWith(color: VSPColors.textSecondary))),
+            const Icon(Iconsax.wallet_3_copy, color: VSPColors.textSecondary),
+          ]),
+          const SizedBox(height: VSPDSSpacing.xs),
+          Text(balanceKnown ? money(availableBalance) : '—', style: theme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: VSPDSSpacing.sm),
+          if (dailyKnown) ...[
+            const Divider(color: VSPColors.divider),
+            _line(context, isArabic ? 'قيمة الحجوزات المدفوعة لمواعيد اليوم' : 'Paid bookings scheduled today', money(collectedOnline)),
+            if (onlineHeld > 0.009)
+              _line(context, isArabic ? 'مدفوع لمواعيد اليوم وغير متاح للسحب بعد' : 'Paid today’s slots, not yet withdrawable', money(onlineHeld)),
           ],
-          if (upcomingValue > 0.009) ...[
-            const SizedBox(height: 10),
-            Text(
-              isArabic
-                  ? 'الحجوزات القادمة المؤكدة: ${upcomingValue.toStringAsFixed(0)} $currency'
-                  : 'Upcoming confirmed bookings: ${upcomingValue.toStringAsFixed(0)} $currency',
-              style: const TextStyle(
-                color: VSPColors.textSecondary,
-                fontSize: 10.5,
-              ),
-            ),
-          ],
+          const SizedBox(height: VSPDSSpacing.sm),
+          SizedBox(width: double.infinity, child: ElevatedButton(
+            onPressed: balanceKnown && availableBalance > 0.009 ? onRequestPayout : null,
+            style: ElevatedButton.styleFrom(backgroundColor: VSPColors.accent,
+              foregroundColor: VSPDSColors.black, minimumSize: const Size(0, VSPDSizes.touchTarget),
+              shape: const StadiumBorder()),
+            child: Text(isArabic ? 'طلب تحصيل' : 'Request payout'),
+          )),
+          Wrap(spacing: VSPDSSpacing.xs, children: [
+            TextButton(onPressed: onOpenLedger, child: Text(isArabic ? 'كشف الحساب' : 'Statement')),
+            if (onOpenPayoutHistory != null)
+              TextButton(onPressed: onOpenPayoutHistory,
+                child: Text(isArabic ? 'سجل التحصيل' : 'Payout history', textAlign: TextAlign.center)),
+          ]),
         ],
       ),
     );
   }
 
-  Widget _buildProCollectionIntelligence({
-    required String currency,
-    required double cashDue,
-    required double onlinePending,
-    required double onlineHeld,
-    required double dueTotal,
-    required bool hasDueMoney,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: VSPColors.inputFill,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(
-          color: hasDueMoney
-              ? VSPColors.warning.withValues(alpha: 0.45)
-              : VSPColors.divider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Iconsax.money_remove_copy,
-                size: 17,
-                color: VSPColors.warning,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  isArabic ? 'فلوس لسه ما اتحصلتش' : 'Money still to collect',
-                  style: const TextStyle(
-                    color: VSPColors.textPrimary,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Text(
-                '${dueTotal.toStringAsFixed(0)} $currency',
-                style: TextStyle(
-                  color: hasDueMoney
-                      ? VSPColors.warning
-                      : VSPColors.textSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // Only online pending — no cash column
-          _MoneySplit(
-            icon: Iconsax.card_copy,
-            label: isArabic ? 'أونلاين غير محصل' : 'Online not collected',
-            value: onlinePending,
-            currency: currency,
-            highlight: onlinePending > 0.009,
-          ),
-          if (onlineHeld > 0.009) ...[
-            const SizedBox(height: 9),
-            Text(
-              isArabic
-                  ? 'أونلاين متحصل لكن غير متاح للسحب بعد: ${onlineHeld.toStringAsFixed(0)} $currency'
-                  : 'Online collected but not withdrawable yet: ${onlineHeld.toStringAsFixed(0)} $currency',
-              style: const TextStyle(
-                color: VSPColors.textSecondary,
-                fontSize: 10.5,
-                height: 1.35,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MoneySplit extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final double value;
-  final String currency;
-  final bool highlight;
-
-  const _MoneySplit({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.currency,
-    this.highlight = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _line(BuildContext context, String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            size: 16,
-            color: highlight ? VSPColors.warning : VSPColors.textSecondary,
-          ),
-          const SizedBox(width: VSPSpacing.sm),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: VSPColors.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(width: VSPSpacing.sm),
-          Flexible(
-            child: Text(
-              '${value.toStringAsFixed(0)} $currency',
-              textAlign: TextAlign.end,
-              style: const TextStyle(
-                color: VSPColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: VSPSpacing.xs),
+      child: Row(children: [
+        Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        const SizedBox(width: VSPSpacing.sm),
+        Flexible(child: Text(value, textAlign: TextAlign.end, style: Theme.of(context).textTheme.titleSmall)),
+      ]),
     );
   }
 }

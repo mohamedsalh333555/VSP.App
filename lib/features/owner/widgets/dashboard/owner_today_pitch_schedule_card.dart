@@ -28,12 +28,20 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
 
     // 1. استخراج حجوزات اليوم الحالي (مع استبعاد الملغي وتطبيق فلتر الملعب)
     final todayBookings = allBookings.where((b) {
-      if (b.status == BookingStatus.cancelled) return false;
+      if (b.status == BookingStatus.cancelled ||
+          b.status == BookingStatus.expired ||
+          b.status == BookingStatus.completed ||
+          b.status == BookingStatus.noShow ||
+          !b.endTime.isAfter(now)) {
+        return false;
+      }
       if (selectedStadiumFilter != 'all' && b.stadiumId != selectedStadiumFilter) {
         return false;
       }
-      final effectiveDate = (b.operationalDate ?? b.startTime).toLocal();
-      return DateUtils.isSameDay(effectiveDate, now);
+      final maintenance = b.bookingType == BookingType.maintenance;
+      final confirmed = b.status == BookingStatus.confirmed || b.status == BookingStatus.upcoming;
+      if (!maintenance && (!confirmed || !b.isPaid && b.paymentStatus != 'paid')) return false;
+      return !b.startTime.isAfter(now) || DateUtils.isSameDay(b.startTime.toLocal(), now);
     }).toList()
       ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
@@ -47,15 +55,14 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                isArabic ? 'ملعبك النهارده' : "Today's Schedule",
+                isArabic ? 'المواعيد الحالية والقادمة' : 'Current & upcoming slots',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              if (todayBookings.isNotEmpty)
-                GestureDetector(
+              GestureDetector(
                   onTap: () {
                     HapticFeedback.lightImpact();
                     onNavigateToBookings();
@@ -77,7 +84,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         if (todayBookings.isEmpty)
           _buildEmptyTodayState(context)
         else
-          ...todayBookings.map((b) => _buildBookingRow(context, b)),
+          ...todayBookings.take(5).map((b) => _buildBookingRow(context, b)),
       ],
     );
   }
@@ -95,7 +102,11 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         ? VSPColors.warning // برتقالي هادئ للمنتظر
         : (isConfirmed ? VSPColors.accent : VSPColors.textMuted);
 
-    final String statusLabel = isPending
+    final now = DateTime.now();
+    final isCurrent = !booking.startTime.isAfter(now) && booking.endTime.isAfter(now) && isConfirmed && !isPending;
+    final String statusLabel = booking.bookingType == BookingType.maintenance
+        ? (isArabic ? 'صيانة' : 'Maintenance')
+        : isCurrent ? (isArabic ? 'موعد جارٍ' : 'Scheduled now') : isPending
         ? (isArabic ? 'في انتظار الدفع' : 'Awaiting Payment')
         : (isConfirmed ? (isArabic ? 'مؤكد' : 'Confirmed') : (isArabic ? 'غير مؤكد' : 'Unconfirmed'));
 
@@ -104,8 +115,13 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         : VSPColors.textSecondary;
 
     // استخراج الاسم وتوقيت الحجز
-    final timeStr = DateFormat('h:mm a', isArabic ? 'ar' : 'en').format(booking.startTime.toLocal());
-    final partyName = booking.playerTeamName ?? booking.hostName ?? (isArabic ? 'حجز ملعب' : 'Booking');
+    final formatter = DateFormat('h:mm a', isArabic ? 'ar' : 'en');
+    final timeStr = '${formatter.format(booking.startTime.toLocal())} – ${formatter.format(booking.endTime.toLocal())}';
+    final matching = stadiums.where((s) => s.id == booking.stadiumId);
+    final stadiumName = matching.isEmpty ? null : matching.first.name;
+    final partyName = booking.bookingType == BookingType.maintenance
+        ? (isArabic ? 'مغلق للصيانة' : 'Closed for maintenance')
+        : booking.playerTeamName ?? booking.hostName ?? (isArabic ? 'حجز ملعب' : 'Booking');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -125,10 +141,12 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
               return;
             }
 
-            final stadium = stadiums.firstWhere(
-              (s) => s.id == booking.stadiumId,
-              orElse: () => stadiums.first,
-            );
+            final matching = stadiums.where((s) => s.id == booking.stadiumId);
+            if (matching.isEmpty) {
+              onNavigateToBookings();
+              return;
+            }
+            final stadium = matching.first;
 
             showOwnerBookingModal(
               context: context,
@@ -163,16 +181,15 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
 
                 // الساعة واسم الحاجز
                 Expanded(
-                  child: Text(
-                    '$timeStr — $partyName',
-                    style: const TextStyle(
-                      color: VSPColors.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(partyName, style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13.5, fontWeight: FontWeight.w700),
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 3),
+                    Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
+                    if (stadiumName != null && stadiums.length > 1)
+                      Text(stadiumName, style: Theme.of(context).textTheme.bodySmall,
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ]),
                 ),
 
                 const SizedBox(width: 8),
@@ -216,15 +233,14 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
+              Expanded(child: Text(
                 isArabic ? 'لا توجد حجوزات مقررة لباقي اليوم' : 'No bookings scheduled for today',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
-              const Spacer(),
+              )),
               const Text('—', style: TextStyle(color: VSPColors.textSecondary)),
             ],
           ),
@@ -244,7 +260,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
               ),
               child: Text(
-                isArabic ? '+ تسجيل حجز يدوي سريع للملعب' : '+ Quick Walk-in Booking',
+                isArabic ? 'إدارة المواعيد' : 'Manage schedule',
                 style: const TextStyle(
                   color: VSPColors.accent,
                   fontSize: 12.5,

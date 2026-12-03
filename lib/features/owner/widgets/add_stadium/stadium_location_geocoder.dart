@@ -8,8 +8,8 @@ import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/services/logger_service.dart';
 
 class LocationResult {
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
   final String address;
   final String? governorate;
 
@@ -127,7 +127,7 @@ class StadiumLocationGeocoder {
           if (!seen.contains(key)) {
             seen.add(key);
             results.add({
-              'display_name': '$trimmedQuery, مصر',
+              'display_name': langCode == 'ar' ? '$trimmedQuery، مصر' : '$trimmedQuery, Egypt',
               'lat': loc.latitude,
               'lon': loc.longitude,
             });

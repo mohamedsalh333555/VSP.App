@@ -8,6 +8,7 @@ import '../../data/models/team_gamification_models.dart';
 import 'gamification/vsp_achievement_card.dart';
 import 'shields/vsp_shield_badge.dart';
 import 'vsp_reward_reveal_overlay.dart';
+import 'vsp_compact_section.dart';
 
 /// Displays the complete Season Progress, 3D Shields, Immortal Reward Size Submission,
 /// Monthly Free-Hour Awards, Progressive Missions, Unified Achievements,
@@ -76,28 +77,28 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSeasonAndShieldCard(context, p, isArabic),
-        const SizedBox(height: VSPSpacing.lg),
+        const SizedBox(height: VSPSpacing.md),
         if (widget.isPrivateView &&
             (p.immortalReward != null ||
                 p.currentShield == TeamShieldTier.immortal)) ...[
           _buildImmortalRewardCard(context, p, isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          const SizedBox(height: VSPSpacing.md),
         ],
         if (widget.isPrivateView && p.freeHourAwards.isNotEmpty) ...[
           _buildFreeHourAwardsCard(context, p, isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          const SizedBox(height: VSPSpacing.md),
         ],
         if (widget.isPrivateView && p.missions != null) ...[
           _buildMonthlyMissionsCard(context, p.missions!, isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          const SizedBox(height: VSPSpacing.md),
         ],
         if (p.achievements.isNotEmpty) ...[
           _buildUnifiedAchievementsCard(context, p.achievements, isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          const SizedBox(height: VSPSpacing.md),
         ],
         if (p.strongestTeamResults.isNotEmpty) ...[
           _buildStrongestTeamResultsCard(context, p.strongestTeamResults, isArabic),
-          const SizedBox(height: VSPSpacing.lg),
+          const SizedBox(height: VSPSpacing.md),
         ],
         if (p.seasonHistory.isNotEmpty) ...[
           _buildSeasonHistoryCard(context, p.seasonHistory, isArabic),
@@ -137,13 +138,27 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           const SizedBox(height: VSPSpacing.md),
         ],
         if (widget.showCurrentShield)
-          ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: VspShieldBadge(tier: p.currentShield, size: 54, isArabic: isArabic),
-          title: Text(p.currentShield.label(isArabic)),
-          subtitle: Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
-          onTap: p.currentShield == TeamShieldTier.none ? null : reveal,
-        )
+          Material(
+            color: VSPColors.surface,
+            borderRadius: BorderRadius.circular(VSPRadius.md),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(VSPRadius.md),
+              onTap: p.currentShield == TeamShieldTier.none ? null : reveal,
+              child: Padding(
+                padding: const EdgeInsets.all(VSPSpacing.lg),
+                child: Row(children: [
+                  VspShieldBadge(tier: p.currentShield, size: 112, isArabic: isArabic),
+                  const SizedBox(width: VSPSpacing.md),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(isArabic ? 'درع الموسم' : 'Season shield', style: Theme.of(context).textTheme.labelMedium),
+                    Text(p.currentShield.label(isArabic), style: Theme.of(context).textTheme.headlineSmall),
+                    Text('${_fmtNum(p.seasonXp)} XP', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.titleMedium),
+                    Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season'), style: Theme.of(context).textTheme.bodySmall),
+                  ])),
+                ]),
+              ),
+            ),
+          )
         else
           Text(p.isOfficialLive ? season : (isArabic ? 'معاينة · $season' : 'Preview · $season')),
         if (next != null) ...[
@@ -167,33 +182,36 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             backgroundColor: VSPColors.surfaceAlt,
           ),
         ],
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
+        const SizedBox(height: VSPSpacing.md),
+        VspCompactSection(
+          initiallyExpanded: true,
           title: Text(isArabic ? 'دروع الموسم' : 'Season shields'),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(isArabic ? 'خبرة الموسم ${_fmtNum(p.seasonXp)} · التراكمية ${_fmtNum(p.lifetimeXp)}' : 'Season XP ${_fmtNum(p.seasonXp)} · Lifetime XP ${_fmtNum(p.lifetimeXp)}'),
             Text(isArabic ? 'تحديات معتمدة ${p.approvedChallenges} · موزونة ${_fmtNum(p.weightedChallenges)}' : '${p.approvedChallenges} verified · ${_fmtNum(p.weightedChallenges)} weighted challenges'),
             Text(isArabic ? '${p.monthlyWins} فوز · ${p.monthlyDraws} تعادل · ${p.monthlyLosses} خسارة' : '${p.monthlyWins} wins · ${p.monthlyDraws} draws · ${p.monthlyLosses} losses'),
-            for (final tier in TeamShieldTier.values.where((tier) => tier != TeamShieldTier.none))
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: VspShieldBadge(
-                  tier: tier,
-                  size: 40,
-                  isArabic: isArabic,
-                  displayState: shieldStateForTier(tier, p.currentShield),
-                  showStateMarker: true,
-                ),
-                title: Text(tier.label(isArabic)),
-                subtitle: Text(tier.requiredWeightedChallenges == 0 ? '${_fmtNum(tier.requiredXp)} XP' :
-                  (isArabic ? '${_fmtNum(tier.requiredXp)} XP و60 تحديًا موزونًا' : '${_fmtNum(tier.requiredXp)} XP and 60 weighted challenges')),
-                trailing: tier == p.currentShield
-                    ? Text(isArabic ? 'الحالي' : 'Current')
-                    : tier == next
-                        ? Text(isArabic ? 'التالي' : 'Next')
-                        : null,
-              ),
+            const SizedBox(height: VSPSpacing.md),
+            LayoutBuilder(builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 260 && MediaQuery.textScalerOf(context).scale(12) < 18 ? 3 : 2;
+              final width = (constraints.maxWidth - (columns - 1) * VSPSpacing.sm) / columns;
+              return Wrap(spacing: VSPSpacing.sm, runSpacing: VSPSpacing.sm, children: [
+                for (final tier in TeamShieldTier.values.where((tier) => tier != TeamShieldTier.none))
+                  SizedBox(width: width, child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md, horizontal: VSPSpacing.xs),
+                    decoration: BoxDecoration(color: VSPColors.background, borderRadius: BorderRadius.circular(VSPRadius.sm),
+                      border: tier == p.currentShield ? Border.all(color: VSPColors.textSecondary) : null),
+                    child: Column(children: [
+                      VspShieldBadge(tier: tier, size: 64, isArabic: isArabic, displayState: shieldStateForTier(tier, p.currentShield), showStateMarker: true),
+                      const SizedBox(height: VSPSpacing.xs),
+                      Text(tier.label(isArabic), textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge),
+                      Text('${_fmtNum(tier.requiredXp)} XP', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelSmall),
+                      if (tier.requiredWeightedChallenges != 0) Text(isArabic ? '60 تحديًا' : '60 challenges', textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall),
+                      if (tier == p.currentShield) Text(isArabic ? 'الحالي' : 'Current', style: Theme.of(context).textTheme.labelSmall)
+                      else if (tier == next) Text(isArabic ? 'التالي' : 'Next', style: Theme.of(context).textTheme.labelSmall),
+                    ]),
+                  )),
+              ]);
+            }),
           ],
         ),
       ],
@@ -522,20 +540,31 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       (isArabic ? 'مواجهة فرق مختلفة' : 'Play different teams', m.uniqueOpponents, m.nextOpponentStage),
       (isArabic ? 'المشاركة في بطولة' : 'Enter a tournament', m.tournamentsCompleted, m.tournamentsCompleted == 0 ? (1, 150) : null),
     ];
-    final active = goals.where((g) => g.$3 != null).firstOrNull;
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      title: Text(active == null
-        ? (isArabic ? 'اكتملت مهام الشهر' : 'Monthly missions complete')
-        : active.$1),
-      subtitle: Text(active == null ? widget.profile.monthKey :
-        (isArabic ? 'هدف الشهر · ${active.$2} من ${active.$3!.$1}' : 'Monthly goal · ${active.$2} of ${active.$3!.$1}')),
+    final completed = goals.where((g) => g.$3 == null).length;
+    return VspCompactSection(
+      initiallyExpanded: true,
+      title: Text(isArabic ? 'مهام الشهر' : 'Monthly missions'),
+      subtitle: Text(isArabic ? '$completed من ${goals.length} مكتملة' : '$completed of ${goals.length} complete'),
       children: [
         for (final goal in goals)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(goal.$1),
-            subtitle: Text(goal.$3 == null ? (isArabic ? 'مكتمل' : 'Complete') : '${goal.$2} / ${goal.$3!.$1} · +${goal.$3!.$2} XP'),
+          Padding(
+            padding: const EdgeInsets.only(top: VSPSpacing.sm),
+            child: Container(
+              decoration: BoxDecoration(color: VSPColors.background, borderRadius: BorderRadius.circular(VSPRadius.sm)),
+              padding: const EdgeInsets.all(VSPSpacing.md),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text(goal.$1, style: Theme.of(context).textTheme.titleSmall)),
+                  if (goal.$3 != null)
+                    Text('+${goal.$3!.$2} XP', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelMedium)
+                  else const Icon(Icons.check_circle_outline, color: VSPColors.textPrimary, size: 20),
+                ]),
+                const SizedBox(height: VSPSpacing.sm),
+                LinearProgressIndicator(value: goal.$3 == null ? 1.0 : (goal.$2 / goal.$3!.$1).clamp(0.0, 1.0).toDouble(), color: VSPColors.textPrimary, backgroundColor: VSPColors.surfaceAlt, borderRadius: BorderRadius.circular(VSPRadius.full)),
+                const SizedBox(height: VSPSpacing.xs),
+                Text(goal.$3 == null ? (isArabic ? 'مكتمل' : 'Complete') : (isArabic ? '${goal.$2} من ${goal.$3!.$1}' : '${goal.$2} of ${goal.$3!.$1}'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary)),
+              ]),
+            ),
           ),
       ],
     );
@@ -546,8 +575,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
     List<TeamAchievementEntry> items,
     bool isArabic,
   ) {
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
+    return VspCompactSection(
       title: Text(isArabic ? 'سجل الأوسمة (${items.length})' : 'Achievements (${items.length})'),
       children: [for (final item in items)
         ListTile(

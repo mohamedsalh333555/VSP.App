@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../features/player/screens/notifications_center_screen.dart';
 import '../../features/player/screens/chat_screen.dart';
 import '../providers/auth_provider.dart';
+import '../config/app_env.dart';
 import '../services/logger_service.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -44,7 +45,7 @@ class NotificationService {
  }
 
  Future<String?> getToken() async {
-   if (kIsWeb) return null;
+   if (kIsWeb || AppEnv.isDemo) return null;
    try {
      NotificationSettings settings = await _firebaseMessaging.getNotificationSettings();
      if (settings.authorizationStatus == AuthorizationStatus.notDetermined) {

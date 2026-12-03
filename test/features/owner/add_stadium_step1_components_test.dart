@@ -27,12 +27,12 @@ void main() {
             isEditing: false,
             isLocationLoading: false,
             onOpenMapPicker: () {},
-            onOpenManualPicker: () {},
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Tap to select stadium location on map '), findsOneWidget);
+      expect(find.textContaining('enter address manually', findRichText: true), findsNothing);
     });
 
     testWidgets('shows location text when controller has value', (tester) async {
@@ -44,7 +44,6 @@ void main() {
             isEditing: false,
             isLocationLoading: false,
             onOpenMapPicker: () {},
-            onOpenManualPicker: () {},
           ),
         ),
       );
@@ -61,7 +60,6 @@ void main() {
             isEditing: false,
             isLocationLoading: true,
             onOpenMapPicker: () {},
-            onOpenManualPicker: () {},
           ),
         ),
       );
@@ -80,12 +78,11 @@ void main() {
             isEditing: false,
             isLocationLoading: false,
             onOpenMapPicker: () => tapped = true,
-            onOpenManualPicker: () {},
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(GestureDetector).first);
+      await tester.tap(find.text('Tap to select stadium location on map '));
       expect(tapped, isTrue);
     });
 
@@ -99,12 +96,11 @@ void main() {
             isEditing: true,
             isLocationLoading: false,
             onOpenMapPicker: () => tapped = true,
-            onOpenManualPicker: () {},
           ),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(GestureDetector).first);
+      await tester.tap(find.text('Tap to select stadium location on map '));
       expect(tapped, isFalse);
     });
   });

@@ -19,12 +19,14 @@ import '../../../../data/models/team_gamification_models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/team_gamification_panel.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
+import '../../../../shared/widgets/vsp_compact_section.dart';
 import '../../screens/player_home_screen.dart';
 import '../../widgets/my_team/my_team_controller.dart';
 import '../../widgets/my_team/team_achievements_section.dart';
 import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
 import '../../widgets/my_team/team_members_section.dart';
+import '../../widgets/my_team/team_overview_card.dart';
 import '../../widgets/my_team/team_profile_form.dart';
 import '../../widgets/my_team/team_stats_header.dart';
 
@@ -221,9 +223,28 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   Future<void> _loadMemberDetails(Team team) async {
     final ids = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
     final members = ids.isEmpty ? <UserModel>[] : await UserRepository().getUsersByIds(ids.toList());
+    // The public projection can be incomplete in staging or during profile sync.
+    // Fall back to the existing authenticated, membership-gated roster RPC.
+    // Retain only fields required for this screen, not telephone numbers.
+    final byId = {for (final member in members) member.uid: member};
+    if (byId.length < ids.length) {
+      final roster = await TeamRepository().getTeamMemberProfiles(team.id);
+      for (final row in roster) {
+        final id = row['uid'] ?? '';
+        if (ids.contains(id) && !byId.containsKey(id)) {
+          byId[id] = UserModel(
+            uid: id,
+            email: '',
+            role: 'player',
+            name: row['name'],
+            position: row['position'],
+          );
+        }
+      }
+    }
     if (!mounted || localTeam?.id != team.id) return;
     setState(() {
-      teamMembers..clear()..addAll(members);
+      teamMembers..clear()..addAll(ids.map((id) => byId[id]).whereType<UserModel>());
       _isLoadingMembers = false;
     });
   }
@@ -257,9 +278,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           VSPSpacing.md,
           VSPSpacing.md,
           VSPSpacing.md,
-          (MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom : 16) +
-              100 +
-              MediaQuery.of(context).viewInsets.bottom,
+          MediaQuery.of(context).padding.bottom + VSPSpacing.lg,
         ),
         child: _buildBody(context, auth, team, isCaptain, isArabic, uid),
       ),
@@ -275,7 +294,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
       actions: [
         if (team != null)
           IconButton(
-            icon: const Icon(Iconsax.share_copy, color: VSPColors.accent),
+            icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary),
             onPressed: () => SharingService.shareTeam(
               context,
               teamId: team.id,
@@ -327,17 +346,22 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ),
         ],
         if (team != null) ...[
-          Text(team.name, style: Theme.of(context).textTheme.headlineSmall),
+          TeamOverviewCard(
+            name: team.name,
+            logoUrl: team.logoUrl,
+            members: team.rosterCount,
+            wins: team.wins,
+            titles: team.championshipsWon,
+            isArabic: isArabic,
+          ),
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[
             Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
-            if (isCaptain)
-              FilledButton(onPressed: () => showAddPlayerSheet(team), child: Text(isArabic ? 'ادعُ لاعبين' : 'Invite players')),
           ],
           const SizedBox(height: VSPSpacing.md),
         ],
         if (team != null)
-          TextButton.icon(
+          OutlinedButton.icon(
             onPressed: () => setState(() {
               _editing = !_editing;
               _selectedLogo = null;
@@ -345,7 +369,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               _selectedSport = team.sportType;
             }),
             icon: Icon(_editing ? Icons.close : Icons.settings_outlined),
-            label: Text(_editing ? (isArabic ? 'إغلاق الإدارة' : 'Close management') : (isArabic ? 'إدارة الفريق' : 'Manage team')),
+            label: Text(_editing ? (isArabic ? 'رجوع لعرض الفريق' : 'Back to team') : (isCaptain ? (isArabic ? 'إدارة الفريق' : 'Manage team') : (isArabic ? 'خيارات العضوية' : 'Membership options'))),
           ),
         if (team == null || (_editing && isCaptain))
         TeamProfileForm(
@@ -362,7 +386,19 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             if (image != null && mounted) setState(() => _selectedLogo = image);
           },
         ),
-        const SizedBox(height: VSPSpacing.lg),
+        if (!_editing) ...[
+        const SizedBox(height: VSPSpacing.md),
+        if (team != null && isCaptain && team.rosterCount < team.maxPlayers)
+          SizedBox(width: double.infinity, child: FilledButton.icon(
+            onPressed: () => showAddPlayerSheet(team),
+            icon: const Icon(Icons.person_add_alt_1_outlined),
+            label: Text(isArabic ? 'دعوة لاعبين' : 'Invite players'),
+          )),
+        const SizedBox(height: VSPSpacing.md),
+        VspCompactSection(
+          title: Text(isArabic ? 'أعضاء الفريق' : 'Team roster'),
+          subtitle: Text(team == null ? '' : '${team.rosterCount} / ${team.maxPlayers}', textDirection: TextDirection.ltr),
+          children: [
         TeamMembersSection(
           team: team,
           captainUser: auth.userModel,
@@ -373,7 +409,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           onAddMember: () => showAddPlayerSheet(team),
           onRemoveMember: handleRemoveMember,
         ),
-        const SizedBox(height: VSPSpacing.lg),
+          ],
+        ),
+        const SizedBox(height: VSPSpacing.md),
         if (team != null) ...[
           if (_gamificationProfile != null) ...[
             TeamGamificationPanel(
@@ -411,7 +449,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               icon: const Icon(Icons.refresh),
               label: Text(isArabic ? 'تعذر تحميل الدروع — إعادة المحاولة' : 'Shield data unavailable — retry'),
             ),
-          ExpansionTile(
+          VspCompactSection(
             title: Text(isArabic ? 'سجل الفريق وإنجازاته' : 'Team record and achievements'),
             children: [
               TeamStatsHeader(team: team, membersCount: team.rosterCount, isArabic: isArabic),
@@ -419,6 +457,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             ],
           ),
           const SizedBox(height: VSPSpacing.lg),
+        ],
         ],
         if (team == null || _editing)
         ValueListenableBuilder<TextEditingValue>(
@@ -428,7 +467,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           team: team,
           isCaptain: isCaptain,
           isSaving: _isSaving,
-          hasOtherMembers: teamMembers.isNotEmpty,
+          hasOtherMembers: team != null ? team.rosterCount > 1 : teamMembers.isNotEmpty,
           onCreateTeam: () => handleCreateTeam(auth.userModel),
           onUpdateTeam: () => handleUpdateTeam(team!),
           onDeleteTeam: () => TeamDialogs.showDeleteConfirmation(context, team: team!),

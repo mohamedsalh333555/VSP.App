@@ -105,7 +105,7 @@ class DashboardFilter {
     return DashboardFilter(
       type: DateFilterType.thisMonth,
       startDate: DateTime(now.year, now.month, 1),
-      endDate: DateTime(now.year, now.month + 1, 1),
+      endDate: DateTime(now.year, now.month, now.day + 1),
     );
   }
 
@@ -114,7 +114,7 @@ class DashboardFilter {
     return DashboardFilter(
       type: DateFilterType.thisYear,
       startDate: DateTime(now.year, 1, 1),
-      endDate: DateTime(now.year + 1, 1, 1),
+      endDate: DateTime(now.year, now.month, now.day + 1),
     );
   }
 
@@ -126,10 +126,39 @@ class DashboardFilter {
     );
   }
 
+  /// Same number of calendar days immediately preceding the selected period.
+  DashboardFilter previousPeriod() {
+    final days = DateTime.utc(endDate.year, endDate.month, endDate.day)
+        .difference(DateTime.utc(startDate.year, startDate.month, startDate.day)).inDays;
+    return DashboardFilter(
+      type: DateFilterType.custom,
+      startDate: DateTime(startDate.year, startDate.month, startDate.day - days),
+      endDate: startDate,
+      courtId: courtId,
+    );
+  }
+
+  /// Non-overlapping calendar ranges, bounded to at most seven buckets.
+  List<DashboardFilter> trendSlices() {
+    final days = DateTime.utc(endDate.year, endDate.month, endDate.day)
+        .difference(DateTime.utc(startDate.year, startDate.month, startDate.day)).inDays;
+    if (days <= 1) return const [];
+    final size = (days / 7).ceil();
+    return [
+      for (var offset = 0; offset < days; offset += size)
+        DashboardFilter(
+          type: DateFilterType.custom,
+          startDate: DateTime(startDate.year, startDate.month, startDate.day + offset),
+          endDate: DateTime(startDate.year, startDate.month, startDate.day + (offset + size < days ? offset + size : days)),
+          courtId: courtId,
+        ),
+    ];
+  }
+
   DashboardFilter copyWith({String? courtId}) => DashboardFilter(
         type: type,
         startDate: startDate,
         endDate: endDate,
-        courtId: courtId ?? this.courtId,
+        courtId: courtId,
       );
 }

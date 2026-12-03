@@ -1,0 +1,175 @@
+name: VSP Shield Demo APK
+
+on:
+  push:
+    branches: ['demo/shields-design-excellence-20261201']
+  pull_request:
+    branches: ['qa/shields-demo-baseline-20261201']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vsp-shield-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    if: github.ref == 'refs/heads/demo/shields-design-excellence-20261201' || github.head_ref == 'demo/shields-design-excellence-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify approved artwork and demo isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_reviewed_shields.py
+          grep -F 'static bool get isDemo => true' lib/core/config/app_env.dart
+          grep -F 'demo_payments_disabled' lib/core/config/app_env.dart
+          grep -F 'applicationIdSuffix = demoSuffix' android/app/build.gradle.kts
+          test ! -f android/key.properties
+      - name: Configure demo-only signing
+        env:
+          DEMO_KEYSTORE: ${{ secrets.VSP_DEMO_KEYSTORE_BASE64 }}
+          DEMO_STORE_PASSWORD: ${{ secrets.VSP_DEMO_KEYSTORE_PASSWORD }}
+          DEMO_KEY_ALIAS: ${{ secrets.VSP_DEMO_KEY_ALIAS }}
+          DEMO_KEY_PASSWORD: ${{ secrets.VSP_DEMO_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$DEMO_KEYSTORE" && -n "$DEMO_STORE_PASSWORD" && -n "$DEMO_KEY_ALIAS" && -n "$DEMO_KEY_PASSWORD" ]]; then
+            umask 077
+            printf '%s' "$DEMO_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/vsp-demo.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/vsp-demo.jks" "$DEMO_STORE_PASSWORD" "$DEMO_KEY_ALIAS" "$DEMO_KEY_PASSWORD" > android/key.properties
+            echo 'DEMO_SIGNING_MODE=dedicated' >> "$GITHUB_ENV"
+            suffix=.designreview
+          else
+            echo 'VSP_TEST_RELEASE_APK=true' >> "$GITHUB_ENV"
+            echo 'DEMO_SIGNING_MODE=temporary-test' >> "$GITHUB_ENV"
+            suffix=".designreview.r${GITHUB_RUN_ID}.a${GITHUB_RUN_ATTEMPT}"
+            echo '::warning::Dedicated signing is unavailable: a unique package ID is used to avoid update conflicts. This is an isolated QA build.'
+          fi
+          echo "VSP_DEMO_PACKAGE_SUFFIX=$suffix" >> "$GITHUB_ENV"
+          echo "VSP_DEMO_PACKAGE=app.vsp.sports$suffix" >> "$GITHUB_ENV"
+          echo "VSP_DEMO_BUILD_NUMBER=$((20261203 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Prepare build-only Firebase configuration
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<EOF
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"${VSP_DEMO_PACKAGE}"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          EOF
+          cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+            <application>
+              <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
+              <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+              <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+              <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+            </application>
+          </manifest>
+          EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Test shield contracts and rendering
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/demo_analytics_startup_test.dart test/widget/vsp_compact_section_test.dart test/unit/owner_dashboard_filter_review_test.dart test/widget/owner_dashboard_review_test.dart test/widget/vsp_horizontal_card_rail_test.dart test/widget/vsp_shared_surface_pilot_test.dart
+      - name: Capture real Flutter pilot components
+        env:
+          VSP_CAPTURE_DESIGN_PILOT: 'true'
+        run: flutter test --update-goldens test/widget/vsp_shared_surface_pilot_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Three-Screen-Component-Previews
+          path: test/widget/pilot-previews/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build optimized ARM64 staging Release APK
+        run: flutter build apk --flavor staging --release --target-platform android-arm64 --build-name=1.0.3 --build-number="$VSP_DEMO_BUILD_NUMBER"
+      - name: Verify APK identity, ABI, signature, artwork and size
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-staging-release.apk
+          test -s "$apk"
+          mkdir -p demo-output
+          cp "$apk" demo-output/VSP-Design-Review-ARM64.apk
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          aapt="$(find "$sdk/build-tools" -type f -name aapt | sort -V | tail -1)"
+          apksigner="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='$VSP_DEMO_PACKAGE'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "application-label:'VSP Design Review'" "$RUNNER_TEMP/apk-badging.txt"
+          "$aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/demo-manifest.txt"
+          python3 scripts/verify_demo_identity.py "$VSP_DEMO_PACKAGE" "$RUNNER_TEMP/demo-manifest.txt"
+          grep -E '^native-code:' "$RUNNER_TEMP/apk-badging.txt" || true
+          if grep -Fq 'application-debuggable' "$RUNNER_TEMP/apk-badging.txt"; then
+            echo '::error::APK is debuggable'; exit 1
+          fi
+          "$apksigner" verify --verbose --print-certs "$apk" > demo-output/SIGNATURE.txt
+          cp "$RUNNER_TEMP/apk-badging.txt" demo-output/APK-METADATA.txt
+          echo "Signing mode: $DEMO_SIGNING_MODE" >> demo-output/APK-METADATA.txt
+          echo "Review package: $VSP_DEMO_PACKAGE" >> demo-output/APK-METADATA.txt
+          stat -c 'APK bytes: %s' "$apk" | tee -a demo-output/APK-METADATA.txt
+          python3 - <<'PY'
+          import hashlib, sys, zipfile
+          sys.path.insert(0, 'scripts')
+          from import_reviewed_shields import APPROVED
+          with zipfile.ZipFile('demo-output/VSP-Design-Review-ARM64.apk') as z:
+              for tier, (expected, _) in APPROVED.items():
+                  path = f'assets/flutter_assets/assets/images/shields/shield_{tier}.png'
+                  assert hashlib.sha256(z.read(path)).hexdigest() == expected, path
+              abis = {p.split('/')[1] for p in z.namelist() if p.startswith('lib/') and p.endswith('.so')}
+              assert abis == {'arm64-v8a'}, abis
+              assert {'lib/arm64-v8a/libflutter.so', 'lib/arm64-v8a/libapp.so'} <= set(z.namelist()), 'Missing ARM64 Flutter runtime'
+          print('Six original PNGs and ARM64 libraries verified inside APK')
+          PY
+          (cd demo-output && sha256sum VSP-Design-Review-ARM64.apk > SHA256SUMS.txt)
+      - name: Build matching x86_64 Release for emulator launch test
+        env:
+          VSP_DEMO_EMULATOR: 'true'
+        run: |
+          flutter build apk --flavor staging --release --target-platform android-x64 --build-name=1.0.3 --build-number="$VSP_DEMO_BUILD_NUMBER"
+          cp build/app/outputs/flutter-apk/app-staging-release.apk "$RUNNER_TEMP/vsp-emulator.apk"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch Release build on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/smoke_demo_launch.sh
+      - name: Preserve emulator diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Emulator-Diagnostics
+          path: demo-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Design-Review-ARM64
+          path: demo-output/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Clean temporary signing files
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/vsp-demo.jks"

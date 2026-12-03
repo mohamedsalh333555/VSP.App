@@ -10,6 +10,7 @@ import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/public_match_card.dart';
+import '../../../../shared/widgets/vsp_horizontal_card_rail.dart';
 import '../../screens/notifications_center_screen.dart';
 import '../championship_card.dart';
 
@@ -27,7 +28,7 @@ class HomeSectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          VSPSectionTitle(title),
+          Expanded(child: VSPSectionTitle(title)),
           if (onSeeAll != null)
             TextButton(
               onPressed: onSeeAll,
@@ -197,21 +198,12 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                 ),
               )
             else
-              SizedBox(
-                height: 240,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: matches.length,
-                  itemBuilder: (context, i) => Align(
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      width: 320,
-                      margin: const EdgeInsetsDirectional.only(end: 6),
-                      child: PublicMatchCard(booking: matches[i]),
-                    ),
-                  ),
-                ),
+              VspHorizontalCardRail(
+                key: const ValueKey('home-matches-rail'),
+                children: [
+                  for (final item in matches.take(5))
+                    PublicMatchCard(key: ValueKey(item.id), booking: item),
+                ],
               ),
           ],
         );
@@ -309,21 +301,12 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                 ),
               )
             else
-              SizedBox(
-                height: 250,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: championships.length,
-                  itemBuilder: (context, i) => Align(
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      width: 320,
-                      margin: const EdgeInsetsDirectional.only(end: 6),
-                      child: ChampionshipCard(championship: championships[i]),
-                    ),
-                  ),
-                ),
+              VspHorizontalCardRail(
+                key: const ValueKey('home-championships-rail'),
+                children: [
+                  for (final item in championships.take(5))
+                    ChampionshipCard(key: ValueKey(item.id), championship: item, width: double.infinity),
+                ],
               ),
           ],
         );

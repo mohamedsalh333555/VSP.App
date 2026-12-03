@@ -24,44 +24,13 @@ class StadiumWizardLocationCoordinator {
 
     if (result != null) {
       if (!isEditing) {
-        StadiumWizardDraftService.saveDouble(uid, 'lat', result.latitude);
-        StadiumWizardDraftService.saveDouble(uid, 'lng', result.longitude);
-        StadiumWizardDraftService.saveString(uid, 'location', result.address);
-        if (result.governorate != null) {
-          StadiumWizardDraftService.saveString(uid, 'governorate', result.governorate!);
-        }
-      }
-      if (context.mounted) {
-        VSPFeedback.showSuccess(
-          context,
-          isArabic ? 'تم تحديد موقع الملعب بنجاح' : 'Stadium location selected successfully',
+        await StadiumWizardDraftService.saveBool(uid, 'map_confirmed', false);
+        await StadiumWizardDraftService.saveDouble(uid, 'lat', result.latitude);
+        await StadiumWizardDraftService.saveDouble(uid, 'lng', result.longitude);
+        await StadiumWizardDraftService.saveString(uid, 'location', result.address);
+        await StadiumWizardDraftService.saveBool(
+          uid, 'map_confirmed', result.latitude != null && result.longitude != null,
         );
-      }
-    }
-
-    return result;
-  }
-
-  /// Opens the manual address modal without map tiles and persists the coordinates & address.
-  static Future<LocationResult?> pickManualLocation(
-    BuildContext context, {
-    required String? currentGov,
-    required String? currentAddress,
-    required String? uid,
-    required bool isEditing,
-  }) async {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final result = await AddStadiumLocationPickerSheet.showManualAddressDialog(
-      context,
-      initialGovernorate: currentGov,
-      initialAddress: currentAddress,
-    );
-
-    if (result != null) {
-      if (!isEditing) {
-        StadiumWizardDraftService.saveDouble(uid, 'lat', result.latitude);
-        StadiumWizardDraftService.saveDouble(uid, 'lng', result.longitude);
-        StadiumWizardDraftService.saveString(uid, 'location', result.address);
         if (result.governorate != null) {
           StadiumWizardDraftService.saveString(uid, 'governorate', result.governorate!);
         }
@@ -69,7 +38,11 @@ class StadiumWizardLocationCoordinator {
       if (context.mounted) {
         VSPFeedback.showSuccess(
           context,
-          isArabic ? 'تم حفظ عنوان الملعب بنجاح' : 'Stadium address saved successfully',
+          result.latitude == null
+              ? (isArabic
+                  ? 'اتحفظ العنوان كمسودة. أكّد مكان الملعب على الخريطة قبل النشر.'
+                  : 'Address saved as a draft. Confirm the pitch on the map before publishing.')
+              : (isArabic ? 'تم تحديد موقع الملعب بنجاح' : 'Stadium location selected successfully'),
         );
       }
     }

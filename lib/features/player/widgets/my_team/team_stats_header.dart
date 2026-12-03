@@ -82,12 +82,7 @@ class TeamStatsHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(VSPRadius.md),
-        gradient: VSPDSGamification.arenaCardGradient,
-        border: Border.all(
-          color: accentColor != null
-              ? accentColor.withValues(alpha: 0.28)
-              : VSPDSColors.white12,
-        ),
+        color: VSPColors.surfaceAlt,
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -100,7 +95,7 @@ class TeamStatsHeader extends StatelessWidget {
                 child: Text(
                   value,
                   style: VSPTypography.numericStyle.copyWith(
-                    color: accentColor ?? VSPColors.textPrimary,
+                    color: VSPColors.textPrimary,
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                   ),
@@ -123,13 +118,13 @@ class TeamStatsHeader extends StatelessWidget {
             ],
           ),
           if (showInfoIcon)
-            PositionedDirectional(
+            const PositionedDirectional(
               top: -4,
               end: 0,
               child: Icon(
                 Iconsax.info_circle_copy,
                 size: 13,
-                color: VSPDSGamification.podiumGold.withValues(alpha: 0.9),
+                color: VSPColors.textSecondary,
               ),
             ),
         ],
