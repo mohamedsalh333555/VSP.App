@@ -55,6 +55,13 @@ class BookingSlotCard extends StatelessWidget {
         ? VSPColors.textMuted
         : VSPColors.textPrimary;
 
+    final rangeLabel = '${slotItem.startTime} – ${slotItem.endTime}';
+    // Keep each time with its own AM/PM suffix. A single forced LTR run
+    // reorders Arabic period markers between the start and end times.
+    final visibleRange = isArabic
+        ? '\u2067${slotItem.startTime}\u2069 – \u2067${slotItem.endTime}\u2069'
+        : rangeLabel;
+
     final slotWidget = Semantics(
       button: true,
       enabled: enabled,
@@ -85,19 +92,18 @@ class BookingSlotCard extends StatelessWidget {
                   size: 18,
                   color: VSPColors.accent,
                 ),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  '${slotItem.startTime} – ${slotItem.endTime}',
-                  textAlign: TextAlign.center,
-                  style: VSPTypography.numericStyle.copyWith(
-                    color: timeColor,
-                    fontSize: VSPDSTypeScale.numericControl,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    decoration: enabled
-                        ? TextDecoration.none
-                        : TextDecoration.lineThrough,
-                  ),
+              Text(
+                visibleRange,
+                semanticsLabel: rangeLabel,
+                textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+                textAlign: TextAlign.center,
+                style: VSPTypography.numericStyle.copyWith(
+                  color: timeColor,
+                  fontSize: VSPDSTypeScale.numericControl,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  decoration: enabled
+                      ? TextDecoration.none
+                      : TextDecoration.lineThrough,
                 ),
               ),
               if (status != null)

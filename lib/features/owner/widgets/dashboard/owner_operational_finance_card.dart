@@ -87,7 +87,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                     ),
                     const SizedBox(width: VSPDSSpacing.xxs),
                     Icon(
-                      isArabic ? Icons.arrow_back : Icons.arrow_forward,
+                      Icons.arrow_forward,
                       size: 14,
                       color: VSPColors.textSecondary,
                     ),
@@ -204,7 +204,11 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                     foregroundColor: hasBalance
                         ? VSPDSColors.black
                         : VSPDSSemanticColors.textSecondary,
-                    textStyle: const TextStyle(
+                    textStyle: TextStyle(
+                      fontFamily: isArabic
+                          ? VSPDSTypography.arabicFont
+                          : VSPDSTypography.latinFont,
+                      fontFamilyFallback: VSPDSTypography.fallback,
                       fontSize: VSPDSTypeScale.label,
                       fontWeight: FontWeight.w900,
                     ),
@@ -233,18 +237,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: VSPDSSpacing.md),
-          // Only online collected — no cash column
-          _MoneySplit(
-            icon: Iconsax.card_copy,
-            label: isArabic ? 'أونلاين متحصل' : 'Online collected',
-            value: collectedOnline,
-            currency: currency,
-          ),
-          const SizedBox(height: VSPDSSpacing.md),
           _buildProCollectionIntelligence(
             currency: currency,
-            cashDue: 0.0, // always 0 — no cash
-            onlinePending: onlinePending,
             onlineHeld: onlineHeld,
             dueTotal: dueTotal,
             hasDueMoney: hasDueMoney,
@@ -268,8 +262,6 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
 
   Widget _buildProCollectionIntelligence({
     required String currency,
-    required double cashDue,
-    required double onlinePending,
     required double onlineHeld,
     required double dueTotal,
     required bool hasDueMoney,
@@ -298,7 +290,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               const SizedBox(width: VSPDSSpacing.xs),
               Expanded(
                 child: Text(
-                  isArabic ? 'فلوس لسه ما اتحصلتش' : 'Money still to collect',
+                  isArabic ? 'مدفوعات معلّقة' : 'Pending online payments',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
                     fontSize: VSPDSTypeScale.label,
@@ -318,15 +310,6 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: VSPDSSpacing.sm),
-          // Only online pending — no cash column
-          _MoneySplit(
-            icon: Iconsax.card_copy,
-            label: isArabic ? 'أونلاين غير محصل' : 'Online not collected',
-            value: onlinePending,
-            currency: currency,
-            highlight: onlinePending > 0.009,
-          ),
           if (onlineHeld > 0.009) ...[
             const SizedBox(height: VSPDSSpacing.xs),
             Text(
@@ -340,79 +323,6 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _MoneySplit extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final double value;
-  final String currency;
-  final bool highlight;
-
-  const _MoneySplit({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.currency,
-    this.highlight = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: VSPDSSpacing.sm,
-        vertical: VSPDSSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: VSPColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(VSPDSRadius.md),
-        border: Border.all(
-          color: highlight
-              ? VSPColors.warning.withValues(alpha: 0.40)
-              : VSPColors.divider,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: highlight ? VSPColors.warning : VSPColors.textSecondary,
-              ),
-              const SizedBox(width: VSPDSSpacing.xxs),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: VSPColors.textSecondary,
-                    fontSize: VSPDSTypeScale.caption,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: VSPDSSpacing.xxs),
-          Text(
-            '${value.toStringAsFixed(0)} $currency',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: VSPColors.textPrimary,
-              fontSize: VSPDSTypeScale.title,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
         ],
       ),
     );
