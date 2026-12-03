@@ -83,50 +83,44 @@ class VSPColors {
 }
 
 class VSPRadius {
-  static const double xs = 4.0;
-  static const double sm = 8.0;
-  static const double md = 16.0; 
-  static const double lg = 24.0; 
-  static const double xl = 32.0; 
-  static const double full = 999.0;
+  static const double xs = VSPDSRadius.xs;
+  static const double sm = VSPDSRadius.sm;
+  static const double md = VSPDSRadius.md;
+  static const double lg = VSPDSRadius.lg;
+  static const double xl = VSPDSRadius.xl;
+  static const double full = VSPDSRadius.full;
 
-  /// Centralized Component Tokens
-  /// Modifying any token below instantly updates all matching components across the entire app!
-  static const double button = full; // All primary, secondary, and social buttons
-  static const double card = lg; // All stadium cards, team cards, match cards, containers
-  static const double input = md; // All text fields and input boxes
-  static const double chip = sm; // All filter chips, tags, position badges
-  static const double dialog = xl; // All popup dialogs and modals
-  static const double bottomSheet = xl; // All bottom sheets
+  static const double button = VSPDSRadius.button;
+  static const double card = VSPDSRadius.card;
+  static const double input = VSPDSRadius.input;
+  static const double chip = VSPDSRadius.chip;
+  static const double dialog = VSPDSRadius.dialog;
+  static const double bottomSheet = VSPDSRadius.bottomSheet;
   static const double sheet = bottomSheet;
 }
 
 class VSPSize {
-  /// Standard Unified Height (56.0px) for All Single-Line Input Fields
-  static const double inputHeight = 56.0;
-
-  /// Standard Unified Height (56.0px) for All Primary, Secondary & Social Buttons
-  static const double buttonHeight = 56.0;
+  static const double inputHeight = VSPDSizes.inputHeight;
+  static const double buttonHeight = VSPDSizes.buttonHeight;
 }
 
 class VSPSpacing {
-  // Backward-compatible tokens retained for existing feature code.
-  static const double xs = 4.0;
-  static const double sm = 8.0;
-  static const double md = 12.0;
-  static const double lg = 16.0;
-  static const double xl = 20.0;
-  static const double xxl = 24.0;
-  static const double xxxl = 32.0;
+  // Preserve the original legacy names and values; new code uses VSPDSSpacing.
+  static const double xs = VSPDSSpacing.xxs;
+  static const double sm = VSPDSSpacing.xs;
+  static const double md = VSPDSSpacing.sm;
+  static const double lg = VSPDSSpacing.md;
+  static const double xl = VSPDSSpacing.inputHorizontal;
+  static const double xxl = VSPDSSpacing.lg;
+  static const double xxxl = VSPDSSpacing.xl;
 
-  // Canonical 8px visual grid used by new/refined screens.
-  static const double grid1 = 8.0;
-  static const double grid2 = 16.0;
-  static const double grid3 = 24.0;
-  static const double grid4 = 32.0;
-  static const double page = grid2;
-  static const double section = grid3;
-  static const double actionGap = grid1;
+  static const double grid1 = VSPDSSpacing.xs;
+  static const double grid2 = VSPDSSpacing.md;
+  static const double grid3 = VSPDSSpacing.lg;
+  static const double grid4 = VSPDSSpacing.xl;
+  static const double page = VSPDSSpacing.pageHorizontal;
+  static const double section = VSPDSSpacing.section;
+  static const double actionGap = VSPDSSpacing.controlGap;
 }
 
 /// Shared geometry for the floating bottom navigation and content that must clear it.

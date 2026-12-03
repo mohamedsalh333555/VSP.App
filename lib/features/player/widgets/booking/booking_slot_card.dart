@@ -38,22 +38,22 @@ class BookingSlotCard extends StatelessWidget {
     final status = isBooked
         ? (isArabic ? 'محجوز' : 'Booked')
         : isCurrentOngoing
-            ? (isArabic ? 'الآن' : 'Now')
-            : isNextAvailable
-                ? (isArabic ? 'الأقرب' : 'Next available')
-                : isPast
-                    ? (isArabic ? 'منقضي' : 'Past')
-                    : null;
+        ? (isArabic ? 'الآن' : 'Now')
+        : isNextAvailable
+        ? (isArabic ? 'الأقرب' : 'Next available')
+        : isPast
+        ? (isArabic ? 'منقضي' : 'Past')
+        : null;
     final statusColor = isBooked
         ? VSPColors.error
         : isCurrentOngoing
-            ? VSPColors.warning
-            : VSPColors.textSecondary;
+        ? VSPColors.warning
+        : VSPColors.textSecondary;
     final timeColor = isBooked
         ? VSPColors.error
         : isPast
-            ? VSPColors.textMuted
-            : VSPColors.textPrimary;
+        ? VSPColors.textMuted
+        : VSPColors.textPrimary;
 
     final slotWidget = Semantics(
       button: true,
@@ -62,10 +62,12 @@ class BookingSlotCard extends StatelessWidget {
       child: GestureDetector(
         onTap: enabled ? onTap : null,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : VSPDSMotion.surfaceSelection,
           constraints: const BoxConstraints(minHeight: VSPDSizes.touchTarget),
           alignment: Alignment.center,
-          margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
+          margin: const EdgeInsets.only(bottom: VSPDSSpacing.xs),
           padding: const EdgeInsets.symmetric(
             vertical: VSPDSSpacing.sm,
             horizontal: VSPDSSpacing.md,
@@ -74,11 +76,15 @@ class BookingSlotCard extends StatelessWidget {
           child: Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: VSPSpacing.sm,
-            runSpacing: VSPSpacing.xs,
+            spacing: VSPDSSpacing.xs,
+            runSpacing: VSPDSSpacing.xxs,
             children: [
               if (isSelected)
-                const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.accent),
+                const Icon(
+                  Iconsax.tick_circle_copy,
+                  size: 18,
+                  color: VSPColors.accent,
+                ),
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(
@@ -86,9 +92,11 @@ class BookingSlotCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: VSPTypography.numericStyle.copyWith(
                     color: timeColor,
-                    fontSize: 15,
+                    fontSize: VSPDSTypeScale.numericControl,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    decoration: enabled ? TextDecoration.none : TextDecoration.lineThrough,
+                    decoration: enabled
+                        ? TextDecoration.none
+                        : TextDecoration.lineThrough,
                   ),
                 ),
               ),
@@ -111,12 +119,19 @@ class BookingSlotCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(top: VSPDSSpacing.md, bottom: VSPDSSpacing.xs, start: VSPDSSpacing.xxs, end: VSPDSSpacing.xxs),
+            padding: const EdgeInsetsDirectional.only(
+              top: VSPDSSpacing.md,
+              bottom: VSPDSSpacing.xs,
+              start: VSPDSSpacing.xxs,
+              end: VSPDSSpacing.xxs,
+            ),
             child: Text(
-              isArabic ? 'بعد منتصف الليل ($nextDayName)' : 'After Midnight ($nextDayName)',
+              isArabic
+                  ? 'بعد منتصف الليل ($nextDayName)'
+                  : 'After Midnight ($nextDayName)',
               style: const TextStyle(
                 color: VSPColors.textPrimary,
-                fontSize: 14,
+                fontSize: VSPDSTypeScale.sectionLabel,
                 fontWeight: FontWeight.bold,
               ),
             ),

@@ -3,11 +3,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+// Borrowed feature code is inventoried, not approved. Only verified patterns
+// are added to the enforced scope after migrating their style literals.
+const guarded = new Set([
+  'lib/shared/widgets/vsp_segmented_tabs.dart',
+  'lib/shared/widgets/vsp_surface_style.dart',
+  'lib/shared/widgets/vsp_horizontal_card_rail.dart',
+  'lib/shared/widgets/shields/vsp_shield_badge.dart',
+  'lib/features/player/widgets/booking/booking_slot_card.dart',
+  'lib/features/player/widgets/my_team/team_stats_header.dart',
+  'lib/features/owner/widgets/dashboard/owner_operational_finance_card.dart',
+]);
 const roots = ['lib/features', 'lib/shared/widgets', 'lib/core/ui'];
 const rules = {
   rawColor: /\b(?:Color\s*\(\s*0x[\da-f]+|Color\.from(?:ARGB|RGBO)\s*\(|Colors\.(?:green|lightGreen|lime|teal)\b)/gi,
   literalRadius: /\b(?:BorderRadius\.circular|Radius\.circular)\s*\(\s*\d+(?:\.\d+)?\s*\)/g,
-  literalSpacing: /\bEdgeInsets\.(?:all|only|symmetric|fromLTRB)\s*\(\s*(?:[a-z]+\s*:\s*)?-?\d+/g,
+  literalSpacing: /\bEdgeInsets(?:Directional)?\.(?:all|only|symmetric|fromLTRB|fromSTEB)\s*\(\s*(?:[a-z]+\s*:\s*)?-?\d+/g,
   literalTypeSize: /\bfontSize\s*:\s*\d+(?:\.\d+)?\b/g,
 };
 const files = roots.flatMap((dir) => fs.readdirSync(path.join(root, dir), {
@@ -17,8 +28,10 @@ const files = roots.flatMap((dir) => fs.readdirSync(path.join(root, dir), {
   .map((entry) => path.join(entry.parentPath, entry.name))
   .filter((file) => !file.startsWith(path.join(root, 'lib/core/ui/tokens') + path.sep)));
 const findings = [];
+const checkedFiles = new Set();
 for (const file of files) {
-  const relative = path.relative(root, file);
+  const relative = path.relative(root, file).split(path.sep).join('/');
+  checkedFiles.add(relative);
   const source = fs.readFileSync(file, 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
     .replace(/^\s*\/\/.*$/gm, '');
@@ -38,7 +51,19 @@ const totals = Object.fromEntries(Object.keys(rules).map((kind) => {
   return [kind, { matches: rows.length, files: new Set(rows.map((row) => row.file)).size }];
 }));
 const report = { filesScanned: files.length, totals, findings };
-if (process.argv.includes('--summary')) {
+if (process.argv.includes('--check')) {
+  const missing = [...guarded].filter((file) => !checkedFiles.has(file));
+  const violations = findings.filter(({ file }) => guarded.has(file));
+  for (const file of missing) console.error(`Design scope file missing: ${file}`);
+  for (const { file, line, kind } of violations) {
+    console.error(`${file}:${line}: use a central token instead of ${kind}`);
+  }
+  if (missing.length || violations.length) {
+    process.exitCode = 1;
+  } else {
+    console.log(`VSP design regression check passed for ${guarded.size} patterns.`);
+  }
+} else if (process.argv.includes('--summary')) {
   console.log(JSON.stringify({ filesScanned: report.filesScanned, totals }, null, 2));
 } else {
   console.log(JSON.stringify(report, null, 2));

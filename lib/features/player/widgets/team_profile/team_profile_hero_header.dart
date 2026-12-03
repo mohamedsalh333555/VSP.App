@@ -54,39 +54,31 @@ class TeamProfileHeroHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: VSPSpacing.xs),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: effectiveShield.primaryColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: effectiveShield.primaryColor.withValues(alpha: 0.55)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                VspShieldBadge(tier: effectiveShield, size: 22),
-                const SizedBox(width: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: VSPSpacing.sm,
+            runSpacing: VSPSpacing.xs,
+            children: [
+              VspShieldBadge(tier: effectiveShield, size: 22, isArabic: isArabic),
+              Text(
+                effectiveShield.label(isArabic),
+                style: const TextStyle(
+                  color: VSPColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (monthlyRank != null)
                 Text(
-                  effectiveShield.label(isArabic),
-                  style: TextStyle(
-                    color: effectiveShield.primaryColor,
+                  isArabic ? 'الترتيب الشهري #$monthlyRank' : 'Monthly #$monthlyRank',
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (monthlyRank != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    isArabic ? '• الترتيب الشهري #$monthlyRank' : '• Monthly #$monthlyRank',
-                    style: const TextStyle(
-                      color: VSPColors.textPrimary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ],
       ),

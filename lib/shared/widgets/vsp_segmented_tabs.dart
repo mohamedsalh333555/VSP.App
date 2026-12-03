@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
 
 /// Shared charcoal pill navigation for peer views. Inherits RTL or LTR.
@@ -18,13 +19,16 @@ class VspSegmentedTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(VSPRadius.full);
+    final radius = BorderRadius.circular(VSPDSRadius.full);
     return Container(
-      padding: const EdgeInsets.all(VSPSpacing.xs),
+      padding: const EdgeInsets.all(VSPDSSpacing.xxs),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: radius,
-        border: Border.all(color: VSPColors.divider, width: 0.5),
+        border: Border.all(
+          color: VSPColors.divider,
+          width: VSPDSBorders.segmentedTrack,
+        ),
       ),
       child: Row(
         children: List.generate(labels.length, (index) {
@@ -35,7 +39,7 @@ class VspSegmentedTabs extends StatelessWidget {
               child: AnimatedContainer(
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
-                    : const Duration(milliseconds: 180),
+                    : VSPDSMotion.navigationSwitch,
                 decoration: BoxDecoration(
                   color: selected ? VSPColors.accent : Colors.transparent,
                   borderRadius: radius,
@@ -47,10 +51,13 @@ class VspSegmentedTabs extends StatelessWidget {
                     onSelected(index);
                   },
                   style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 48),
+                    minimumSize: const Size(
+                      0,
+                      VSPDSAccessibility.minimumTapTarget,
+                    ),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: VSPSpacing.xs,
-                      vertical: VSPSpacing.sm,
+                      horizontal: VSPDSSpacing.xxs,
+                      vertical: VSPDSSpacing.xs,
                     ),
                     shape: RoundedRectangleBorder(borderRadius: radius),
                     foregroundColor: selected

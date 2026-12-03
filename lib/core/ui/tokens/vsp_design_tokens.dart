@@ -173,6 +173,7 @@ abstract final class VSPDSBorders {
   static const double standard = 1.0;
   static const double focus = 2.0;
   static const double fieldFocus = 1.5;
+  static const double segmentedTrack = 0.5;
 
   static const BorderSide divider = BorderSide(
     color: VSPDSSemanticColors.border,
@@ -267,6 +268,19 @@ abstract final class VSPDSOpacity {
   static const double selectedSurface = 0.10;
   static const double border = 0.30;
   static const double focus = 1.0;
+}
+
+/// Sizes shared by the first audited player, owner and team patterns.
+abstract final class VSPDSTypeScale {
+  static const double heroValue = 38;
+  static const double metricValue = 26;
+  static const double emphasizedValue = 17;
+  static const double title = 16;
+  static const double numericControl = 15;
+  static const double sectionLabel = 14;
+  static const double body = 13;
+  static const double label = 12;
+  static const double caption = 11;
 }
 
 abstract final class VSPDSTypography {
@@ -553,6 +567,17 @@ abstract final class VSPDSTypography {
   );
 }
 
+abstract final class VSPDSGamificationAssets {
+  static const String _shieldDirectory = 'assets/images/shields';
+  static const String shieldGold = '$_shieldDirectory/shield_gold.png';
+  static const String shieldPlatinum = '$_shieldDirectory/shield_platinum.png';
+  static const String shieldDiamond = '$_shieldDirectory/shield_diamond.png';
+  static const String shieldElite = '$_shieldDirectory/shield_elite.png';
+  static const String shieldLegendary = '$_shieldDirectory/shield_legendary.png';
+  static const String shieldImmortal = '$_shieldDirectory/shield_immortal.png';
+  static const String badgeLocked = '$_shieldDirectory/badge_locked.png';
+}
+
 abstract final class VSPDSMotion {
   // [PROPOSED] centralized timings; current screen behavior remains unchanged
   // until individual components are migrated to these tokens.
@@ -560,6 +585,8 @@ abstract final class VSPDSMotion {
   static const Duration standard = Duration(milliseconds: 250);
   static const Duration emphasis = Duration(milliseconds: 350);
   static const Duration shimmer = Duration(milliseconds: 1400);
+  static const Duration shieldReveal = Duration(milliseconds: 520);
+  static const Duration surfaceSelection = Duration(milliseconds: 200);
   static const Duration navigationSwitch = Duration(milliseconds: 180);
 
   static const Curve standardCurve = Curves.easeOutCubic;
