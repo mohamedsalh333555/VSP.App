@@ -127,7 +127,7 @@ class StadiumLocationGeocoder {
           if (!seen.contains(key)) {
             seen.add(key);
             results.add({
-              'display_name': '$trimmedQuery, مصر',
+              'display_name': langCode == 'ar' ? '$trimmedQuery، مصر' : '$trimmedQuery, Egypt',
               'lat': loc.latitude,
               'lon': loc.longitude,
             });

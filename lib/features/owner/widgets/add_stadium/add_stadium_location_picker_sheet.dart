@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/constants/egypt_governorates.dart';
@@ -30,7 +29,7 @@ class AddStadiumLocationPickerSheet {
     List<Map<String, dynamic>> searchResults = [];
     bool isSearching = false;
     bool isResolving = false;
-    bool hasTriggeredGps = false;
+    bool isFetchingGps = false;
 
     Future<void> performSearch(String query, StateSetter setSheetState) async {
       if (query.trim().isEmpty) return;
@@ -49,17 +48,6 @@ class AddStadiumLocationPickerSheet {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (BuildContext builderContext, StateSetter setSheetState) {
-            // Trigger GPS centering in background without blocking opening
-            if (!hasTriggeredGps && initialLat == null && initialLng == null) {
-              hasTriggeredGps = true;
-              StadiumLocationGeocoder.getCurrentGpsPosition().then((gps) {
-                if (gps != null && builderContext.mounted) {
-                  selectedCoords = gps;
-                  hasRealSelection = true;
-                  mapController.move(gps, 15.0);
-                }
-              });
-            }
             return Container(
               height: MediaQuery.of(builderContext).size.height * 0.85,
               decoration: const BoxDecoration(
@@ -80,7 +68,7 @@ class AddStadiumLocationPickerSheet {
                         ),
                         onPositionChanged: (position, hasGesture) {
                           selectedCoords = position.center;
-                          if (hasGesture) hasRealSelection = true;
+                          if (hasGesture) hasRealSelection = position.zoom >= 15;
                         },
                       ),
                       children: [
@@ -197,6 +185,8 @@ class AddStadiumLocationPickerSheet {
                                     onTap: () {
                                       final target = LatLng(result['lat'], result['lon']);
                                       selectedCoords = target;
+                                      // Search results only center the map; they may be a city or governorate.
+                                      hasRealSelection = false;
                                       mapController.move(target, 16.0);
                                       setSheetState(() {
                                         searchResults = [];
@@ -246,25 +236,24 @@ class AddStadiumLocationPickerSheet {
                         ),
                         child: IconButton(
                           icon: const Icon(Iconsax.gps_copy, color: VSPColors.accent, size: 24),
-                          onPressed: () async {
-                            setSheetState(() => isSearching = true);
-                            try {
-                              final position = await Geolocator.getCurrentPosition(
-                                locationSettings: const LocationSettings(
-                                  accuracy: LocationAccuracy.high,
-                                  timeLimit: Duration(seconds: 5),
-                                ),
+                          tooltip: isArabic ? 'استخدم موقعي الحالي' : 'Use my current location',
+                          onPressed: isFetchingGps ? null : () async {
+                            setSheetState(() => isFetchingGps = true);
+                            final target = await StadiumLocationGeocoder.getCurrentGpsPosition();
+                            if (!builderContext.mounted) return;
+                            setSheetState(() => isFetchingGps = false);
+                            if (target == null) {
+                              VSPFeedback.showError(
+                                builderContext,
+                                isArabic
+                                    ? 'تعذر تحديد موقعك. فعّل الموقع أو اضبط العلامة على الخريطة.'
+                                    : 'Location unavailable. Enable location or adjust the map pin.',
                               );
-                              final target = LatLng(position.latitude, position.longitude);
-                              selectedCoords = target;
-                              mapController.move(target, 16.0);
-                            } catch (e) {
-                              if (context.mounted) {
-                                VSPFeedback.showError(context, 'Could not fetch current GPS location');
-                              }
-                            } finally {
-                              setSheetState(() => isSearching = false);
+                              return;
                             }
+                            selectedCoords = target;
+                            hasRealSelection = true;
+                            mapController.move(target, 16.0);
                           },
                         ),
                       ),
