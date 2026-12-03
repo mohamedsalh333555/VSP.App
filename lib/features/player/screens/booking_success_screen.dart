@@ -121,8 +121,8 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  physics: const BouncingScrollPhysics(),
  padding: const EdgeInsets.symmetric(vertical: VSPSpacing.xl),
  child: Container(
- margin: const EdgeInsets.symmetric(horizontal: VSPSpacing.lg),
- padding: const EdgeInsets.all(VSPSpacing.xl),
+ margin: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.sm),
+ padding: const EdgeInsets.all(VSPDSSpacing.cardPadding),
  decoration: BoxDecoration(
  color: VSPColors.surface,
  borderRadius: BorderRadius.circular(VSPRadius.xl),
@@ -163,11 +163,13 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
      borderRadius: BorderRadius.circular(VSPRadius.full),
      border: Border.all(color: VSPColors.borderAccent),
    ),
-   child: Row(
-     mainAxisSize: MainAxisSize.min,
+   child: Wrap(
+     alignment: WrapAlignment.center,
+     crossAxisAlignment: WrapCrossAlignment.center,
+     spacing: VSPDSSpacing.xxs,
+     runSpacing: VSPDSSpacing.xxs,
      children: [
-       const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 15),
-       const SizedBox(width: 6),
+       const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: VSPDSizes.iconSm),
        Text(
          isArabic ? 'الحجز مؤكد' : 'Booking confirmed',
          style: const TextStyle(
@@ -391,7 +393,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  ),
  const SizedBox(height: VSPSpacing.sm),
 
- TextButton.icon(
+ TextButton(
    onPressed: () async {
      final inviteMessage = VSPMatchInviteFormatter.buildInviteMessage(
        stadiumName: widget.booking.stadiumName,
@@ -408,10 +410,18 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
        message: inviteMessage,
      );
    },
-   icon: const Icon(Iconsax.message_copy, size: 18),
-   label: Text(
-     isArabic ? 'مشاركة تفاصيل الماتش' : 'Share match details',
-     style: const TextStyle(fontWeight: FontWeight.w700),
+   child: Wrap(
+     alignment: WrapAlignment.center,
+     crossAxisAlignment: WrapCrossAlignment.center,
+     spacing: VSPDSSpacing.xs,
+     children: [
+       const Icon(Iconsax.message_copy, size: VSPDSizes.iconMd),
+       Text(
+         isArabic ? 'مشاركة تفاصيل الماتش' : 'Share match details',
+         textAlign: TextAlign.center,
+         style: const TextStyle(fontWeight: FontWeight.w700),
+       ),
+     ],
    ),
    style: TextButton.styleFrom(
      foregroundColor: VSPColors.textSecondary,
@@ -463,35 +473,59 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  );
  }
 
- Widget _buildDetailRow(IconData icon, String label, String value, {bool isDirectionalText = false}) {
- return Row(
- children: [
- Icon(icon, color: VSPColors.accent, size: 18),
- const SizedBox(width: 10),
- Text(
- '$label: ',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: VSPDSTypeScale.label),
- ),
- Expanded(
- child: isDirectionalText
- ? Directionality(
- textDirection: TextDirection.ltr,
- child: Text(
- value,
- textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VSPDSTypeScale.body),
- ),
- )
- : Text(
- value,
- textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VSPDSTypeScale.body),
- overflow: TextOverflow.ellipsis,
- ),
- ),
- ],
- );
+ Widget _buildDetailRow(
+   IconData icon,
+   String label,
+   String value, {
+   bool isDirectionalText = false,
+ }) {
+   return LayoutBuilder(
+     builder: (context, constraints) {
+       final enlarged = MediaQuery.textScalerOf(context)
+               .scale(VSPDSTypeScale.body) >
+           VSPDSTypeScale.body * 1.2;
+       final compact = constraints.maxWidth < 260 || enlarged;
+       final valueText = Text(
+         value,
+         textDirection: isDirectionalText ? TextDirection.ltr : null,
+         textAlign: compact ? TextAlign.start : TextAlign.end,
+         style: const TextStyle(
+           color: VSPColors.textPrimary,
+           fontWeight: FontWeight.bold,
+           fontSize: VSPDSTypeScale.body,
+         ),
+       );
+       final heading = Text(
+         label,
+         style: const TextStyle(
+           color: VSPColors.textSecondary,
+           fontSize: VSPDSTypeScale.label,
+         ),
+       );
+       return Row(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+           Icon(icon, color: VSPColors.textSecondary, size: VSPDSizes.iconSm),
+           const SizedBox(width: VSPDSSpacing.controlGap),
+           if (compact)
+             Expanded(
+               child: Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                   heading,
+                   const SizedBox(height: VSPDSSpacing.xxs),
+                   valueText,
+                 ],
+               ),
+             )
+           else ...[
+             Flexible(child: heading),
+             const SizedBox(width: VSPDSSpacing.controlGap),
+             Expanded(flex: 2, child: valueText),
+           ],
+         ],
+       );
+     },
+   );
  }
 }
-
-
