@@ -91,6 +91,12 @@ abstract final class VSPDSSemanticColors {
   static const Color focusRing = VSPDSColors.voltGreen;
 }
 
+/// Preview of a team-selected shirt, not an interface accent or status color.
+abstract final class VSPDSKitColors {
+  static const String greenShirtHex = '#22C55E';
+  static const Color greenShirtSwatch = Color(0xFF22C55E);
+}
+
 abstract final class VSPDSSpacing {
   // Canonical base rhythm: 4px increments, with the existing VSP values retained.
   static const double xxs = 4.0;

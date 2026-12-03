@@ -20,8 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check migrated VSP design patterns
-        run: node scripts/vsp_design_inventory.mjs --check
+      - name: Check VSP design rules
+        run: |
+          node scripts/vsp_design_inventory.mjs --check
+          node --test scripts/vsp_design_inventory.test.mjs
       - name: Free runner disk space
         run: |
           sudo rm -rf /usr/share/dotnet

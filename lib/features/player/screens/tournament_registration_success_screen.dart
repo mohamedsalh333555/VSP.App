@@ -272,15 +272,6 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية نيونية خافتة ناعمة
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: VSPColors.backgroundAura,
-                ),
-              ),
-            ),
-
             // تأثير الكونفيتي المتساقط
             Align(
               alignment: Alignment.topCenter,
