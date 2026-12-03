@@ -165,12 +165,14 @@ void main() async {
  ErrorWidget.builder = (FlutterErrorDetails details) {
  // Log to Crashlytics for internal tracking - never expose to UI
  try {
-   if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(
-     details.exception,
-     details.stack,
-     reason: 'Flutter ErrorWidget caught',
-     fatal: false,
-   );
+   if (!AppEnv.isDemo) {
+     FirebaseCrashlytics.instance.recordError(
+       details.exception,
+       details.stack,
+       reason: 'Flutter ErrorWidget caught',
+       fatal: false,
+     );
+   }
  } catch (_) {}
 
  return Scaffold(
@@ -325,7 +327,9 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  void _handleDeepLink(Uri uri) {
     if (AppEnv.isDemo &&
         uri.scheme != AppEnv.oauthRedirectScheme &&
-        uri.scheme != AppEnv.appLinkScheme) return;
+        uri.scheme != AppEnv.appLinkScheme) {
+      return;
+    }
     debugPrint('⚡ Handling deep link: scheme=${uri.scheme}, host=${uri.host}, path=${uri.path}');
     final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
 
