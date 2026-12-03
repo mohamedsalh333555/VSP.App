@@ -86,7 +86,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: VSPDSSpacing.xxs),
-                    Icon(
+                    const Icon(
                       Icons.arrow_forward,
                       size: 14,
                       color: VSPColors.textSecondary,
