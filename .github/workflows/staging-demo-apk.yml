@@ -52,7 +52,7 @@ jobs:
       - name: Analyze staging demo
         run: flutter analyze
       - name: Shield and design contract tests
-        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/decluttered_ui_contract_test.dart
+        run: flutter test test/unit/shield_asset_contract_test.dart test/unit/shield_rendering_states_test.dart test/unit/decluttered_ui_contract_test.dart test/features/owner/add_stadium_step1_components_test.dart test/features/owner/stadium_wizard_steps_pager_test.dart
       - name: Build isolated Android demo
         run: flutter build apk --debug --flavor staging
       - name: Verify and name demo APK
