@@ -18,6 +18,9 @@ concurrency:
 jobs:
   simulator-compile:
     runs-on: macos-15
+    env:
+      # device_info_plus 12.4 uses an iOS 26 SDK API.
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +33,8 @@ jobs:
           cache: true
       - name: Verify native project can be read
         run: |
+          xcodebuild -version
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 26.2
           plutil -lint ios/Runner/Info.plist ios/Runner/Runner.entitlements
           xcodebuild -list -project ios/Runner.xcodeproj
       - name: Resolve dependencies and localizations

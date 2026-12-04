@@ -26,7 +26,12 @@ class _MostActiveTeamsSheetState extends State<MostActiveTeamsSheet> {
     _ranking = Future.sync(widget.loadRanking);
   }
 
-  void _retry() => setState(() => _ranking = Future.sync(widget.loadRanking));
+  void _retry() {
+    final nextRanking = Future.sync(widget.loadRanking);
+    setState(() {
+      _ranking = nextRanking;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
