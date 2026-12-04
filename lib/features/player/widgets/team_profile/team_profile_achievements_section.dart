@@ -107,7 +107,7 @@ class _AchievementTile extends StatelessWidget {
       color: VSPColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: VSPColors.divider),
+        side: const BorderSide(color: VSPColors.divider),
       ),
       child: InkWell(
         borderRadius: radius,
