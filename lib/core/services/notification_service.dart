@@ -204,8 +204,8 @@ class NotificationService {
  void _handleNotificationClick(Map<String, dynamic> data) async {
    final context = _navigatorKey?.currentContext;
    if (context == null) return;
-   final type = data['type']?.toString();
-   final bookingId = (data['bookingId'] ?? data['booking_id'])?.toString();
+   final type = data['type']?.toString().trim().toLowerCase();
+   final bookingId = NotificationUiHelper.bookingIdFromPayload(data);
    final teamId = (data['teamId'] ?? data['team_id'])?.toString();
    final tournamentId = (data['tournamentId'] ?? data['tournament_id'] ?? data['championship_id'] ?? data['championshipId'])?.toString();
    VSPLogger.i('Handling notification click: type=$type, bookingId=$bookingId, teamId=$teamId, tournamentId=$tournamentId');
@@ -214,13 +214,8 @@ class NotificationService {
        NotificationUiHelper.navigateToChat(context, bookingId);
        return;
      }
-     try {
-       GoRouter.of(context).push('/match/$bookingId');
-       return;
-     } catch (_) {
-       NotificationUiHelper.navigateToBooking(context, bookingId);
-       return;
-     }
+     await NotificationUiHelper.navigateToBooking(context, bookingId);
+     return;
    }
    if (teamId != null && teamId.isNotEmpty) {
      try { GoRouter.of(context).push('/team/$teamId'); return; } catch (_) {}
