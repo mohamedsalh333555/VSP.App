@@ -46,6 +46,64 @@ void main() {
     );
   });
 
+  test('iOS staging accepts only the isolated native bundle and flavor', () {
+    for (final entry in <(String?, String?)>[
+      (null, AppEnv.iosProdBundleId),
+      ('staging', AppEnv.iosStagingBundleId),
+    ]) {
+      expect(
+        () => AppEnv.verifyConfiguration(
+          isAndroid: false,
+          isIos: true,
+          flavor: entry.$1,
+          packageName: entry.$2,
+        ),
+        returnsNormally,
+      );
+    }
+    for (final entry in <(String?, String?)>[
+      (null, AppEnv.iosStagingBundleId),
+      ('staging', AppEnv.iosProdBundleId),
+      ('staging', null),
+      (null, null),
+      ('prod', AppEnv.iosProdBundleId),
+      ('fake', AppEnv.iosStagingBundleId),
+    ]) {
+      expect(
+        () => AppEnv.verifyConfiguration(
+          isAndroid: false,
+          isIos: true,
+          flavor: entry.$1,
+          packageName: entry.$2,
+        ),
+        throwsStateError,
+      );
+    }
+  });
+
+  test('iOS staging rejects provider and production backend overrides', () {
+    expect(
+      () => AppEnv.verifyConfiguration(
+        isAndroid: false,
+        isIos: true,
+        flavor: 'staging',
+        packageName: AppEnv.iosStagingBundleId,
+        hasExternalOverrides: true,
+      ),
+      throwsStateError,
+    );
+    expect(
+      () => AppEnv.verifyConfiguration(
+        isAndroid: false,
+        isIos: true,
+        flavor: 'staging',
+        packageName: AppEnv.iosStagingBundleId,
+        urlOverride: AppEnv.supabaseUrl,
+      ),
+      throwsStateError,
+    );
+  });
+
   test('Supabase pairing and demo service overrides fail closed', () {
     expect(
       () => AppEnv.verifyConfiguration(

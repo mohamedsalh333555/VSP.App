@@ -42,5 +42,35 @@ jobs:
           flutter pub get
           flutter gen-l10n
       # No simulator boot, app launch, credentials or artifact upload.
-      - name: Compile unsigned simulator app without launching
-        run: flutter build ios --debug --simulator --no-codesign
+      - name: Compile and verify unsigned production simulator bundle
+        run: |
+          flutter build ios --debug --simulator --no-codesign
+          plist=build/ios/iphonesimulator/Runner.app/Info.plist
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = "com.example.vspApplication"
+      - name: Compile and verify unsigned staging simulator bundle
+        run: |
+          flutter build ios --debug --simulator --no-codesign --flavor staging
+          app=build/ios/iphonesimulator/Runner.app
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "app.vsp.sports.designreview"
+          test ! -e "$app/GoogleService-Info.plist"
+          python3 - "$app/Info.plist" ios/Flutter/Generated.xcconfig <<'PYTHON'
+          import base64
+          import plistlib
+          import sys
+          with open(sys.argv[1], 'rb') as stream:
+              config = plistlib.load(stream)
+          schemes = {
+              token
+              for kind in config.get('CFBundleURLTypes', [])
+              for token in kind.get('CFBundleURLSchemes', [])
+          }
+          assert schemes == {'io.supabase.fluttervsp.staging', 'vspapp.designreview'}, schemes
+          with open(sys.argv[2], encoding='utf-8') as stream:
+              encoded = next(line.strip().split('=', 1)[1] for line in stream
+                             if line.startswith('DART_DEFINES='))
+          flavors = [
+              value for token in encoded.split(',')
+              if (value := base64.b64decode(token).decode()).startswith('FLUTTER_APP_FLAVOR=')
+          ]
+          assert flavors == ['FLUTTER_APP_FLAVOR=staging']
+          PYTHON

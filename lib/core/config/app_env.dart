@@ -14,6 +14,9 @@ class AppEnv {
 
   static const String prodPackage = 'app.vsp.sports';
   static const String stagingPackage = 'app.vsp.sports.designreview';
+  // Preserve the bundle ID already committed for the unflavored Runner.
+  static const String iosProdBundleId = 'com.example.vspApplication';
+  static const String iosStagingBundleId = stagingPackage;
   static const String prodOauthScheme = 'io.supabase.fluttervsp';
   static const String stagingOauthScheme = 'io.supabase.fluttervsp.staging';
   static const String prodAppScheme = 'vspapp';
@@ -47,10 +50,15 @@ class AppEnv {
       ? null
       : (_googleIosOverride.isEmpty ? _defaultGoogleIosClientId : _googleIosOverride);
 
-  /// Invoke before SDK startup. A missing Android flavor is not production.
-  static void verifyBeforeStartup({required bool isAndroid, String? packageName}) {
+  /// Validate the native app identity before starting any external SDK.
+  static void verifyBeforeStartup({
+    required bool isAndroid,
+    bool isIos = false,
+    String? packageName,
+  }) {
     verifyConfiguration(
       isAndroid: isAndroid,
+      isIos: isIos,
       packageName: packageName,
       flavor: appFlavor,
       urlOverride: _urlOverride,
@@ -62,9 +70,10 @@ class AppEnv {
   }
 
   /// Validate the native package/flavor pair and its immutable project binding.
-  /// Non-Android apps retain their existing production configuration.
+  /// The unflavored iOS Runner retains its existing production identity.
   static void verifyConfiguration({
     required bool isAndroid,
+    bool isIos = false,
     required String? flavor,
     String? packageName,
     String urlOverride = '',
@@ -80,8 +89,17 @@ class AppEnv {
       if (package == null || packageName != package) {
         throw StateError('VSP Android package/flavor mismatch.');
       }
+    } else if (isIos) {
+      final bundleId = switch (flavor) {
+        null => iosProdBundleId,
+        'staging' => iosStagingBundleId,
+        _ => null,
+      };
+      if (bundleId == null || packageName != bundleId) {
+        throw StateError('VSP iOS bundle/flavor mismatch.');
+      }
     } else if (flavor != null) {
-      throw StateError('VSP flavors are only supported on Android.');
+      throw StateError('VSP flavors are only supported on Android and iOS.');
     }
     final staging = flavor == 'staging';
     final expectedUrl = staging ? _stagingSupabaseUrl : _defaultSupabaseUrl;

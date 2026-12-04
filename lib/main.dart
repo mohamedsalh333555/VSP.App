@@ -86,9 +86,13 @@ void main() async {
  
   try {
     final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     AppEnv.verifyBeforeStartup(
       isAndroid: isAndroid,
-      packageName: isAndroid ? (await PackageInfo.fromPlatform()).packageName : null,
+      isIos: isIos,
+      packageName: (isAndroid || isIos)
+          ? (await PackageInfo.fromPlatform()).packageName
+          : null,
     );
     await Supabase.initialize(
       url: AppEnv.supabaseUrl,
