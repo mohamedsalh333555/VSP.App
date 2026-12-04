@@ -122,7 +122,8 @@ void main() {
     });
 
     test('calculateNewSelectedSlots builds contiguous range for 2-point selection', () {
-      final date = DateTime(2026, 12, 1); // Future date to bypass past checks
+      // This test must remain in the future on every runner date.
+      final date = DateTime.now().add(const Duration(days: 2));
       final slots = <TimeSlotItem>[
         TimeSlotItem(startTime: '04:00 PM', endTime: '04:30 PM', key: '16:00:00', startMinutes: 960),
         TimeSlotItem(startTime: '04:30 PM', endTime: '05:00 PM', key: '16:30:00', startMinutes: 990),
