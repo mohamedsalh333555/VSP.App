@@ -27,6 +27,8 @@ import 'core/navigation/app_router.dart';
 import 'dart:async';
 
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'core/config/app_env.dart';
 import 'core/utils/deep_link_helper.dart';
 import 'core/services/secure_storage_service.dart';
@@ -72,6 +74,7 @@ class _StartupFailureApp extends StatelessWidget {
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (AppEnv.isDemo) return;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   VSPLogger.i('Handling a background FCM message: ${message.messageId}');
 }
@@ -82,6 +85,15 @@ void main() async {
   usePathUrlStrategy();
  
   try {
+    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    AppEnv.verifyBeforeStartup(
+      isAndroid: isAndroid,
+      isIos: isIos,
+      packageName: (isAndroid || isIos)
+          ? (await PackageInfo.fromPlatform()).packageName
+          : null,
+    );
     await Supabase.initialize(
       url: AppEnv.supabaseUrl,
       publishableKey: AppEnv.supabaseAnonKey,
@@ -95,18 +107,20 @@ void main() async {
   }
 
   // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ).timeout(const Duration(seconds: 8));
-    VSPLogger.i("Firebase initialized successfully");
+  if (!AppEnv.isDemo) {
     try {
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 8));
+      VSPLogger.i("Firebase initialized successfully");
+      try {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      } catch (e) {
+        VSPLogger.w("Firebase Messaging handler notice: $e");
+      }
     } catch (e) {
-      VSPLogger.w("Firebase Messaging handler notice: $e");
+      VSPLogger.w("Firebase auxiliary initialization notice: $e");
     }
-  } catch (e) {
-    VSPLogger.w("Firebase auxiliary initialization notice: $e");
   }
   
   // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
@@ -134,20 +148,20 @@ void main() async {
     if (isFontError) {
       VSPLogger.w('Font loader non-fatal notice: ${details.exception}');
       try {
-        FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
+        if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
       } catch (_) {}
       return;
     }
     VSPLogger.e('Uncaught Flutter Error: ${details.exception}', details.exception, details.stack);
     try {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     } catch (_) {}
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     VSPLogger.e('Uncaught Platform Error: $error', error, stack);
     try {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     } catch (_) {}
     return true;
   };
@@ -155,12 +169,14 @@ void main() async {
  ErrorWidget.builder = (FlutterErrorDetails details) {
  // Log to Crashlytics for internal tracking - never expose to UI
  try {
-   FirebaseCrashlytics.instance.recordError(
-     details.exception,
-     details.stack,
-     reason: 'Flutter ErrorWidget caught',
-     fatal: false,
-   );
+   if (!AppEnv.isDemo) {
+     FirebaseCrashlytics.instance.recordError(
+       details.exception,
+       details.stack,
+       reason: 'Flutter ErrorWidget caught',
+       fatal: false,
+     );
+   }
  } catch (_) {}
 
  return Scaffold(
@@ -313,6 +329,11 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  }
 
  void _handleDeepLink(Uri uri) {
+    if (AppEnv.isDemo &&
+        uri.scheme != AppEnv.oauthRedirectScheme &&
+        uri.scheme != AppEnv.appLinkScheme) {
+      return;
+    }
     debugPrint('⚡ Handling deep link: scheme=${uri.scheme}, host=${uri.host}, path=${uri.path}');
     final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
 

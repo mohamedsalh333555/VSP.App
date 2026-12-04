@@ -1,0 +1,76 @@
+name: iOS compile-only
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.*'
+      - 'l10n.yaml'
+      - '.github/workflows/ios-compile-only.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator-compile:
+    runs-on: macos-15
+    env:
+      # device_info_plus 12.4 uses an iOS 26 SDK API.
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.32.8'
+          cache: true
+      - name: Verify native project can be read
+        run: |
+          xcodebuild -version
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 26.2
+          plutil -lint ios/Runner/Info.plist ios/Runner/Runner.entitlements
+          xcodebuild -list -project ios/Runner.xcodeproj
+      - name: Resolve dependencies and localizations
+        run: |
+          flutter pub get
+          flutter gen-l10n
+      # No simulator boot, app launch, credentials or artifact upload.
+      - name: Compile and verify unsigned production simulator bundle
+        run: |
+          flutter build ios --debug --simulator --no-codesign
+          plist=build/ios/iphonesimulator/Runner.app/Info.plist
+          test "$(plutil -extract CFBundleIdentifier raw "$plist")" = "com.example.vspApplication"
+      - name: Compile and verify unsigned staging simulator bundle
+        run: |
+          flutter build ios --debug --simulator --no-codesign --flavor staging
+          app=build/ios/iphonesimulator/Runner.app
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = "app.vsp.sports.designreview"
+          test ! -e "$app/GoogleService-Info.plist"
+          python3 - "$app/Info.plist" ios/Flutter/Generated.xcconfig <<'PYTHON'
+          import base64
+          import plistlib
+          import sys
+          with open(sys.argv[1], 'rb') as stream:
+              config = plistlib.load(stream)
+          schemes = {
+              token
+              for kind in config.get('CFBundleURLTypes', [])
+              for token in kind.get('CFBundleURLSchemes', [])
+          }
+          assert schemes == {'io.supabase.fluttervsp.staging', 'vspapp.designreview'}, schemes
+          with open(sys.argv[2], encoding='utf-8') as stream:
+              encoded = next(line.strip().split('=', 1)[1] for line in stream
+                             if line.startswith('DART_DEFINES='))
+          flavors = [
+              value for token in encoded.split(',')
+              if (value := base64.b64decode(token).decode()).startswith('FLUTTER_APP_FLAVOR=')
+          ]
+          assert flavors == ['FLUTTER_APP_FLAVOR=staging']
+          PYTHON

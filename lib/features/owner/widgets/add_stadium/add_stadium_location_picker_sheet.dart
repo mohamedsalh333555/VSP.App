@@ -409,7 +409,7 @@ class AddStadiumLocationPickerSheet {
                 left: 20,
                 right: 20,
                 top: 16,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+                bottom: MediaQuery.viewInsetsOf(ctx).bottom + MediaQuery.paddingOf(ctx).bottom + 24,
               ),
               decoration: const BoxDecoration(
                 color: VSPColors.background,

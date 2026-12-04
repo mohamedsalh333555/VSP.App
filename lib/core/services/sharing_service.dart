@@ -1,20 +1,26 @@
+import '../config/app_env.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 import '../utils/app_date_formatter.dart';
 
 class SharingService {
  // Base URL for deep linking
- static const String _baseUrl = 'https://vspapp.online';
+ static String _deepLink(String type, String id, {bool invite = false}) {
+   final query = invite ? const {'invite': '1'} : null;
+   return (AppEnv.isDemo
+       ? Uri(scheme: AppEnv.appLinkScheme, host: type, pathSegments: [id], queryParameters: query)
+       : Uri.https('vspapp.online', '/$type/$id', query)).toString();
+ }
 
  /// Generate a link for a specific match/booking
  static String getMatchLink(String bookingId, {bool invite = false}) {
- return '$_baseUrl/match/$bookingId${invite ? '?invite=1' : ''}';
+ return _deepLink('match', bookingId, invite: invite);
  }
 
 
  /// Canonical private collective-match invite link.
  static String getCollectiveInviteLink(String inviteToken) {
- return '$_baseUrl/collective/$inviteToken';
+ return _deepLink('collective', inviteToken);
  }
 
  static Future<void> shareCollectiveInvite({
@@ -39,7 +45,7 @@ class SharingService {
  }
  /// Generate a link for a specific team
  static String getTeamLink(String teamId) {
- return '$_baseUrl/team/$teamId';
+ return _deepLink('team', teamId);
  }
 
  /// Share match details via native share sheet
@@ -83,7 +89,7 @@ class SharingService {
  bool isArabic = true,
  String? date,
  }) async {
- final link = '$_baseUrl/championship/$id';
+ final link = _deepLink('championship', id);
  final translatedSport = isArabic
  ? (sportType == 'Football' ? 'كرة القدم' : (sportType == 'Padel' ? 'بادل' : sportType))
  : sportType;

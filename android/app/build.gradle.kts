@@ -50,6 +50,28 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+            manifestPlaceholders["appName"] = "VSP"
+            manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp"
+            manifestPlaceholders["appScheme"] = "vspapp"
+            manifestPlaceholders["appLinkHost"] = "vspapp.online"
+            manifestPlaceholders["appLinkAutoVerify"] = "true"
+        }
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".designreview"
+            versionNameSuffix = "-staging"
+            manifestPlaceholders["appName"] = "VSP Design Review"
+            manifestPlaceholders["oauthScheme"] = "io.supabase.fluttervsp.staging"
+            manifestPlaceholders["appScheme"] = "vspapp.designreview"
+            manifestPlaceholders["appLinkHost"] = "vsp-staging-disabled.invalid"
+            manifestPlaceholders["appLinkAutoVerify"] = "false"
+        }
+    }
+
     buildTypes {
         debug {
             if (keystorePropertiesFile.exists()) {
@@ -83,6 +105,24 @@ android {
             }
         }
     }
+}
+
+// Staging may use Android's debug key only. Never inherit a production signing file.
+androidComponents {
+    beforeVariants(selector().all()) { variant ->
+        val isStaging = variant.productFlavors.any { it.first == "env" && it.second == "staging" }
+        if (isStaging && (keystorePropertiesFile.exists() ||
+                    (variant.buildType == "release" && !isTestReleaseApk))) {
+            variant.enable = false
+        }
+    }
+}
+
+// No production Firebase resources in staging; the staging manifest removes auto-init.
+tasks.matching {
+    it.name.startsWith("processStaging") && it.name.endsWith("GoogleServices")
+}.configureEach {
+    enabled = false
 }
 
 flutter {

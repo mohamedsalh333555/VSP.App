@@ -272,15 +272,6 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية نيونية خافتة ناعمة
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: VSPColors.backgroundAura,
-                ),
-              ),
-            ),
-
             // تأثير الكونفيتي المتساقط
             Align(
               alignment: Alignment.topCenter,
@@ -347,13 +338,6 @@ class _TournamentRegistrationSuccessScreenState
                                   color: VSPColors.accent,
                                   width: 2.5,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: VSPColors.accent.withValues(alpha: 0.35),
-                                    blurRadius: 32,
-                                    spreadRadius: 4,
-                                  ),
-                                ],
                               ),
                               child: const Center(
                                 child: Icon(
@@ -516,13 +500,6 @@ class _TournamentRegistrationSuccessScreenState
           color: VSPColors.accent.withValues(alpha: 0.4),
           width: 1.2,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: VSPColors.accentGlow,
-            blurRadius: 18,
-            offset: Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         children: [

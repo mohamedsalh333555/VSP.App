@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
@@ -187,24 +186,6 @@ class _SignupScreenState extends State<SignupScreen> {
  behavior: HitTestBehavior.opaque,
  child: Stack(
  children: [
- // 1. Subtle Background Elements
- Positioned(
- bottom: -50,
- left: -50,
- child: Container(
- width: 250,
- height: 250,
- decoration: const BoxDecoration(
- shape: BoxShape.circle,
- color: VSPColors.accentGlow,
- ),
- child: BackdropFilter(
- filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
- child: Container(color: VSPColors.background.withValues(alpha: 0)),
- ),
- ),
- ),
-
  SafeArea(
  child: SingleChildScrollView(
  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
@@ -78,24 +77,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // Subtle Background Glow
-            Positioned(
-              top: -100,
-              right: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: VSPColors.accentGlow,
-                ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 50, sigmaY: 50),
-                  child: Container(color: VSPColors.background.withValues(alpha: 0)),
-                ),
-              ),
-            ),
-
             // Main Content
             SafeArea(
               child: SingleChildScrollView(

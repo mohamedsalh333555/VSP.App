@@ -23,6 +23,8 @@ import '../../../core/repositories/owner_repository.dart';
 import '../widgets/ledger/owner_payout_dialog.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../widgets/dashboard/owner_pro_insights_view.dart';
+import '../widgets/dashboard/owner_pro_segmented_tabs.dart';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../widgets/dashboard/owner_operational_finance_card.dart';
 import '../widgets/dashboard/owner_today_pitch_schedule_card.dart';
 import '../widgets/dashboard/owner_pending_actions_bar.dart';
@@ -317,7 +319,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             physics: const AlwaysScrollableScrollPhysics(
               parent: BouncingScrollPhysics(),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: VSPDSSpacing.pageHorizontal,
+              vertical: VSPDSSpacing.sm,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -374,78 +379,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 ),
                 const SizedBox(height: 14),
 
-                // 3. شريط التبديل بين [ التشغيل اليومي ] و [ التحليلات والقرارات ]
-                Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: VSPColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(21),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedDashboardTab = 0);
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: _selectedDashboardTab == 0
-                                  ? VSPColors.accent
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(21),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              isArabic ? 'التشغيل اليومي' : 'Operations',
-                              style: TextStyle(
-                                color: _selectedDashboardTab == 0
-                                    ? Colors.black
-                                    : VSPColors.textSecondary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedDashboardTab = 1);
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: _selectedDashboardTab == 1
-                                  ? VSPColors.proAccent
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(21),
-                            ),
-                            alignment: Alignment.center,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  isArabic ? 'التحليلات الذكية' : 'Insights',
-                                  style: TextStyle(
-                                    color: _selectedDashboardTab == 1
-                                        ? Colors.black
-                                        : VSPColors.textSecondary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                OwnerProSegmentedTabs(
+                  selectedIndex: _selectedDashboardTab,
+                  isArabic: isArabic,
+                  onTabSelected: (index) =>
+                      setState(() => _selectedDashboardTab = index),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VSPDSSpacing.md),
 
                 // ── TAB 0: التشغيل اليومي الموحد (مفتوح للباقتين لإدارة الملاعب) ──
                 if (_selectedDashboardTab == 0) ...[

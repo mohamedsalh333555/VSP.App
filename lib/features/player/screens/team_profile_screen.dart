@@ -232,7 +232,9 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
             TeamProfileHeroHeader(
               team: team,
               currentShield: _gamificationProfile?.currentShield,
+              seasonXp: _gamificationProfile?.seasonXp,
               monthlyRank: _gamificationProfile?.monthlyRank,
+              monthlyPoints: _gamificationProfile?.monthlyRankingPoints,
             ),
 
             if (team.bio.trim().isNotEmpty) ...[
