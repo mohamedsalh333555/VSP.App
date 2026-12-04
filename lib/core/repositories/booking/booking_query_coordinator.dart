@@ -246,7 +246,11 @@ class BookingQueryCoordinator {
   }
 
   /// Direct REST query fetching only non-sensitive booking slot data.
-  Future<List<Booking>> fetchStadiumBookingsDirectly(String stadiumId, DateTime date) async {
+  Future<List<Booking>> fetchStadiumBookingsDirectly(
+    String stadiumId,
+    DateTime date, {
+    bool reportFailure = false,
+  }) async {
     try {
       final startOfDay = DateTime(date.year, date.month, date.day);
       final endOfDay = startOfDay.add(const Duration(days: 2));
@@ -263,6 +267,7 @@ class BookingQueryCoordinator {
           .toList();
     } catch (e) {
       VSPLogger.w('fetchStadiumBookingsDirectly notice: $e');
+      if (reportFailure) rethrow;
       return [];
     }
   }
@@ -270,8 +275,11 @@ class BookingQueryCoordinator {
   /// Polls the scoped stadium-slot RPC so public users never receive private booking fields.
   Stream<List<Booking>> getBookingsForStadium(String stadiumId, DateTime date) async* {
     while (true) {
-      final refreshed = await fetchStadiumBookingsDirectly(stadiumId, date);
-      yield refreshed;
+      try {
+        yield await fetchStadiumBookingsDirectly(stadiumId, date, reportFailure: true);
+      } catch (error, stackTrace) {
+        yield* Stream<List<Booking>>.error(error, stackTrace);
+      }
       await Future<void>.delayed(const Duration(seconds: 10));
     }
   }
