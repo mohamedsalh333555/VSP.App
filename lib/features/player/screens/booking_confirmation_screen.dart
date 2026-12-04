@@ -1,3 +1,4 @@
+import '../widgets/booking/repeat_booking_suggestion.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -30,6 +31,7 @@ class BookingConfirmationScreen extends StatefulWidget {
   final String bookingType; // 'Personal', 'Team', 'Challenge'
   final Team? opponentTeam;
   final List<String>? initialSelectedSlots;
+  final RepeatBookingSuggestion? repeatSuggestion;
 
   const BookingConfirmationScreen({
     super.key,
@@ -38,6 +40,7 @@ class BookingConfirmationScreen extends StatefulWidget {
     this.bookingType = 'Personal',
     this.opponentTeam,
     this.initialSelectedSlots,
+    this.repeatSuggestion,
   });
 
   @override
@@ -310,6 +313,15 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                     style: Theme.of(context).textTheme.displaySmall,
                   ),
                   BookingSlotStreamSection(
+                    key: ValueKey(_selectedDate),
+                    repeatSuggestion: widget.repeatSuggestion?.date == _selectedDate
+                        ? widget.repeatSuggestion
+                        : null,
+                    onSuggestedSlotsSelected: (slots) => setState(() {
+                      _selectedTimeSlots
+                        ..clear()
+                        ..addAll(slots);
+                    }),
                     stadiumId: widget.stadium.id,
                     stadium: widget.stadium,
                     selectedDate: _selectedDate,

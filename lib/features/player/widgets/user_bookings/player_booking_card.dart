@@ -1,3 +1,4 @@
+import 'repeat_booking_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -431,6 +432,8 @@ class PlayerBookingCard extends StatelessWidget {
               },
             ),
           ],
+          if (isHistory && booking.status == BookingStatus.completed)
+            RepeatBookingButton(booking: booking),
           if (!isHistory) ...[
             const SizedBox(height: VSPSpacing.md),
             Row(
