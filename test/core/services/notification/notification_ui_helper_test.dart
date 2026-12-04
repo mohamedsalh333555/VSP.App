@@ -2,19 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/services/notification/notification_ui_helper.dart';
 import 'package:vsp_application/core/repositories/booking_repository.dart';
 import 'package:vsp_application/data/models.dart';
+import 'package:vsp_application/features/owner/screens/owner_booking_notification_screen.dart';
 
 class MockBookingRepo implements BookingRepository {
   final Booking? returnBooking;
   MockBookingRepo({this.returnBooking});
+  String? requestedId;
 
   @override
-  Future<Booking?> getBookingById(String id) async => returnBooking;
+  Future<Booking?> getBookingById(String id) async {
+    requestedId = id;
+    return returnBooking;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class NotificationOwnerAuth implements AuthProvider {
+  NotificationOwnerAuth(this.userId);
+
+  final String userId;
+
+  @override
+  bool get isOwner => true;
+
+  @override
+  User get currentUser => User(id: userId, appMetadata: const {},
+      userMetadata: const {}, aud: 'authenticated', createdAt: '');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -81,6 +106,65 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Test Navigation'), findsOneWidget);
+      expect(find.text('This booking is currently unavailable.'), findsOneWidget);
     });
+
+    for (final ownsBooking in [true, false]) {
+      testWidgets('owner notification opens only the referenced owner booking: $ownsBooking',
+          (tester) async {
+        final booking = Booking(
+          id: 'booking-fixture-02',
+          stadiumId: 'pitch-02',
+          stadiumName: 'Second Pitch',
+          ownerId: 'owner-02',
+          startTime: DateTime(2026, 12, 20, 19),
+          endTime: DateTime(2026, 12, 20, 20),
+          bookingType: BookingType.personal,
+          isPrivate: true,
+          rentBall: false,
+          totalPrice: 200,
+          paymentMethod: 'paymob',
+          status: BookingStatus.cancelled,
+          createdByUserId: 'player-02',
+          createdAt: DateTime(2026, 12, 1),
+        );
+        final repo = MockBookingRepo(returnBooking: booking);
+        await tester.pumpWidget(
+          Provider<AuthProvider>.value(
+            value: NotificationOwnerAuth(ownsBooking ? 'owner-02' : 'owner-01'),
+            child: MaterialApp(
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => ElevatedButton(
+                    onPressed: () => NotificationUiHelper.navigateToBooking(
+                      context, booking.id, repository: repo,
+                    ),
+                    child: const Text('Open booking notification'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open booking notification'));
+        await tester.pumpAndSettle();
+
+        expect(repo.requestedId, booking.id);
+        if (ownsBooking) {
+          expect(find.byType(OwnerBookingNotificationScreen), findsOneWidget);
+          expect(find.text('Second Pitch'), findsOneWidget);
+          final screen = tester.widget<OwnerBookingNotificationScreen>(
+            find.byType(OwnerBookingNotificationScreen),
+          );
+          expect(screen.booking.id, booking.id);
+          expect(find.text('Booking reference'), findsOneWidget);
+          expect(find.text('Cancelled'), findsOneWidget);
+        } else {
+          expect(find.byType(OwnerBookingNotificationScreen), findsNothing);
+          expect(find.text('Second Pitch'), findsNothing);
+          expect(find.text('This booking is currently unavailable.'), findsOneWidget);
+        }
+      });
+    }
   });
 }
