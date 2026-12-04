@@ -25,7 +25,7 @@ class MockBookingRepo implements BookingRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class NotificationOwnerAuth implements AuthProvider {
+class NotificationOwnerAuth extends ChangeNotifier implements AuthProvider {
   NotificationOwnerAuth(this.userId);
 
   final String userId;
@@ -129,9 +129,11 @@ void main() {
           createdAt: DateTime(2026, 12, 1),
         );
         final repo = MockBookingRepo(returnBooking: booking);
+        final auth = NotificationOwnerAuth(ownsBooking ? 'owner-02' : 'owner-01');
+        addTearDown(auth.dispose);
         await tester.pumpWidget(
-          Provider<AuthProvider>.value(
-            value: NotificationOwnerAuth(ownsBooking ? 'owner-02' : 'owner-01'),
+          ChangeNotifierProvider<AuthProvider>.value(
+            value: auth,
             child: MaterialApp(
               home: Scaffold(
                 body: Builder(
