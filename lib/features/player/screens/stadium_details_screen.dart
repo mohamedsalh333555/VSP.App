@@ -4,6 +4,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/stadium_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../data/models.dart';
+import '../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../widgets/stadium_details/stadium_bottom_booking_bar.dart';
 import '../widgets/stadium_details/stadium_image_carousel.dart';
 import '../widgets/stadium_details/stadium_information_tab.dart';
@@ -59,33 +60,6 @@ class _StadiumDetailsScreenState extends State<StadiumDetailsScreen> with Single
     super.dispose();
   }
 
-  Widget _buildTabItem(int index, String label) {
-    final isSelected = _tabController.index == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => _tabController.animateTo(index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: isSelected ? VSPColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(VSPRadius.xl),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: isSelected ? VSPColors.background : VSPColors.textSecondary,
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -111,21 +85,12 @@ class _StadiumDetailsScreenState extends State<StadiumDetailsScreen> with Single
               Container(
                 color: VSPColors.background,
                 padding: const EdgeInsets.all(VSPSpacing.md),
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: VSPColors.surface,
-                    borderRadius: BorderRadius.circular(VSPRadius.xl),
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _tabController,
-                    builder: (context, _) => Row(
-                      children: [
-                        _buildTabItem(0, l10n.information),
-                        _buildTabItem(1, l10n.pitchConditions),
-                        _buildTabItem(2, l10n.ratings),
-                      ],
-                    ),
+                child: AnimatedBuilder(
+                  animation: _tabController,
+                  builder: (context, _) => VspSegmentedTabs(
+                    labels: [l10n.information, l10n.pitchConditions, l10n.ratings],
+                    selectedIndex: _tabController.index,
+                    onSelected: (index) => _tabController.animateTo(index),
                   ),
                 ),
               ),

@@ -3,6 +3,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/stadium_repository.dart';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
@@ -187,7 +188,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
       ),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(bottom: VSPDSSpacing.pageVertical),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -195,11 +196,11 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
             OwnerStadiumsCarousel(
               stadiumsStream: _getOwnerStadiumsStream(currentUid),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPDSSpacing.section),
 
             // 2. Personal Info Form & Avatar
             OwnerAvatarHeader(auth: authProvider),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPDSSpacing.section),
             OwnerProfileForm(
               nameController: _nameController,
               phoneController: _phoneController,
@@ -209,7 +210,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
               isLocating: _isLocating,
               onUpdateLocation: _updateLocation,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPDSSpacing.section),
 
             // 3. Owner Payout & Settlement Information Card
             OwnerPayoutSettingsCard(
@@ -217,7 +218,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
               vodafoneController: _vodafoneController,
               bankController: _bankController,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPDSSpacing.controlGap),
 
             // 4. Delete Account Danger Zone Card
             const OwnerDeleteAccountCard(),

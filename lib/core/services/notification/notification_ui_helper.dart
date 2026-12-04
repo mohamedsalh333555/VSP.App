@@ -9,7 +9,7 @@ import '../../ui/tokens/vsp_tokens.dart';
 import '../logger_service.dart';
 import '../../repositories/booking_repository.dart';
 import '../../repositories/chat_repository.dart';
-import '../../../features/owner/screens/owner_bookings_screen.dart';
+import '../../../features/owner/screens/owner_booking_notification_screen.dart';
 import '../../../data/models.dart';
 import '../../../features/player/screens/match_details_screen.dart';
 import '../../../features/player/screens/player_booking_details_screen.dart';
@@ -135,31 +135,67 @@ class NotificationUiHelper {
     }
   }
 
-  /// Navigates to the proper booking details screen based on the user role.
-  static Future<void> navigateToBooking(BuildContext context, String bookingId, {BookingRepository? repository}) async {
+  /// Local booking reminders historically sent their reference as 'id'.
+  static String? bookingIdFromPayload(Map<String, dynamic> data) {
+    final type = data['type']?.toString().trim().toLowerCase();
+    for (final candidate in [
+      data['bookingId'],
+      data['booking_id'],
+      if (type == 'booking') data['id'],
+    ]) {
+      final id = candidate?.toString().trim();
+      if (id != null && id.isNotEmpty) return id;
+    }
+    return null;
+  }
+
+  /// Opens the referenced booking instead of a role's generic booking list.
+  static Future<void> navigateToBooking(
+    BuildContext context,
+    String bookingId, {
+    BookingRepository? repository,
+  }) async {
     try {
       final repo = repository ?? SupabaseBookingRepository();
       final booking = await repo.getBookingById(bookingId);
-      if (booking != null && context.mounted) {
-        final auth = Provider.of<AuthProvider>(context, listen: false);
-        if (auth.isOwner) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const OwnerBookingsScreen()),
-          );
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => booking.bookingType == BookingType.openJoin
+      if (!context.mounted) return;
+      if (booking == null || booking.id != bookingId) {
+        _showBookingUnavailable(context);
+        return;
+      }
+
+      final auth = Provider.of<AuthProvider>(context, listen: false);
+      if (auth.isOwner && auth.currentUser?.id != booking.ownerId) {
+        _showBookingUnavailable(context);
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => auth.isOwner
+              ? OwnerBookingNotificationScreen(booking: booking)
+              : booking.bookingType == BookingType.openJoin &&
+                      booking.status != BookingStatus.cancelled &&
+                      booking.status != BookingStatus.expired
                   ? MatchDetailsScreen(bookingId: booking.id)
                   : PlayerBookingDetailsScreen(booking: booking),
-            ),
-          );
-        }
-      }
+        ),
+      );
     } catch (e) {
       VSPLogger.e('Error navigating to booking', e);
+      if (context.mounted) _showBookingUnavailable(context);
     }
+  }
+
+  static void _showBookingUnavailable(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(ar
+            ? 'الحجز غير متاح حاليًا.'
+            : 'This booking is currently unavailable.'),
+      ),
+    );
   }
 }
