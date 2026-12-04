@@ -77,16 +77,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       child: Container(
         width: 54,
         height: 54,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: VSPColors.accent,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: VSPColors.accent.withValues(alpha: 0.35),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Icon(
           Localizations.localeOf(context).languageCode == 'ar'

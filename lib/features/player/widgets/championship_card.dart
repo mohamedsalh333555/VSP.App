@@ -33,18 +33,8 @@ class ChampionshipCard extends StatelessWidget {
         margin: margin ?? EdgeInsets.zero,
         decoration: BoxDecoration(
           color: VSPColors.surface,
-          borderRadius: BorderRadius.circular(VSPRadius.xl),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(VSPRadius.md),
+          border: Border.all(color: VSPColors.divider),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

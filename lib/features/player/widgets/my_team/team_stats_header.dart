@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
+import '../../../../shared/widgets/vsp_surface_style.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../screens/player_home_screen.dart';
@@ -39,15 +41,23 @@ class TeamStatsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPDSSpacing.controlGap),
             Expanded(
-              child: _buildStatCard(context, membersCount.toString(), l10n.members),
+              child: _buildStatCard(
+                context,
+                membersCount.toString(),
+                l10n.members,
+              ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPDSSpacing.controlGap),
             Expanded(
-              child: _buildStatCard(context, team.championshipsWon.toString(), l10n.trophies),
+              child: _buildStatCard(
+                context,
+                team.championshipsWon.toString(),
+                l10n.trophies,
+              ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPDSSpacing.controlGap),
             Expanded(
               child: _buildStatCard(context, team.wins.toString(), l10n.wins),
             ),
@@ -57,14 +67,18 @@ class TeamStatsHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(BuildContext context, String value, String label, {bool showInfoIcon = false}) {
+  Widget _buildStatCard(
+    BuildContext context,
+    String value,
+    String label, {
+    bool showInfoIcon = false,
+  }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
-        color: VSPColors.surface.withValues(alpha: 0.5),
+      padding: const EdgeInsets.symmetric(
+        vertical: VSPDSSpacing.sm,
+        horizontal: VSPDSSpacing.xxs,
       ),
+      decoration: VspSurfaceStyle.card(),
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
@@ -74,27 +88,31 @@ class TeamStatsHeader extends StatelessWidget {
               Text(
                 value,
                 style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  fontSize: VSPDSTypeScale.metricValue,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: VSPDSSpacing.xxs),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                  fontSize: 11,
+                  fontSize: VSPDSTypeScale.caption,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
           if (showInfoIcon)
-            const Positioned(
+            const PositionedDirectional(
               top: 0,
-              left: 4,
-              child: Icon(Iconsax.info_circle_copy, size: 12, color: VSPColors.accent),
+              end: VSPDSSpacing.xxs,
+              child: Icon(
+                Iconsax.info_circle_copy,
+                size: 12,
+                color: VSPColors.accent,
+              ),
             ),
         ],
       ),
@@ -106,24 +124,36 @@ class TeamStatsHeader extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPDSRadius.lg),
+        ),
         title: Row(
           children: [
             const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-            const SizedBox(width: 10),
+            const SizedBox(width: VSPDSSpacing.controlGap),
             Expanded(
               child: Text(
-                isArabic ? 'الترتيب الشهري بالمحافظة' : 'Monthly Governorate Ranking',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                isArabic
+                    ? 'الترتيب الشهري بالمحافظة'
+                    : 'Monthly Governorate Ranking',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: VSPDSTypeScale.title,
+                ),
               ),
             ),
           ],
         ),
         content: Text(
           isArabic
-              ? 'يعتمد الترتيب الشهري على نظام نقاط كرة القدم داخل محافظتك فقط: الفوز 3 نقاط، التعادل نقطة واحدة، والخسارة 0 — ويتصفر أول كل شهر مع حفظ التاريخ، والمركز الأول يحصل على ساعة ملعب مجانية من VSP.'
-              : 'Monthly ranking uses classic football points inside your governorate: Win = 3 pts, Draw = 1 pt, Loss = 0. Resets monthly with history saved; #1 wins 1 free pitch hour funded by VSP.',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+              ? 'يعتمد الترتيب الشهري على نظام نقاط كرة القدم داخل محافظتك فقط: الفوز 3 نقاط، التعادل نقطة واحدة، والخسارة 0 — ويتصفر أول كل شهر مع حفظ التاريخ.'
+              : 'Monthly ranking uses classic football points inside your governorate: Win = 3 pts, Draw = 1 pt, Loss = 0. Resets monthly with history saved.',
+          style: const TextStyle(
+            color: VSPColors.textSecondary,
+            fontSize: VSPDSTypeScale.body,
+            height: 1.5,
+          ),
         ),
         actions: [
           TextButton(
@@ -137,7 +167,9 @@ class TeamStatsHeader extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: VSPColors.accent,
               foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(VSPDSRadius.md),
+              ),
             ),
             icon: const Icon(Iconsax.chart_copy, size: 16),
             onPressed: () {
