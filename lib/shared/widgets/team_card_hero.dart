@@ -65,7 +65,7 @@ class TeamCardHero extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _buildTopStat(isArabic ? 'خبرة الموسم' : 'SEASON XP', xpFormatted),
-                    VspShieldBadge(tier: shieldTier, size: 46),
+                    VspShieldBadge(tier: shieldTier, size: 46, isArabic: isArabic),
                     _buildTopStat(AppLocalizations.of(context)!.gldLabel, team.championshipsWon.toString(), isGold: true),
                   ],
                 ),
@@ -117,26 +117,16 @@ class TeamCardHero extends StatelessWidget {
                 ),
                 
                 // 4. Annual Shield Title
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: shieldTier.primaryColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(VSPRadius.sm),
-                    border: Border.all(
-                      color: shieldTier.primaryColor.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Text(
-                    shieldTier.label(isArabic).toUpperCase(),
-                    style: TextStyle(
-                      color: shieldTier.primaryColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
+                Text(
+                  shieldTier.label(isArabic).toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: VSPColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                
+
                 const Spacer(),
                 const Divider(color: VSPColors.white12, thickness: 1),
                 
