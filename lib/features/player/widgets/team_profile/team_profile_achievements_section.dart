@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -7,95 +8,156 @@ import '../../../../l10n/app_localizations.dart';
 class TeamProfileAchievementsSection extends StatelessWidget {
   final Team team;
 
-  const TeamProfileAchievementsSection({
-    super.key,
-    required this.team,
-  });
+  const TeamProfileAchievementsSection({super.key, required this.team});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final badges = [
-      {'id': 'explorer', 'name': 'Explorer', 'icon': Iconsax.discover_copy, 'desc': 'Play against 5 different teams'},
-      {'id': 'gladiator', 'name': 'Gladiator', 'icon': Iconsax.security_safe_copy, 'desc': 'Played 10+ matches'},
-      {'id': 'streak_3', 'name': 'Streak 3', 'icon': Iconsax.flash_1_copy, 'desc': 'Won 3 matches in a row'},
+      (
+        id: 'explorer',
+        name: isArabic ? 'مواجهة 5 فرق' : '5 Teams Played',
+        description: isArabic
+            ? 'العب ضد 5 فرق مختلفة'
+            : 'Play against 5 different teams',
+        icon: Iconsax.discover_copy,
+      ),
+      (
+        id: 'gladiator',
+        name: isArabic ? 'محارب الملاعب' : 'Gladiator',
+        description: isArabic
+            ? 'العب 10 مباريات رسمية'
+            : 'Play 10 official matches',
+        icon: Iconsax.security_safe_copy,
+      ),
+      (
+        id: 'streak_3',
+        name: isArabic ? 'سلسلة 3 انتصارات' : '3-Win Streak',
+        description: isArabic
+            ? 'حقق 3 انتصارات متتالية'
+            : 'Win 3 matches in a row',
+        icon: Iconsax.flash_1_copy,
+      ),
     ];
 
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: VSPSpacing.lg,
+          runSpacing: VSPSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l10n.teamAchievements, style: Theme.of(context).textTheme.titleLarge),
+            Text(l10n.teamAchievements, style: textTheme.titleLarge),
             if (team.currentWinningStreak > 0)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: VSPColors.warning.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: VSPColors.warning.withValues(alpha: 0.5)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Iconsax.flash_1_copy, color: VSPColors.warning, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.winStreak(team.currentWinningStreak),
-                      style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+              Text(
+                l10n.winStreak(team.currentWinningStreak),
+                style: textTheme.labelMedium?.copyWith(
+                  color: VSPColors.textSecondary,
                 ),
               ),
           ],
         ),
         const SizedBox(height: VSPSpacing.md),
-        SizedBox(
-          height: 110,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            itemCount: badges.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 20),
-            itemBuilder: (context, index) {
-              final badge = badges[index];
-              final isUnlocked = team.unlockedBadges.contains(badge['id']);
-              return Column(
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: VSPColors.iconBadgeBg,
-                      border: Border.all(
-                        color: isUnlocked ? VSPColors.accent : VSPColors.divider,
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      badge['icon'] as IconData,
-                      color: isUnlocked
-                          ? VSPColors.accent
-                          : VSPColors.textSecondary.withValues(alpha: 0.3),
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(height: VSPSpacing.sm),
-                  Text(
-                    badge['name'] as String,
-                    style: TextStyle(
-                      color: isUnlocked ? VSPColors.textPrimary : VSPColors.textSecondary.withValues(alpha: 0.4),
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+        Wrap(
+          spacing: VSPSpacing.md,
+          runSpacing: VSPSpacing.md,
+          children: [
+            for (final badge in badges)
+              _AchievementTile(
+                key: ValueKey(badge.id),
+                icon: badge.icon,
+                name: badge.name,
+                description: badge.description,
+                unlocked: team.unlockedBadges.contains(badge.id),
+                lockedLabel: isArabic ? 'مغلق' : 'Locked',
+              ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _AchievementTile extends StatelessWidget {
+  final IconData icon;
+  final String name;
+  final String description;
+  final bool unlocked;
+  final String lockedLabel;
+
+  const _AchievementTile({
+    super.key,
+    required this.icon,
+    required this.name,
+    required this.description,
+    required this.unlocked,
+    required this.lockedLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final status = unlocked ? l10n.completed : lockedLabel;
+    final radius = BorderRadius.circular(VSPRadius.card);
+    final textTheme = Theme.of(context).textTheme;
+    return Material(
+      color: VSPColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: VSPColors.divider),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: VSPColors.surface,
+            title: Text(name),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(description),
+                const SizedBox(height: VSPSpacing.md),
+                Text(status),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.close),
+              ),
+            ],
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 144, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(VSPSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  unlocked ? icon : Iconsax.lock_1_copy,
+                  color: VSPColors.textSecondary,
+                ),
+                const SizedBox(height: VSPSpacing.sm),
+                Text(name, textAlign: TextAlign.center, style: textTheme.labelLarge),
+                Text(
+                  status,
+                  textAlign: TextAlign.center,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: VSPColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
