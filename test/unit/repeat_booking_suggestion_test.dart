@@ -38,7 +38,7 @@ void main() {
     expect(suggestion.choices(
       stadium: stadium, timeSlots: timeSlots, existingBookings: [],
       now: DateTime(2027, 1, 5),
-    ).first.map((s) => s.key), ['20:00:00', '20:30:00']);
+    ).first.map((s) => s.key), ['8:00 PM', '8:30 PM']);
   });
 
   test('the overnight period stays on the previous operational date', () {
@@ -54,7 +54,7 @@ void main() {
     expect(suggestion.choices(
       stadium: stadium, timeSlots: timeSlots, existingBookings: [],
       now: DateTime(2027, 1, 6),
-    ).first.map((s) => s.key), ['01:00:00', '01:30:00']);
+    ).first.map((s) => s.key), ['1:00 AM', '1:30 AM']);
   });
 
   test('an occupied second half-hour removes the exact choice', () {
@@ -68,8 +68,8 @@ void main() {
       now: DateTime(2027, 1, 5),
     );
     expect(options.length, 2);
-    expect(options.first.map((s) => s.key), ['19:30:00', '20:00:00']);
-    expect(options.expand((group) => group.map((s) => s.key)), isNot(contains('20:30:00')));
+    expect(options.first.map((s) => s.key), ['7:30 PM', '8:00 PM']);
+    expect(options.expand((group) => group.map((s) => s.key)), isNot(contains('8:30 PM')));
   });
 
   test('does not repeat cancelled bookings, no-shows, challenges, or old dates', () {
