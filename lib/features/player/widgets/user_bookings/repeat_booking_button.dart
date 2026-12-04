@@ -38,7 +38,9 @@ class _RepeatBookingButtonState extends State<RepeatBookingButton> {
         widget.booking,
         viewerId: auth.currentUser?.id,
         now: DateTime.now(),
-      ) == null) return;
+      ) == null) {
+        return;
+      }
       await Navigator.of(context).push<void>(MaterialPageRoute(
         builder: (_) => BookingConfirmationScreen(
           stadium: stadium,
@@ -47,9 +49,11 @@ class _RepeatBookingButtonState extends State<RepeatBookingButton> {
         ),
       ));
     } catch (_) {
-      if (mounted) VSPFeedback.showError(context, isArabic
-          ? 'تعذر فتح الحجز. جرب تاني.'
-          : 'Could not open the booking. Please try again.');
+      if (mounted) {
+        VSPFeedback.showError(context, isArabic
+            ? 'تعذر فتح الحجز. جرب تاني.'
+            : 'Could not open the booking. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _opening = false);
     }
