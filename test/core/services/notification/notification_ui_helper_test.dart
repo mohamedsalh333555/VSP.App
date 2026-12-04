@@ -26,12 +26,12 @@ class MockBookingRepo implements BookingRepository {
 }
 
 class NotificationOwnerAuth extends ChangeNotifier implements AuthProvider {
-  NotificationOwnerAuth(this.userId);
+  NotificationOwnerAuth(this.userId, {this.isOwner = true});
 
   final String userId;
 
   @override
-  bool get isOwner => true;
+  final bool isOwner;
 
   @override
   User get currentUser => User(id: userId, appMetadata: const {},
@@ -50,6 +50,76 @@ void main() {
   });
 
   group('NotificationUiHelper Tests', () {
+    test('booking payload accepts both reference keys and local reminders only', () {
+      expect(NotificationUiHelper.bookingIdFromPayload({
+        'type': 'refund_pending', 'booking_id': 'booking-a',
+      }), 'booking-a');
+      expect(NotificationUiHelper.bookingIdFromPayload({
+        'type': 'booking', 'bookingId': '', 'booking_id': 'booking-b',
+      }), 'booking-b');
+      expect(NotificationUiHelper.bookingIdFromPayload({
+        'type': 'booking', 'id': 'booking-c',
+      }), 'booking-c');
+      expect(NotificationUiHelper.bookingIdFromPayload({
+        'type': 'tournament_refund', 'id': 'tournament-a',
+      }), isNull);
+    });
+
+    final refundCases = [
+      ('refund_pending', 'Refund in progress', 'payer'),
+      ('refunded', 'Refund recorded as completed', 'payer'),
+      ('refund_failed', 'Refund not completed. Contact support.', 'payer'),
+      ('unpaid', null, 'payer'),
+      ('refunded', null, 'attendee'),
+    ];
+    for (final (state, label, viewer) in refundCases) {
+      testWidgets('cancelled open-join refund detail: $state for $viewer',
+          (tester) async {
+        final booking = Booking(
+          id: 'open-join-01',
+          stadiumId: 'pitch-01',
+          stadiumName: 'Aswan Pitch',
+          ownerId: 'owner',
+          startTime: DateTime(2026, 12, 20, 19),
+          endTime: DateTime(2026, 12, 20, 20),
+          bookingType: BookingType.openJoin,
+          isPrivate: false,
+          rentBall: false,
+          totalPrice: 200,
+          paymentMethod: 'paymob',
+          status: BookingStatus.cancelled,
+          paymentReconcileState: state,
+          createdByUserId: 'payer',
+          createdAt: DateTime(2026, 12, 1),
+        );
+        final repo = MockBookingRepo(returnBooking: booking);
+        final auth = NotificationOwnerAuth(viewer, isOwner: false);
+        addTearDown(auth.dispose);
+        await tester.pumpWidget(ChangeNotifierProvider<AuthProvider>.value(
+          value: auth,
+          child: MaterialApp(home: Scaffold(body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => NotificationUiHelper.navigateToBooking(
+                context, booking.id, repository: repo,
+              ),
+              child: const Text('Open cancelled booking'),
+            ),
+          ))),
+        ));
+        await tester.tap(find.text('Open cancelled booking'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Booking Details'), findsOneWidget);
+        expect(find.text('Cancelled'), findsOneWidget);
+        if (label == null) {
+          expect(find.text('Refund status: '), findsNothing);
+        } else {
+          expect(find.text('Refund status: '), findsOneWidget);
+          expect(find.text(label), findsOneWidget);
+        }
+      });
+    }
+
     testWidgets('showInAppAlert renders floating SnackBar with message details', (tester) async {
       await tester.pumpWidget(
         MaterialApp(

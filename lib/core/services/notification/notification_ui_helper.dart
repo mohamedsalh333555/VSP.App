@@ -135,6 +135,20 @@ class NotificationUiHelper {
     }
   }
 
+  /// Local booking reminders historically sent their reference as 'id'.
+  static String? bookingIdFromPayload(Map<String, dynamic> data) {
+    final type = data['type']?.toString().trim().toLowerCase();
+    for (final candidate in [
+      data['bookingId'],
+      data['booking_id'],
+      if (type == 'booking') data['id'],
+    ]) {
+      final id = candidate?.toString().trim();
+      if (id != null && id.isNotEmpty) return id;
+    }
+    return null;
+  }
+
   /// Opens the referenced booking instead of a role's generic booking list.
   static Future<void> navigateToBooking(
     BuildContext context,
@@ -161,7 +175,9 @@ class NotificationUiHelper {
         MaterialPageRoute<void>(
           builder: (_) => auth.isOwner
               ? OwnerBookingNotificationScreen(booking: booking)
-              : booking.bookingType == BookingType.openJoin
+              : booking.bookingType == BookingType.openJoin &&
+                      booking.status != BookingStatus.cancelled &&
+                      booking.status != BookingStatus.expired
                   ? MatchDetailsScreen(bookingId: booking.id)
                   : PlayerBookingDetailsScreen(booking: booking),
         ),
