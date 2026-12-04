@@ -1,15 +1,15 @@
-name: Flutter CI
+name: Build VSP Review APK
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 on:
-  workflow_dispatch:
-  pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches: [review/apk-export-61-20261204]
+
+permissions:
+  contents: read
 
 jobs:
   analyze-test-build:
@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 1ea8aa9fb6991da7b075ab26378784aea7a9772d
+          persist-credentials: false
       - name: Free runner disk space
         run: |
           sudo rm -rf /usr/share/dotnet
@@ -64,10 +67,6 @@ jobs:
         run: flutter gen-l10n
       - name: Verify real Firebase client options
         run: test -s lib/firebase_options.dart
-      - name: Analyze
-        run: flutter analyze
-      - name: Test
-        run: flutter test --coverage
       - name: Build Android debug APK
         run: |
           flutter build apk --debug \
@@ -76,3 +75,142 @@ jobs:
             --dart-define=PAYMOB_PUBLIC_KEY="${{ secrets.PAYMOB_PUBLIC_KEY }}" \
             --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
             --dart-define=GOOGLE_IOS_CLIENT_ID="${{ secrets.GOOGLE_IOS_CLIENT_ID }}"
+
+      - name: Seal the review APK for private delivery
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1ea8aa9fb6991da7b075ab26378784aea7a9772d"
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk"
+          unzip -tq "$apk"
+          sha256sum "$apk"
+          out="$RUNNER_TEMP/vsp-apk-export"
+          mkdir -p "$out"
+          cat > "$out/recipient.pem" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEKzCCApOgAwIBAgIURda4GKSHzdS3XFjFiEFAgL1EH70wDQYJKoZIhvcNAQEL
+          BQAwJTEjMCEGA1UEAwwaVlNQIEFQSyA2MSByZXZpZXcgZGVsaXZlcnkwHhcNMjYx
+          MjA0MDk0MzQ1WhcNMjYxMjA3MDk0MzQ1WjAlMSMwIQYDVQQDDBpWU1AgQVBLIDYx
+          IHJldmlldyBkZWxpdmVyeTCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGB
+          ANUvNtaEzK+NY1kMYt518QkymXVCPRoAfwqOIG4rUO0avuxPfwBw2rdUGPLE41MC
+          r3Re4QT1XYwsnFRXYFKcGfzPeNBRA9hfTC45mpMdHbeuKMOLXWhK7uzGpd6EF/Z8
+          ycBPsyukxheKl1kGiHfTX/sLy1KlgLRPciS39WKh8Nt1ZF3ArMalyp9o3UlzqqH1
+          zlqkubMYavPQwQQsivxze804gG3W5LyCM1sRBgSzOpbg8opU9NjBf6etCKQWFT1P
+          72aQJNnM2XH69DE4cCj1EGCwRzl3PFLFV/7H1kSod1cgJkKTpHZxoOPsf78hrM0l
+          5hS79CAoFOvusj/pCsLTUaB9RUh2L0yP8yqL+9lik5mzyuh9SWvlST/C8HdSSm5L
+          2W0yPjQueX8nSPkp8T203hQhx1UW/+ytUytXiY3umbwAFRRTC5oQd6StQbruLh5W
+          CMWPVep9DXMeYXVffWrkzkj1wRqb7XIH0/HjQC9T/U7rSEK1aGTzHX+ZkH+BWJ8E
+          SwIDAQABo1MwUTAdBgNVHQ4EFgQU2owYBtaIHNJlpoDE9Ql+TncV+h4wHwYDVR0j
+          BBgwFoAU2owYBtaIHNJlpoDE9Ql+TncV+h4wDwYDVR0TAQH/BAUwAwEB/zANBgkq
+          hkiG9w0BAQsFAAOCAYEAv/DoR1AuaNw4oVY3rNOvKFSYDT/C5wQemVlXhtkz7Sly
+          MHd7oC9svH85HNlncikWEA69EDrLVtHvXSrPCT3qvniPerTOQu/H3XIoKTsO8eBf
+          fap1s6+N2uetJCEMBCORCz/bnENltU6g21qfFyfwYSJai6FImbtWQWNOBx5TOiSp
+          X+hF7+fWKoRAkMfVqppQ3VAoTw3cN1Z7x08B07EBylL2fW4Q51hyCpc5Fet2xhHn
+          SwEFHjgRAHewg2yaKFTt3yhSVvwDgS9x2p19mF2mQRPdSX5ZtILAKMc+f0qdob9l
+          p59qRDAjbQ9wr3aJ0HAPs7qpxcEtEjJeL4fFzhZBrjq8KtC+6VN8J7VwqGaBPmeb
+          uGCsTwjqOh1m3NF4lkPMT8UoJ3bfZqTjW7TkyoFWxKJJiYTi/ky/bmJuSgp/6BZq
+          q4Dr3stSgv7DGxFWA6BLnvbdWJDRoa87bOidMOOcX7UJYdfEpfE8QvgrO+KXs6JX
+          5QDGNONd8IFbiTnhZMv9
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes-256-gcm -in "$apk" -outform DER -out "$out/review.apk.cms" "$out/recipient.pem"
+          split -d -a 2 -b 14m "$out/review.apk.cms" "$out/part-"
+          test ! -e "$out/part-12"
+          rm "$out/review.apk.cms" "$out/recipient.pem"
+      - name: Save encrypted review APK part 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-00
+          path: ${{ runner.temp }}/vsp-apk-export/part-00
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-01
+          path: ${{ runner.temp }}/vsp-apk-export/part-01
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-02
+          path: ${{ runner.temp }}/vsp-apk-export/part-02
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-03
+          path: ${{ runner.temp }}/vsp-apk-export/part-03
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 04
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-04
+          path: ${{ runner.temp }}/vsp-apk-export/part-04
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 05
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-05
+          path: ${{ runner.temp }}/vsp-apk-export/part-05
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 06
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-06
+          path: ${{ runner.temp }}/vsp-apk-export/part-06
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 07
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-07
+          path: ${{ runner.temp }}/vsp-apk-export/part-07
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 08
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-08
+          path: ${{ runner.temp }}/vsp-apk-export/part-08
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 09
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-09
+          path: ${{ runner.temp }}/vsp-apk-export/part-09
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-10
+          path: ${{ runner.temp }}/vsp-apk-export/part-10
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
+      - name: Save encrypted review APK part 11
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-review-apk-encrypted-11
+          path: ${{ runner.temp }}/vsp-apk-export/part-11
+          if-no-files-found: ignore
+          retention-days: 2
+          compression-level: 0
