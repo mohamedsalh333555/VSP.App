@@ -8,7 +8,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [release-check/android-signing-20261205]
 
 jobs:
   build-release-apk:
@@ -120,6 +120,23 @@ jobs:
         run: |
           find build/app/outputs -type f -name "*.apk" -print
           test -n "$(find build/app/outputs -type f -name "*.apk" -print -quit)"
+
+      - name: Verify release APK uses the configured signing certificate
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(find "${ANDROID_HOME:?}/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -n "$apksigner"
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$apk"
+          expected="$(keytool -exportcert -keystore android/app/vsp-release-key.jks -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | sha256sum | awk '{print $1}')"
+          actual="$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/^Signer #1 certificate SHA-256 digest:/{print tolower($2)}')"
+          test -n "$actual"
+          test "$actual" = "$expected"
+          echo "APK verified with the configured VSP release certificate."
 
       - name: Upload VSP Test Release APK
         uses: actions/upload-artifact@v4
