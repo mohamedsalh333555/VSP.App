@@ -13,6 +13,7 @@ class GamificationRepository {
     String? governorate,
     int limit = 50,
     int offset = 0,
+    bool throwOnError = false,
   }) async {
     try {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
@@ -24,6 +25,10 @@ class GamificationRepository {
         'p_limit': limit,
         'p_offset': offset,
       });
+      if (throwOnError &&
+          (res is! Map || res['month_key'] is! String || res['teams'] is! List)) {
+        throw StateError('Invalid monthly ranking response');
+      }
       if (res is Map) {
         final mk = (res['month_key'] ?? '').toString();
         final list = (res['teams'] as List<dynamic>? ?? [])
@@ -33,6 +38,7 @@ class GamificationRepository {
       }
     } catch (e) {
       VSPLogger.w('getMonthlyCompetitiveRanking error: $e');
+      if (throwOnError) rethrow;
     }
     return (monthKey: '', teams: <MonthlyRankingEntry>[]);
   }

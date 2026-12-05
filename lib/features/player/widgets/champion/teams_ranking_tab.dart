@@ -75,6 +75,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       final uid = auth.currentUser?.uid;
       final res = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
         governorate: widget.selectedLocation,
+        throwOnError: true,
       );
 
       final Set<String> myIds = {};
@@ -96,10 +97,12 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         _myTeamIds = myIds;
         _isLoading = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = Localizations.localeOf(context).languageCode == 'ar'
+            ? 'تعذر تحميل الترتيب. حاول مرة أخرى.'
+            : 'Could not load standings. Please try again.';
         _isLoading = false;
       });
     }
