@@ -27,6 +27,25 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
     }
   }
 
+  String _bookingStatus(bool ar) => switch (booking.status) {
+    BookingStatus.pending => ar ? 'قيد الانتظار' : 'Pending',
+    BookingStatus.confirmed => ar ? 'مؤكد' : 'Confirmed',
+    BookingStatus.upcoming => ar ? 'قادم' : 'Upcoming',
+    BookingStatus.completed => ar ? 'مكتمل' : 'Completed',
+    BookingStatus.noShow => ar ? 'عدم حضور' : 'No-show',
+    BookingStatus.cancelled => ar ? 'ملغي' : 'Cancelled',
+    BookingStatus.expired => ar ? 'انتهت مهلة الحجز' : 'Expired',
+  };
+
+  String? _refundStatus(bool ar) => switch (booking.effectivePaymentState) {
+    'refund_pending' => ar ? 'الاسترداد قيد المعالجة' : 'Refund in progress',
+    'refunded' => ar ? 'الاسترداد مسجّل كمكتمل' : 'Refund recorded as completed',
+    'refund_failed' => ar
+        ? 'لم يكتمل الاسترداد. تواصل مع الدعم.'
+        : 'Refund not completed. Contact support.',
+    _ => null,
+  };
+
   Future<void> _reportOwnerIssue(BuildContext context) async {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final reasonController = TextEditingController();
@@ -124,6 +143,10 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final uid = context.watch<AuthProvider?>()?.currentUser?.id;
+    final refund = uid != null && uid == booking.createdByUserId
+        ? _refundStatus(ar)
+        : null;
     return VSPScaffold(
       backgroundColor: VSPColors.background,
       appBar: AppBar(
@@ -150,7 +173,9 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
               _row(Iconsax.calendar_1_copy, ar ? 'التاريخ' : 'Date', booking.formattedDate),
               _row(Iconsax.clock_copy, ar ? 'الوقت' : 'Time', booking.formattedTimeRange),
               _row(Iconsax.wallet_1_copy, ar ? 'الإجمالي' : 'Total', '${booking.totalPrice.toInt()} ${booking.currency}'),
-              _row(Iconsax.info_circle_copy, ar ? 'الحالة' : 'Status', booking.status.name),
+              _row(Iconsax.info_circle_copy, ar ? 'حالة الحجز' : 'Booking status', _bookingStatus(ar)),
+              if (refund != null)
+                _row(Iconsax.wallet_1_copy, ar ? 'حالة الاسترداد' : 'Refund status', refund),
             ]),
           ),
           const SizedBox(height: VSPSpacing.md),

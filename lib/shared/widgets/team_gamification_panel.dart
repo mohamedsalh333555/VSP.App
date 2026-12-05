@@ -110,7 +110,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.xl),
         border: Border.all(
-          color: p.currentShield.primaryColor.withValues(alpha: 0.45),
+          color: VSPColors.divider,
         ),
       ),
       child: Column(
@@ -121,7 +121,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               VspShieldBadge(
                 tier: p.currentShield,
                 size: 62,
-                showGlow: true,
+                isArabic: isArabic,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -165,8 +165,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                     const SizedBox(height: 4),
                     Text(
                       p.currentShield.label(isArabic),
-                      style: TextStyle(
-                        color: p.currentShield.primaryColor,
+                      style: const TextStyle(
+                        color: VSPColors.textPrimary,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                       ),
@@ -189,9 +189,18 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           ),
           const SizedBox(height: 14),
           if (nextTier != null) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: VSPSpacing.sm,
+              runSpacing: VSPSpacing.xs,
               children: [
+                VspShieldBadge(
+                  tier: nextTier,
+                  size: 24,
+                  isArabic: isArabic,
+                  displayState: VspShieldState.next,
+                ),
                 Text(
                   isArabic
                       ? 'الدرع التالي: ${nextTier.label(true)}'
@@ -206,8 +215,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                   isArabic
                       ? 'متبقي ${_fmtNum(remainingXp)} XP'
                       : '${_fmtNum(remainingXp)} XP left',
-                  style: TextStyle(
-                    color: nextTier.primaryColor,
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w800,
                   ),
@@ -221,7 +230,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 value: xpProgress,
                 minHeight: 7,
                 backgroundColor: VSPColors.surfaceAlt,
-                valueColor: AlwaysStoppedAnimation<Color>(nextTier.primaryColor),
+                valueColor: const AlwaysStoppedAnimation<Color>(VSPColors.textSecondary),
               ),
             ),
           ],
@@ -260,8 +269,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 value: immortalChallengePct,
                 minHeight: 6,
                 backgroundColor: VSPColors.surfaceAlt,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  TeamShieldTier.immortal.primaryColor,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  VSPColors.textSecondary,
                 ),
               ),
             ),
@@ -328,10 +337,10 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       width: double.infinity,
       padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
-        color: TeamShieldTier.immortal.primaryColor.withValues(alpha: 0.1),
+        color: VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         border: Border.all(
-          color: TeamShieldTier.immortal.primaryColor.withValues(alpha: 0.55),
+          color: VSPColors.divider,
         ),
       ),
       child: Column(
@@ -880,7 +889,12 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           const SizedBox(height: 10),
           ...history.map((h) => ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: VspShieldBadge(tier: h.finalShield, size: 38),
+                leading: VspShieldBadge(
+                  tier: h.finalShield,
+                  size: 38,
+                  displayState: VspShieldState.historical,
+                  isArabic: isArabic,
+                ),
                 title: Text(
                   isArabic
                       ? 'موسم ${h.yearNumber} — ${h.finalShield.label(true)}'

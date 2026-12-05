@@ -1,3 +1,4 @@
+import 'repeat_booking_suggestion.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -20,6 +21,8 @@ class BookingSlotStreamSection extends StatelessWidget {
   final DateTime selectedDate;
   final List<TimeSlotItem> timeSlots;
   final List<String> selectedTimeSlots;
+  final RepeatBookingSuggestion? repeatSuggestion;
+  final ValueChanged<List<String>>? onSuggestedSlotsSelected;
 
   /// Called when the user taps a slot.
   /// Provides the [slotKey] and the current [existingBookings] list so the
@@ -38,6 +41,8 @@ class BookingSlotStreamSection extends StatelessWidget {
     required this.selectedTimeSlots,
     required this.onSlotTap,
     this.onRetry,
+    this.repeatSuggestion,
+    this.onSuggestedSlotsSelected,
   });
 
   bool _isSlotBooked(String slotKey, List<Booking> existingBookings) {
@@ -75,7 +80,7 @@ class BookingSlotStreamSection extends StatelessWidget {
           );
         }
 
-        if (snapshot.hasError && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+        if (snapshot.hasError) {
           return VSPStateView(
             state: VSPUiState.error,
             title: isArabic ? 'تعذر تحميل المواعيد' : 'Could not load availability',
@@ -115,8 +120,44 @@ class BookingSlotStreamSection extends StatelessWidget {
           }
         }
 
+        final suggestion = repeatSuggestion;
+        final choices = snapshot.hasData ? suggestion?.choices(
+          stadium: stadium,
+          timeSlots: timeSlots,
+          existingBookings: existingBookings,
+          now: now,
+        ) ?? const <List<TimeSlotItem>>[] : const <List<TimeSlotItem>>[];
+        final exact = suggestion != null &&
+            choices.isNotEmpty &&
+            _getSlotDateTime(choices.first.first.key) == suggestion.start;
+        final visibleChoices = exact ? choices.take(1) : choices;
+        String formatTime(DateTime time) => MaterialLocalizations.of(context)
+            .formatTimeOfDay(TimeOfDay.fromDateTime(time));
+
         return Column(
-          children: List.generate(timeSlots.length, (index) {
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (suggestion != null && onSuggestedSlotsSelected != null) ...[
+              Text(
+                exact
+                    ? (isArabic ? 'نفس ميعادك متاح. اختاره عشان تكمّل.' : 'Your usual time is available. Select it to continue.')
+                    : choices.isNotEmpty
+                        ? (isArabic ? 'نفس ميعادك مش متاح. دي أقرب مواعيد بديلة.' : 'Your usual time is unavailable. Here are the closest alternatives.')
+                        : (isArabic ? 'مفيش بديل لنفس مدة حجزك. اختار ميعاد أو يوم تاني.' : 'No alternative fits the same duration. Choose another time or day.'),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              for (final choice in visibleChoices)
+                OutlinedButton(
+                  onPressed: () => onSuggestedSlotsSelected!(
+                    choice.map((slot) => slot.key).toList(growable: false),
+                  ),
+                  child: Text(
+                    '${formatTime(_getSlotDateTime(choice.first.key))} - '
+                    '${formatTime(_getSlotDateTime(choice.last.key).add(const Duration(minutes: 30)))}',
+                  ),
+                ),
+            ],
+            ...List.generate(timeSlots.length, (index) {
             final slotItem = timeSlots[index];
             final isBooked = _isSlotBooked(slotItem.key, existingBookings);
             final isSelected = selectedTimeSlots.contains(slotItem.key);
@@ -146,7 +187,8 @@ class BookingSlotStreamSection extends StatelessWidget {
               nextDayName: nextDayName,
               onTap: () => onSlotTap(slotItem.key, existingBookings),
             );
-          }),
+            }),
+          ],
         );
       },
     );

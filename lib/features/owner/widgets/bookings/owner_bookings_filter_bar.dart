@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 
@@ -58,7 +59,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: VSPColors.textPrimary,
-                                      fontSize: 13,
+                                      fontSize: VSPDSTypeScale.body,
                                     ),
                               ),
                             )).toList(),
@@ -91,7 +92,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: VSPColors.textPrimary,
-                              fontSize: 13,
+                              fontSize: VSPDSTypeScale.body,
                             ),
                       ),
                       const SizedBox(width: 8),
@@ -122,7 +123,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                 onTap: () => onDaySelected(index),
                 child: Container(
                   width: 60,
-                  margin: const EdgeInsets.only(right: 10),
+                  margin: const EdgeInsetsDirectional.only(end: VSPDSSpacing.controlGap),
                   decoration: BoxDecoration(
                     color: isSelected ? VSPColors.accent : Colors.transparent,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -138,7 +139,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         '${date.day}',
                         style: TextStyle(
                           color: isSelected ? VSPColors.background : VSPColors.textPrimary,
-                          fontSize: 20,
+                          fontSize: VSPDSTypeScale.dayNumber,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -147,7 +148,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         dayName,
                         style: TextStyle(
                           color: isSelected ? VSPColors.background : VSPColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: VSPDSTypeScale.caption,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
