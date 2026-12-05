@@ -2,6 +2,8 @@ name: VSP staging demo APK
 on:
   push:
     branches: [demo/staging-ui-review-20261201, demo/shields-design-excellence-20261201, review/vsp-demo-repeat-booking-20261204]
+  pull_request:
+    types: [synchronize]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-demo:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'review/vsp-demo-repeat-booking-20261204')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
