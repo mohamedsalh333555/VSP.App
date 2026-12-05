@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
@@ -63,9 +64,57 @@ class ChampionInitialBadge extends StatelessWidget {
   }
 }
 
-/// Arena Prestige V3.2 Circular Medallion Podium Item for Top 3 teams.
-/// Unites the 3D circular rank medallion (crown / silver hex / bronze laurel)
-/// with the team's real club crest anchored cleanly at the medallion base.
+/// Displays a podium crest directly on the card, without a disc or ring.
+class ChampionPodiumCrest extends StatelessWidget {
+  final String logo;
+  final String initials;
+  final double size;
+  final Color color;
+
+  const ChampionPodiumCrest({
+    super.key,
+    required this.logo,
+    required this.initials,
+    required this.size,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cleanLogo = logo.trim();
+    final fallback = Center(
+      child: Text(
+        initials,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        style: TextStyle(
+          color: color,
+          fontSize: size * 0.38,
+          fontWeight: FontWeight.w900,
+          height: 1,
+        ),
+      ),
+    );
+
+    return SizedBox.square(
+      dimension: size,
+      child: cleanLogo.isEmpty || cleanLogo.toLowerCase() == 'null'
+          ? fallback
+          : CachedNetworkImage(
+              imageUrl: cleanLogo,
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              memCacheWidth: (size * 2.5).round(),
+              memCacheHeight: (size * 2.5).round(),
+              placeholder: (_, __) => fallback,
+              errorWidget: (_, __, ___) => fallback,
+            ),
+    );
+  }
+}
+
+/// Arena podium item for the top three teams.
 class ChampionPodiumItem extends StatelessWidget {
   final int rank;
   final String name;
@@ -106,24 +155,14 @@ class ChampionPodiumItem extends StatelessWidget {
       _ => VSPDSGamification.podiumBronze,
     };
 
-    final double discSize = switch (rank) {
-      1 => isNarrow ? 54.0 : 62.0,
-      2 => isNarrow ? 44.0 : 48.0,
-      _ => isNarrow ? 40.0 : 44.0,
-    };
-    final double medalImgSize = switch (rank) {
-      1 => isNarrow ? 40.0 : 48.0,
-      2 => isNarrow ? 32.0 : 38.0,
-      _ => isNarrow ? 28.0 : 34.0,
-    };
-    final double crestSize = switch (rank) {
-      1 => isNarrow ? 28.0 : 32.0,
-      _ => isNarrow ? 24.0 : 28.0,
+    final crestSize = switch (rank) {
+      1 => isNarrow ? 60.0 : 70.0,
+      2 => isNarrow ? 48.0 : 56.0,
+      _ => isNarrow ? 46.0 : 54.0,
     };
 
     final ptsText = pointsLabel ?? AppLocalizations.of(context)!.pts;
     final displayName = name.replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
-    final medalAsset = VSPDSGamificationAssets.podiumAssetForRank(rank);
 
     return Material(
       color: Colors.transparent,
@@ -136,56 +175,15 @@ class ChampionPodiumItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              // 1. Circular 3D Rank Medallion + Anchored Team Club Crest
-              Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: discSize,
-                    height: discSize,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: VSPDSSemanticColors.surfaceElevated,
-                    ),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      medalAsset,
-                      width: medalImgSize,
-                      height: medalImgSize,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, __, ___) => Icon(
-                        badgeIcon,
-                        color: metalColor,
-                        size: medalImgSize * 0.6,
-                      ),
-                    ),
-                  ),
-                  // Team emblem anchored cleanly at bottom-center of medallion
-                  Positioned(
-                    bottom: -(crestSize * 0.30),
-                    child: Container(
-                      width: crestSize + 4,
-                      height: crestSize + 4,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: VSPDSGamification.arenaSurface,
-                      ),
-                      padding: const EdgeInsets.all(2),
-                      child: VspTeamMonogram(
-                        teamName: displayName,
-                        logoUrl: logo,
-                        size: crestSize,
-                        accentColor: metalColor,
-                        borderWidth: 1.2,
-                      ),
-                    ),
-                  ),
-                ],
+              // Team crest is the hero; rank and shield are shown below.
+              ChampionPodiumCrest(
+                logo: logo,
+                initials: VspTeamMonogram.extractMonogram(displayName),
+                size: crestSize,
+                color: metalColor,
               ),
 
-              SizedBox(height: crestSize * 0.38 + 4),
+              const SizedBox(height: 6),
 
               // 2. Rank Tag (#1 / #2 / #3) + Optional "Your Team" pill
               Row(
