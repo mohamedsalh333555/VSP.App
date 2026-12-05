@@ -47,7 +47,57 @@ class ChampionInitialBadge extends StatelessWidget {
   }
 }
 
-/// Podium item widget for Top 3 ranks in Teams and 1v1 leaderboards.
+/// Displays a podium crest directly on the card, without a disc or ring.
+class ChampionPodiumCrest extends StatelessWidget {
+  final String logo;
+  final String initials;
+  final double size;
+  final Color color;
+
+  const ChampionPodiumCrest({
+    super.key,
+    required this.logo,
+    required this.initials,
+    required this.size,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cleanLogo = logo.trim();
+    final fallback = Center(
+      child: Text(
+        initials,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        style: TextStyle(
+          color: color,
+          fontSize: size * 0.38,
+          fontWeight: FontWeight.w900,
+          height: 1,
+        ),
+      ),
+    );
+
+    return SizedBox.square(
+      dimension: size,
+      child: cleanLogo.isEmpty || cleanLogo.toLowerCase() == 'null'
+          ? fallback
+          : CachedNetworkImage(
+              imageUrl: cleanLogo,
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              memCacheWidth: (size * 2.5).round(),
+              memCacheHeight: (size * 2.5).round(),
+              placeholder: (_, __) => fallback,
+              errorWidget: (_, __, ___) => fallback,
+            ),
+    );
+  }
+}
+
+/// Podium item widget for the top three teams.
 class ChampionPodiumItem extends StatelessWidget {
   final int rank;
   final String name;
@@ -132,25 +182,12 @@ class ChampionPodiumItem extends StatelessWidget {
             ],
           ),
 
-          // Logo / Initial Avatar
-          Container(
-            width: isCenter ? 62 : 48,
-            height: isCenter ? 62 : 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: VSPColors.surfaceAlt,
-              border: Border.all(color: borderColor, width: 2),
-            ),
-            child: ClipOval(
-              child: logo.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: logo,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          ChampionInitialBadge(letter: initialLetter, accentColor: borderColor),
-                    )
-                  : ChampionInitialBadge(letter: initialLetter, accentColor: borderColor),
-            ),
+          // Team crest is the hero; rank markers remain separate.
+          ChampionPodiumCrest(
+            logo: logo,
+            initials: initialLetter,
+            size: isCenter ? 70 : 56,
+            color: borderColor,
           ),
 
           // Name
