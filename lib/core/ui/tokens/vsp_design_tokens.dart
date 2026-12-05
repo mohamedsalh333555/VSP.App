@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'vsp_foundation_palette.dart';
 import '../../utils/device_performance.dart';
 
 /// VSP Design System V2
@@ -20,7 +21,7 @@ abstract final class VSPDSColors {
   static const Color zinc800 = Color(0xFF27272A);
   static const Color zinc750 = Color(0xFF323238);
 
-  static const Color voltGreen = Color(0xFF9FDF02);
+  static const Color voltGreen = VspFoundationPalette.action;
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
   static const Color white = Color(0xFFFFFFFF);
@@ -39,9 +40,9 @@ abstract final class VSPDSColors {
   static const Color bronze = Color(0xFFCD7F32);
 
   // Alpha primitives derived from the same palette.
-  static const Color voltGreenSoft = Color(0x1F9FDF02);
-  static const Color voltGreenMuted = Color(0x339FDF02);
-  static const Color voltGreenBorder = Color(0x409FDF02);
+  static const Color voltGreenSoft = VspFoundationPalette.actionSoft;
+  static const Color voltGreenMuted = VspFoundationPalette.actionMuted;
+  static const Color voltGreenBorder = VspFoundationPalette.actionBorder;
 
   static const Color white05 = Color(0x0DFFFFFF);
   static const Color white10 = Color(0x1AFFFFFF);
@@ -56,13 +57,13 @@ abstract final class VSPDSColors {
   static const Color glassSurface = Color(0x73141417);
   static const Color glassSurfaceAlt = Color(0x991C1C20);
   static const Color glassBorder = Color(0x26FFFFFF);
-  static const Color glassBorderAccent = Color(0x409FDF02);
-  static const Color glassGlow = Color(0x1F9FDF02);
+  static const Color glassBorderAccent = VspFoundationPalette.actionBorder;
+  static const Color glassGlow = VspFoundationPalette.actionSoft;
 }
 
 abstract final class VSPDSSemanticColors {
-  static const Color background = VSPDSColors.zinc950;
-  static const Color surface = VSPDSColors.zinc900;
+  static const Color background = VspFoundationPalette.charcoal;
+  static const Color surface = VspFoundationPalette.surface;
   static const Color surfaceRaised = VSPDSColors.zinc800;
   static const Color surfaceElevated = VSPDSColors.zinc750;
   static const Color inputFill = Color(0xFF1E1E22);
@@ -73,7 +74,7 @@ abstract final class VSPDSSemanticColors {
 
   static const Color textPrimary = VSPDSColors.zinc100;
   static const Color textSecondary = VSPDSColors.zinc400;
-  static const Color textMuted = VSPDSColors.gray500;
+  static const Color textMuted = VspFoundationPalette.mutedText;
 
   static const Color border = Color(0xFF262626);
   static const Color borderSubtle = VSPDSColors.white05;
@@ -88,6 +89,12 @@ abstract final class VSPDSSemanticColors {
 
   static const Color overlay = VSPDSColors.black80;
   static const Color focusRing = VSPDSColors.voltGreen;
+}
+
+/// Preview of a team-selected shirt, not an interface accent or status color.
+abstract final class VSPDSKitColors {
+  static const String greenShirtHex = '#22C55E';
+  static const Color greenShirtSwatch = Color(0xFF22C55E);
 }
 
 abstract final class VSPDSSpacing {
@@ -152,6 +159,7 @@ abstract final class VSPDSizes {
 }
 
 abstract final class VSPDSRadius {
+  static const double grabHandle = 2.0;
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 16.0;
@@ -172,6 +180,7 @@ abstract final class VSPDSBorders {
   static const double standard = 1.0;
   static const double focus = 2.0;
   static const double fieldFocus = 1.5;
+  static const double segmentedTrack = 0.5;
 
   static const BorderSide divider = BorderSide(
     color: VSPDSSemanticColors.border,
@@ -266,6 +275,23 @@ abstract final class VSPDSOpacity {
   static const double selectedSurface = 0.10;
   static const double border = 0.30;
   static const double focus = 1.0;
+}
+
+/// Sizes shared by the first audited player, owner and team patterns.
+abstract final class VSPDSTypeScale {
+  static const double heroValue = 38;
+  static const double screenHeading = 22;
+  static const double subheading = 18;
+  static const double dayNumber = 20;
+  static const double confirmationCode = 24;
+  static const double metricValue = 26;
+  static const double emphasizedValue = 17;
+  static const double title = 16;
+  static const double numericControl = 15;
+  static const double sectionLabel = 14;
+  static const double body = 13;
+  static const double label = 12;
+  static const double caption = 11;
 }
 
 abstract final class VSPDSTypography {
@@ -552,6 +578,17 @@ abstract final class VSPDSTypography {
   );
 }
 
+abstract final class VSPDSGamificationAssets {
+  static const String _shieldDirectory = 'assets/images/shields';
+  static const String shieldGold = '$_shieldDirectory/shield_gold.png';
+  static const String shieldPlatinum = '$_shieldDirectory/shield_platinum.png';
+  static const String shieldDiamond = '$_shieldDirectory/shield_diamond.png';
+  static const String shieldElite = '$_shieldDirectory/shield_elite.png';
+  static const String shieldLegendary = '$_shieldDirectory/shield_legendary.png';
+  static const String shieldImmortal = '$_shieldDirectory/shield_immortal.png';
+  static const String badgeLocked = '$_shieldDirectory/badge_locked.png';
+}
+
 abstract final class VSPDSMotion {
   // [PROPOSED] centralized timings; current screen behavior remains unchanged
   // until individual components are migrated to these tokens.
@@ -559,6 +596,8 @@ abstract final class VSPDSMotion {
   static const Duration standard = Duration(milliseconds: 250);
   static const Duration emphasis = Duration(milliseconds: 350);
   static const Duration shimmer = Duration(milliseconds: 1400);
+  static const Duration shieldReveal = Duration(milliseconds: 520);
+  static const Duration surfaceSelection = Duration(milliseconds: 200);
   static const Duration navigationSwitch = Duration(milliseconds: 180);
 
   static const Curve standardCurve = Curves.easeOutCubic;

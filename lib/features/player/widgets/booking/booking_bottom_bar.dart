@@ -268,9 +268,9 @@ class BookingBottomBar extends StatelessWidget {
                   Row(
                     children: [
                       Text(
-                        '${totalPrice.toInt()} ${isArabic ? "ج.م" : "eg"}',
-                        style: TextStyle(
-                          color: isSlotSelected ? VSPColors.accent : VSPColors.textPrimary,
+                        '${totalPrice.toInt()} ${isArabic ? "ج.م" : "EGP"}',
+                        style: const TextStyle(
+                          color: VSPColors.textPrimary,
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.5,

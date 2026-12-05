@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/providers/stadium_provider.dart';
+import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../data/models.dart';
@@ -120,10 +121,10 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
               builder: (context, provider, _) {
                 if (provider.isLoading && provider.stadiums.isEmpty) {
                   return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.md, vertical: VSPDSSpacing.xs),
                     itemCount: 4,
                     itemBuilder: (_, __) => const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
+                      padding: EdgeInsets.only(bottom: VSPDSSpacing.md),
                       child: CardSkeleton(),
                     ),
                   );
@@ -136,7 +137,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(VSPDSSpacing.lg),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -155,7 +156,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: VSPColors.accent,
                                 foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.inputHorizontal, vertical: VSPDSSpacing.sm),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
                               ),
                             ),
@@ -174,7 +175,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                     children: [
                       // Results Counter
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: VSPDSSpacing.md, vertical: VSPDSSpacing.navigationBottomPadding),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -182,17 +183,17 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                               isArabic
                                   ? 'تم العثور على ${filteredStadiums.length} ملعب'
                                   : '${filteredStadiums.length} stadiums found',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VSPDSTypeScale.label, fontWeight: FontWeight.w600),
                             ),
                             GestureDetector(
                               onTap: () => _showFilterBottomSheet(context, isArabic),
                               child: Row(
                                 children: [
-                                  const Icon(Iconsax.sort_copy, color: VSPColors.accent, size: 14),
+                                  const Icon(Iconsax.sort_copy, color: VSPColors.textSecondary, size: VSPDSizes.iconXs),
                                   const SizedBox(width: 4),
                                   Text(
                                     _getSortLabel(isArabic),
-                                    style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(color: VSPColors.textPrimary, fontSize: VSPDSTypeScale.label, fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
@@ -204,12 +205,12 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                       // List of Stadiums
                       Expanded(
                         child: ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                          padding: const EdgeInsets.fromLTRB(VSPDSSpacing.md, VSPDSSpacing.xxs, VSPDSSpacing.md, VSPDSSpacing.lg),
                           itemCount: filteredStadiums.length,
                           itemBuilder: (context, index) {
                             final stadium = filteredStadiums[index];
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.only(bottom: VSPDSSpacing.md),
                               child: StadiumCard(
                                 stadium: stadium,
                                 onTap: () {
@@ -239,7 +240,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
   Widget _buildSearchHeader(BuildContext context, bool isArabic) {
     return Container(
       color: VSPColors.surface,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsets.fromLTRB(VSPDSSpacing.md, VSPDSSpacing.xs, VSPDSSpacing.md, VSPDSSpacing.sm),
       child: Container(
         height: 48,
         decoration: BoxDecoration(
@@ -250,19 +251,19 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
         child: Row(
           children: [
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: VSPDSSpacing.sm),
               child: Icon(Iconsax.search_normal_1_copy, color: VSPColors.textSecondary, size: 20),
             ),
             Expanded(
               child: TextField(
                 controller: _searchController,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: const TextStyle(color: Colors.white, fontSize: VSPDSTypeScale.sectionLabel),
                 decoration: InputDecoration(
                   hintText: isArabic ? 'ابحث باسم الملعب، المدينة أو المحافظة...' : 'Search stadium name or city...',
-                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VSPDSTypeScale.body),
                   border: InputBorder.none,
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(vertical: VSPDSSpacing.sm),
                 ),
                 onChanged: (val) {
                   setState(() {
