@@ -1,0 +1,62 @@
+// npm install --no-save @electric-sql/pglite@0.6.1
+// node test/backend/strongest_team_result_readiness.mjs
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict'; import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+try {
+await db.exec(`
+CREATE SCHEMA auth;
+CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;
+CREATE FUNCTION auth.uid() returns uuid language sql as $$ select nullif(current_setting('fixture.uid',true),'')::uuid $$;
+CREATE FUNCTION require_active_admin_actor() returns void language sql as $$ select $$;
+CREATE FUNCTION vsp_cairo_month_key(timestamptz) returns text language sql as $$ select '2026-12'::text $$;
+CREATE FUNCTION vsp_unlock_achievement_if_new(uuid,uuid,text,text,text,text,text,text,text) returns void language sql as $$ select $$;
+CREATE FUNCTION vsp_grant_tournament_mission_if_eligible(uuid,text,uuid,text) returns void language sql as $$ select $$;
+CREATE FUNCTION vsp_refresh_team_season_state(uuid,uuid) returns void language sql as $$ select $$;
+CREATE TABLE teams(id uuid primary key,captain_id uuid);
+CREATE TABLE team_members(team_id uuid,user_id uuid);
+CREATE TABLE strongest_team_events(id uuid primary key,season_id uuid, max_teams integer not null default 4 CHECK (max_teams=4), required_players integer check(required_players=5), status text,entry_fee_egp numeric,xp_distributed boolean default false,rules_locked boolean default false,best_gk_winner_user_id uuid,best_gk_winner_team_id uuid,updated_at timestamptz);
+CREATE TABLE strongest_team_participants(id uuid default gen_random_uuid() primary key,event_id uuid,team_id uuid,captain_id uuid,selected_player_ids uuid[],goalkeeper_user_id uuid,fee_snapshot_egp numeric,payment_status text,registration_status text,final_rank integer CHECK (final_rank between 1 and 4),total_weighted_score numeric default 0,xp_awarded numeric default 0,registered_at timestamptz default now(),unique(event_id,team_id));
+CREATE TABLE strongest_team_orders(id uuid default gen_random_uuid() primary key,order_reference text unique,event_id uuid,team_id uuid,captain_user_id uuid,selected_player_ids uuid[],goalkeeper_user_id uuid,amount numeric,payment_status text default 'pending',paymob_txn_id text,paymob_order_id text,updated_at timestamptz);
+CREATE TABLE strongest_team_tests(id uuid primary key,event_id uuid,test_code text);
+CREATE TABLE strongest_team_scores(event_id uuid, test_id uuid,team_id uuid, weighted_points numeric,approved_at timestamptz);
+CREATE TABLE team_xp_ledger(season_id uuid,team_id uuid,source_type text,source_ref_id text,idempotency_key text unique,xp_delta numeric,month_key text,reason text,metadata jsonb,created_by uuid);
+CREATE TABLE team_season_progress(season_id uuid,team_id uuid,strongest_team_participations integer,strongest_team_wins integer,updated_at timestamptz);
+CREATE TABLE system_audit_logs(action text,table_name text,record_id uuid,new_data jsonb,changed_by uuid,changed_by_role text,created_at timestamptz);
+`);
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261206010000_strongest_team_event_capacity.sql',import.meta.url),'utf8'));
+const id=(n)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const one=async (sql,args=[]) => (await db.query(sql,args)).rows[0];
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261206011000_strongest_team_paid_seat_reservations.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261206013000_vsp_strongest_team_result_readiness.sql',import.meta.url),'utf8'));
+const event=id(1), other=id(2), team=id(3), gk=id(4);
+for(const e of [event,other]) await db.query("insert into strongest_team_events(id,season_id,max_teams,required_players,status,entry_fee_egp) values($1,$2,2,5,'registration_open',0)",[e,id(99)]);
+const finalize=async(e=event,u=null,t=null)=>(await one("select admin_finalize_strongest_team_event_atomic($1,$2,$3) as res",[e,u,t])).res;
+assert.equal((await finalize()).error,'NOT_ONGOING');
+await db.query("update strongest_team_events set status='ongoing' where id=$1",[event]);
+assert.equal((await finalize()).error,'INCOMPLETE_TESTS');
+for(let i=0;i<5;i++) await db.query("insert into strongest_team_tests values($1,$2,$3)",[id(20+i),event,'synthetic-skill-'+i]);
+await db.query("insert into strongest_team_tests values($1,$2,'different-event-test')",[id(40),other]);
+assert.equal((await finalize()).error,'NO_CONFIRMED_TEAMS');
+await db.query('insert into strongest_team_participants(event_id,team_id,goalkeeper_user_id,registration_status) values($1,$2,$3,$4)',[event,team,gk,'confirmed']);
+assert.equal((await finalize()).error,'INCOMPLETE_APPROVED_SCORES');
+await assert.rejects(db.query('insert into strongest_team_scores values($1,$2,$3,999,now())',[event,id(40),team]),e=>e.code==='23514');
+for(let i=0;i<5;i++) await db.query("insert into strongest_team_scores values($1,$2,$3,$4,case when $5::bool then null else now() end)",[event,id(20+i),team,0,i===0]);
+assert.equal((await finalize()).error,'INCOMPLETE_APPROVED_SCORES');
+assert.equal((await one('select count(*)::integer as n from team_xp_ledger')).n,0);
+await db.query('update strongest_team_scores set approved_at=now() where test_id=$1',[id(20)]);
+assert.equal((await finalize(event,id(100),team)).error,'INVALID_BEST_GOALKEEPER');
+await db.query("insert into teams values($1,$2)",[id(55),id(56)]);
+const order=(await one("insert into strongest_team_orders(order_reference,event_id,team_id,amount) values('STRONGEST_SYNTHETIC_HOLD',$1,$2,50) returning id",[event,id(55)])).id;
+await db.query("insert into strongest_paid_seat_reservations(order_id,event_id,team_id) values($1,$2,$3)",[order,event,id(55)]);
+assert.equal((await finalize(event,gk,team)).error,'PAYMENT_RECONCILIATION_REQUIRED');
+await db.query("update strongest_paid_seat_reservations set state='abandoned_unsent' where order_id=$1",[order]);
+const result=await finalize(event,gk,team);
+assert.equal(result.success,true);
+assert.equal(result.teams_finalized,1);
+assert.equal((await finalize()).already_finalized,true);
+assert.equal((await one('select count(*)::integer as n from team_xp_ledger')).n,1);
+await assert.rejects(db.query('update strongest_team_scores set weighted_points=5 where test_id=$1',[id(20)]),e=>e.code==='23514');
+await assert.rejects(db.query('delete from strongest_team_scores where test_id=$1',[id(20)]),e=>e.code==='23514');
+console.log(JSON.stringify({unstartedRejected:true,noTestsRejected:true,noTeamsRejected:true,missingApprovalRejected:true,unsafeGoalkeeperRejected:true,unresolvedHoldRejected:true,approvedZeroAccepted:true,postFinalScoreImmutable:true,idempotentXP:true,providerCalls:0,hostedWrites:0}));
+} catch(e) { console.error(e); process.exitCode=1; } finally { await db.close(); }
