@@ -42,6 +42,8 @@ try {
     CREATE FUNCTION public.vsp_get_active_season()
     RETURNS TABLE(id uuid) LANGUAGE sql STABLE AS $$ SELECT '${season}'::uuid $$;
     CREATE TABLE competition_seasons (id uuid PRIMARY KEY, starts_at timestamptz, ends_at timestamptz);
+    CREATE TABLE strongest_team_tests (id uuid PRIMARY KEY, event_id uuid, test_code text);
+    ALTER TABLE strongest_team_scores ADD COLUMN test_id uuid, ADD COLUMN approved_at timestamptz;
     CREATE TABLE monthly_champion_awards (season_id uuid, month_key text, governorate text, status text);
     CREATE TABLE team_monthly_rankings (
       team_id uuid, season_id uuid, month_key text, governorate text, sport_type text,
@@ -64,6 +66,7 @@ try {
     '20261206012000_strongest_paid_provider_mapping.sql',
     '20261206012500_vsp_monthly_league_cohort_isolation.sql',
     '20261206013000_team_captaincy_membership_invariants.sql',
+    '20261206014000_vsp_strongest_team_result_readiness.sql',
   ];
   for (const name of ordered) await db.exec(migration(name));
 
@@ -138,7 +141,13 @@ try {
     await scalar("SELECT resolve_strongest_paid_callback('1234','STRONGEST_UNKNOWN') AS value"),
     { kind:'none' },
   );
-  console.log('PASS: one isolated DB, same public and reward rankings, no reward issued, one ledger for replay, free signup and paid-disabled gate');
+  await db.query("SELECT set_config('fixture.uid',$1,false)",[admin]);
+  const finalize = () => scalar('SELECT admin_finalize_strongest_team_event_atomic($1) AS value',[freeEvent]);
+  assert.equal((await finalize()).error,'NOT_ONGOING');
+  await db.query("UPDATE strongest_team_events SET status='ongoing' WHERE id=$1",[freeEvent]);
+  assert.equal((await finalize()).error,'INCOMPLETE_TESTS');
+  assert.equal(await scalar('SELECT count(*)::int AS value FROM team_xp_ledger'),0);
+  console.log('PASS: one isolated DB, public/prize ranking parity, no award issued, one ledger for replay, free signup, paid gate, and no premature XP');
 } finally {
   await db.close();
 }

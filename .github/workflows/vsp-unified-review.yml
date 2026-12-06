@@ -24,6 +24,7 @@ jobs:
       - name: Check reservation, mapping and ledger regression
         run: |
           node test/backend/strongest_team_paid_seat_reservations.mjs
+          node test/backend/strongest_team_result_readiness.mjs
           node test/backend/owner_payout_invariants.mjs
           VSP_TEAM_TEST_PGLITE_PATH=@electric-sql/pglite node test/backend/team_captaincy_invariants.mjs
           node scripts/test_monthly_cash_reward_review.mjs \
