@@ -74,8 +74,9 @@ class RefundInfo {
 
   static String _detectChannel(dynamic method) {
     final m = method?.toString().toLowerCase() ?? '';
-    if (m == 'wallet' || m == 'vodafone_cash' || m == 'instapay')
+    if (m == 'wallet' || m == 'vodafone_cash' || m == 'instapay') {
       return 'wallet';
+    }
     if (m == 'card' || m == 'paymob' || m == 'online') return 'card';
     return 'cash';
   }

@@ -70,8 +70,10 @@ class BookingWireFixture implements BookingRepository {
               request: request,
             );
           }
-          if (byId)
-            return _ok(request, [row]); // maybeSingle uses an array response.
+          if (byId) {
+            // maybeSingle uses an array response.
+            return _ok(request, [row]);
+          }
           final isOwner =
               request.url.queryParameters['owner_id'] == 'eq.$ownerId';
           final isPlayer =
