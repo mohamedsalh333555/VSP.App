@@ -1,0 +1,57 @@
+name: VSP technical compliance review
+on:
+  push:
+    branches: [review/vsp-compliance-checklist-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: >-
+          flutter analyze --no-pub
+          lib/core/services/paymob_service.dart
+          lib/features/player/screens/payment_gateway_screen.dart
+          lib/features/player/services/payment_checkout_service.dart
+          lib/features/player/widgets/payment/payment_breakdown_card.dart
+          lib/features/player/widgets/payment/payment_countdown_header.dart
+          lib/features/player/widgets/payment/payment_security_footer.dart
+          lib/features/player/widgets/booking/booking_bottom_bar.dart
+          lib/core/providers/auth/auth_profile_service.dart
+          lib/core/providers/auth/account_deletion_result.dart
+          lib/features/auth/services/signup_validation_service.dart
+          test/unit/account_deletion_result_test.dart
+          test/unit/signup_validation_service_test.dart
+          test/features/booking/disclosed_checkout_total_test.dart
+      - name: Test booking disclosure, signup date, and deletion confirmation
+        env:
+          TZ: Africa/Cairo
+        run: >-
+          flutter test --no-pub
+          test/features/booking/disclosed_checkout_total_test.dart
+          test/unit/account_deletion_result_test.dart
+          test/unit/signup_validation_service_test.dart
+          test/features/auth/signup_components_test.dart
+  isolated-database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock --ignore-scripts @electric-sql/pglite@0.6.1
+      - run: node test/backend/account_financial_retention.mjs

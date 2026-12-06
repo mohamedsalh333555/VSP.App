@@ -281,8 +281,8 @@ class BookingBottomBar extends StatelessWidget {
                   if (totalPrice > 0)
                     Text(
                       isArabic
-                          ? '+ 5% خدمة ومصاريف الدفع'
-                          : '+ 5% fee & payment gateway',
+                          ? 'تفاصيل الرسوم قبل الدفع'
+                          : 'Fees shown before payment',
                       style: const TextStyle(
                         color: VSPColors.textMuted,
                         fontSize: 10,

@@ -180,6 +180,16 @@ void main() {
       expect(ownerPayload['position'], isNull);
     });
 
+    test('birth date keeps the chosen calendar day in the auth payload', () {
+      final payload = SignupValidationService.buildUserDataPayload(
+        fullName: 'Fixture Account',
+        normalizedPhone: '01011112222',
+        isOwner: false,
+        dateOfBirth: DateTime(2008, 12, 6),
+      );
+      expect(payload['date_of_birth'], '2008-12-06T00:00:00.000Z');
+    });
+
     test('formatSignupError localizes confirmation email failures correctly', () {
       final arMsg = SignupValidationService.formatSignupError(
         'error with confirmation email send',

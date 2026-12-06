@@ -68,10 +68,10 @@ class PaymentSecurityFooter extends StatelessWidget {
           child: PrimaryButton(
             text: isArabic
                 ? (totalAmount != null
-                    ? 'الانتقال للدفع الآمن • ${totalAmount!.toStringAsFixed(1)} ج.م'
+                    ? 'الانتقال للدفع الآمن • ${totalAmount!.toStringAsFixed(2)} ج.م'
                     : 'الانتقال للدفع الآمن')
                 : (totalAmount != null
-                    ? 'Proceed to Checkout • ${totalAmount!.toStringAsFixed(1)} EGP'
+                    ? 'Proceed to Checkout • ${totalAmount!.toStringAsFixed(2)} EGP'
                     : 'Proceed to Secure Checkout'),
             isLoading: isLoading || isAwaitingWebhook,
             onPressed: canProceed ? onProceed : null,

@@ -92,6 +92,7 @@ class PaymentCheckoutService {
     required String userName,
     required String userPhone,
     bool isFullPayment = false,
+    double? disclosedTotalEgp,
   }) async {
     final baseAmount = calculateBasePayableAmount(
       needsDeposit: draft.needsDeposit,
@@ -116,6 +117,7 @@ class PaymentCheckoutService {
       integrationId: selectedIntegrationId,
       isTournamentPayment: isTournamentPayment,
       isFullPayment: isFullPayment,
+      disclosedTotalEgp: disclosedTotalEgp,
     );
   }
 }
