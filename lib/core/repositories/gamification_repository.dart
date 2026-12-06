@@ -11,6 +11,7 @@ class GamificationRepository {
   Future<({String monthKey, List<MonthlyRankingEntry> teams})> getMonthlyCompetitiveRanking({
     String? monthKey,
     String? governorate,
+    String? sport,
     int limit = 50,
     int offset = 0,
     bool throwOnError = false,
@@ -19,9 +20,14 @@ class GamificationRepository {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
           ? null
           : governorate.trim();
-      final res = await _db.rpc('get_monthly_competitive_ranking', params: {
+      final sportParam = (sport == null || sport.trim().isEmpty ||
+              sport.trim().toLowerCase() == 'all')
+          ? null
+          : sport.trim();
+      final res = await _db.rpc('get_monthly_league_standings', params: {
         'p_month_key': monthKey,
         'p_governorate': govParam,
+        'p_sport': sportParam,
         'p_limit': limit,
         'p_offset': offset,
       });

@@ -1,45 +1,38 @@
 import '../../../../data/models/team_gamification_models.dart';
 
-/// Splits the server standings for display only. Official ranks are not
-/// recalculated: ties and equal ranks across governorates remain unchanged.
+/// Display server-issued positions without changing or inventing ranks.
 class MonthlyPodiumLayout {
   final List<MonthlyRankingEntry> podium;
   final List<MonthlyRankingEntry> standings;
-  final List<MonthlyRankingEntry> otherTopRanks;
 
-  const MonthlyPodiumLayout._(this.podium, this.standings, this.otherTopRanks);
+  const MonthlyPodiumLayout._(this.podium, this.standings);
 
   factory MonthlyPodiumLayout.fromEntries(List<MonthlyRankingEntry> entries) {
     final teamIds = <String>{};
-    final unique = entries.where((entry) {
-      final id = entry.teamId.trim();
+    final ordered = entries.indexed.where((row) {
+      final id = row.$2.teamId.trim();
       return id.isEmpty || teamIds.add(id);
-    }).toList();
-    final firstByRank = <int, MonthlyRankingEntry>{};
-    for (final entry in unique) {
-      if (entry.rank >= 1 && entry.rank <= 3) {
-        firstByRank.putIfAbsent(entry.rank, () => entry);
-      }
-    }
-    if (firstByRank.length != 3) {
-      return MonthlyPodiumLayout._(
-        const [],
-        List.unmodifiable(unique),
-        const [],
-      );
-    }
-
-    final podium = [for (final rank in [1, 2, 3]) firstByRank[rank]!];
-    final other = unique.where((entry) => entry.rank < 4 && !podium.contains(entry));
-    final ordered = unique.indexed.where((row) => row.$2.rank >= 4).toList()
+    }).toList()
       ..sort((a, b) {
         final byRank = a.$2.rank.compareTo(b.$2.rank);
         return byRank == 0 ? a.$1.compareTo(b.$1) : byRank;
       });
+    final unique = ordered.map((row) => row.$2).toList();
+    final top = unique.where((entry) => entry.rank >= 1 && entry.rank <= 3).toList();
+
+    // When first or second is shared, a three-slot podium would always
+    // separate those tied teams. Keep them adjacent in one ordered list.
+    if (top.length < 3 ||
+        top[0].rank != 1 ||
+        top[1].rank != 2 ||
+        top[2].rank != 3) {
+      return MonthlyPodiumLayout._(const [], List.unmodifiable(unique));
+    }
+
+    final podium = top.take(3).toList();
     return MonthlyPodiumLayout._(
       List.unmodifiable(podium),
-      List.unmodifiable(ordered.map((row) => row.$2)),
-      List.unmodifiable(other),
+      List.unmodifiable(unique.where((entry) => !podium.contains(entry))),
     );
   }
 }

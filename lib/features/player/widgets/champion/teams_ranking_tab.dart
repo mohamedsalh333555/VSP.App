@@ -80,6 +80,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       final res = await GamificationRepository.instance
           .getMonthlyCompetitiveRanking(
             governorate: widget.selectedLocation,
+            sport: widget.selectedSport,
             throwOnError: true,
           );
 
@@ -288,20 +289,6 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                 ),
               );
             }),
-            if (layout.otherTopRanks.isNotEmpty)
-              ExpansionTile(
-                key: const ValueKey('other-top-rank-teams'),
-                title: Text(isArabic ? 'فرق أخرى في المراكز ١–٣' : 'Other teams ranked 1–3'),
-                children: [
-                  for (final entry in layout.otherTopRanks)
-                    _buildRankListItem(
-                      context,
-                      entry,
-                      isMyTeam: _myTeamIds.contains(entry.teamId),
-                      isArabic: isArabic,
-                    ),
-                ],
-              ),
           ],
         ),
       );

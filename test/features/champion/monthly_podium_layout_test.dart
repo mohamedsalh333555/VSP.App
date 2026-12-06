@@ -19,7 +19,7 @@ MonthlyRankingEntry team(String id, int rank) => MonthlyRankingEntry(
 );
 
 void main() {
-  test('three unique rank cards and a list starting at actual rank four', () {
+  test('joint third sits immediately after the podium, before lower ranks', () {
     final first = team('first', 1);
     final second = team('second', 2);
     final third = team('third', 3);
@@ -27,14 +27,17 @@ void main() {
     final fourth = team('fourth', 4);
     final jointFourth = team('joint-fourth', 4);
     final fifth = team('fifth', 5);
+    final tenth = team('tenth', 10);
+    final jointTenth = team('joint-tenth', 10);
     final layout = MonthlyPodiumLayout.fromEntries([
-      first, second, third, third, jointThird, fifth, fourth, jointFourth,
+      first, second, third, third, fifth, fourth, jointFourth,
+      tenth, jointTenth, jointThird,
     ]);
 
     expect(layout.podium, [first, second, third]);
-    expect(layout.standings, [fourth, jointFourth, fifth]);
-    expect(layout.otherTopRanks, [jointThird]);
-    expect(layout.otherTopRanks.single.rank, 3);
+    expect(layout.standings,
+        [jointThird, fourth, jointFourth, fifth, tenth, jointTenth]);
+    expect(layout.standings.where((row) => row.rank == 10).length, 2);
   });
 
   test('does not invent missing ranks or drop official ties', () {
@@ -45,6 +48,5 @@ void main() {
 
     expect(layout.podium, isEmpty);
     expect(layout.standings, [first, jointFirst, fourth]);
-    expect(layout.otherTopRanks, isEmpty);
   });
 }
