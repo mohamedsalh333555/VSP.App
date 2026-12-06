@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/stadium_repository.dart';
+import '../../../../core/repositories/stadium/stadium_review_status.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/utils/app_date_formatter.dart';
@@ -22,16 +23,46 @@ class StadiumRatingsTab extends StatefulWidget {
 }
 
 class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
-  late final Stream<List<Map<String, dynamic>>> _reviewsStream;
+  final _repository = StadiumRepository();
+  late Stream<List<Map<String, dynamic>>> _reviewsStream;
+  String? _authorId;
+  Future<StadiumReviewStatus?>? _authorStatus;
   static const Color _ratingUnselectedColor = VSPColors.surfaceAlt;
 
   @override
   void initState() {
     super.initState();
-    _reviewsStream = StadiumRepository().streamReviews(widget.stadium.id);
+    _reviewsStream = _repository.streamReviews(widget.stadium.id);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.watch<AuthProvider>();
+    final authorId = auth.isAuthenticated ? auth.currentUser?.id : null;
+    if (_authorId != authorId) {
+      _authorId = authorId;
+      _loadAuthorStatus();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant StadiumRatingsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.stadium.id != oldWidget.stadium.id) {
+      _reviewsStream = _repository.streamReviews(widget.stadium.id);
+      _loadAuthorStatus();
+    }
+  }
+
+  void _loadAuthorStatus() {
+    _authorStatus = _authorId == null
+        ? null
+        : _repository.getMyStadiumReviewStatus(widget.stadium.id);
   }
 
   Future<void> _showAddReviewSheet(BuildContext context) async {
+    final pageContext = context;
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
@@ -42,11 +73,10 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
     }
 
     int selectedRating = 0;
-    final commentController = TextEditingController();
+    String comment = '';
     bool isSubmitting = false;
 
-    try {
-      await showModalBottomSheet(
+    await showModalBottomSheet(
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
@@ -104,7 +134,8 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                       ),
                       const SizedBox(height: 16),
                       TextField(
-                        controller: commentController,
+                        maxLength: 2000,
+                        onChanged: (value) => comment = value,
                         style: const TextStyle(color: Colors.white, fontSize: 14),
                         maxLines: 3,
                         decoration: InputDecoration(
@@ -125,7 +156,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                         text: isArabic ? 'إرسال التقييم ' : 'Submit Review',
                         isLoading: isSubmitting,
                         onPressed: () async {
-                          final comment = commentController.text.trim();
+                          if (isSubmitting) return;
                           // Guard: at least 1 star must be selected
                           if (selectedRating == 0) {
                             VSPFeedback.showError(
@@ -139,7 +170,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                           setSheetState(() => isSubmitting = true);
                           try {
                             final userModel = auth.userModel;
-                            final userId = userModel?.uid ?? auth.currentUser?.id;
+                            final userId = auth.currentUser?.id ?? userModel?.uid;
                             if (userId == null || userId.isEmpty) {
                               VSPFeedback.showError(
                                   sheetCtx, isArabic ? 'يرجى تسجيل الدخول أولاً لإضافة تقييم' : 'Please log in to submit a review');
@@ -152,24 +183,43 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                                 (isArabic ? 'لاعب VSP' : 'VSP Player');
                             final userAvatar = userModel?.profileImageUrl ?? '';
 
-                            await StadiumRepository().submitStadiumReviewAtomic(
-                              stadiumId: widget.stadium.id,
+                            final venueId = widget.stadium.id;
+                            final status = await _repository.submitStadiumReviewAtomic(
+                              stadiumId: venueId,
                               userId: userId,
                               userName: userName,
                               userImageUrl: userAvatar,
                               rating: selectedRating.toDouble(),
-                              comment: comment,
+                              comment: comment.trim(),
                             );
 
                             if (sheetCtx.mounted) Navigator.pop(sheetCtx);
-                            if (context.mounted) {
+                            if (!mounted ||
+                                !pageContext.mounted ||
+                                auth.currentUser?.id != userId ||
+                                widget.stadium.id != venueId) {
+                              return;
+                            }
+                            setState(() {
+                              if (status == StadiumReviewStatus.pending) {
+                                _authorStatus = Future.value(status);
+                              } else {
+                                _loadAuthorStatus();
+                              }
+                            });
+                            if (status == StadiumReviewStatus.pending) {
+                              VSPFeedback.showInfo(pageContext,
+                                  status.label(isArabic: isArabic)!);
+                            } else {
                               VSPFeedback.showSuccess(
-                                  context, isArabic ? 'شكراً لك! تم إرسال تقييمك بنجاح ' : 'Review submitted successfully ');
+                                pageContext,
+                                isArabic ? 'تم إرسال تقييمك' : 'Review submitted',
+                              );
                             }
                           } catch (e, stack) {
                             VSPLogger.e(' Error saving review to Supabase', e, stack);
-                            setSheetState(() => isSubmitting = false);
                             if (sheetCtx.mounted) {
+                              setSheetState(() => isSubmitting = false);
                               final errStr = e.toString().toLowerCase();
                               String msg;
                               if (errStr.contains('must_have_completed_booking')) {
@@ -195,10 +245,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
             },
           );
         },
-      );
-    } finally {
-      commentController.dispose();
-    }
+    );
   }
 
   Widget _buildReviewItem(
@@ -323,6 +370,30 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                 textColor: VSPColors.accent,
                 onPressed: () => _showAddReviewSheet(context),
               ),
+              if (_authorStatus != null)
+                FutureBuilder<StadiumReviewStatus?>(
+                  // Do not retain private status across account/venue changes.
+                  key: ValueKey((_authorId, widget.stadium.id)),
+                  future: _authorStatus,
+                  builder: (context, snapshot) {
+                    final message = snapshot.data?.label(isArabic: isArabic);
+                    if (message == null || snapshot.hasError) {
+                      return const SizedBox.shrink();
+                    }
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(liveRegion: true, child: Text(message)),
+                        ),
+                        IconButton(
+                          tooltip: isArabic ? 'تحديث حالة تقييمك' : 'Refresh review status',
+                          onPressed: () => setState(_loadAuthorStatus),
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               const SizedBox(height: VSPSpacing.md),
             ],
           );
