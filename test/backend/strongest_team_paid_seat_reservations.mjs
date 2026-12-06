@@ -119,6 +119,24 @@ assert.equal(await confirmed(cancelled),0);
 assert.equal(await occupied(cancelled),1);
 assert.equal((await one('select payment_status from strongest_team_orders where id=$1',[x.order_id])).payment_status,'pending');
 
+// The adapter matches the provider order covered by HMAC. Unsigned hints
+// can identify needing reconciliation, but never authorize a reference.
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261206012000_strongest_paid_provider_mapping.sql',import.meta.url),'utf8'));
+assert.equal((await one("select has_function_privilege('authenticated','resolve_strongest_paid_callback(text,text)','execute') allowed")).allowed,false);
+assert.equal((await one("select has_function_privilege('service_role','resolve_strongest_paid_callback(text,text)','execute') allowed")).allowed,true);
+const lookup=async (provider,hint)=> (await one('select resolve_strongest_paid_callback($1,$2) r',[provider,hint])).r;
+assert.equal((await lookup('41001',b.order_reference)).kind,'reservation_unbound');
+assert.equal((await lookup('41001','STRONGEST_LEGACY')).kind,'legacy_unbound');
+assert.deepEqual(await lookup('41002','STRONGEST_UNKNOWN'),{kind:'none'});
+assert.equal((await step(b.order_reference,'claim_dispatch',captain(1),5500)).error,'DISPATCH_NOT_ALLOWED');
+await db.query("update strongest_team_events set status='registration_open' where id=$1",[paid]);
+assert.equal((await step(b.order_reference,'claim_dispatch',captain(1),5500)).dispatch,true);
+assert.equal((await step(b.order_reference,'associate_provider',null,null,'41001')).state,'provider_pending');
+assert.deepEqual(await lookup('41001','STRONGEST_LEGACY'),{kind:'reservation',reference:b.order_reference});
+assert.deepEqual(await lookup('41001',null),{kind:'reservation',reference:b.order_reference});
+await db.exec("update strongest_team_orders set paymob_order_id='41002' where order_reference='STRONGEST_LEGACY'");
+assert.deepEqual(await lookup('41002',b.order_reference),{kind:'legacy',reference:'STRONGEST_LEGACY'});
+assert.deepEqual(await lookup('41001x',b.order_reference),{kind:'none'});
 console.log(JSON.stringify({defaultPaidGate:'closed', freeCheckout:'unchanged',
   reservation:'one current order per team, locked inventory', providerCalls:0, hostedWrites:0,
   replay:'same transaction one confirmed participant', oldCapture:'durable review if no seat',
