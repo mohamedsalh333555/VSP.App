@@ -118,7 +118,7 @@ void main() {
     }
   });
 
-  testWidgets('TeamGamificationPanel private view uses exact "جائزة خاصة من VSP" label and hides physical components', (tester) async {
+  testWidgets('TeamGamificationPanel shows private missions, season stats and rewards without exposing physical components', (tester) async {
     await tester.pumpWidget(
       _wrapArabic(
         TeamGamificationPanel(
@@ -132,16 +132,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة الخالد'), findsOneWidget);
-    expect(find.textContaining('هدف الشهر'), findsOneWidget);
-    await tester.ensureVisible(find.text('إكمال التحديات'));
-    await tester.tap(find.text('إكمال التحديات'));
-    await tester.pumpAndSettle();
-    expect(find.text('إكمال التحديات'), findsWidgets);
+    expect(find.text('مهام الشهر'), findsOneWidget);
+    expect(find.text('إكمال التحديات'), findsOneWidget);
     expect(find.text('مواجهة فرق مختلفة'), findsOneWidget);
     expect(find.textContaining('جوائز بطل الشهر'), findsOneWidget);
-    await tester.ensureVisible(find.text('دروع الموسم'));
-    await tester.tap(find.text('دروع الموسم'));
-    await tester.pumpAndSettle();
+    expect(find.text('دروع الموسم'), findsOneWidget);
     expect(find.textContaining('تحديات معتمدة 74 · موزونة 61.5'), findsOneWidget);
     // Must never leak physical components like "تيشيرت" / "ميدالية" on user reward card
     expect(find.textContaining('ميدالية'), findsNothing);

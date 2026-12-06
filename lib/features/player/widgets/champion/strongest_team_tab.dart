@@ -1,35 +1,36 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
-import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/repositories/user_repository.dart';
-import '../../../../core/services/paymob_service.dart';
-import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../data/models/team_models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_error_state.dart';
-import '../../../../shared/widgets/vsp_team_monogram.dart';
-import '../../screens/paymob_web_view_screen.dart';
+
+typedef StrongestTeamData = ({
+  List<StrongestTeamEvent> events,
+  List<Team> teams,
+  String? viewerId,
+});
 
 /// Official VSP Strongest Team Championship Tab (Replaces legacy 1vs1 tab).
-/// - 4 Teams per event, 5 players per team including 1 goalkeeper.
+/// - The event specifies team capacity; 5 players per team include 1 goalkeeper.
 /// - 5 skill tests (Speed, Moving Ball Shooting, Penalties, First Touch, Final 1v1).
 /// - XP Rewards: 1st=1400, 2nd=1100, 3rd=800, 4th=600 (independent from Ranking).
 class StrongestTeamTab extends StatefulWidget {
   final String selectedLocation;
   final VoidCallback onRetry;
+  final Future<StrongestTeamData> Function(String governorate)? loadSnapshot;
 
   const StrongestTeamTab({
     super.key,
     required this.selectedLocation,
     required this.onRetry,
+    this.loadSnapshot,
   });
 
   @override
@@ -44,7 +45,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   bool _isLoading = true;
   String? _error;
   List<StrongestTeamEvent> _events = const [];
-  List<Team> _myCaptainTeams = const [];
+  List<Team> _viewerTeams = const [];
+  String? _viewerId;
+  int _requestSerial = 0;
 
   @override
   void initState() {
@@ -60,55 +63,54 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     }
   }
 
+  Future<StrongestTeamData> _fetchSnapshot(String governorate) async {
+    final uid = context.read<AuthProvider>().currentUser?.uid;
+    final events = await GamificationRepository.instance.getStrongestTeamEvents(
+      governorate: governorate,
+      throwOnError: true,
+    );
+    final teams = uid != null && uid.isNotEmpty
+        ? await TeamRepository().getTeamsForUser(uid)
+        : <Team>[];
+    return (events: events, teams: teams, viewerId: uid);
+  }
+
   Future<void> _loadData() async {
-    if (mounted) {
-      setState(() {
-        _isLoading = true;
-        _error = null;
-      });
-    }
+    final request = ++_requestSerial;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
-      final auth = Provider.of<AuthProvider>(context, listen: false);
-      final uid = auth.currentUser?.uid;
-      final events = await GamificationRepository.instance.getStrongestTeamEvents(
-        governorate: widget.selectedLocation,
+      final snapshot = await (widget.loadSnapshot ?? _fetchSnapshot)(
+        widget.selectedLocation,
       );
-      List<Team> myTeams = const [];
-      if (uid != null && uid.isNotEmpty) {
-        final allMy = await TeamRepository().getTeamsForUser(uid);
-        myTeams = allMy.where((t) => t.captainId == uid).toList();
-      }
-      if (!mounted) return;
+      if (!mounted || request != _requestSerial) return;
       setState(() {
-        _events = events;
-        _myCaptainTeams = myTeams;
+        _events = snapshot.events;
+        _viewerTeams = snapshot.teams;
+        _viewerId = snapshot.viewerId;
         _isLoading = false;
       });
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted || request != _requestSerial) return;
       setState(() {
-        _error = e.toString();
+        _error = Localizations.localeOf(context).languageCode == 'ar'
+            ? 'تعذّر تحميل بطولات أقوى فريق. حاول مرة أخرى.'
+            : 'Could not load Strongest Team events. Try again.';
         _isLoading = false;
       });
     }
   }
 
-  Future<void> _openRegistrationModal(BuildContext context, StrongestTeamEvent event, bool isArabic) async {
-    if (_myCaptainTeams.isEmpty) {
-      VSPFeedback.showWarning(
-        context,
-        isArabic ? 'يجب أن تكون كابتن فريق لتسجيل فريقك في البطولة.' : 'You must be a team captain to register.',
-      );
-      return;
-    }
-    Team selectedTeam = _myCaptainTeams.first;
-    if (selectedTeam.memberUids.length < 5) {
-      VSPFeedback.showWarning(
-        context,
-        isArabic ? 'يجب أن يضم الفريق 5 أعضاء على الأقل للمشاركة في بطولة أقوى فريق.' : 'Team needs at least 5 members to register.',
-      );
-      return;
-    }
+  Future<void> _openRegistrationModal(
+    BuildContext context,
+    StrongestTeamEvent event,
+    Team selectedTeam,
+    bool isArabic,
+  ) async {
+    final access = _registrationAccess(event, isArabic);
+    if (access.team?.id != selectedTeam.id) return;
 
     final memberData = await UserRepository().getUsersByIds(selectedTeam.memberUids);
     if (!context.mounted) return;
@@ -141,15 +143,15 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: VSPDSGamification.missionCyan.withValues(alpha: 0.1),
+                    color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
-                    border: Border.all(color: VSPDSGamification.missionCyan.withValues(alpha: 0.4)),
+                    border: Border.all(color: VSPColors.divider),
                   ),
                   child: Text(
                     isArabic
                         ? 'اختر خمسة لاعبين من فريقك للمشاركة في البطولة، على أن يكون من بينهم حارس مرمى. توجد جائزة خاصة لأفضل حارس مرمى.'
                         : 'Select exactly 5 players from your team, including a goalkeeper. There is a special award for Best Goalkeeper.',
-                    style: const TextStyle(color: VSPDSGamification.missionCyan, fontSize: 12, height: 1.4),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -200,15 +202,11 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 ),
                 const SizedBox(height: 12),
                 PrimaryButton(
-                  text: event.entryFeeEgp > 0
-                      ? (isArabic ? 'تأكيد ودفع ${event.entryFeeEgp.toStringAsFixed(0)} ج.م' : 'Confirm & Pay ${event.entryFeeEgp.toStringAsFixed(0)} EGP')
-                      : (isArabic ? 'تأكيد التسجيل مجاناً' : 'Confirm Free Registration'),
+                  text: isArabic ? 'تأكيد التسجيل مجانًا' : 'Confirm free registration',
                   isLoading: isSubmitting,
                   onPressed: (!isValid || isSubmitting)
                       ? null
                       : () async {
-                          final auth = Provider.of<AuthProvider>(context, listen: false);
-                          final user = auth.userModel;
                           setModalState(() => isSubmitting = true);
                           try {
                             final res = await GamificationRepository.instance.joinStrongestTeamEvent(
@@ -217,41 +215,27 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                               selectedPlayerIds: selectedIds.toList(),
                               goalkeeperUserId: gkId!,
                             );
+                            if (res['error'] == 'EVENT_FULL' || res['error'] == 'EVENT_FULL_MAX_4_TEAMS') {
+                              if (!ctx.mounted || !mounted) return;
+                              Navigator.pop(ctx);
+                              VSPFeedback.showWarning(context, isArabic ? 'اكتمل عدد الفرق المسجلة.' : 'This event is full.');
+                              _loadData();
+                              return;
+                            }
                             if (res['success'] != true) {
                               throw Exception(res['error']?.toString() ?? 'Registration failed');
                             }
+                            if (!ctx.mounted || !mounted) return;
+                            Navigator.pop(ctx);
                             if (res['requires_payment'] == true) {
-                              final orderRef = res['order_reference'].toString();
-                              final amount = (res['amount'] as num).toDouble();
-                              final checkoutUrl = await PaymobService.getCheckoutUrlFromServer(
-                                amountInEgp: amount,
-                                bookingId: orderRef,
-                                userEmail: user?.email ?? '',
-                                userName: user?.name ?? 'Captain',
-                                userPhone: user?.phone ?? '',
-                                isTournamentPayment: true,
-                              );
-                              if (checkoutUrl == null) {
-                                throw Exception(isArabic ? 'تعذر إنشاء رابط الدفع.' : 'Failed to create checkout URL.');
-                              }
-                              if (!ctx.mounted) return;
-                              Navigator.pop(ctx);
-                              await Navigator.push(
+                              VSPFeedback.showWarning(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (_) => PaymobWebViewScreen(
-                                    initialUrl: checkoutUrl,
-                                    bookingId: orderRef,
-                                    title: isArabic ? 'سداد بطولة أقوى فريق' : 'Strongest Team Checkout',
-                                  ),
-                                ),
+                                isArabic ? 'التسجيل المدفوع مش متاح حاليًا.' : 'Paid registration is not currently available.',
                               );
                             } else {
-                              if (!ctx.mounted) return;
-                              Navigator.pop(ctx);
                               VSPFeedback.showSuccess(
                                 context,
-                                isArabic ? 'تم تسجيل فريقك في بطولة أقوى فريق بنجاح!' : 'Team registered successfully!',
+                                isArabic ? 'تم تسجيل فريقك بنجاح.' : 'Team registered successfully.',
                               );
                             }
                             _loadData();
@@ -274,10 +258,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: VSPColors.accent));
+      return const Center(child: CircularProgressIndicator(color: VSPColors.textSecondary));
     }
     if (_error != null) {
       return VSPErrorState(
@@ -289,513 +272,356 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       );
     }
 
-    final activeEvent = _events.cast<StrongestTeamEvent?>().firstWhere(
-          (e) => e!.status != 'completed' && e.status != 'cancelled',
-          orElse: () => _events.isNotEmpty ? _events.first : null,
-        );
-    final pastEvents = _events.where((e) => e.id != activeEvent?.id && e.status == 'completed').toList();
+    final now = DateTime.now();
+    final active = _events.where((event) =>
+        event.status == 'ongoing' ||
+        (event.status == 'registration_open' && event.eventDate.isAfter(now)))
+        .toList()
+      ..sort((a, b) {
+        if (a.status != b.status) return a.status == 'ongoing' ? -1 : 1;
+        return a.status == 'ongoing'
+            ? b.eventDate.compareTo(a.eventDate)
+            : a.eventDate.compareTo(b.eventDate);
+      });
+    final archive = _events.where((event) =>
+        const {'registration_closed', 'completed', 'cancelled'}
+            .contains(event.status) ||
+        (event.status == 'registration_open' && !event.eventDate.isAfter(now)))
+        .toList()
+      ..sort((a, b) => b.eventDate.compareTo(a.eventDate));
+    final event = active.firstOrNull;
+    final access = event == null ? null : _registrationAccess(event, ar);
+    final team = access?.team;
 
-    final isRegistered = activeEvent != null &&
-        activeEvent.participants.any(
-          (p) => p['registration_status'] == 'confirmed' && _myCaptainTeams.any((t) => t.id == p['team_id']),
-        );
-    final confirmedCount = activeEvent?.participants.where((p) => p['registration_status'] == 'confirmed').length ?? 0;
-    final canRegister = activeEvent != null &&
-        activeEvent.status == 'registration_open' &&
-        !isRegistered &&
-        confirmedCount < 4;
-
-    return Stack(
-      children: [
-        ListView(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, canRegister ? 150 : 90),
-          physics: const BouncingScrollPhysics(),
-          children: [
-
-            if (activeEvent == null)
-              _buildNoActiveCard(isArabic)
-            else
-              _buildActiveEventCard(context, activeEvent, confirmedCount, isRegistered, isArabic),
-            ExpansionTile(
-              title: Text(isArabic ? 'اختبارات البطولة ومكافآتها' : 'Tests and rewards'),
+    return RefreshIndicator(
+      onRefresh: _loadData,
+      child: ListView(
+        key: const ValueKey('strongest-team-flow'),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          if (event == null)
+            _section(
+              key: const ValueKey('no-current-strongest-team-event'),
               children: [
-                _buildOfficialHeader(isArabic),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md),
-                  child: Text(
-                    isArabic
-                        ? 'السرعة • التسديد والكرة متحركة • ركلات الجزاء • التحكم بالكرة • المواجهة النهائية 1 ضد 1'
-                        : 'Speed • Moving Ball Shooting • Penalties • First Touch Control • Final 1v1',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ),
+                _title(ar ? 'لا توجد بطولة حالية' : 'No current event'),
+                const SizedBox(height: 6),
+                _detail(ar
+                    ? 'هيظهر هنا أقرب موعد جديد للبطولة.'
+                    : 'The next event will appear here when it is announced.'),
+              ],
+            )
+          else
+            _eventCard(context, event, ar),
+          const SizedBox(height: 12),
+          _skillsCard(event, ar),
+          if (team != null && event != null) ...[
+            const SizedBox(height: 12),
+            PrimaryButton(
+              key: const ValueKey('strongest-team-register'),
+              text: ar ? 'سجّل فريقك مجانًا' : 'Register your team for free',
+              onPressed: () => _openRegistrationModal(context, event, team, ar),
+            ),
+          ] else if (access != null && access.explanation != null) ...[
+            const SizedBox(height: 10),
+            _detail(access.explanation!),
+          ],
+          if (event != null && event.status == 'ongoing') ...[
+            const SizedBox(height: 12),
+            _results(event, ar),
+          ],
+          if (active.length > 1) ...[
+            const SizedBox(height: 12),
+            _section(
+              children: [
+                _title(ar ? 'مواعيد أخرى' : 'Other dates'),
+                for (final next in active.skip(1)) ...[
+                  const SizedBox(height: 8),
+                  _detail(_eventTitle(next, ar)),
+                  _detail(_whenAndWhere(context, next, ar)),
+                ],
               ],
             ),
-            if (pastEvents.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Text(
-                isArabic ? 'النسخ السابقة لبطولة أقوى فريق' : 'Previous Strongest Team Editions',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-              ),
-              const SizedBox(height: 10),
-              ...pastEvents.map((e) => _buildPastEventTile(e, isArabic)),
-            ],
           ],
-        ),
-        if (canRegister)
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 84, // cleanly above floating Bottom Nav
-            child: PrimaryButton(
-              text: activeEvent.entryFeeEgp > 0
-                  ? (isArabic
-                      ? 'سجّل فريقك الآن (${activeEvent.entryFeeEgp.toStringAsFixed(0)} ج.م للفريق)'
-                      : 'Register Team (${activeEvent.entryFeeEgp.toStringAsFixed(0)} EGP/team)')
-                  : (isArabic ? 'سجّل فريقك مجاناً' : 'Register Team Free'),
-              onPressed: () => _openRegistrationModal(context, activeEvent, isArabic),
-            ),
+          const SizedBox(height: 12),
+          _section(
+            children: [
+              ExpansionTile(
+                key: const ValueKey('strongest-team-xp'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 8),
+                title: _title(ar ? 'نقاط خبرة البطولة' : 'Tournament XP'),
+                children: [
+                  _detail(ar
+                      ? 'الأول ١٬٤٠٠، الثاني ١٬١٠٠، الثالث ٨٠٠، الرابع ٦٠٠ XP.'
+                      : '1st 1,400, 2nd 1,100, 3rd 800, 4th 600 XP.'),
+                ],
+              ),
+            ],
           ),
+          if (archive.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _section(
+              key: const ValueKey('strongest-team-archive'),
+              children: [
+                _title(ar ? 'البطولات السابقة والمغلقة' : 'Past and closed events'),
+                for (final previous in archive)
+                  ExpansionTile(
+                    key: ValueKey('strongest-team-archive-${previous.id}'),
+                    tilePadding: EdgeInsets.zero,
+                    title: _detail(_eventTitle(previous, ar)),
+                    subtitle: _detail(_status(previous, ar)),
+                    children: [
+                      _detail(_whenAndWhere(context, previous, ar)),
+                      if (previous.status == 'completed') _results(previous, ar),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  ({Team? team, String? explanation}) _registrationAccess(
+    StrongestTeamEvent event,
+    bool ar,
+  ) {
+    final captained = _viewerTeams.where((team) => team.captainId == _viewerId)
+        .toList();
+    final selfTeams = captained.isEmpty ? _viewerTeams : captained;
+    final myIds = selfTeams.map((team) => team.id).toSet();
+    final myEntries = event.participants.where((row) => myIds.contains(row['team_id']));
+    if (myEntries.any((row) => row['registration_status'] == 'confirmed')) {
+      return (team: null, explanation: ar
+          ? 'فريقك مسجّل بالفعل.'
+          : 'Your team is already registered.');
+    }
+    if (myEntries.any((row) => row['registration_status'] == 'pending_payment')) {
+      return (team: null, explanation: ar
+          ? 'فيه طلب تسجيل سابق لم يُؤكّد بعد.'
+          : 'An existing registration has not been confirmed yet.');
+    }
+    if (event.status != 'registration_open' ||
+        !event.eventDate.isAfter(DateTime.now())) {
+      return (team: null, explanation: ar
+          ? 'التسجيل مش متاح للبطولة دي.'
+          : 'Registration is not available for this event.');
+    }
+    final max = event.maxTeams;
+    final count = event.confirmedTeamCount;
+    if (max == null || max <= 0 || count == null || count < 0) {
+      return (team: null, explanation: ar
+          ? 'الأماكن المتاحة لم تتأكد بعد. حدّث الصفحة.'
+          : 'Available places could not be confirmed. Refresh to check.');
+    }
+    if (!event.hasCapacity) {
+      return (team: null, explanation: ar
+          ? 'اكتمل عدد الفرق المسجّلة.'
+          : 'All team places are taken.');
+    }
+    if (_viewerId == null || _viewerId!.isEmpty) {
+      return (team: null, explanation: ar
+          ? 'سجّل الدخول بحساب الكابتن للتسجيل.'
+          : 'Sign in as the captain to register.');
+    }
+    if (captained.isEmpty) {
+      return (team: null, explanation: ar
+          ? 'كابتن الفريق بس يقدر يسجّل الفريق.'
+          : 'Only a team captain can register a team.');
+    }
+    if (captained.length != 1) {
+      return (team: null, explanation: ar
+          ? 'التسجيل من هنا متاح للكابتن اللي بيدير فريق واحد.'
+          : 'Registration here is available to captains of one team.');
+    }
+    if (myEntries.any((row) =>
+        row['registration_status'] == 'withdrawn' ||
+        row['registration_status'] == 'disqualified')) {
+      return (team: null, explanation: ar
+          ? 'تسجيل فريقك السابق في البطولة دي مش نشط.'
+          : 'Your previous registration in this event is no longer active.');
+    }
+    if (captained.single.memberUids.toSet().length < 5) {
+      return (team: null, explanation: ar
+          ? 'فريقك محتاج ٥ لاعبين على الأقل، منهم حارس مرمى.'
+          : 'Your team needs at least five players, including a goalkeeper.');
+    }
+    if (event.entryFeeEgp != 0) {
+      return (team: null, explanation: ar
+          ? 'التسجيل المدفوع مش متاح حاليًا.'
+          : 'Paid registration is not currently available.');
+    }
+    return (team: captained.single, explanation: null);
+  }
+
+  String _eventTitle(StrongestTeamEvent event, bool ar) {
+    final local = ar ? event.titleAr : event.titleEn;
+    if (local.trim().isNotEmpty) return local;
+    final alternate = ar ? event.titleEn : event.titleAr;
+    return alternate.trim().isNotEmpty ? alternate : (ar ? 'أقوى فريق' : 'Strongest Team');
+  }
+
+  String _status(StrongestTeamEvent event, bool ar) => switch (event.status) {
+    'registration_open' when event.eventDate.isAfter(DateTime.now()) =>
+      ar ? 'التسجيل مفتوح' : 'Registration open',
+    'registration_open' || 'registration_closed' =>
+      ar ? 'التسجيل مغلق' : 'Registration closed',
+    'ongoing' => ar ? 'البطولة جارية' : 'In progress',
+    'completed' => ar ? 'انتهت' : 'Completed',
+    'cancelled' => ar ? 'ملغاة' : 'Cancelled',
+    _ => ar ? 'غير متاحة' : 'Unavailable',
+  };
+
+  String _whenAndWhere(BuildContext context, StrongestTeamEvent event, bool ar) {
+    final l10n = MaterialLocalizations.of(context);
+    final local = event.eventDate.toLocal();
+    final date = l10n.formatShortDate(local);
+    final time = l10n.formatTimeOfDay(TimeOfDay.fromDateTime(local));
+    final venue = event.venueName.trim().isEmpty
+        ? (ar ? 'الملعب لسه متحددش' : 'Venue not yet announced')
+        : event.venueName;
+    final area = event.governorate.trim();
+    return area.isEmpty ? '$date · $time · $venue' : '$date · $time · $venue · $area';
+  }
+
+  Widget _eventCard(BuildContext context, StrongestTeamEvent event, bool ar) {
+    final max = event.maxTeams;
+    final confirmed = event.confirmedTeamCount;
+    final hasCounts = max != null && max > 0 && confirmed != null && confirmed >= 0;
+    return _section(
+      key: const ValueKey('current-strongest-team-event'),
+      children: [
+        _detail(_status(event, ar)),
+        const SizedBox(height: 4),
+        _title(_eventTitle(event, ar)),
+        const SizedBox(height: 8),
+        _detail(_whenAndWhere(context, event, ar)),
+        const SizedBox(height: 6),
+        _detail(hasCounts
+            ? (ar ? 'الفرق المؤكدة: $confirmed من $max' : 'Confirmed teams: $confirmed of $max')
+            : (ar ? 'سعة البطولة غير متاحة' : 'Team capacity is not available')),
       ],
     );
   }
 
-  Widget _buildOfficialHeader(bool isArabic) {
-    final isNarrow = MediaQuery.sizeOf(context).width < 350;
-    final xpTiers = [
-      ('#1', '1,400 XP', VSPDSColors.tierImmortal),
-      ('#2', '1,100 XP', VSPDSGamification.podiumSilver),
-      ('#3', '800 XP', VSPDSGamification.podiumBronze),
-      ('#4', '600 XP', VSPDSGamification.arenaTextSecondary),
-    ];
-    return ClipPath(
-      clipper: const VspChamferClipper(topEndCut: 14),
-      child: Container(
-        decoration: BoxDecoration(
-          color: VSPDSGamification.arenaSurface,
-          border: Border.all(
-            color: VSPColors.divider,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Opacity(
-                opacity: 0.16,
-                child: Image.asset(
-                  VSPDSGamificationAssets.strongestTeamBg,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox(),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      VSPDSGamification.arenaDark.withValues(alpha: 0.84),
-                      VSPDSGamification.arenaSurface.withValues(alpha: 0.58),
-                      VSPDSGamification.arenaDark.withValues(alpha: 0.86),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(isNarrow ? 11 : 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        VSPDSGamificationAssets.trophyStrongestTeam,
-                        width: isNarrow ? 50 : 62,
-                        height: isNarrow ? 50 : 62,
-                        fit: BoxFit.contain,
-                        filterQuality: FilterQuality.high,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Iconsax.crown_1_copy,
-                          color: VSPDSGamification.podiumGold,
-                          size: 32,
-                        ),
-                      ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isArabic
-                                  ? 'بطولة أقوى فريق — VSP الرسمية'
-                                  : 'Strongest Team — Official VSP Event',
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    color: VSPColors.textPrimary,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: isNarrow ? 12.5 : 13.5,
-                                  ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              isArabic
-                                  ? '4 فرق • 5 لاعبين (مع حارس) • 5 اختبارات مهارية ميدانية'
-                                  : '4 Teams • 5 Players (incl. GK) • 5 Live Skill Tests',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: VSPDSGamification.arenaTextSecondary,
-                                    fontSize: 10.5,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 11),
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cols = constraints.maxWidth < 340 || MediaQuery.textScalerOf(context).scale(11) > 14 ? 2 : 4;
-                      final itemWidth =
-                          (constraints.maxWidth - ((cols - 1) * 6)) / cols;
-                      return Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: xpTiers.map((tier) {
-                          return Container(
-                            width: itemWidth,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.44),
-                              borderRadius: BorderRadius.circular(8),
-
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    tier.$1,
-                                    style: VSPTypography.numericStyle.copyWith(
-                                      color: tier.$3,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    tier.$2,
-                                    style: VSPTypography.numericStyle.copyWith(
-                                      color: VSPColors.textPrimary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget _skillsCard(StrongestTeamEvent? event, bool ar) {
+    final names = <String, String>{
+      'speed': ar ? 'السرعة' : 'Speed',
+      'moving_ball_shooting': ar ? 'التسديد والكرة متحركة' : 'Moving-ball shooting',
+      'penalties': ar ? 'ركلات الجزاء' : 'Penalties',
+      'first_touch': ar ? 'اللمسة الأولى' : 'First touch',
+      'final_1v1': ar ? 'المواجهة النهائية ١ ضد ١' : 'Final 1-on-1',
+    };
+    for (final row in event?.tests ?? const <Map<String, dynamic>>[]) {
+      final code = row['test_code'];
+      final label = row[ar ? 'title_ar' : 'title_en'];
+      if (names.containsKey(code) && label is String && label.trim().isNotEmpty) {
+        names[code as String] = label.trim();
+      }
+    }
+    return _section(
+      key: const ValueKey('strongest-team-skills'),
+      children: [
+        _title(ar ? 'الاختبارات الخمسة' : 'The five skills'),
+        const SizedBox(height: 6),
+        _detail(names.values.join(' · ')),
+        const SizedBox(height: 6),
+        _detail(ar
+            ? '٥ لاعبين من فريقك، منهم حارس مرمى.'
+            : 'Five players from your team, including one goalkeeper.'),
+      ],
     );
   }
 
-  Widget _buildNoActiveCard(bool isArabic) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPDSColors.white10),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: VSPDSGamification.arenaDark,
-              border: Border.all(
-                color: VSPDSGamification.podiumGold.withValues(alpha: 0.4),
-              ),
-            ),
-            child: const Icon(
-              Iconsax.medal_star_copy,
-              color: VSPDSGamification.podiumGold,
-              size: 28,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            isArabic
-                ? 'لا توجد بطولة أقوى فريق مفتوحة حالياً في هذه المحافظة'
-                : 'No active Strongest Team event in this governorate',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: VSPColors.textPrimary,
-                  fontWeight: FontWeight.w900,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _results(StrongestTeamEvent event, bool ar) {
+    final finished = event.status == 'completed';
+    final confirmed = event.participants.where((row) =>
+        row['registration_status'] == 'confirmed').toList();
+    bool hasRank(Map<String, dynamic> team) =>
+        team['final_rank'] is num && (team['final_rank'] as num) > 0;
 
-  Widget _buildActiveEventCard(
-    BuildContext context,
-    StrongestTeamEvent event,
-    int confirmedCount,
-    bool isRegistered,
-    bool isArabic,
-  ) {
-    final statusLabel = switch (event.status) {
-      'registration_open' => isArabic ? 'التسجيل مفتوح' : 'Registration Open',
-      'registration_closed' => isArabic ? 'التسجيل مغلق' : 'Registration Closed',
-      'ongoing' => isArabic ? 'البطولة جارية' : 'Ongoing',
-      'completed' => isArabic ? 'البطولة انتهت' : 'Completed',
-      'cancelled' => isArabic ? 'ملغاة' : 'Cancelled',
-      _ => event.status,
-    };
+    final assessment = <Object, num>{};
+    for (final row in event.scores) {
+      final id = row['team_id'];
+      final points = row['weighted_points'];
+      if (id != null && points is num &&
+          (row['raw_metric_value'] != null ||
+              row['recorded_by'] != null || row['approved_at'] != null)) {
+        assessment.update(id, (score) => score + points, ifAbsent: () => points);
+      }
+    }
+    final finalResults = finished && confirmed.isNotEmpty && confirmed.every(hasRank);
+    if (finalResults) {
+      confirmed.sort((a, b) =>
+          (a['final_rank'] as num).compareTo(b['final_rank'] as num));
+    }
 
-    final Color statusColor = switch (event.status) {
-      'registration_open' => VSPColors.success,
-      'ongoing' => VSPDSGamification.podiumGold,
-      'completed' => VSPDSSemanticColors.info,
-      'cancelled' => VSPColors.error,
-      _ => VSPColors.textSecondary,
-    };
-
-    final sortedParts = [...event.participants]
-      ..sort((a, b) => ((a['final_rank'] as num?) ?? 99).compareTo((b['final_rank'] as num?) ?? 99));
-
-    final locale = isArabic ? 'ar' : 'en';
-    final localDt = event.eventDate.toLocal();
-    final dateStr =
-        '${AppDateFormatter.formatDayMonth(localDt, locale)} • ${AppDateFormatter.formatTime(localDt, locale)}';
-    final localizedGov = EgyptGovernorates.getLocalizedName(
-      event.governorate,
-      isArabic,
-    );
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        border: Border.all(color: VSPDSColors.white10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return _section(
+      key: ValueKey('strongest-team-results-${event.id}'),
+      children: [
+        _title(finalResults
+            ? (ar ? 'الترتيب النهائي' : 'Final standings')
+            : (finished
+                ? (ar ? 'النتائج لم تُنشر' : 'Results not published')
+                : (ar ? 'نتائج مؤقتة' : 'Provisional results'))),
+        const SizedBox(height: 6),
+        if (confirmed.isEmpty)
+          _detail(ar ? 'مفيش نتائج للعرض.' : 'No results to display.'),
+        for (final team in confirmed) ...[
+          const SizedBox(height: 5),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
-                child: Text(
-                  isArabic ? event.titleAr : event.titleEn,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: VSPColors.textPrimary,
-                        fontWeight: FontWeight.w900,
-                      ),
+                child: _detail(
+                  '${finalResults ? '#${team['final_rank']} · ' : ''}'
+                  '${(team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')}',
                 ),
               ),
-              const SizedBox(width: VSPSpacing.sm),
+              const SizedBox(width: 8),
               Flexible(
-                child: Text(
-                  statusLabel,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                child: _detail(_scoreLabel(
+                  team, assessment[team['team_id']], finalResults, ar,
+                )),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            '$localizedGov • ${event.venueName} • $dateStr',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: VSPColors.textSecondary,
-                ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isArabic
-                ? 'الفرق المسجلة: $confirmedCount / 4  •  الرسوم: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} ج.م للفريق' : 'مجانية'}'
-                : 'Registered: $confirmedCount / 4  •  Fee: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} EGP/team' : 'Free'}',
-            style: VSPTypography.numericStyle.copyWith(
-              color: VSPColors.textPrimary,
-              fontWeight: FontWeight.w700,
-              fontSize: 12.5,
-            ),
-          ),
-          if (isRegistered) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: VSPColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(VSPRadius.md),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Iconsax.tick_circle_copy,
-                    color: VSPColors.success,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      isArabic
-                          ? 'فريقك مسجل ومؤكد في هذه البطولة'
-                          : 'Your team is confirmed in this event',
-                      style: const TextStyle(
-                        color: VSPColors.success,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if ((isArabic ? event.prizeDescriptionAr : event.prizeDescriptionEn)?.isNotEmpty == true) ...[
-            const SizedBox(height: 10),
-            Text(
-              (isArabic ? event.prizeDescriptionAr : event.prizeDescriptionEn)!,
-              style: const TextStyle(
-                color: VSPDSGamification.podiumGold,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-          if (sortedParts.isNotEmpty) ...[
-            const Divider(color: VSPColors.divider, height: 24),
-            Text(
-              isArabic ? 'الفرق والترتيب' : 'Teams & Standings',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: VSPColors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            ...sortedParts.map((p) {
-              final t = p['teams'] as Map<String, dynamic>?;
-              final teamName = (t?['name'] ?? 'Team').toString();
-              final logoUrl = (t?['logo_url'] ?? '').toString();
-              final rank = p['final_rank'] as int?;
-              final score = (p['total_weighted_score'] as num?)?.toStringAsFixed(1) ?? '0';
-              final rankColor = rank != null && rank <= 3
-                  ? VSPDSGamification.podiumColor(rank)
-                  : VSPColors.textSecondary;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 7),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(
-                  color: VSPDSGamification.arenaDark,
-                  borderRadius: BorderRadius.circular(VSPRadius.md),
-
-                ),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 28,
-                      child: Text(
-                        rank != null ? '#$rank' : '•',
-                        style: VSPTypography.numericStyle.copyWith(
-                          color: rankColor,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    VspTeamMonogram(
-                      teamName: teamName,
-                      logoUrl: logoUrl,
-                      size: 30,
-                      accentColor: rankColor,
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        teamName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: VSPColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      isArabic ? '$score نقطة' : '$score pts',
-                      style: VSPTypography.numericStyle.copyWith(
-                        color: rankColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
         ],
-      ),
+      ],
     );
   }
 
-  Widget _buildPastEventTile(StrongestTeamEvent e, bool isArabic) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(VSPRadius.md),
-        border: Border.all(color: VSPDSColors.white10),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              isArabic ? e.titleAr : e.titleEn,
-              style: const TextStyle(
-                color: VSPColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            EgyptGovernorates.getLocalizedName(e.governorate, isArabic),
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
-          ),
-        ],
-      ),
-    );
+  String _scoreLabel(Map<String, dynamic> team, num? observed, bool isFinal, bool ar) {
+    final stored = team['total_weighted_score'];
+    final points = isFinal && stored is num && (stored != 0 || observed != null)
+        ? stored
+        : observed;
+    if (points == null) return ar ? 'بانتظار التقييم' : 'Awaiting assessment';
+    return ar ? '${points.toStringAsFixed(1)} نقطة' : '${points.toStringAsFixed(1)} pts';
   }
+
+  Widget _section({Key? key, required List<Widget> children}) => Container(
+    key: key,
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: VSPColors.surface,
+      borderRadius: BorderRadius.circular(VSPRadius.lg),
+      border: Border.all(color: VSPColors.divider),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+  );
+
+  Widget _title(String text) => Text(
+    text,
+    style: const TextStyle(
+      color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 15,
+    ),
+  );
+
+  Widget _detail(String text) => Text(
+    text,
+    style: const TextStyle(color: VSPColors.textSecondary, height: 1.35),
+  );
 }

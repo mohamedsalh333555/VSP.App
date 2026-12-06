@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vsp_application/core/ui/tokens/vsp_design_tokens.dart';
+import 'package:vsp_application/core/ui/tokens/vsp_tokens.dart';
 import 'package:vsp_application/features/owner/widgets/dashboard/owner_pro_segmented_tabs.dart';
 
 void main() {
@@ -31,14 +31,24 @@ void main() {
       ));
       final first = find.widgetWithText(TextButton, arabic ? 'التشغيل اليومي' : 'Operations');
       final second = find.widgetWithText(TextButton, arabic ? 'التحليلات' : 'Insights');
-      expect(tester.widget<TextButton>(first).style!.backgroundColor!.resolve({}),
-          VSPDSSemanticColors.surfaceElevated);
+      Color? pillColor(Finder tab) {
+        final pill = find.ancestor(
+          of: tab,
+          matching: find.byType(AnimatedContainer),
+        );
+        return (tester.widget<AnimatedContainer>(pill).decoration as BoxDecoration)
+            .color;
+      }
+
+      expect(pillColor(first), VSPColors.accent);
+      expect(pillColor(second), Colors.transparent);
       expect(tester.getSize(first).height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(second).height, greaterThanOrEqualTo(48));
       await tester.tap(second);
       await tester.pumpAndSettle();
       expect(selected, 1);
-      expect(tester.widget<TextButton>(second).style!.backgroundColor!.resolve({}),
-          VSPDSSemanticColors.surfaceElevated);
+      expect(pillColor(first), Colors.transparent);
+      expect(pillColor(second), VSPColors.accent);
       expect(tester.takeException(), isNull);
     });
   }
