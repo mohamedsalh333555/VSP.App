@@ -1,0 +1,19 @@
+name: Stadium review moderation isolated
+on:
+  push:
+    branches: [review/stadium-review-moderation-20261206]
+permissions:
+  contents: read
+jobs:
+  moderation-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated local SQL fixture dependency
+        run: npm install --ignore-scripts --no-audit --no-fund --no-save @electric-sql/pglite@0.6.1
+      - name: Verify synthetic legacy, pending, rejected and approved cases
+        run: node test/backend/stadium_review_moderation.mjs
