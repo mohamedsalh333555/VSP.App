@@ -8,7 +8,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [review/vsp-unified-technical-20261206]
+    branches: [release-check/android-compliance-7410dbc-20261206]
 
 jobs:
   build-release-apk:
