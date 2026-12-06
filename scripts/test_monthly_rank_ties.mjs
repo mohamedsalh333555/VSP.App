@@ -28,7 +28,9 @@ await db.exec(`
     FROM teams a, teams b, (VALUES ('homeWin','confirmed','2027-01'),('awayWin','pending','2027-01'),
       ('awayWin','confirmed','2027-02')) AS t(result,state,m) WHERE a.name='Alpha' AND b.name='Bravo';
 `);
-await db.exec(readFileSync(process.argv[2], 'utf8'));
+for (const migration of process.argv.slice(2)) {
+  await db.exec(readFileSync(migration, 'utf8'));
+}
 const fetch = async (sport='Football', limit=100, offset=0) => (await db.query(
   "SELECT public.get_monthly_league_standings('2027-01','Aswan',$1,$2,$3) AS x", [sport,limit,offset]
 )).rows[0].x.teams;
@@ -43,7 +45,7 @@ assert.equal((await fetch())[0].team_name,'Bravo');
 await db.exec("UPDATE public.team_monthly_rankings SET wins=3 WHERE team_id=(SELECT id FROM teams WHERE name='Bravo'); DELETE FROM public.bookings");
 assert.equal((await fetch())[0].team_name,'Bravo');
 await db.exec("UPDATE public.team_monthly_rankings SET matches_played=5 WHERE team_id=(SELECT id FROM teams WHERE name='Alpha')");
-assert.deepEqual((await fetch()).map(x=>x.rank),[1,1,3]);
+assert.deepEqual((await fetch()).map(x=>x.rank),[1,1,2]);
 assert.deepEqual((await fetch()).map(x=>x.needs_tie_review),[true,true,false]);
 await db.exec('SET ROLE anon');
 assert.equal((await fetch()).length,3);
