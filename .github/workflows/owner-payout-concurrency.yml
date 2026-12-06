@@ -1,0 +1,39 @@
+name: Owner Payout Concurrency (isolated fixture)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/20261205010000_owner_payout_invariants.sql'
+      - 'test/backend/owner_payout*.mjs'
+      - '.github/workflows/owner-payout-concurrency.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: fixture_owner_payout
+          POSTGRES_USER: fixture_admin
+          POSTGRES_PASSWORD: fixture_not_a_secret
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U fixture_admin -d fixture_owner_payout"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install fixture-only PostgreSQL client
+        run: npm install --no-save --no-package-lock --ignore-scripts pg@8.16.3
+      - name: Verify real PostgreSQL lock waits and settlement invariants
+        env:
+          FIXTURE_PG_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: node test/backend/owner_payout_concurrency.mjs
