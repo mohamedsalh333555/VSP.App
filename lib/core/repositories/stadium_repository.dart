@@ -3,6 +3,7 @@ import '../../data/models.dart';
 import '../constants/egypt_governorates.dart';
 import '../services/logger_service.dart';
 import 'stadium/stadium_payload_builder.dart';
+import 'stadium/stadium_review_status.dart';
 
 class StadiumRepository {
   SupabaseClient get _supabase => Supabase.instance.client;
@@ -333,7 +334,7 @@ class StadiumRepository {
   }
 
   /// Submit stadium review atomic RPC
-  Future<dynamic> submitStadiumReviewAtomic({
+  Future<StadiumReviewStatus?> submitStadiumReviewAtomic({
     required String stadiumId,
     required String userId,
     required String userName,
@@ -352,7 +353,26 @@ class StadiumRepository {
     if (response is Map && response['success'] == false) {
       throw Exception(response['error']?.toString() ?? 'review_submission_failed');
     }
-    return response;
+    return StadiumReviewStatus.fromRpc(response);
+  }
+
+  /// Resolves the author from the server session.
+  Future<StadiumReviewStatus?> getMyStadiumReviewStatus(String stadiumId) async {
+    try {
+      final response = await _supabase.rpc(
+        'get_my_stadium_review_status',
+        params: {'p_stadium_id': stadiumId},
+      );
+      return StadiumReviewStatus.fromRpc(response);
+    } on PostgrestException catch (e) {
+      // An old server does not track moderation. Never infer a decision.
+      if (e.code == 'PGRST202' || e.code == '42883') return null;
+      VSPLogger.w('Unable to read stadium review moderation status');
+      return null;
+    } catch (_) {
+      // A connection failure is unknown, not an absence of a submission.
+      return null;
+    }
   }
 
   /// Fetch multiple stadiums by their IDs (e.g. for Favorites)

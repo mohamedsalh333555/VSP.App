@@ -16,27 +16,48 @@ class PaymobFeePolicy {
     required this.paymobAppliesToElectronic,
   });
 
-  factory PaymobFeePolicy.fromMap(Map<String, dynamic> map) => PaymobFeePolicy(
-    vspRate: (map['booking_vsp_rate'] as num?)?.toDouble() ?? 0,
-    gatewayRate: (map['booking_paymob_rate'] as num?)?.toDouble() ?? 0,
-    fixedGatewayFee: (map['booking_paymob_fixed_fee'] as num?)?.toDouble() ?? 0,
-    vspAppliesToCash: map['vsp_applies_to_cash'] == true,
-    paymobAppliesToElectronic: map['paymob_applies_to_electronic'] == true,
-  );
+  factory PaymobFeePolicy.fromMap(Map<String, dynamic> map) {
+    double requiredAmount(Object? raw, String name) {
+      final parsed = raw is num ? raw.toDouble() : double.tryParse(raw?.toString() ?? '');
+      if (parsed == null || !parsed.isFinite || parsed < 0) {
+        throw FormatException('Invalid fee policy: $name');
+      }
+      return parsed;
+    }
+
+    final gatewayRate = requiredAmount(
+      map['booking_paymob_local_rate'] ?? map['booking_paymob_rate'],
+      'gateway rate',
+    );
+    if (gatewayRate >= 1 || map['paymob_applies_to_electronic'] != true) {
+      throw const FormatException('Electronic payment fee policy is not available');
+    }
+
+    return PaymobFeePolicy(
+      vspRate: requiredAmount(map['booking_vsp_rate'], 'platform rate'),
+      gatewayRate: gatewayRate,
+      fixedGatewayFee: requiredAmount(map['booking_paymob_fixed_fee'], 'gateway fixed fee'),
+      vspAppliesToCash: map['vsp_applies_to_cash'] == true,
+      paymobAppliesToElectronic: true,
+    );
+  }
+
+  // Matches the server's per-component nearest-piastre rounding for positive values.
+  static double _roundEgp(double value) => (value * 100).round() / 100;
 
   double platformFee(double baseAmount) =>
-      baseAmount <= 0 ? 0 : double.parse((baseAmount * vspRate).toStringAsFixed(2));
+      baseAmount <= 0 ? 0 : _roundEgp(baseAmount * vspRate);
 
   double gatewayFee(double baseAmount) =>
       baseAmount <= 0 || !paymobAppliesToElectronic
           ? 0
-          : double.parse((baseAmount * gatewayRate + fixedGatewayFee).toStringAsFixed(2));
+          : _roundEgp(baseAmount * gatewayRate + fixedGatewayFee);
 
   double serviceFee(double baseAmount) =>
-      double.parse((platformFee(baseAmount) + gatewayFee(baseAmount)).toStringAsFixed(2));
+      _roundEgp(platformFee(baseAmount) + gatewayFee(baseAmount));
 
   double total(double baseAmount) =>
-      double.parse((baseAmount + serviceFee(baseAmount)).toStringAsFixed(2));
+      _roundEgp(baseAmount + serviceFee(baseAmount));
 }
 
 class PaymobService {
@@ -44,7 +65,7 @@ class PaymobService {
     try {
       final response = await Supabase.instance.client
           .from('platform_fee_config')
-          .select('booking_vsp_rate,booking_paymob_rate,booking_paymob_fixed_fee,vsp_applies_to_cash,paymob_applies_to_electronic')
+          .select('booking_vsp_rate,booking_paymob_local_rate,booking_paymob_rate,booking_paymob_fixed_fee,vsp_applies_to_cash,paymob_applies_to_electronic')
           .eq('id', 1)
           .maybeSingle();
       if (response == null) return null;
@@ -64,6 +85,7 @@ class PaymobService {
     String? integrationId,
     bool isTournamentPayment = false,
     bool isFullPayment = false,
+    double? disclosedTotalEgp,
   }) async {
     try {
       final response = await Supabase.instance.client.functions.invoke(
@@ -81,14 +103,35 @@ class PaymobService {
       );
 
       if (response.status == 200 && response.data is Map<String, dynamic>) {
-        final checkoutUrl = (response.data as Map<String, dynamic>)['checkout_url'];
-        if (checkoutUrl is String && checkoutUrl.isNotEmpty) return checkoutUrl;
+        return checkoutUrlForDisclosedTotal(
+          response.data as Map<String, dynamic>,
+          disclosedTotalEgp: disclosedTotalEgp,
+        );
       }
       return null;
     } catch (e) {
       debugPrint('[PaymobService] Checkout error: $e');
       return null;
     }
+  }
+
+  /// A quote can change between display and the server's intention response.
+  /// Do not open a payable page if the shopper did not see that exact total.
+  static String? checkoutUrlForDisclosedTotal(
+    Map<String, dynamic> response, {
+    double? disclosedTotalEgp,
+  }) {
+    if (disclosedTotalEgp != null) {
+      final raw = response['total_amount'];
+      final total = raw is num ? raw.toDouble() : double.tryParse(raw?.toString() ?? '');
+      if (!disclosedTotalEgp.isFinite || disclosedTotalEgp <= 0 ||
+          total == null || !total.isFinite || total <= 0 ||
+          (total * 100).round() != (disclosedTotalEgp * 100).round()) {
+        return null;
+      }
+    }
+    final url = response['checkout_url'];
+    return url is String && url.isNotEmpty ? url : null;
   }
 
   // Legacy test helpers; production UI reads the same policy row via fetchFeePolicy().

@@ -9,6 +9,7 @@ import '../../services/location_service.dart';
 import '../../services/logger_service.dart';
 import '../../services/storage_service.dart';
 import '../../utils/phone_utils.dart';
+import 'account_deletion_result.dart';
 
 /// Handles profile updates, photo uploads, GPS location sync, and account deletion.
 class AuthProfileService {
@@ -292,23 +293,24 @@ class AuthProfileService {
 
       try {
         final res = await _supabase.rpc('delete_user_permanently', params: {'p_user_id': uid});
-        if (res is Map && res['success'] == false) {
+        if (!accountDeletionWasConfirmed(res)) {
           return (
             success: false,
-            error: res['message']?.toString() ?? 'تعذر حذف الحساب.',
+            error: 'لم يؤكد الخادم حذف الحساب. حاول مرة أخرى أو تواصل مع الدعم.',
           );
         }
       } catch (rpcErr) {
-        VSPLogger.e('Secure account deletion RPC failed; no partial deletion performed', rpcErr);
+        VSPLogger.e('Secure account deletion RPC did not confirm success', rpcErr);
         return (
           success: false,
-          error: 'تعذر حذف الحساب بأمان الآن. لم يتم حذف أي جزء من الحساب. حاول مرة أخرى لاحقاً أو تواصل مع الدعم.',
+          error: 'لم نتمكن من تأكيد حالة الحذف. حاول مرة أخرى لاحقاً أو تواصل مع الدعم.',
         );
       }
 
       return (success: true, error: null);
     } catch (e) {
-      return (success: false, error: 'حدث خطأ أثناء محاولة حذف الحساب: $e');
+      VSPLogger.e('Could not complete account deletion check', e);
+      return (success: false, error: 'تعذر إكمال طلب حذف الحساب. حاول مرة أخرى أو تواصل مع الدعم.');
     }
   }
 

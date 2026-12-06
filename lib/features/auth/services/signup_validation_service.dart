@@ -186,7 +186,11 @@ class SignupValidationService {
       'name': fullName,
       'phone': normalizedPhone,
       'position': isOwner ? null : (selectedPosition ?? 'GK'),
-      'date_of_birth': dateOfBirth?.toUtc().toIso8601String(),
+      // Date of birth is a calendar date, not a device-local instant.
+      'date_of_birth': dateOfBirth == null
+          ? null
+          : DateTime.utc(dateOfBirth.year, dateOfBirth.month, dateOfBirth.day)
+              .toIso8601String(),
     };
   }
 

@@ -12,6 +12,7 @@ class PaymentBreakdownCard extends StatelessWidget {
   final bool hasDeposit;
   final double amountToPay;
   final bool isArabic;
+  final PaymobFeePolicy? feePolicy;
 
   const PaymentBreakdownCard({
     super.key,
@@ -20,17 +21,14 @@ class PaymentBreakdownCard extends StatelessWidget {
     required this.hasDeposit,
     required this.amountToPay,
     required this.isArabic,
+    required this.feePolicy,
   });
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<PaymobFeePolicy?>(
-      future: PaymobService.fetchFeePolicy(),
-      builder: (context, snapshot) {
-        final policy = snapshot.data;
-        final double platformFeeAmount = policy?.platformFee(amountToPay) ?? 0;
-        final double gatewayFeeAmount = policy?.gatewayFee(amountToPay) ?? 0;
-        final double totalWithFees = policy?.total(amountToPay) ?? amountToPay;
+    final policy = feePolicy;
+    final currency = isArabic ? 'ج.م' : 'EGP';
+    String money(double amount) => '${amount.toStringAsFixed(2)} $currency';
 
     final String displayStadiumName =
         (bookingDraft.stadiumName.trim().isEmpty || bookingDraft.stadiumName.trim() == 'Mo')
@@ -84,39 +82,40 @@ class PaymentBreakdownCard extends StatelessWidget {
                 : (hasDeposit
                     ? (isArabic ? 'عربون حجز الملعب' : 'Stadium Deposit')
                     : (isArabic ? 'إجمالي سعر حجز الملعب' : 'Stadium Total Price')),
-            value: '${amountToPay.toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
+            value: money(amountToPay),
             isBold: false,
           ),
-          const SizedBox(height: 6),
-          _buildFeeRow(
-            label: isArabic ? 'عمولة المنصة (5%)' : 'Platform Fee (5%)',
-            value: '${platformFeeAmount.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
-            isBold: false,
-            onInfoTap: () => showFeeTransparencyModal(context, isArabic),
-          ),
-          const SizedBox(height: 6),
-          _buildFeeRow(
-            label: isArabic ? 'رسوم بوابة الدفع البنكية' : 'Payment Gateway Fee',
-            value: '${gatewayFeeAmount.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
-            isBold: false,
-          ),
-          const SizedBox(height: 6),
-          _buildFeeRow(
-            label: isArabic ? 'إجمالي المطلوب دفعه الآن' : 'Total Amount Due Now',
-            value: '${totalWithFees.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
-            isBold: true,
-          ),
+          if (policy != null) ...[
+            const SizedBox(height: 6),
+            _buildFeeRow(
+              label: isArabic ? 'عمولة المنصة' : 'Platform Fee',
+              value: money(policy.platformFee(amountToPay)),
+              onInfoTap: () => showFeeTransparencyModal(context, isArabic),
+            ),
+            const SizedBox(height: 6),
+            _buildFeeRow(
+              label: isArabic ? 'رسوم بوابة الدفع' : 'Payment Gateway Fee',
+              value: money(policy.gatewayFee(amountToPay)),
+            ),
+            const SizedBox(height: 6),
+            _buildFeeRow(
+              label: isArabic ? 'إجمالي المطلوب دفعه الآن' : 'Total Amount Due Now',
+              value: money(policy.total(amountToPay)),
+              isBold: true,
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            Text(isArabic ? 'الرسوم والإجمالي غير متاحين حالياً' : 'Fees and checkout total are not available yet'),
+          ],
           if (hasDeposit && (bookingDraft.totalPrice - amountToPay) > 0) ...[
             const SizedBox(height: 6),
             _buildFeeRow(
               label: isArabic ? 'المتبقي وسداده كاش بالملعب' : 'Remaining Pay at Pitch',
-              value: '${(bookingDraft.totalPrice - amountToPay).toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
+              value: money(bookingDraft.totalPrice - amountToPay),
             ),
           ],
         ],
       ),
-        );
-      },
     );
   }
 
