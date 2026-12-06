@@ -136,7 +136,10 @@ class GamificationRepository {
     return {'success': false, 'error': 'UNKNOWN_ERROR'};
   }
 
-  Future<List<StrongestTeamEvent>> getStrongestTeamEvents({String? governorate}) async {
+  Future<List<StrongestTeamEvent>> getStrongestTeamEvents({
+    String? governorate,
+    bool throwOnError = false,
+  }) async {
     try {
       var query = _db
           .from('strongest_team_events')
@@ -159,6 +162,7 @@ class GamificationRepository {
           .toList();
     } catch (e) {
       VSPLogger.w('getStrongestTeamEvents error: $e');
+      if (throwOnError) rethrow;
       return [];
     }
   }
