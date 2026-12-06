@@ -764,95 +764,31 @@ serve(async (req: Request) => {
     // 4. Apply verified payment through the single financial SSOT RPC.
     if (isSuccess) {
       if (existingBooking.status === "cancelled" || existingBooking.status === "expired") {
-        const chargedAmountEgp = (obj.amount_cents || 0) / 100;
-        let refundSuccess = false;
-        let refundId = null;
-        let refundErrorMsg = null;
-
-        try {
-          const paymobApiKey = Deno.env.get("PAYMOB_API_KEY") || Deno.env.get("PAYMOB_SECRET_KEY") || "";
-          if (!paymobApiKey) throw new Error("Missing Paymob server API key");
-
-          const authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ api_key: paymobApiKey }),
+        // Closing a booking and a provider capture can cross in transit. This
+        // callback must never dispatch a refund: delivery may repeat after an
+        // unknown provider outcome. Persist one reconciliation case instead.
+        if (obj.success !== true || obj.pending !== false || obj.currency !== "EGP" ||
+            obj.is_voided === true || !Number.isSafeInteger(amountCents) || amountCents <= 0 ||
+            amountCents > 2147483647) {
+          return new Response(JSON.stringify({ error: "Late payment requires verification" }), {
+            status: 422, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
-          if (!authRes.ok) throw new Error("Paymob auth token request failed");
-
-          const authData = await authRes.json();
-          const refundRes = await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              auth_token: authData.token,
-              transaction_id: Number(transactionId),
-              amount_cents: Number(obj.amount_cents || 0),
-            }),
-          });
-          const refundData = await refundRes.json();
-
-          if (refundRes.ok && (refundData.success === true || refundData.is_refund === true || refundData.id)) {
-            refundSuccess = true;
-            refundId = String(refundData.id || refundData.transaction_id || transactionId);
-          } else {
-            refundErrorMsg = refundData.message || refundData.detail || JSON.stringify(refundData);
-          }
-        } catch (refundEx: any) {
-          refundErrorMsg = refundEx?.message || String(refundEx);
         }
-
-        if (refundSuccess) {
-          await supabase.rpc("record_booking_gateway_refund_atomic", {
-            p_booking_id: bookingId,
-            p_refund_amount: chargedAmountEgp,
-            p_refund_txn_id: refundId,
-            p_refund_payment_method: "card",
-            p_refund_gross_amount: chargedAmountEgp,
+        const { data: review, error: reviewError } = await supabase.rpc(
+          "record_late_booking_capture_for_review",
+          {
+            p_booking_id: bookingId, p_order_id: orderId, p_payment_id: transactionId,
+            p_gross_cents: amountCents, p_currency: obj.currency,
+          },
+        );
+        if (reviewError || review?.success !== true) {
+          return new Response(JSON.stringify({ error: "Late payment could not be reconciled safely" }), {
+            status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
-        } else {
-          await supabase
-            .from("bookings")
-            .update({
-              payment_status: "refund_pending",
-              refund_amount: chargedAmountEgp,
-              cancellation_reason: "انتهت مهلة الدفع ولم يكتمل الحجز، والاسترداد يحتاج معالجة.",
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", bookingId)
-            .eq("status", "pending");
         }
-
-        await supabase.from("webhook_logs").insert({
-          provider: "paymob",
-          event_type: "auto_refund_expired_booking",
-          txn_id: transactionId,
-          booking_id: bookingId,
-          payload: { refundSuccess, refundId, refundErrorMsg, originalTxn: obj },
-          signature_verified: true,
-          status: refundSuccess ? "refunded" : "refund_pending",
-          error_message: refundErrorMsg,
+        return new Response(JSON.stringify({ status: review.status, booking_id: bookingId }), {
+          status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         });
-
-        const playerUserId = existingBooking.created_by_user_id || existingBooking.user_id;
-        if (playerUserId) {
-          await supabase.from("notifications").insert({
-            user_id: playerUserId,
-            title: refundSuccess ? "استرداد تلقائي للمبلغ 💸" : "حالة استرداد الدفع",
-            body: refundSuccess
-              ? `تم استرداد مبلغ (${chargedAmountEgp.toFixed(2)} ج.م) تلقائياً لأن مهلة الحجز انتهت.`
-              : `تم تسجيل عملية الاسترداد للمراجعة بسبب انتهاء مهلة الحجز. رقم العملية: ${transactionId}`,
-            type: refundSuccess ? "refund_success" : "refund_pending",
-            booking_id: bookingId,
-            created_at: new Date().toISOString(),
-          });
-        }
-
-        return new Response(JSON.stringify({
-          status: refundSuccess ? "expired_auto_refunded" : "expired_refund_pending",
-          refund_success: refundSuccess,
-          booking_id: bookingId,
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
       }
 
       const paidAmountEgp = (obj.amount_cents || 0) / 100;
