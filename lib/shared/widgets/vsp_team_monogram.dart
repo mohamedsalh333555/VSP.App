@@ -1,76 +1,103 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../core/ui/tokens/vsp_design_tokens.dart';
 
-import '../../core/ui/tokens/vsp_tokens.dart';
-
-/// Team crest shown while its artwork is absent, loading, or unavailable.
+/// Clean, athletic team crest / monogram widget for leaderboard, cards, and headers.
+/// Automatically strips leading `[DEMO]` or bracket prefixes when computing the monogram letter.
 class VspTeamMonogram extends StatelessWidget {
   final String teamName;
-  final String logoUrl;
+  final String? logoUrl;
   final double size;
+  final Color accentColor;
+  final double borderWidth;
 
   const VspTeamMonogram({
     super.key,
     required this.teamName,
-    required this.logoUrl,
-    this.size = 52,
+    this.logoUrl,
+    this.size = 44,
+    this.accentColor = VSPDSSemanticColors.border,
+    this.borderWidth = 1.5,
   });
 
-  static String initialsOf(String teamName) {
-    final letters = RegExp(r'[a-zA-Z\u0621-\u063a\u0641-\u064a0-9]');
-    final name = teamName.replaceFirst(RegExp(r'^\s*\[[^\]]*\]'), '');
-    final initials = name
-        .split(RegExp(r'\s+'))
-        .map((word) => letters.firstMatch(word)?.group(0))
-        .whereType<String>()
-        .take(2)
-        .join()
-        .toUpperCase();
-    return initials.isEmpty ? 'V' : initials;
+  static String extractInitial(String rawName) {
+    final withoutDemo = rawName.trimLeft().replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final cleaned = withoutDemo.replaceAll(RegExp(r'^[^a-zA-Z\u0600-\u06FF0-9]+'), '');
+    if (cleaned.isEmpty) return 'V';
+    return cleaned.substring(0, 1).toUpperCase();
   }
+
+  /// Uses a second team-name initial when available to distinguish similar teams.
+  static String extractMonogram(String rawName) {
+    final name = rawName.trimLeft().replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final words = name.split(RegExp(r'\s+')).where(
+      (word) => RegExp(r'[a-zA-Z\u0600-\u06FF0-9]').hasMatch(word),
+    ).toList();
+    if (words.length < 2) return extractInitial(name);
+    return '${extractInitial(words.first)}${extractInitial(words[1])}';
+  }
+
+  static String initialsOf(String teamName) => extractMonogram(teamName);
 
   @override
   Widget build(BuildContext context) {
-    final url = logoUrl.trim();
-    final uri = Uri.tryParse(url);
-    final hasImage =
-        uri != null && (uri.scheme == 'https' || uri.scheme == 'http') &&
+    final cleanLogo = (logoUrl ?? '').trim();
+    final uri = Uri.tryParse(cleanLogo);
+    final hasValidLogo = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.host.isNotEmpty;
-    final initials = initialsOf(teamName);
-    final fallback = Center(
-      child: ExcludeSemantics(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            initials,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: VSPColors.textPrimary,
-                  fontWeight: FontWeight.w900,
-                ),
-          ),
+    final letter = extractMonogram(teamName);
+
+    Widget fallback() => Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [
+            Color.alphaBlend(accentColor.withValues(alpha: 0.18), VSPDSGamification.arenaElevated),
+            VSPDSGamification.arenaDark,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        letter,
+        maxLines: 1,
+        overflow: TextOverflow.clip,
+        style: TextStyle(
+          color: accentColor == VSPDSSemanticColors.border
+              ? VSPDSColors.zinc100
+              : accentColor,
+          fontWeight: FontWeight.w900,
+          fontSize: size * (letter.length > 1 ? 0.31 : 0.40),
+          height: 1.0,
         ),
       ),
     );
+
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: VSPColors.surfaceAlt,
-        border: Border.all(color: VSPColors.divider),
+        color: VSPDSGamification.arenaElevated,
+        border: Border.all(
+          color: accentColor.withValues(alpha: accentColor == VSPDSSemanticColors.border ? 0.6 : 0.85),
+          width: borderWidth,
+        ),
       ),
       child: ClipOval(
-        child: hasImage
+        child: hasValidLogo
             ? CachedNetworkImage(
-                imageUrl: url,
-                width: size,
-                height: size,
+                imageUrl: cleanLogo,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => fallback,
-                errorWidget: (_, __, ___) => fallback,
+                memCacheWidth: (size * 2.5).round(),
+                memCacheHeight: (size * 2.5).round(),
+                placeholder: (_, __) => fallback(),
+                errorWidget: (_, __, ___) => fallback(),
               )
-            : fallback,
+            : fallback(),
       ),
     );
   }

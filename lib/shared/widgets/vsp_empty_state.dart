@@ -14,7 +14,7 @@ class VSPEmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
+    this.subtitle = '',
     this.buttonText,
     this.onButtonPressed,
   });
@@ -34,10 +34,6 @@ class VSPEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: VSPDSColors.zinc800,
                 borderRadius: BorderRadius.circular(VSPDSRadius.md),
-                border: Border.all(
-                  color: VSPDSColors.zinc750,
-                  width: VSPDSBorders.standard,
-                ),
               ),
               child: Icon(
                 icon,
@@ -53,17 +49,19 @@ class VSPEmptyState extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: VSPDSSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: VSPDSSpacing.md,
+            if (subtitle.trim().isNotEmpty) ...[
+              const SizedBox(height: VSPDSSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: VSPDSSpacing.md,
+                ),
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: VSPDSTypography.stateBody,
+                ),
               ),
-              child: Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: VSPDSTypography.stateBody,
-              ),
-            ),
+            ],
             if (buttonText != null && onButtonPressed != null) ...[
               const SizedBox(height: VSPDSSpacing.md),
               SizedBox(

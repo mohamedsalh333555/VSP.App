@@ -388,10 +388,10 @@ class _BannerSliderWidgetState extends State<BannerSliderWidget> {
             borderRadius: BorderRadius.circular(VSPRadius.full),
             boxShadow: isActive
                 ? [
-                    BoxShadow(
-                      color: VSPColors.accent.withValues(alpha: 0.5),
+                    const BoxShadow(
+                      color: VSPColors.black80,
                       blurRadius: 4,
-                      offset: const Offset(0, 1),
+                      offset: Offset(0, 1),
                     ),
                   ]
                 : null,

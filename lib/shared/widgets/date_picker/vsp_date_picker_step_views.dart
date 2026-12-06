@@ -56,10 +56,10 @@ class VspDatePickerYearStep extends StatelessWidget {
               ),
               boxShadow: isSelected
                   ? [
-                      BoxShadow(
-                        color: VSPColors.accent.withValues(alpha: 0.3),
+                      const BoxShadow(
+                        color: VSPColors.black80,
                         blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        offset: Offset(0, 4),
                       ),
                     ]
                   : null,
@@ -131,10 +131,10 @@ class VspDatePickerMonthStep extends StatelessWidget {
               ),
               boxShadow: isSelected
                   ? [
-                      BoxShadow(
-                        color: VSPColors.accent.withValues(alpha: 0.3),
+                      const BoxShadow(
+                        color: VSPColors.black80,
                         blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        offset: Offset(0, 4),
                       ),
                     ]
                   : null,
@@ -231,10 +231,10 @@ class VspDatePickerDayStep extends StatelessWidget {
               ),
               boxShadow: isSelected
                   ? [
-                      BoxShadow(
-                        color: VSPColors.accent.withValues(alpha: 0.3),
+                      const BoxShadow(
+                        color: VSPColors.black80,
                         blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        offset: Offset(0, 4),
                       ),
                     ]
                   : null,
