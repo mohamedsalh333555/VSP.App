@@ -55,3 +55,5 @@ jobs:
           node-version: '24'
       - run: npm install --no-save --no-package-lock --ignore-scripts @electric-sql/pglite@0.6.1
       - run: node test/backend/account_financial_retention.mjs
+
+      - run: node test/backend/stadium_review_moderation.mjs
