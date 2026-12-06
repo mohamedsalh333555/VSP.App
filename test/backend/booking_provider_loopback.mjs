@@ -167,6 +167,7 @@ if(testMode){
   for(const [key,value] of [
     ['VSP_PAYMOB_MODE','live'], ['SUPABASE_URL','https://untrusted.invalid'],
     ['SUPABASE_URL',paymobStage.LIVE_SUPABASE], ['PAYMOB_API_KEY','must-not-use'],
+    ['PAYMOB_HMAC','no-legacy-fallback'],
     ['PAYMOB_INTEGRATION_ID_WALLET','52'],['PAYMOB_INTEGRATION_ID_STRONGEST_CARD','53'],
     ['PAYMOB_INTEGRATION_ID_CARD','52'], ['PAYMOB_SECRET_KEY','sk_live_unusablefixture'],
     ['PAYMOB_PUBLIC_KEY','pk_live_unusablefixture'], ['PAYMOB_HMAC_SECRET',''],

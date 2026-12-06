@@ -19,7 +19,7 @@ unchanged; all other project/mode combinations are rejected.
   `PAYMOB_INTEGRATION_ID_CARD=5772488`, the Paymob Test-mode secret/public
   pair, and the dashboard-confirmed HMAC (those variable names match the #86
   offline preflight). Do not install a generic/shared `PAYMOB_API_KEY` or any
-  wallet or tournament integration ID. Use synthetic player and owner accounts.
+  legacy HMAC fallback, wallet or tournament integration ID. Use synthetic player and owner accounts.
 - Set `VSP_PAYMOB_ATTESTED_WEBHOOK_URL` to the exact staging project
   `/functions/v1/paymob_webhook` only after confirming the Test integration's
   processed callback is that route; do not modify the Live callback. Set

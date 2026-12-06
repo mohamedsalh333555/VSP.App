@@ -19,7 +19,7 @@ export function paymentEnvironment(env) {
   const hmac = env("PAYMOB_HMAC_SECRET") ?? "";
   if (!/^(?:egy_)?sk_test_[A-Za-z0-9_-]{12,}$/.test(secret) || !/^(?:egy_)?pk_test_[A-Za-z0-9_-]{12,}$/.test(publicKey) ||
       !/^\S{12,}$/.test(hmac) || env("PAYMOB_INTEGRATION_ID_CARD") !== String(TEST_CARD) ||
-      env("PAYMOB_API_KEY") || env("PAYMOB_INTEGRATION_ID_WALLET") || env("PAYMOB_INTEGRATION_ID_STRONGEST_CARD") ||
+      env("PAYMOB_API_KEY") || env("PAYMOB_HMAC") || env("PAYMOB_INTEGRATION_ID_WALLET") || env("PAYMOB_INTEGRATION_ID_STRONGEST_CARD") ||
       env("VSP_PAYMOB_ATTESTED_WEBHOOK_URL") !== TEST_NOTIFY) return null;
   // Restricted to exact URL syntax in the owner's website deployment namespace.
   // Assign only after verifying that exact deployment has staging-only configuration.
@@ -35,7 +35,7 @@ export function allowTestCallback(obj, bookingId, reference) {
   return allowsTestBooking(bookingId) && allowsTestBooking(reference) &&
     bookingId.toLowerCase() === reference.toLowerCase() &&
     (obj.integration_id === TEST_CARD || obj.integration_id === String(TEST_CARD)) &&
-    obj.currency === "EGP" && obj.is_live !== true;
+    obj.currency === "EGP" && (obj.is_live == null || obj.is_live === false);
 }
 
 export async function sendStagingRefund(environment, txnId, amountCents, request) {
