@@ -1,3 +1,4 @@
+import 'repeat_booking_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -307,6 +308,7 @@ class PlayerBookingCard extends StatelessWidget {
               ),
           // 🔒 REFUND BADGE LOGIC: Strictly verify real refund vs unconfirmed payment
           Builder(builder: (context) {
+            final refundState = booking.effectivePaymentState;
             // First check if the user actually paid any money at all.
             // If the user cancelled during checkout or paid nothing (0 EGP, unpaid, cash, etc.),
             // NEVER show any refund badge!
@@ -315,33 +317,32 @@ class PlayerBookingCard extends StatelessWidget {
                 booking.isDepositPaid ||
                 booking.isPaid ||
                 booking.paymentStatus == 'paid' ||
-                booking.paymentStatus == 'refunded' ||
-                booking.paymentStatus == 'refund_pending';
+                refundState == 'refunded' ||
+                refundState == 'refund_pending';
 
             if (!hasPaidMoney || booking.status != BookingStatus.cancelled) {
               return const SizedBox.shrink();
             }
 
             final bool isCashMethod = booking.paymentMethod.toLowerCase() == 'cash';
-            if (isCashMethod && (booking.depositPaid <= 0 && !booking.isDepositPaid)) {
+            final refundInfo = booking.refundInfo;
+            final bool hasRealRefund = refundState == 'refunded' &&
+                (refundInfo.hasReference || (refundInfo.refundAmount ?? 0) > 0 ||
+                    refundInfo.refundedAt != null);
+            if (isCashMethod && booking.depositPaid <= 0 &&
+                !booking.isDepositPaid && !hasRealRefund) {
               return const SizedBox.shrink();
             }
 
-            final bool hasRealRefund = booking.paymentStatus == 'refunded' &&
-                ((booking.refundTransactionId != null &&
-                        booking.refundTransactionId!.isNotEmpty) ||
-                    (booking.refundAmount != null &&
-                        booking.refundAmount! > 0));
-
             final bool isRefundPending = !hasRealRefund &&
-                booking.paymentStatus == 'refund_pending';
+                refundState == 'refund_pending';
 
             // Only show contact support if money was ACTUALLY paid, and payment failed or needs manual refund handling.
             // Exclude abandoned checkouts where no money was paid AND pure-cash bookings with no online deposit!
             final bool isUnconfirmedPayment = !hasRealRefund &&
                 !isRefundPending &&
                 (booking.depositPaid > 0 || booking.isPaid || booking.isDepositPaid) &&
-                (booking.paymentStatus == 'refund_failed' ||
+                (refundState == 'refund_failed' ||
                     (booking.paymentMethod.toLowerCase() != 'cash' &&
                         (booking.depositPaid > 0 || booking.isPaid || booking.isDepositPaid)));
 
@@ -351,21 +352,7 @@ class PlayerBookingCard extends StatelessWidget {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: RefundBadgeWidget(
-                    refundInfo: RefundInfo.fromBookingRow({
-                      'refund_channel': booking.refundChannel,
-                      'refund_eta': booking.refundEta,
-                      'display_refund_ref': booking.displayRefundRef ??
-                          booking.refundTransactionId ??
-                          booking.paymentTransactionId,
-                      'refunded_at': booking.refundedAt?.toIso8601String(),
-                      'refund_payment_method':
-                          booking.refundPaymentMethod ?? booking.paymentMethod,
-                      'payment_method': booking.paymentMethod,
-                      'refund_amount': booking.refundAmount ??
-                          (booking.depositPaid > 0
-                              ? booking.depositPaid
-                              : booking.totalPrice),
-                    }),
+                    refundInfo: refundInfo,
                   ),
                 ),
               );
@@ -432,6 +419,8 @@ class PlayerBookingCard extends StatelessWidget {
               },
             ),
           ],
+          if (isHistory && booking.status == BookingStatus.completed)
+            RepeatBookingButton(booking: booking),
           if (!isHistory) ...[
             const SizedBox(height: VSPSpacing.md),
             Row(

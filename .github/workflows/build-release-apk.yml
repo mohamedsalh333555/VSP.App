@@ -8,7 +8,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [review/vsp-unified-technical-20261206]
 
 jobs:
   build-release-apk:
@@ -90,7 +90,8 @@ jobs:
             echo "::error::Original signing key secrets are missing. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD using the exact original VSP release keystore."
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/vsp-release-key.jks
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/vsp-release-key.jks
+          test -s android/app/vsp-release-key.jks
           cat > android/key.properties <<EOF
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyPassword=$ANDROID_KEY_PASSWORD
@@ -100,6 +101,7 @@ jobs:
 
       - name: Build signed Release APK
         env:
+          VSP_TEST_RELEASE_APK: 'false'
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           PAYMOB_PUBLIC_KEY: ${{ secrets.PAYMOB_PUBLIC_KEY }}
@@ -119,6 +121,41 @@ jobs:
         run: |
           find build/app/outputs -type f -name "*.apk" -print
           test -n "$(find build/app/outputs -type f -name "*.apk" -print -quit)"
+
+      - name: Verify original VSP release certificate without parsing console output
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$(find -L "${ANDROID_HOME:?}/build-tools" -type f -name apksigner.jar | sort -V | tail -1)"
+          [[ -f "$jar" ]] || { echo "::error::Android signature verifier library unavailable"; exit 1; }
+          temp="$(mktemp -d)"
+          trap 'rm -rf "$temp"' EXIT
+          keytool -exportcert -keystore android/app/vsp-release-key.jks -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD -file "$temp/expected.der"
+          cat > "$temp/CheckVspSignature.java" <<'EOF'
+          import com.android.apksig.ApkVerifier;
+          import java.io.File;
+          import java.nio.file.Files;
+          import java.nio.file.Path;
+          import java.security.MessageDigest;
+          class CheckVspSignature {
+            public static void main(String[] args) throws Exception {
+              var result = new ApkVerifier.Builder(new File(args[0])).build().verify();
+              if (!result.isVerified()) throw new IllegalStateException("APK signature is invalid");
+              var signers = result.getSignerCertificates();
+              if (signers.size() != 1) throw new IllegalStateException("Unexpected APK signer count");
+              if (!MessageDigest.isEqual(signers.get(0).getEncoded(), Files.readAllBytes(Path.of(args[1]))))
+                throw new IllegalStateException("APK signer does not match the configured VSP release certificate");
+              System.out.println("APK integrity and original VSP release certificate verified.");
+            }
+          }
+          EOF
+          for apk in build/app/outputs/apk/release/vsp_app_release.apk build/app/outputs/flutter-apk/app-release.apk; do
+            [[ -s "$apk" ]] || { echo "::error::Missing APK output: $apk"; exit 1; }
+            java -cp "$jar" "$temp/CheckVspSignature.java" "$apk" "$temp/expected.der"
+          done
 
       - name: Upload VSP Test Release APK
         uses: actions/upload-artifact@v4

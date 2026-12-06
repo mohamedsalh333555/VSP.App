@@ -76,10 +76,15 @@ class DeepLinkHelper {
       }
 
       if (type != null && _validTypes.contains(type)) {
-        if (id != null && id.isNotEmpty && !_validIdRegex.hasMatch(id)) {
+        if (type == 'payment-complete' || type == 'open') {
+          return ParsedDeepLink(type: type, id: '');
+        }
+        // Entity routes require a real ID. URI normalization can turn a
+        // slash or dot-segment navigation into an empty path.
+        if (id == null || id.trim().isEmpty || !_validIdRegex.hasMatch(id)) {
           return null;
         }
-        return ParsedDeepLink(type: type, id: id ?? '', queryParams: uri.queryParameters);
+        return ParsedDeepLink(type: type, id: id, queryParams: uri.queryParameters);
       }
       return null;
     } catch (_) {

@@ -2,6 +2,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
+import {
+  dispatchStrongestCheckout, EDGE_PAID_GATE, PAUSED_CODE, strongestCardIntegration, strongestCheckoutEnabled,
+} from "../_shared/strongest_paid_paymob.ts";
+
 declare const Deno: any;
 
 const corsHeaders = {
@@ -69,6 +73,20 @@ serve(async (req: Request) => {
       user_name = "",
       user_email = "",
     } = payload;
+
+    const isStrongest = typeof booking_id === "string" && booking_id.startsWith("STRONGEST_");
+    const strongestIntegration = isStrongest ? strongestCardIntegration(
+      Deno.env.get("PAYMOB_INTEGRATION_ID_STRONGEST_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_WALLET"),
+    ) : null;
+    if (isStrongest && (!strongestCheckoutEnabled(Deno.env.get(EDGE_PAID_GATE)) ||
+      strongestIntegration === null || is_tournament_payment !== true || subscription_order_id ||
+      !paymobPublicKey)) {
+      return new Response(JSON.stringify({ error: PAUSED_CODE, code: PAUSED_CODE }), {
+        status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const { data: canonicalUser } = await supabase
       .from("users")
@@ -140,7 +158,7 @@ serve(async (req: Request) => {
     }
 
     // Strongest Team official championship payments are backed by strongest_team_orders.
-    if (is_tournament_payment && typeof booking_id === "string" && booking_id.startsWith("STRONGEST_")) {
+    if (isStrongest) {
       const { data: strongestOrder, error: strongestOrderError } = await supabase
         .from("strongest_team_orders")
         .select("order_reference, amount, captain_user_id, payment_status, paymob_order_id")
@@ -339,7 +357,7 @@ serve(async (req: Request) => {
       console.error("Missing or invalid Paymob integration IDs");
       return new Response(JSON.stringify({ error: "Payment service configuration error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    const paymentMethods = [cardIntegration, walletIntegration];
+    const paymentMethods = isStrongest ? [strongestIntegration] : [cardIntegration, walletIntegration];
 
     // 5. Call Paymob Intention API securely from backend (AFTER ALL SECURITY CHECKS PASS)
     const intentionPayload = {
@@ -358,7 +376,7 @@ serve(async (req: Request) => {
 
     console.log(`📡 Creating Paymob intention for booking: ${booking_id} with amount: ${totalAmountEgp} EGP`);
 
-    const intentionRes = await fetch("https://accept.paymob.com/v1/intention/", {
+    const sendIntention = () => fetch("https://accept.paymob.com/v1/intention/", {
       method: "POST",
       headers: {
         "Authorization": `Token ${paymobSecretKey}`,
@@ -367,6 +385,26 @@ serve(async (req: Request) => {
       body: JSON.stringify(intentionPayload),
     });
 
+    if (isStrongest) {
+      const dispatch = await dispatchStrongestCheckout(supabase, {
+        reference: booking_id, captain: callerUser.id, grossCents: amountInCents, send: sendIntention,
+      });
+      if (!dispatch.ok) {
+        return new Response(JSON.stringify({ error: dispatch.code, code: dispatch.code }), {
+          status: dispatch.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const params = new URLSearchParams({ publicKey: paymobPublicKey, clientSecret: dispatch.clientSecret, lang: "ar" });
+      return new Response(JSON.stringify({
+        success: true,
+        checkout_url: `https://accept.paymob.com/unifiedcheckout/?${params}`,
+        client_secret: dispatch.clientSecret,
+        paymob_order_id: dispatch.providerOrder,
+        total_amount: totalAmountEgp,
+      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    }
+
+    const intentionRes = await sendIntention();
     const intentionData = await intentionRes.json();
 
     if (!intentionRes.ok) {
@@ -395,15 +433,7 @@ serve(async (req: Request) => {
         const { error } = await supabase.from("owner_subscription_orders").update({ paymob_order_id: intentionOrderId }).eq("id", String(subscription_order_id)).eq("owner_id", callerUser.id).eq("status", "pending");
         if (error) throw error;
       } else if (is_tournament_payment && typeof booking_id === "string") {
-        if (booking_id.startsWith("STRONGEST_")) {
-          const { error } = await supabase
-            .from("strongest_team_orders")
-            .update({ paymob_order_id: intentionOrderId, updated_at: new Date().toISOString() })
-            .eq("order_reference", booking_id)
-            .eq("captain_user_id", callerUser.id)
-            .eq("payment_status", "pending");
-          if (error) throw error;
-        } else if (booking_id.startsWith("TOURN_")) {
+        if (booking_id.startsWith("TOURN_")) {
           const { error } = await supabase
             .from("tournament_orders")
             .update({ paymob_order_id: intentionOrderId, updated_at: new Date().toISOString() })
