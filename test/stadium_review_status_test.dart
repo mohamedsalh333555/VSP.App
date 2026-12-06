@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import '../lib/core/repositories/stadium/stadium_review_status.dart';
+import 'package:vsp_application/core/repositories/stadium/stadium_review_status.dart';
 
 void main() {
   test('Recognizes the exact submit and author status RPC values', () {

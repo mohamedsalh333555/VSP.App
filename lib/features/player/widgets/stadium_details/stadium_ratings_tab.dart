@@ -209,7 +209,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                             });
                             if (status == StadiumReviewStatus.pending) {
                               VSPFeedback.showInfo(pageContext,
-                                  status.label(isArabic: isArabic)!);
+                                  StadiumReviewStatus.pending.label(isArabic: isArabic)!);
                             } else {
                               VSPFeedback.showSuccess(
                                 pageContext,
