@@ -1,0 +1,21 @@
+name: Strongest Team payment integration review
+on:
+  push:
+    branches: [review/strongest-paid-edge-adapter-20261206]
+permissions:
+  contents: read
+jobs:
+  isolated-checkout-and-callback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Execute real Edge entrypoints with local substitutes
+        run: node --experimental-strip-types --test test/backend/strongest_paid_paymob_edge.mjs
+      - name: Install isolated SQL fixture dependency
+        run: npm install --no-save --package-lock=false @electric-sql/pglite@0.6.1
+      - name: Verify reservation and signed provider-order mapping
+        run: node test/backend/strongest_team_paid_seat_reservations.mjs
