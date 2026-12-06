@@ -1,7 +1,7 @@
 name: VSP staging demo APK
 on:
   push:
-    branches: [demo/staging-ui-review-20261201, demo/shields-design-excellence-20261201, review/vsp-demo-repeat-booking-20261204, review/demo-monthly-rank-ties-20261206]
+    branches: [demo/staging-ui-review-20261201, demo/shields-design-excellence-20261201, review/vsp-demo-repeat-booking-20261204, review/demo-monthly-rank-ties-20261206, review/mobile-design-system-demo-20261206]
   pull_request:
     types: [synchronize]
   workflow_dispatch:
@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: Check shared mobile visual contract
+        run: node scripts/check_mobile_design_contract.mjs
         with:
           persist-credentials: false
       - uses: actions/setup-java@v4

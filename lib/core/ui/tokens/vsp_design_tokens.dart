@@ -162,6 +162,7 @@ abstract final class VSPDSizes {
 }
 
 abstract final class VSPDSRadius {
+  static const double grabHandle = 2.0;
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 16.0;
@@ -178,6 +179,7 @@ abstract final class VSPDSRadius {
 }
 
 abstract final class VSPDSBorders {
+  static const double segmentedTrack = 0.5;
   static const double hairline = 1.0;
   static const double standard = 1.0;
   static const double focus = 2.0;
@@ -587,6 +589,8 @@ abstract final class VSPDSTypography {
 }
 
 abstract final class VSPDSMotion {
+  static const Duration shieldReveal = Duration(milliseconds: 520);
+  static const Duration surfaceSelection = Duration(milliseconds: 200);
   // [PROPOSED] centralized timings; current screen behavior remains unchanged
   // until individual components are migrated to these tokens.
   static const Duration fast = Duration(milliseconds: 150);
@@ -802,7 +806,7 @@ abstract final class VSPDSGamificationAssets {
   static const String badgeChampion = '$_base/badge_champion.png';
   static const String badgeStreak = '$_base/badge_streak.png';
   static const String badgeRival = '$_base/badge_rival.png';
-  static const String badgeLocked = '$_base/badge_locked.png';
+  static const String badgeLocked = 'assets/images/shields/badge_locked.png';
 
   static const String trophyChampionship = '$_base/trophy_championship.png';
   static const String trophyStrongestTeam = '$_base/trophy_strongest_team.png';
@@ -855,4 +859,25 @@ class VspChamferClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant VspChamferClipper oldClipper) =>
       oldClipper.topEndCut != topEndCut ||
       oldClipper.bottomStartCut != bottomStartCut;
+}
+
+abstract final class VSPDSKitColors {
+  static const String greenShirtHex = '#22C55E';
+  static const Color greenShirtSwatch = Color(0xFF22C55E);
+}
+
+abstract final class VSPDSTypeScale {
+  static const double heroValue = 38;
+  static const double screenHeading = 22;
+  static const double subheading = 18;
+  static const double dayNumber = 20;
+  static const double confirmationCode = 24;
+  static const double metricValue = 26;
+  static const double emphasizedValue = 17;
+  static const double title = 16;
+  static const double numericControl = 15;
+  static const double sectionLabel = 14;
+  static const double body = 13;
+  static const double label = 12;
+  static const double caption = 11;
 }
