@@ -9,7 +9,7 @@ class RefundInfo {
   final DateTime? refundedAt;
   final RefundChannel channel;
   final RefundEta eta;
-  final double refundAmount;
+  final double? refundAmount;
 
   /// صح لو الحجز كاش صافي ومفيش أي عربون أونلاين مدفوع
   final bool isPureCashNoDeposit;
@@ -24,12 +24,12 @@ class RefundInfo {
   });
 
   factory RefundInfo.fromBookingRow(Map<String, dynamic> row) {
-    final channelStr = row['refund_channel'] as String? ?? 
+    final channelStr =
+        row['refund_channel'] as String? ??
         _detectChannel(row['refund_payment_method'] ?? row['payment_method']);
-    final etaStr = row['refund_eta'] as String? ?? 
-        _detectEta(channelStr);
+    final etaStr = row['refund_eta'] as String? ?? _detectEta(channelStr);
 
-    final rawDate = row['refunded_at'] ?? row['cancelled_at'];
+    final rawDate = row['refunded_at'];
     DateTime? parsedDate;
     if (rawDate != null) {
       if (rawDate is DateTime) {
@@ -39,35 +39,43 @@ class RefundInfo {
       }
     }
 
-    final displayRef = row['display_refund_ref'] as String? ??
-        row['refund_transaction_id'] as String? ??
-        row['refund_txn_id'] as String? ??
-        row['payment_reference'] as String? ??
-        row['paymob_transaction_id'] as String?;
+    String? nonEmptyRef(Object? value) {
+      final text = value?.toString().trim();
+      return text?.isNotEmpty == true ? text : null;
+    }
+
+    final displayRef =
+        nonEmptyRef(row['display_refund_ref']) ??
+        nonEmptyRef(row['refund_transaction_id']) ??
+        nonEmptyRef(row['refund_txn_id']);
+    final rawAmount = row['refund_amount'];
+    final amount = rawAmount is num
+        ? rawAmount.toDouble()
+        : (rawAmount is String ? double.tryParse(rawAmount.trim()) : null);
 
     return RefundInfo(
       refundTransactionId: displayRef,
       refundedAt: parsedDate,
       channel: switch (channelStr) {
         'wallet' => RefundChannel.wallet,
-        'card'   => RefundChannel.card,
-        _        => RefundChannel.cash,
+        'card' => RefundChannel.card,
+        _ => RefundChannel.cash,
       },
       eta: switch (etaStr) {
-        'minutes'          => RefundEta.minutes,
+        'minutes' => RefundEta.minutes,
         '3-5_business_days' => RefundEta.businessDays,
-        _                  => RefundEta.immediate,
+        _ => RefundEta.immediate,
       },
-      refundAmount: (row['refund_amount'] as num?)?.toDouble() ?? 
-                    (row['deposit_paid'] as num?)?.toDouble() ?? 
-                    (row['total_price'] as num?)?.toDouble() ?? 
-                    0.0,
+      refundAmount: amount != null && amount.isFinite && amount >= 0
+          ? amount
+          : null,
     );
   }
 
   static String _detectChannel(dynamic method) {
     final m = method?.toString().toLowerCase() ?? '';
-    if (m == 'wallet' || m == 'vodafone_cash' || m == 'instapay') return 'wallet';
+    if (m == 'wallet' || m == 'vodafone_cash' || m == 'instapay')
+      return 'wallet';
     if (m == 'card' || m == 'paymob' || m == 'online') return 'card';
     return 'cash';
   }
@@ -78,30 +86,31 @@ class RefundInfo {
     return 'immediate';
   }
 
-  bool get hasReference => refundTransactionId != null && refundTransactionId!.isNotEmpty;
+  bool get hasReference =>
+      refundTransactionId != null && refundTransactionId!.isNotEmpty;
 
   String get badgeText => switch (channel) {
     RefundChannel.wallet => 'مسترد للمحفظة',
-    RefundChannel.card   => 'مسترد بنكياً',
-    RefundChannel.cash   => 'مسترد نقداً',
+    RefundChannel.card => 'مسترد بنكياً',
+    RefundChannel.cash => 'مسترد نقداً',
   };
 
   String get etaText => switch (eta) {
-    RefundEta.minutes      => 'خلال دقائق',
+    RefundEta.minutes => 'خلال دقائق',
     RefundEta.businessDays => '3–5 أيام عمل',
-    RefundEta.immediate    => 'فوري',
+    RefundEta.immediate => 'فوري',
   };
 
   String localizedBadgeText(AppLocalizations l10n) => switch (channel) {
     RefundChannel.wallet => l10n.refundChannelWalletBadge,
-    RefundChannel.card   => l10n.refundChannelCardBadge,
-    RefundChannel.cash   => l10n.refundChannelCashBadge,
+    RefundChannel.card => l10n.refundChannelCardBadge,
+    RefundChannel.cash => l10n.refundChannelCashBadge,
   };
 
   String localizedEtaText(AppLocalizations l10n) => switch (eta) {
-    RefundEta.minutes      => l10n.refundEtaMinutes,
+    RefundEta.minutes => l10n.refundEtaMinutes,
     RefundEta.businessDays => l10n.refundEtaDays,
-    RefundEta.immediate    => 'فوري',
+    RefundEta.immediate => 'فوري',
   };
 
   String refundNoticeText(String amountFormatted) {
@@ -119,10 +128,14 @@ class RefundInfo {
     };
   }
 
-  String localizedNoticeText(AppLocalizations l10n, String typeText, String amountFormatted) => switch (channel) {
+  String localizedNoticeText(
+    AppLocalizations l10n,
+    String typeText,
+    String amountFormatted,
+  ) => switch (channel) {
     RefundChannel.wallet => l10n.refundNoticeWallet(typeText, amountFormatted),
-    RefundChannel.card   => l10n.refundNoticeCard(typeText, amountFormatted),
-    RefundChannel.cash   => l10n.refundNoticeCash(amountFormatted),
+    RefundChannel.card => l10n.refundNoticeCard(typeText, amountFormatted),
+    RefundChannel.cash => l10n.refundNoticeCash(amountFormatted),
   };
 
   String refundSuccessText() {
@@ -135,14 +148,13 @@ class RefundInfo {
         'تم إلغاء الحجز بنجاح وجاري إيداع المبلغ في محفظتك.',
       RefundChannel.card =>
         'تم إلغاء الحجز بنجاح، وتستغرق المعاملة البنكية 3–5 أيام عمل للظهور في كشف حساب بطاقتك.',
-      RefundChannel.cash =>
-        'تم إلغاء الحجز بنجاح وسيتم استرداد المبلغ نقداً.',
+      RefundChannel.cash => 'تم إلغاء الحجز بنجاح وسيتم استرداد المبلغ نقداً.',
     };
   }
 
   String localizedSuccessText(AppLocalizations l10n) => switch (channel) {
     RefundChannel.wallet => l10n.refundSuccessWallet,
-    RefundChannel.card   => l10n.refundSuccessCard,
-    RefundChannel.cash   => l10n.refundSuccessCash,
+    RefundChannel.card => l10n.refundSuccessCard,
+    RefundChannel.cash => l10n.refundSuccessCash,
   };
 }

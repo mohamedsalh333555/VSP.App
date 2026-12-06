@@ -267,9 +267,11 @@ class BookingMapper {
               data['emergency_downtime_hours'] ??
                   data['emergencyDowntimeHours'])
           : null,
-      refundAmount: (data['refund_amount'] ?? data['refundAmount']) != null
-          ? _parseDouble(data['refund_amount'] ?? data['refundAmount'])
-          : null,
+      refundAmount: () {
+        final raw = data['refund_amount'] ?? data['refundAmount'];
+        final amount = raw is num ? raw.toDouble() : double.tryParse(raw?.toString().trim() ?? '');
+        return amount != null && amount.isFinite && amount >= 0 ? amount : null;
+      }(),
       refundTransactionId:
           (data['refund_transaction_id'] ??
                   data['refundTransactionId'] ??
