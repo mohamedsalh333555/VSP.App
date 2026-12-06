@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../data/models/team_gamification_models.dart';
 import 'shields/vsp_shield_badge.dart';
 import 'vsp_reward_reveal_overlay.dart';
+import 'vsp_team_monogram.dart';
 
 /// Arena Prestige V3.2 Hero Team Identity Card displayed in Profile & Share preview.
 /// Features stadium tunnel backdrop, chamfered sports frame, floating 3D shield
@@ -105,6 +106,13 @@ class TeamCardHero extends StatelessWidget {
                           // The floating crest owns the top of the card.
                           SizedBox(height: shieldSize * 0.60),
 
+                          VspTeamMonogram(
+                            teamName: team.name,
+                            logoUrl: team.logoUrl,
+                            size: 32,
+                          ),
+                          const SizedBox(height: 4),
+
                           // Team Name
                           Text(
                             team.name,
@@ -192,7 +200,7 @@ class TeamCardHero extends StatelessWidget {
                                 _TelemetryDivider(),
                                 _TelemetryCell(
                                   value: team.championshipsWon.toString(),
-                                  label: l10n.gldLabel,
+                                  label: isArabic ? 'البطولات' : 'Trophies',
                                   isNarrow: isNarrow,
                                 ),
                               ],

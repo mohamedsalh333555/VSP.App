@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings, curly_braces_in_flow_control_structures
 
 import 'package:flutter/material.dart';
-import '../../core/utils/app_date_formatter.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
@@ -245,8 +244,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
       totalPrice: booking.totalPrice,
       totalCapacity: totalFieldCapacity,
     );
-    final locale = Localizations.localeOf(context).languageCode;
-    final isArabic = locale == 'ar';
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return RepaintBoundary(
       child: GestureDetector(
@@ -340,9 +338,9 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Row(
  mainAxisAlignment: MainAxisAlignment.spaceAround,
  children: [
- Expanded(child: Center(child: _buildCompactInfo(Iconsax.calendar_1_copy, isArabic ? 'التاريخ' : 'DATE', AppDateFormatter.formatDayMonth(booking.startTime, locale)))),
+ Expanded(child: Center(child: _buildCompactInfo(Iconsax.calendar_1_copy, isArabic ? 'التاريخ' : 'DATE', booking.formattedDate))),
  _buildDivider(),
- Expanded(child: Center(child: _buildCompactInfo(Iconsax.clock_copy, isArabic ? 'الوقت' : 'TIME', '${AppDateFormatter.formatTime(booking.startTime, locale)} – ${AppDateFormatter.formatTime(booking.endTime, locale)}'))),
+ Expanded(child: Center(child: _buildCompactInfo(Iconsax.clock_copy, isArabic ? 'الوقت' : 'TIME', PublicMatchCardFormatter.formatTimeShort(booking.formattedTimeRange)))),
  _buildDivider(),
  _buildCompactInfo(
    Iconsax.wallet_1_copy,

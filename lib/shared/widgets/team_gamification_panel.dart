@@ -251,7 +251,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  isArabic ? 'جائزة الخالد' : 'Immortal reward',
+                  isArabic ? 'جائزة خاصة من VSP' : 'Special VSP reward',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -538,7 +538,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
       (isArabic ? 'إكمال التحديات' : 'Complete challenges', m.challengesCompleted, m.nextChallengeStage),
       (isArabic ? 'الفوز بالتحديات' : 'Win challenges', m.challengeWins, m.nextWinStage),
       (isArabic ? 'مواجهة فرق مختلفة' : 'Play different teams', m.uniqueOpponents, m.nextOpponentStage),
-      (isArabic ? 'المشاركة في بطولة' : 'Enter a tournament', m.tournamentsCompleted, m.tournamentsCompleted == 0 ? (1, 150) : null),
+      (isArabic ? 'المشاركة في بطولة' : 'Enter a tournament', m.tournamentsCompleted >= 1 ? 1 : 0, m.tournamentsCompleted >= 1 ? null : (1, 150)),
     ];
     final completed = goals.where((g) => g.$3 == null).length;
     return VspCompactSection(

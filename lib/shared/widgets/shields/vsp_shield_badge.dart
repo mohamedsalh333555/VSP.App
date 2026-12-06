@@ -19,9 +19,10 @@ class VspShieldBadge extends StatefulWidget {
   final double size;
   final bool animateReveal;
   final bool showLabel;
+
   /// Kept for compatibility with existing callers. No extra halo is rendered.
   final bool showGlow;
-  final bool isArabic;
+  final bool? isArabic;
   final VspShieldState displayState;
   final bool showStateMarker;
 
@@ -32,7 +33,7 @@ class VspShieldBadge extends StatefulWidget {
     this.animateReveal = false,
     this.showLabel = false,
     this.showGlow = false,
-    this.isArabic = true,
+    this.isArabic,
     this.displayState = VspShieldState.current,
     this.showStateMarker = false,
   });
@@ -63,11 +64,14 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 520),
+      duration: VSPDSMotion.shieldReveal,
       value: widget.animateReveal ? 0 : 1,
     );
-    _scale = Tween<double>(begin: 0.85, end: 1).animate(
-      CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
+    _scale = _ctrl.drive(
+      Tween<double>(
+        begin: 0.85,
+        end: 1,
+      ).chain(CurveTween(curve: VSPDSMotion.standardCurve)),
     );
     if (widget.animateReveal) _ctrl.forward();
   }
@@ -76,8 +80,9 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
   void didUpdateWidget(covariant VspShieldBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animateReveal &&
-        (!oldWidget.animateReveal || oldWidget.tier != widget.tier ||
-         oldWidget.displayState != widget.displayState)) {
+        (!oldWidget.animateReveal ||
+            oldWidget.tier != widget.tier ||
+            oldWidget.displayState != widget.displayState)) {
       _ctrl.forward(from: 0);
     }
   }
@@ -88,8 +93,7 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
     super.dispose();
   }
 
-  String _statusLabel() {
-    final ar = widget.isArabic;
+  String _statusLabel(bool ar) {
     if (widget.tier == TeamShieldTier.none) return '';
     return switch (widget.displayState) {
       VspShieldState.current => ar ? 'الدرع الحالي' : 'Current shield',
@@ -106,14 +110,17 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
     final tier = widget.tier;
     final size = widget.size;
     final isUnranked = tier == TeamShieldTier.none;
-    final locked = !isUnranked &&
+    final locked =
+        !isUnranked &&
         (widget.displayState == VspShieldState.locked ||
-         widget.displayState == VspShieldState.next);
+            widget.displayState == VspShieldState.next);
     final asset = tier.assetPath ?? VSPDSGamificationAssets.badgeLocked;
     final bounds = VspShieldBadge.artworkBounds(tier);
     // Normalize the longest visible dimension to 90% of the requested size.
     // Fit the full original PNG; clipping affects only transparent pixels.
-    final scale = size * 0.90 /
+    final scale =
+        size *
+        0.90 /
         (bounds.width > bounds.height ? bounds.width : bounds.height);
     final imageSize = 512 * scale;
     final image = Image.asset(
@@ -150,9 +157,10 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
             ),
           ),
           if (locked ||
-              (widget.showStateMarker && !isUnranked &&
-               (widget.displayState == VspShieldState.current ||
-                widget.displayState == VspShieldState.earned)))
+              (widget.showStateMarker &&
+                  !isUnranked &&
+                  (widget.displayState == VspShieldState.current ||
+                      widget.displayState == VspShieldState.earned)))
             Positioned(
               right: 0,
               bottom: 0,
@@ -167,8 +175,8 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
                   locked
                       ? Icons.lock_outline
                       : widget.displayState == VspShieldState.current
-                          ? Icons.radio_button_checked
-                          : Icons.check,
+                      ? Icons.radio_button_checked
+                      : Icons.check,
                   color: VSPDSSemanticColors.textPrimary,
                   size: markerSize * 0.72,
                 ),
@@ -179,12 +187,16 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
     );
     if (widget.animateReveal &&
         !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
-        !isUnranked && !locked) {
+        !isUnranked &&
+        !locked) {
       crest = ScaleTransition(scale: _scale, child: crest);
     }
 
-    final name = tier.label(widget.isArabic);
-    final status = _statusLabel();
+    final isArabic =
+        widget.isArabic ??
+        Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final name = tier.label(isArabic);
+    final status = _statusLabel(isArabic);
     return Semantics(
       label: status.isEmpty ? name : '$name · $status',
       excludeSemantics: true,
@@ -195,14 +207,16 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
               mainAxisSize: MainAxisSize.min,
               children: [
                 crest,
-                const SizedBox(height: 6),
+                const SizedBox(height: VSPDSSpacing.xs),
                 Text(
                   name,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: locked ? VSPDSSemanticColors.textSecondary : tier.primaryColor,
+                    color: locked
+                        ? VSPDSSemanticColors.textSecondary
+                        : VSPDSSemanticColors.textPrimary,
                     fontWeight: FontWeight.w800,
-                    fontSize: 12,
+                    fontSize: VSPDSTypeScale.label,
                   ),
                 ),
               ],

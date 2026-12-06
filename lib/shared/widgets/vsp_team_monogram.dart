@@ -21,7 +21,7 @@ class VspTeamMonogram extends StatelessWidget {
   });
 
   static String extractInitial(String rawName) {
-    final withoutDemo = rawName.replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final withoutDemo = rawName.trimLeft().replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
     final cleaned = withoutDemo.replaceAll(RegExp(r'^[^a-zA-Z\u0600-\u06FF0-9]+'), '');
     if (cleaned.isEmpty) return 'V';
     return cleaned.substring(0, 1).toUpperCase();
@@ -29,7 +29,7 @@ class VspTeamMonogram extends StatelessWidget {
 
   /// Uses a second team-name initial when available to distinguish similar teams.
   static String extractMonogram(String rawName) {
-    final name = rawName.replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
+    final name = rawName.trimLeft().replaceAll(RegExp(r'^\[[^\]]*\]\s*'), '').trim();
     final words = name.split(RegExp(r'\s+')).where(
       (word) => RegExp(r'[a-zA-Z\u0600-\u06FF0-9]').hasMatch(word),
     ).toList();
@@ -37,10 +37,15 @@ class VspTeamMonogram extends StatelessWidget {
     return '${extractInitial(words.first)}${extractInitial(words[1])}';
   }
 
+  static String initialsOf(String teamName) => extractMonogram(teamName);
+
   @override
   Widget build(BuildContext context) {
     final cleanLogo = (logoUrl ?? '').trim();
-    final hasValidLogo = cleanLogo.isNotEmpty && cleanLogo.toLowerCase() != 'null';
+    final uri = Uri.tryParse(cleanLogo);
+    final hasValidLogo = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
     final letter = extractMonogram(teamName);
 
     Widget fallback() => Container(

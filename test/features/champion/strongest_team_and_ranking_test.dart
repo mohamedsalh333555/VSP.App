@@ -131,7 +131,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('جائزة الخالد'), findsOneWidget);
+    expect(find.text('جائزة خاصة من VSP'), findsOneWidget);
     expect(find.text('مهام الشهر'), findsOneWidget);
     expect(find.text('إكمال التحديات'), findsOneWidget);
     expect(find.text('مواجهة فرق مختلفة'), findsOneWidget);
@@ -154,7 +154,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('جائزة الخالد'), findsNothing);
+    expect(find.text('جائزة خاصة من VSP'), findsNothing);
     expect(find.text('أهداف الشهر التنافسية'), findsNothing);
     expect(find.text('التحديات المكتملة'), findsNothing);
     expect(find.text('مواجهة فرق مختلفة'), findsNothing);

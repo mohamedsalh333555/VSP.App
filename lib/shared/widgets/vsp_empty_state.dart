@@ -50,17 +50,17 @@ class VSPEmptyState extends StatelessWidget {
               ),
             ),
             if (subtitle.trim().isNotEmpty) ...[
-            const SizedBox(height: VSPDSSpacing.sm),
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: VSPDSSpacing.md,
+              const SizedBox(height: VSPDSSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: VSPDSSpacing.md,
+                ),
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: VSPDSTypography.stateBody,
+                ),
               ),
-              child: Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: VSPDSTypography.stateBody,
-              ),
-            ),
             ],
             if (buttonText != null && onButtonPressed != null) ...[
               const SizedBox(height: VSPDSSpacing.md),
