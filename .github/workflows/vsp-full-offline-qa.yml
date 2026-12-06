@@ -1,0 +1,39 @@
+name: VSP full offline application QA
+on:
+  push:
+    branches: [review/vsp-offline-full-qa-7410dbc-20261206]
+permissions:
+  contents: read
+jobs:
+  full-offline-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      TZ: Africa/Cairo
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter precache --linux
+      - run: flutter analyze --no-pub
+      - name: Exercise entire offline suite without live database or payment access
+        shell: bash
+        run: |
+          export QA_USER="$(id -un)"
+          export QA_FLUTTER="$(command -v flutter)"
+          export PUB_CACHE=${PUB_CACHE:-"$HOME/.pub-cache"}
+          mapfile -t tests < <(find test -name '*_test.dart' ! -name 'db_live_verification_test.dart' -print | sort)
+          printf 'Offline test files: %s\n' "${#tests[@]}"
+          test "${#tests[@]}" -gt 20
+          sudo --preserve-env=QA_USER,QA_FLUTTER,HOME,PUB_CACHE,TZ,FLUTTER_SUPPRESS_ANALYTICS,CI unshare --net bash -euc '
+            ip link set lo up
+            exec runuser -u "$QA_USER" --preserve-environment -- "$QA_FLUTTER" test --no-pub --reporter expanded "$@"
+          ' bash "${tests[@]}"
