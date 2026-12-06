@@ -142,28 +142,42 @@ class GamificationRepository {
     return {'success': false, 'error': 'UNKNOWN_ERROR'};
   }
 
-  Future<List<StrongestTeamEvent>> getStrongestTeamEvents({String? governorate}) async {
-    try {
-      var query = _db
-          .from('strongest_team_events')
-          .select('''
-            *,
-            strongest_team_tests(*),
-            strongest_team_participants(*, teams(id, name, logo_url, governorate)),
-            strongest_team_scores(*)
-          ''')
-          .neq('status', 'draft');
+  Future<List<StrongestTeamEvent>> getStrongestTeamEvents({
+    String? governorate,
+    bool throwOnError = false,
+  }) async {
+    Future<List<StrongestTeamEvent>> read({required bool includeCount}) async {
+      final confirmedCount = includeCount ? 'confirmed_team_count,' : '';
+      var query = _db.from('strongest_team_events').select('''
+        *,
+        $confirmedCount
+        strongest_team_tests(*),
+        strongest_team_participants(*, teams(id, name, logo_url, governorate)),
+        strongest_team_scores(*)
+      ''').neq('status', 'draft');
 
-      if (governorate != null && governorate != 'All' && governorate.trim().isNotEmpty) {
+      if (governorate != null &&
+          governorate != 'All' && governorate.trim().isNotEmpty) {
         query = query.ilike('governorate', governorate.trim());
       }
-
       final data = await query.order('event_date', ascending: false);
-      return (data as List)
-          .map((e) => StrongestTeamEvent.fromJson(Map<String, dynamic>.from(e as Map)))
-          .toList();
+      return data.map((e) => StrongestTeamEvent.fromJson(e)).toList();
+    }
+
+    try {
+      try {
+        return await read(includeCount: true);
+      } on PostgrestException catch (e) {
+        final missingCount = (e.code == '42703' || e.code == 'PGRST204') &&
+            e.message.contains('confirmed_team_count');
+        if (!missingCount) rethrow;
+        // Pre-migration servers can still render events. Capacity stays
+        // unverified, so the shared screen never enables a registration CTA.
+        return await read(includeCount: false);
+      }
     } catch (e) {
       VSPLogger.w('getStrongestTeamEvents error: $e');
+      if (throwOnError) rethrow;
       return [];
     }
   }

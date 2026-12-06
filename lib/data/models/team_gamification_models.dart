@@ -557,6 +557,15 @@ class TeamGamificationProfile {
 }
 
 class StrongestTeamEvent {
+  final int? maxTeams;
+  final int? confirmedTeamCount;
+
+  bool get hasCapacity {
+    final max = maxTeams;
+    final confirmed = confirmedTeamCount;
+    return max != null && max > 0 && confirmed != null && confirmed >= 0 && confirmed < max;
+  }
+
   final String id;
   final String titleAr;
   final String titleEn;
@@ -576,6 +585,8 @@ class StrongestTeamEvent {
   final List<Map<String, dynamic>> scores;
 
   const StrongestTeamEvent({
+    this.maxTeams,
+    this.confirmedTeamCount,
     required this.id,
     required this.titleAr,
     required this.titleEn,
@@ -596,6 +607,8 @@ class StrongestTeamEvent {
   });
 
   factory StrongestTeamEvent.fromJson(Map<String, dynamic> j) => StrongestTeamEvent(
+        maxTeams: (j['max_teams'] as num?)?.toInt(),
+        confirmedTeamCount: (j['confirmed_team_count'] as num?)?.toInt(),
         id: (j['id'] ?? '').toString(),
         titleAr: (j['title_ar'] ?? '').toString(),
         titleEn: (j['title_en'] ?? '').toString(),
