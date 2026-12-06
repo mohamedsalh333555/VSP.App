@@ -1,0 +1,33 @@
+name: Team policy on native PostgreSQL
+on:
+  push:
+    branches: [review/team-captain-membership-policy-20261206]
+permissions:
+  contents: read
+jobs:
+  invariant-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: vsp_fixture_only
+          POSTGRES_DB: vsp_team_policy_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vsp_team_policy_fixture"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix "${RUNNER_TEMP}/team-policy" --ignore-scripts --no-audit --no-fund --no-save pg@8.16.3
+      - name: Test migration and real two-session races using the disposable database
+        env:
+          VSP_LOCAL_TEAM_POLICY_DATABASE: postgres://postgres:vsp_fixture_only@127.0.0.1:5432/vsp_team_policy_fixture
+        run: |
+          export VSP_TEAM_TEST_PG_PATH="${RUNNER_TEMP}/team-policy/node_modules/pg/esm/index.mjs"
+          node test/backend/team_captaincy_invariants.mjs

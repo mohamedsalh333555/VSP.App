@@ -325,15 +325,14 @@ class PlayerBookingCard extends StatelessWidget {
             }
 
             final bool isCashMethod = booking.paymentMethod.toLowerCase() == 'cash';
-            if (isCashMethod && (booking.depositPaid <= 0 && !booking.isDepositPaid)) {
+            final refundInfo = booking.refundInfo;
+            final bool hasRealRefund = refundState == 'refunded' &&
+                (refundInfo.hasReference || (refundInfo.refundAmount ?? 0) > 0 ||
+                    refundInfo.refundedAt != null);
+            if (isCashMethod && booking.depositPaid <= 0 &&
+                !booking.isDepositPaid && !hasRealRefund) {
               return const SizedBox.shrink();
             }
-
-            final bool hasRealRefund = refundState == 'refunded' &&
-                ((booking.refundTransactionId != null &&
-                        booking.refundTransactionId!.isNotEmpty) ||
-                    (booking.refundAmount != null &&
-                        booking.refundAmount! > 0));
 
             final bool isRefundPending = !hasRealRefund &&
                 refundState == 'refund_pending';
@@ -353,21 +352,7 @@ class PlayerBookingCard extends StatelessWidget {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: RefundBadgeWidget(
-                    refundInfo: RefundInfo.fromBookingRow({
-                      'refund_channel': booking.refundChannel,
-                      'refund_eta': booking.refundEta,
-                      'display_refund_ref': booking.displayRefundRef ??
-                          booking.refundTransactionId ??
-                          booking.paymentTransactionId,
-                      'refunded_at': booking.refundedAt?.toIso8601String(),
-                      'refund_payment_method':
-                          booking.refundPaymentMethod ?? booking.paymentMethod,
-                      'payment_method': booking.paymentMethod,
-                      'refund_amount': booking.refundAmount ??
-                          (booking.depositPaid > 0
-                              ? booking.depositPaid
-                              : booking.totalPrice),
-                    }),
+                    refundInfo: refundInfo,
                   ),
                 ),
               );

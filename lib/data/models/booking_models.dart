@@ -114,13 +114,12 @@ class Booking {
  RefundInfo get refundInfo => RefundInfo.fromBookingRow({
    'refund_channel': refundChannel,
    'refund_eta': refundEta,
-   'display_refund_ref': displayRefundRef ?? refundTransactionId ?? paymentTransactionId,
+   'display_refund_ref': displayRefundRef,
+   'refund_transaction_id': refundTransactionId,
    'refunded_at': refundedAt?.toIso8601String(),
    'refund_payment_method': refundPaymentMethod ?? paymentMethod,
    'payment_method': paymentMethod,
-   'refund_amount': refundAmount ?? (depositPaid > 0 ? depositPaid : totalPrice),
-   'deposit_paid': depositPaid,
-   'total_price': totalPrice,
+   'refund_amount': refundAmount,
  });
 
  Booking({

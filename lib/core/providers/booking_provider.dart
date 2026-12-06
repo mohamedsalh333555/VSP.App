@@ -230,15 +230,37 @@ class BookingProvider with ChangeNotifier {
 
   /// Cancel a booking
   Future<bool> cancelBooking(String bookingId) async {
-    _cancellingIds.add(bookingId);
+    if (!_cancellingIds.add(bookingId)) return false;
     _errorMessage = null;
     notifyListeners();
 
     try {
       final success = await _repository.cancelBooking(bookingId);
       if (success) {
-        BookingListModifier.removeBooking(_userBookings, bookingId);
-        await Future.delayed(const Duration(milliseconds: 300));
+        // Acknowledgement confirms the cancellation request, not that a refund
+        // settled. Keep the existing row, then use the server's reconciled row
+        // for the same booking instead of waiting for the next socket event.
+        try {
+          final updated = await _repository.getBookingById(bookingId);
+          final index = _userBookings.indexWhere((b) => b.id == bookingId);
+          if (index != -1 &&
+              updated != null &&
+              updated.id == bookingId &&
+              updated.status == BookingStatus.cancelled) {
+            final current = _userBookings[index];
+            final fetchedAt = updated.updatedAt;
+            final currentAt = current.updatedAt;
+            final alreadyCancelled = current.status == BookingStatus.cancelled;
+            final newerThanCurrent = fetchedAt != null &&
+                (currentAt == null || fetchedAt.isAfter(currentAt));
+            if (!alreadyCancelled || newerThanCurrent) {
+              _userBookings = List<Booking>.of(_userBookings)..[index] = updated;
+            }
+          }
+        } catch (_) {
+          // Readback is best effort: the cancellation itself already succeeded.
+          // The previous row is not deleted; the normal subscription can refresh it.
+        }
       } else {
         _errorMessage ??= 'عذراً، تعذر إلغاء الحجز في الوقت الحالي.';
       }

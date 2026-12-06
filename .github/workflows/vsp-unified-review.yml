@@ -25,6 +25,7 @@ jobs:
         run: |
           node test/backend/strongest_team_paid_seat_reservations.mjs
           node test/backend/owner_payout_invariants.mjs
+          VSP_TEAM_TEST_PGLITE_PATH=@electric-sql/pglite node test/backend/team_captaincy_invariants.mjs
           node scripts/test_monthly_cash_reward_review.mjs \
             supabase/migrations/20261206000300_vsp_monthly_cash_rewards_review.sql \
             supabase/migrations/20261206012500_vsp_monthly_league_cohort_isolation.sql

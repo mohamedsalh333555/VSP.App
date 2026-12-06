@@ -8,6 +8,9 @@ const payoutFixture = source('./owner_payout_invariants.mjs').match(/await db\.e
 const tournamentFixture = source('./strongest_team_paid_seat_reservations.mjs').match(/await db\.exec\(`([\s\S]+?)`\);/)?.[1];
 assert.ok(payoutFixture?.includes('CREATE TABLE payout_settlements'));
 assert.ok(tournamentFixture?.includes('CREATE TABLE strongest_team_events'));
+const teamFixture = source('./team_captaincy_invariants.mjs').match(/const setup = `([\s\S]+?)`;/)?.[1];
+assert.ok(teamFixture?.includes('CREATE TABLE public.championships'));
+
 
 const db = new PGlite();
 const id = n => '10000000-0000-4000-8000-' + String(n).padStart(12, '0');
@@ -24,7 +27,9 @@ try {
   await db.exec(payoutFixture);
   // Both former isolated fixtures share one schema. Only their duplicate
   // fixture-only auth declarations are skipped, not any production migration.
-  const newTables = tournamentFixture.slice(tournamentFixture.indexOf('CREATE TABLE teams'));
+  const teamTables = teamFixture.slice(teamFixture.indexOf('CREATE TABLE public.teams('), teamFixture.indexOf('CREATE TABLE public.bookings'));
+  await db.exec(teamTables + 'CREATE TABLE public.championships(status text, joined_teams text[]);');
+  const newTables = tournamentFixture.slice(tournamentFixture.indexOf('CREATE TABLE strongest_team_events'));
   const gameStubs = tournamentFixture.slice(
     tournamentFixture.indexOf('CREATE FUNCTION vsp_unlock_'),
     tournamentFixture.indexOf('CREATE TABLE teams'),
@@ -42,7 +47,7 @@ try {
       team_id uuid, season_id uuid, month_key text, governorate text, sport_type text,
       ranking_points int, matches_played int, wins int, draws int, losses int
     );
-    ALTER TABLE teams ADD COLUMN name text, ADD COLUMN logo_url text;
+    ALTER TABLE users ADD COLUMN governorate text DEFAULT 'Aswan', ADD COLUMN profile_image_url text;
     ALTER TABLE team_season_progress ADD COLUMN current_shield text;
     ALTER TABLE bookings ADD COLUMN player_team_id uuid, ADD COLUMN opponent_team_id uuid,
       ADD COLUMN final_outcome text, ADD COLUMN match_result_status text,
@@ -58,20 +63,30 @@ try {
     '20261206011000_strongest_team_paid_seat_reservations.sql',
     '20261206012000_strongest_paid_provider_mapping.sql',
     '20261206012500_vsp_monthly_league_cohort_isolation.sql',
+    '20261206013000_team_captaincy_membership_invariants.sql',
   ];
   for (const name of ordered) await db.exec(migration(name));
 
   await db.query("INSERT INTO competition_seasons VALUES($1,'2020-01-01T00:00:00+02','2020-12-31T23:59:00+02')", [season]);
   for (let i = 0; i < 11; i++) {
-    await db.query('INSERT INTO teams(id,captain_id,name) VALUES($1,$2,$3)', [id(100+i), id(20+i), 'Fixture team ' + i]);
+    await db.transaction(async txn => {
+      await txn.query("INSERT INTO users(id,role,name,is_blocked) VALUES($1,'player','Fixture captain',false)", [id(20+i)]);
+      await txn.query('INSERT INTO teams(id,captain_id,name) VALUES($1,$2,$3)', [id(100+i),id(20+i),'Fixture team '+i]);
+      await txn.query('INSERT INTO team_members(team_id,user_id) VALUES($1,$2)',[id(100+i),id(20+i)]);
+    });
     await db.query('INSERT INTO team_monthly_rankings VALUES($1,$2,$3,$4,$5,$6,1,$7,0,0)', [
       id(100+i), season, month, 'Aswan', i === 10 ? 'basketball' : 'football',
       i === 10 ? 999 : 30-i*3, i < 9 ? 1 : 0,
     ]);
   }
-  for (let i = 0; i < 5; i++) {
-    await db.query('INSERT INTO team_members(team_id,user_id) VALUES($1,$2)', [id(100), i === 0 ? captain : id(90+i)]);
+  for (let i = 1; i < 5; i++) {
+    await db.query("INSERT INTO users(id,role,name,is_blocked) VALUES($1,'player','Fixture player',false)", [id(90+i)]);
+    await db.query('INSERT INTO team_members(team_id,user_id) VALUES($1,$2)', [id(100),id(90+i)]);
   }
+  await assert.rejects(
+    db.query("INSERT INTO teams(id,captain_id,name) VALUES($1,$2,'Not a second team')",[id(175),captain]),
+    e=>e.code==='23505'||String(e.message).includes('CAPTAIN'),
+  );
 
   await db.exec('SET ROLE anon');
   const publicRows = await scalar("SELECT get_monthly_league_standings($1,'Aswan','football',50,0) AS value", [month]);
