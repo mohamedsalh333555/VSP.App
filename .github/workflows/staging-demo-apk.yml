@@ -17,10 +17,10 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - name: Check shared mobile visual contract
-        run: node scripts/check_mobile_design_contract.mjs
         with:
           persist-credentials: false
+      - name: Check shared mobile visual contract
+        run: node scripts/check_mobile_design_contract.mjs
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
