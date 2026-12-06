@@ -1,0 +1,46 @@
+name: Monthly cash reward SQL review
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/monthly-cash-review-fixture.yml'
+      - 'scripts/fixtures/monthly_cash_review_native.sql'
+      - 'scripts/test_monthly_cash_review_native.sh'
+      - 'supabase/migrations/20261206000300_vsp_monthly_cash_rewards_review.sql'
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17.12-bookworm
+        env:
+          POSTGRES_USER: vsp_fixture
+          POSTGRES_PASSWORD: vsp_disposable_fixture_not_a_credential
+          POSTGRES_DB: vsp_rewards_fixture
+        options: >-
+          --health-cmd "pg_isready -U vsp_fixture -d vsp_rewards_fixture"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2cdce1661cada5626027ec08d2d96ce3725b6e10
+          path: .canonical-review-fixture
+          persist-credentials: false
+      - name: Verify real PostgreSQL row locks and legacy overlap in disposable database
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          parity=.canonical-review-fixture/supabase/migrations/20261203221901_vsp_production_monthly_standings_parity.sql
+          test "$(git hash-object "$parity")" = 6f683a251322a7ce39056b80f657c973db04d5c1
+          bash scripts/test_monthly_cash_review_native.sh "$FIXTURE_CONTAINER" "$parity"

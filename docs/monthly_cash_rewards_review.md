@@ -21,6 +21,10 @@ node scripts/test_monthly_cash_reward_review.mjs \
 
 The test synthetic database first omits the canonical helper to verify the safe failure, then exercises the real helper. It verifies 0 default writes, no grants, cap, one cohort, legacy overlap, future month, underfilled/top-10 cutoff tie, qualified zero-point team, exact payout projection, replay after standings change, and no payable entitlements or legacy changes.
 
+## Native concurrency and closer isolation
+
+The **Monthly cash reward SQL review** GitHub job uses an ephemeral PostgreSQL 17 service with no published ports, database URL, hosted credentials, or payout code. It pins the exact canonical source checkout and verifies its Git blob. The test holds one database transaction after freezing, observes the second native database session waiting on the same scope lock, commits the first, and asserts the waiter returns the identical result with no second row. It also installs only the exact legacy closer from the production-base source migration, checks its definition remains unchanged, and tests unaffected old-month closure and overlap detection after the legacy closer later issues an award in the review scope. Old closer coexistence is intentionally not payout activation or an atomic production exclusion.
+
 ## Before a separate activation review
 
 1. Confirm the first official Cairo month, covered governorate and exact funded budget; if fewer than ten qualifiers, leave held for a policy decision rather than inventing distributions. Exact unresolved ties stay held unless the owner approves a fair resolution procedure. Existing valid legacy awards remain redeemable.
