@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { paymentEnvironment, allowsTestBooking, LIVE_RETURN, TEST_CARD } from "../_shared/paymob_stage.mjs";
 
 import {
   dispatchStrongestCheckout, EDGE_PAID_GATE, PAUSED_CODE, strongestCardIntegration, strongestCheckoutEnabled,
@@ -29,9 +30,15 @@ serve(async (req: Request) => {
     }
 
     // 2. Read Server Secrets & Initialize Supabase Admin Client
-    const paymobSecretKey = Deno.env.get("PAYMOB_SECRET_KEY");
-    const paymobPublicKey = Deno.env.get("PAYMOB_PUBLIC_KEY") ?? "";
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const env = (name: string) => Deno.env.get(name);
+    const environment = paymentEnvironment(env);
+    if (!environment) return new Response(JSON.stringify({ error: "Payment environment unavailable" }), {
+      status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+    const test = environment.mode === "test";
+    const paymobSecretKey = test ? environment.secret : env("PAYMOB_SECRET_KEY");
+    const paymobPublicKey = test ? environment.publicKey : (env("PAYMOB_PUBLIC_KEY") ?? "");
+    const supabaseUrl = env("SUPABASE_URL") ?? "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
     if (!paymobSecretKey) {
@@ -73,6 +80,12 @@ serve(async (req: Request) => {
       user_name = "",
       user_email = "",
     } = payload;
+
+    if (test && (!allowsTestBooking(booking_id) || is_tournament_payment !== false || subscription_order_id != null)) {
+      return new Response(JSON.stringify({ error: "Only standard bookings are enabled in Paymob Test" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
 
     const isStrongest = typeof booking_id === "string" && booking_id.startsWith("STRONGEST_");
     const strongestIntegration = isStrongest ? strongestCardIntegration(
@@ -353,11 +366,11 @@ serve(async (req: Request) => {
     const walletIntegrationRaw = Deno.env.get("PAYMOB_INTEGRATION_ID_WALLET");
     const cardIntegration = Number(cardIntegrationRaw);
     const walletIntegration = Number(walletIntegrationRaw);
-    if (!Number.isInteger(cardIntegration) || !Number.isInteger(walletIntegration) || cardIntegration <= 0 || walletIntegration <= 0) {
+    if (!test && (!Number.isInteger(cardIntegration) || !Number.isInteger(walletIntegration) || cardIntegration <= 0 || walletIntegration <= 0)) {
       console.error("Missing or invalid Paymob integration IDs");
       return new Response(JSON.stringify({ error: "Payment service configuration error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    const paymentMethods = isStrongest ? [strongestIntegration] : [cardIntegration, walletIntegration];
+    const paymentMethods = test ? [TEST_CARD] : isStrongest ? [strongestIntegration] : [cardIntegration, walletIntegration];
 
     // 5. Call Paymob Intention API securely from backend (AFTER ALL SECURITY CHECKS PASS)
     const intentionPayload = {
@@ -371,13 +384,15 @@ serve(async (req: Request) => {
         email: canonicalEmail || "customer@vsp.eg",
       },
       special_reference: isOwnerSubscription ? `OWNER_SUB_${subscription_order_id}` : booking_id,
-      redirection_url: "https://vspapp.online/payment-callback",
+      redirection_url: test ? environment.redirection : LIVE_RETURN,
+      ...(test ? { notification_url: environment.notification } : {}),
     };
 
     console.log(`📡 Creating Paymob intention for booking: ${booking_id} with amount: ${totalAmountEgp} EGP`);
 
     const sendIntention = () => fetch("https://accept.paymob.com/v1/intention/", {
       method: "POST",
+      ...(test ? { redirect: "error" } : {}),
       headers: {
         "Authorization": `Token ${paymobSecretKey}`,
         "Content-Type": "application/json",
@@ -408,7 +423,7 @@ serve(async (req: Request) => {
     const intentionData = await intentionRes.json();
 
     if (!intentionRes.ok) {
-      console.error("❌ Paymob Intention API Error:", intentionData);
+      console.error("Paymob Intention API Error:", test ? intentionRes.status : intentionData);
       return new Response(
         JSON.stringify({ error: "Failed to generate Paymob checkout session" }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }

@@ -1,7 +1,7 @@
 name: VSP technical compliance review
 on:
   push:
-    branches: [review/vsp-compliance-checklist-20261206]
+    branches: [review/vsp-compliance-checklist-20261206, review/paymob-test-booking-isolation-20261206]
 permissions:
   contents: read
 jobs:
@@ -63,3 +63,4 @@ jobs:
 
       - run: node test/backend/stadium_review_moderation.mjs
       - run: node test/backend/booking_provider_loopback.mjs
+      - run: node test/backend/booking_provider_loopback.mjs --paymob-test

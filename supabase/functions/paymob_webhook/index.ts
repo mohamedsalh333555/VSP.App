@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { paymentEnvironment, allowTestCallback } from "../_shared/paymob_stage.mjs";
 
 import { routeStrongestSignedCallback, strongestCardIntegration } from "../_shared/strongest_paid_paymob.ts";
 
@@ -67,6 +68,9 @@ serve(async (req: Request) => {
   // 1. Initialize Supabase Client early for comprehensive audit logging
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const environment = paymentEnvironment((name: string) => Deno.env.get(name));
+  if (!environment || !supabaseKey) return new Response("Webhook environment unavailable", { status: 503 });
+  const test = environment.mode === "test";
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   try {
@@ -136,7 +140,7 @@ serve(async (req: Request) => {
     }
 
     // 🔒 3. Verify HMAC Secret exists in Server Environment
-    const hmacSecret = Deno.env.get("PAYMOB_HMAC_SECRET") || Deno.env.get("PAYMOB_HMAC");
+    const hmacSecret = test ? environment.hmac : (Deno.env.get("PAYMOB_HMAC_SECRET") || Deno.env.get("PAYMOB_HMAC"));
     if (!hmacSecret) {
       console.error("🚨 CRITICAL: PAYMOB_HMAC_SECRET environment variable is missing on server!");
       try {
@@ -221,6 +225,10 @@ serve(async (req: Request) => {
       );
     }
 
+    if (test && !allowTestCallback(obj, bookingId, specialReference)) {
+      return new Response("Outside Paymob Test booking scope", { status: 403 });
+    }
+
     const amountCents = Number(obj?.amount_cents);
     if (
       !/^[0-9]+$/.test(transactionId) ||
@@ -257,7 +265,7 @@ serve(async (req: Request) => {
       console.warn("⚠️ Non-blocking warning: failed to write to webhook_logs", logErr);
     }
 
-    const strongestDedicatedId = strongestCardIntegration(
+    const strongestDedicatedId = test ? null : strongestCardIntegration(
       Deno.env.get("PAYMOB_INTEGRATION_ID_STRONGEST_CARD"),
       Deno.env.get("PAYMOB_INTEGRATION_ID_CARD"),
       Deno.env.get("PAYMOB_INTEGRATION_ID_WALLET"),
@@ -696,11 +704,20 @@ serve(async (req: Request) => {
       });
     }
 
-    if (existingBooking.paymob_order_id && String(existingBooking.paymob_order_id) !== String(orderId)) {
+    if ((test || existingBooking.paymob_order_id) && String(existingBooking.paymob_order_id) !== orderId) {
       console.error("Rejected booking webhook Paymob order correlation mismatch:", bookingId);
       return new Response(JSON.stringify({ error: "Invalid payment order correlation" }), {
         status: 400,
         headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // A parent refund notice reports the original rather than the refund leg.
+    // In Test the separately authenticated response records the refund through the
+    // claimed endpoint; an ambiguous result remains for manual reconciliation.
+    if (test && (obj.is_refunded === true || obj.has_parent_transaction === true)) {
+      return new Response(JSON.stringify({ status: "test_refund_notice_acknowledged" }), {
+        status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
     }
 

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { paymentEnvironment, allowsTestBooking, sendStagingRefund, confirmsTestRefund } from "../_shared/paymob_stage.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,11 +22,14 @@ serve(async (req: Request) => {
   try {
     if (req.method !== "POST") return out({ success: false, message: "Method not allowed" }, 405);
 
-    const apiKey = Deno.env.get("PAYMOB_API_KEY") || "";
+    const environment = paymentEnvironment((name: string) => Deno.env.get(name));
+    if (!environment) return out({ success: false, message: "Payment environment unavailable" }, 503);
+    const test = environment.mode === "test";
+    const apiKey = test ? "" : (Deno.env.get("PAYMOB_API_KEY") || "");
     const url = Deno.env.get("SUPABASE_URL") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const missingConfig: string[] = [];
-    if (!apiKey) missingConfig.push("PAYMOB_API_KEY");
+    if (!test && !apiKey) missingConfig.push("PAYMOB_API_KEY");
     if (!url) missingConfig.push("SUPABASE_URL");
     if (!serviceKey) missingConfig.push("SUPABASE_SERVICE_ROLE_KEY");
     if (missingConfig.length > 0) {
@@ -45,6 +49,7 @@ serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const bookingId = String(body.booking_id || "").trim();
     const reason = String(body.reason || "Cancelled by user").trim();
+    if (test && !allowsTestBooking(bookingId)) return out({ success: false, message: "Invalid Test booking" }, 400);
     if (!bookingId) return out({ success: false, message: "Missing booking_id" }, 400);
 
     const { data: booking, error: bookingError } = await admin
@@ -194,30 +199,35 @@ serve(async (req: Request) => {
       return out({ success: false, message: "بيانات دفعة Paymob القابلة للاسترداد غير صالحة." }, 409);
     }
 
-    let authRes: Response;
-    try {
-      authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ api_key: apiKey }),
-      });
-    } catch {
-      return out({ success: false, refund_pending: true, message: "تعذر التحقق من Paymob؛ الطلب للمراجعة." }, 200);
-    }
-
-    if (!authRes.ok) {
-      return out({ success: false, refund_pending: true, message: "Paymob لم يؤكد الحالة؛ الطلب للمراجعة." }, 200);
-    }
-
-    const providerAuth = await authRes.json().catch(() => ({}));
-    if (!providerAuth.token) {
-      return out({ success: false, refund_pending: true, message: "Paymob لم يرجع رمز مصادقة صالح؛ الطلب للمراجعة." }, 200);
+    let providerAuth;
+    if (!test) {
+      let authRes: Response;
+      try {
+        authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: apiKey }),
+        });
+      } catch {
+        return out({ success: false, refund_pending: true, message: "تعذر التحقق من Paymob؛ الطلب للمراجعة." }, 200);
+      }
+  
+      if (!authRes.ok) {
+        return out({ success: false, refund_pending: true, message: "Paymob لم يؤكد الحالة؛ الطلب للمراجعة." }, 200);
+      }
+  
+      providerAuth = await authRes.json().catch(() => ({}));
+      if (!providerAuth.token) {
+        return out({ success: false, refund_pending: true, message: "Paymob لم يرجع رمز مصادقة صالح؛ الطلب للمراجعة." }, 200);
+      }
     }
 
     let refundResponse: any = {};
     let refundHttpOk = false;
     try {
-      const rr = await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
+      const rr = test
+        ? await sendStagingRefund(environment, String(claim.paymob_transaction_id ?? ""), Math.round(refundAmount * 100), fetch)
+        : await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -237,7 +247,8 @@ serve(async (req: Request) => {
     const providerRefundId = String(refundResponse.id ?? refundResponse.transaction_id ?? "");
     const refundConfirmed = refundHttpOk && refundResponse.success === true &&
       refundResponse.pending === false && refundResponse.is_refund === true &&
-      /^[0-9]+$/.test(providerRefundId) && providerRefundId !== paymobTxnId;
+      /^[0-9]+$/.test(providerRefundId) && providerRefundId !== paymobTxnId &&
+      (!test || confirmsTestRefund(refundResponse, paymobTxnId, Math.round(refundAmount * 100)));
     if (!refundConfirmed) {
       return out({ success: false, refund_pending: true, message: "رد Paymob لا يؤكد إتمام الاسترداد؛ الطلب للمراجعة دون إعادة الإرسال." }, 200);
     }
