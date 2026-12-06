@@ -142,6 +142,7 @@ class GamificationRepository {
           .from('strongest_team_events')
           .select('''
             *,
+            confirmed_team_count,
             strongest_team_tests(*),
             strongest_team_participants(*, teams(id, name, logo_url, governorate)),
             strongest_team_scores(*)

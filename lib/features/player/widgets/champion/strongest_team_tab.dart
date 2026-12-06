@@ -15,7 +15,7 @@ import '../../../../shared/widgets/vsp_error_state.dart';
 import '../../screens/paymob_web_view_screen.dart';
 
 /// Official VSP Strongest Team Championship Tab (Replaces legacy 1vs1 tab).
-/// - 4 Teams per event, 5 players per team including 1 goalkeeper.
+/// - The event specifies team capacity; 5 players per team include 1 goalkeeper.
 /// - 5 skill tests (Speed, Moving Ball Shooting, Penalties, First Touch, Final 1v1).
 /// - XP Rewards: 1st=1400, 2nd=1100, 3rd=800, 4th=600 (independent from Ranking).
 class StrongestTeamTab extends StatefulWidget {
@@ -213,6 +213,13 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                               selectedPlayerIds: selectedIds.toList(),
                               goalkeeperUserId: gkId!,
                             );
+                            if (res['error'] == 'EVENT_FULL' || res['error'] == 'EVENT_FULL_MAX_4_TEAMS') {
+                              if (!ctx.mounted || !mounted) return;
+                              Navigator.pop(ctx);
+                              VSPFeedback.showWarning(context, isArabic ? 'اكتمل عدد الفرق المسجلة.' : 'This event is full.');
+                              _loadData();
+                              return;
+                            }
                             if (res['success'] != true) {
                               throw Exception(res['error']?.toString() ?? 'Registration failed');
                             }
@@ -295,11 +302,10 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
         activeEvent.participants.any(
           (p) => p['registration_status'] == 'confirmed' && _myCaptainTeams.any((t) => t.id == p['team_id']),
         );
-    final confirmedCount = activeEvent?.participants.where((p) => p['registration_status'] == 'confirmed').length ?? 0;
     final canRegister = activeEvent != null &&
         activeEvent.status == 'registration_open' &&
         !isRegistered &&
-        confirmedCount < 4;
+        activeEvent.hasCapacity;
 
     return Stack(
       children: [
@@ -312,7 +318,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             if (activeEvent == null)
               _buildNoActiveCard(isArabic)
             else
-              _buildActiveEventCard(context, activeEvent, confirmedCount, isRegistered, isArabic),
+              _buildActiveEventCard(context, activeEvent, isRegistered, isArabic),
             if (pastEvents.isNotEmpty) ...[
               const SizedBox(height: 20),
               Text(
@@ -373,8 +379,8 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
           const SizedBox(height: 6),
           Text(
             isArabic
-                ? '4 فرق • 5 لاعبين لكل فريق (منهم حارس مرمى) • 5 اختبارات مهارية على أرض الواقع.\nالمكافآت: الأول 1,400 • الثاني 1,100 • الثالث 800 • الرابع 600 XP.'
-                : '4 Teams • 5 Players/team (incl. GK) • 5 Live Skill Tests.\nXP Rewards: 1st 1,400 • 2nd 1,100 • 3rd 800 • 4th 600 XP.',
+                ? '5 لاعبين لكل فريق (منهم حارس مرمى) • 5 اختبارات مهارية على أرض الواقع.\nالمكافآت: الأول 1,400 • الثاني 1,100 • الثالث 800 • الرابع 600 XP.'
+                : '5 Players/team (incl. GK) • 5 Live Skill Tests.\nXP Rewards: 1st 1,400 • 2nd 1,100 • 3rd 800 • 4th 600 XP.',
             style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.5),
           ),
         ],
@@ -415,7 +421,6 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   Widget _buildActiveEventCard(
     BuildContext context,
     StrongestTeamEvent event,
-    int confirmedCount,
     bool isRegistered,
     bool isArabic,
   ) {
@@ -468,8 +473,8 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
           const SizedBox(height: 6),
           Text(
             isArabic
-                ? 'الفرق المسجلة: $confirmedCount / 4  •  الرسوم: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} ج.م للفريق' : 'مجانية'}'
-                : 'Registered: $confirmedCount / 4  •  Fee: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} EGP/team' : 'Free'}',
+                ? 'الفرق المسجلة: ${event.confirmedTeamCount ?? '—'} / ${event.maxTeams ?? '—'}  •  الرسوم: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} ج.م للفريق' : 'مجانية'}'
+                : 'Registered: ${event.confirmedTeamCount ?? '—'} / ${event.maxTeams ?? '—'}  •  Fee: ${event.entryFeeEgp > 0 ? '${event.entryFeeEgp.toStringAsFixed(0)} EGP/team' : 'Free'}',
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12.5),
           ),
           if (isRegistered) ...[
