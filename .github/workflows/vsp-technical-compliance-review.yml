@@ -30,6 +30,10 @@ jobs:
           lib/features/player/widgets/booking/booking_bottom_bar.dart
           lib/core/providers/auth/auth_profile_service.dart
           lib/core/providers/auth/account_deletion_result.dart
+          lib/core/repositories/stadium/stadium_review_status.dart
+          lib/core/repositories/stadium_repository.dart
+          lib/features/player/widgets/stadium_details/stadium_ratings_tab.dart
+          test/stadium_review_status_test.dart
           lib/features/auth/services/signup_validation_service.dart
           test/unit/account_deletion_result_test.dart
           test/unit/signup_validation_service_test.dart
@@ -43,6 +47,7 @@ jobs:
           test/unit/account_deletion_result_test.dart
           test/unit/signup_validation_service_test.dart
           test/features/auth/signup_components_test.dart
+          test/stadium_review_status_test.dart
   isolated-database:
     runs-on: ubuntu-latest
     timeout-minutes: 7
