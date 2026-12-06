@@ -1,0 +1,19 @@
+name: Verify versioned terms receipts in isolation
+on:
+  push:
+    branches: [review/vsp-versioned-terms-receipt-20261206]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock --ignore-scripts @electric-sql/pglite@0.6.1
+      - run: node test/backend/versioned_terms_acceptance.mjs
