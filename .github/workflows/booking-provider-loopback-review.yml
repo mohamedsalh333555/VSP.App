@@ -1,0 +1,17 @@
+name: Isolated booking provider loopback
+on:
+  push:
+    branches: [review/booking-provider-reconciliation-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts --no-package-lock --no-audit --fund=false @electric-sql/pglite@0.6.1
+      - run: node --disable-warning=ExperimentalWarning test/backend/booking_provider_loopback.mjs
