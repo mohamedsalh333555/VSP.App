@@ -9,7 +9,7 @@ import '../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/champion/champion_podium_components.dart';
 import '../widgets/champion/championships_list_tab.dart';
-import '../widgets/champion/teams_ranking_tab.dart';
+import '../widgets/champion/season_xp_board.dart';
 import '../widgets/champion/strongest_team_tab.dart';
 
 final GlobalKey<ChampionScreenState> championScreenKey = GlobalKey<ChampionScreenState>();
@@ -135,7 +135,7 @@ class ChampionScreenState extends State<ChampionScreen>
                     onLocationChanged: (loc) => setState(() => _selectedLocation = loc),
                     onRetry: () => setState(() {}),
                   ),
-                  TeamsRankingTab(
+                  VspRankingsPanel(
                     selectedLocation: _selectedLocation,
                     selectedSport: _selectedSport,
                     onRetry: () => setState(() {}),
