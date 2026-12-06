@@ -1,0 +1,22 @@
+{
+  "assets/images/shields/badge_locked.png": "60e7e6d6886cc608d96875c832fc6544ae26ad82f3eea8a9f4a776d8f6901e38",
+  "assets/images/shields/shield_diamond.png": "efda135881970afacdf5c842be9bd0e330107fcc4b02a03f731f3b6b8f51a9af",
+  "assets/images/shields/shield_elite.png": "02a78146a79fee7709475fbb7c28d50997203e31e463a83b3ea0b35025b4b1a0",
+  "assets/images/shields/shield_gold.png": "ac70517981aaff7c03aa377868d866e42f17e99ebcbc84d97ff1168f29b0b861",
+  "assets/images/shields/shield_immortal.png": "72a20484fce61ab13c22758812a50dd754aae3a58415edade060b90a20e7a8f0",
+  "assets/images/shields/shield_legendary.png": "db6644aca7c87feb608231c04754de36e106fc4c528d923cf0c70220c451d60b",
+  "assets/images/shields/shield_platinum.png": "e915159aaa1fb7cee1b39265524a1959e85de820f9a2853016bd0651b41ec840",
+  "lib/core/constants/sport_positions.dart": "19f0a44007e015dc64b876be7c6eeaf638572110ffb47863983aa6552dfb94bd",
+  "lib/core/theme/app_theme.dart": "b8bfe39b3e86ef4f9590818e452be10b6e7e9d35159a6f3644e125773832168f",
+  "lib/core/ui/components/vsp_button.dart": "e31a38288971365780e90abd6ad8b9f0a8c9401239615ea20ff355c0b05aa533",
+  "lib/core/ui/components/vsp_card.dart": "25a54849685c667adcac38db54a6e67f46cdebba219fe19cda73b817c3b9a7e0",
+  "lib/core/ui/components/vsp_menu_item.dart": "a57dc0f96e1d88d577465443610eed5fd1b094d09c0c2286aa4d89ec55e0cad3",
+  "lib/core/ui/tokens/vsp_design_tokens.dart": "963d6057ac90f699a65c1d98e25ee6065dfcd4e370400f1339ae42161915e94e",
+  "lib/core/ui/tokens/vsp_foundation_palette.dart": "8ad0bc2e922629b9f00d01046195b011360dd27b97d754fd32f1677b0b59aa8a",
+  "lib/core/ui/tokens/vsp_tokens.dart": "76ff5364aa01266d6c12c84df2d1a358143a818842e64700be10b1cb797afdea",
+  "lib/shared/widgets/primary_button.dart": "4e22ff03d470fc427350f09419a96e24871914c1009edabb13c93cb77aaed687",
+  "lib/shared/widgets/vsp_back_button.dart": "9a2bd854c55319e70043e0bee287f407ba049c06a53fe9778072f4fdd6c4aa9b",
+  "lib/shared/widgets/vsp_bottom_nav_bar.dart": "2c30a1f777f761a75f41705037acee928708b45f574421b7104de5dff01352d0",
+  "lib/shared/widgets/vsp_segmented_tabs.dart": "efa5a44e06c2f3294ea9dade78124e9148773d6ea37edebf26c1662411d4d4ff",
+  "lib/shared/widgets/vsp_surface_style.dart": "21d9f7047e30e8a995b05546196a08a00747397e0cfe2cf312624109f3495860"
+}
