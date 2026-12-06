@@ -74,6 +74,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       final uid = auth.currentUser?.uid;
       final res = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
         governorate: widget.selectedLocation,
+        sport: widget.selectedSport,
         throwOnError: true,
       );
 

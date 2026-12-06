@@ -2,6 +2,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
+import { routeStrongestSignedCallback, strongestCardIntegration } from "../_shared/strongest_paid_paymob.ts";
+
 declare const Deno: any;
 
 console.log("⚡ Paymob Webhook Edge Function Initialized (Hardened & Unified)!");
@@ -99,7 +101,7 @@ serve(async (req: Request) => {
     const obj = payload.obj || payload;
     const transactionId = String(obj?.id || "");
     const orderId = String(obj?.order?.id ?? obj?.order ?? "");
-    const specialReference = String(obj?.special_reference || obj?.order?.merchant_order_id || "");
+    let specialReference = String(obj?.special_reference || obj?.order?.merchant_order_id || "");
 
     // Extract booking_id safely
     let bookingId: string | null = null;
@@ -253,6 +255,37 @@ serve(async (req: Request) => {
       });
     } catch (logErr) {
       console.warn("⚠️ Non-blocking warning: failed to write to webhook_logs", logErr);
+    }
+
+    const strongestDedicatedId = strongestCardIntegration(
+      Deno.env.get("PAYMOB_INTEGRATION_ID_STRONGEST_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_WALLET"),
+    );
+    const dedicatedCallback = strongestDedicatedId !== null && String(obj.integration_id) === String(strongestDedicatedId);
+    if (dedicatedCallback || specialReference.startsWith("STRONGEST_")) {
+      const routed = await routeStrongestSignedCallback(supabase, {
+        transactionId, orderId, amountCents, referenceHint: specialReference, obj,
+        dedicatedCallback,
+      });
+      if (routed.handled) {
+        return new Response(JSON.stringify({ code: routed.code }), {
+          status: routed.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+      // No callback bearing the dedicated signed ID may reach an old payment
+      // branch, even if its unsigned reference was changed or omitted.
+      if (dedicatedCallback || typeof routed.legacyReference !== "string") {
+        return new Response(JSON.stringify({ code: "STRONGEST_PROVIDER_ORDER_UNVERIFIED" }), {
+          status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+      specialReference = routed.legacyReference; // from the server-mapped order
+      if (obj.currency !== "EGP" || obj.is_refunded !== false || obj.is_voided !== false) {
+        return new Response(JSON.stringify({ code: "LEGACY_STRONGEST_PAYMENT_REQUIRES_REVIEW" }), {
+          status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
     }
 
     // Strict gross-amount validation for all tournament orders.

@@ -1,0 +1,30 @@
+name: VSP unified integration review
+on:
+  push:
+    branches: [review/vsp-unified-technical-20261206]
+permissions:
+  contents: read
+jobs:
+  shared-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test payment Edge entry points with no real provider connection
+        run: node --experimental-strip-types --test test/backend/strongest_paid_paymob_edge.mjs
+      - name: Install self-contained SQL fixture engine
+        run: npm install --no-save --no-package-lock --ignore-scripts @electric-sql/pglite@0.6.1
+      - name: Execute the combined release migrations in one disposable database
+        run: node test/backend/vsp_unified_release_integration.mjs
+      - name: Check reservation, mapping and ledger regression
+        run: |
+          node test/backend/strongest_team_paid_seat_reservations.mjs
+          node test/backend/owner_payout_invariants.mjs
+          node scripts/test_monthly_cash_reward_review.mjs \
+            supabase/migrations/20261206000300_vsp_monthly_cash_rewards_review.sql \
+            supabase/migrations/20261206012500_vsp_monthly_league_cohort_isolation.sql

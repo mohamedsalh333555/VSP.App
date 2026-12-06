@@ -2,6 +2,40 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/logger_service.dart';
 import '../../data/models/team_gamification_models.dart';
 
+// Keep rollouts backward compatible only for a missing new RPC. Authorization,
+// transport failures, and valid empty standings must not switch ranking sources.
+Future<Object?> requestMonthlyLeagueStandings({
+  required Future<Object?> Function(String, Map<String, dynamic>) send,
+  required String? monthKey,
+  required String? governorate,
+  required String? sport,
+  required int limit,
+  required int offset,
+}) async {
+  String? filter(String? value) {
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty || trimmed.toLowerCase() == 'all'
+        ? null
+        : trimmed;
+  }
+
+  final common = <String, dynamic>{
+    'p_month_key': monthKey,
+    'p_governorate': filter(governorate),
+    'p_limit': limit,
+    'p_offset': offset,
+  };
+  const canonicalRpc = 'get_monthly_league_standings';
+  try {
+    return await send(canonicalRpc, {...common, 'p_sport': filter(sport)});
+  } on PostgrestException catch (error) {
+    final rpcMissing = (error.code == 'PGRST202' || error.code == '42883') &&
+        error.message.contains(canonicalRpc);
+    if (!rpcMissing) rethrow;
+    return send('get_monthly_competitive_ranking', common);
+  }
+}
+
 class GamificationRepository {
   GamificationRepository._();
   static final GamificationRepository instance = GamificationRepository._();
@@ -11,20 +45,20 @@ class GamificationRepository {
   Future<({String monthKey, List<MonthlyRankingEntry> teams})> getMonthlyCompetitiveRanking({
     String? monthKey,
     String? governorate,
+    String? sport,
     int limit = 50,
     int offset = 0,
     bool throwOnError = false,
   }) async {
     try {
-      final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
-          ? null
-          : governorate.trim();
-      final res = await _db.rpc('get_monthly_competitive_ranking', params: {
-        'p_month_key': monthKey,
-        'p_governorate': govParam,
-        'p_limit': limit,
-        'p_offset': offset,
-      });
+      final res = await requestMonthlyLeagueStandings(
+        send: (name, params) async => await _db.rpc(name, params: params),
+        monthKey: monthKey,
+        governorate: governorate,
+        sport: sport,
+        limit: limit,
+        offset: offset,
+      );
       if (throwOnError &&
           (res is! Map || res['month_key'] is! String || res['teams'] is! List)) {
         throw StateError('Invalid monthly ranking response');

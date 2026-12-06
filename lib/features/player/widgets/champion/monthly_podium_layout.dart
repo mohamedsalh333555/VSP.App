@@ -15,6 +15,20 @@ class MonthlyPodiumLayout {
       final id = entry.teamId.trim();
       return id.isEmpty || teamIds.add(id);
     }).toList();
+    final cohorts = unique
+        .map((entry) => (
+              entry.governorate.trim().toLowerCase(),
+              entry.sportType.trim().toLowerCase(),
+            ))
+        .toSet();
+    // Runner-up in another league is not runner-up to this winner.
+    if (cohorts.length > 1) {
+      return MonthlyPodiumLayout._(
+        const [],
+        List.unmodifiable(unique),
+        const [],
+      );
+    }
     final firstByRank = <int, MonthlyRankingEntry>{};
     for (final entry in unique) {
       if (entry.rank >= 1 && entry.rank <= 3) {
