@@ -62,3 +62,4 @@ jobs:
       - run: node test/backend/account_financial_retention.mjs
 
       - run: node test/backend/stadium_review_moderation.mjs
+      - run: node test/backend/booking_provider_loopback.mjs
