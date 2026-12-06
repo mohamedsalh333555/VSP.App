@@ -1,0 +1,30 @@
+name: Disclosed booking total review
+on:
+  push:
+    branches: [review/booking-disclosed-total-20261206]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: >-
+          flutter analyze --no-pub
+          lib/core/services/paymob_service.dart
+          lib/features/player/screens/payment_gateway_screen.dart
+          lib/features/player/services/payment_checkout_service.dart
+          lib/features/player/widgets/payment/payment_breakdown_card.dart
+          lib/features/player/widgets/payment/payment_countdown_header.dart
+          lib/features/player/widgets/payment/payment_security_footer.dart
+          lib/features/player/widgets/booking/booking_bottom_bar.dart
+          test/features/booking/disclosed_checkout_total_test.dart
+      - run: flutter test --no-pub test/features/booking/disclosed_checkout_total_test.dart
