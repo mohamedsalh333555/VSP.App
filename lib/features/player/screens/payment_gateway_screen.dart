@@ -61,6 +61,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   BuildContext? _verificationModalContext;
   final String _selectedMethod = 'card';
   PaymobFeePolicy? _feePolicy;
+  bool _feePolicyLoading = true;
 
   @override
   void initState() {
@@ -73,7 +74,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   Future<void> _loadFeePolicy() async {
     final policy = await PaymobService.fetchFeePolicy();
     if (!mounted) return;
-    setState(() => _feePolicy = policy);
+    setState(() {
+      _feePolicy = policy;
+      _feePolicyLoading = false;
+    });
   }
 
   void _startCountdownTimer() {
@@ -220,6 +224,14 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   Future<void> _startPaymobCheckout() async {
     if (_booking == null && !widget.isTournamentPayment) return;
     if (_isLoading || _isAwaitingWebhook) return;
+    final amount = PaymentCheckoutService.calculateBasePayableAmount(
+      needsDeposit: widget.bookingDraft.needsDeposit,
+      depositPaid: widget.bookingDraft.depositPaid,
+      totalPrice: widget.bookingDraft.totalPrice,
+      isFullPayment: widget.forceFullPayment,
+    );
+    final disclosedTotal = _feePolicy?.total(amount);
+    if (disclosedTotal == null || disclosedTotal <= 0) return;
     setState(() {
       _isLoading = true;
       _isAwaitingWebhook = true;
@@ -260,6 +272,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       userName: userName,
       userPhone: userPhone,
       isFullPayment: isFullPayment,
+      disclosedTotalEgp: disclosedTotal,
     );
 
     final isArabic = mounted ? Localizations.localeOf(context).languageCode == 'ar' : true;
@@ -386,6 +399,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           _isAwaitingWebhook = false;
           _isLoading = false;
         });
+        _loadFeePolicy();
         final l10n = AppLocalizations.of(context);
         VSPFeedback.showError(
           context,
@@ -531,7 +545,18 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       hasDeposit: hasDeposit,
                       amountToPay: amountToPay,
                       isArabic: isArabic,
+                      feePolicy: _feePolicy,
                     ),
+                    if (_feePolicy == null && !_feePolicyLoading)
+                      TextButton(
+                        onPressed: () {
+                          setState(() => _feePolicyLoading = true);
+                          _loadFeePolicy();
+                        },
+                        child: Text(isArabic
+                            ? 'إعادة تحميل رسوم الدفع'
+                            : 'Retry loading payment fees'),
+                      ),
                     const SizedBox(height: VSPSpacing.md),
                     Container(
                       width: double.infinity,
@@ -586,7 +611,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       isLoading: _isLoading,
                       isAwaitingWebhook: _isAwaitingWebhook,
                       isArabic: isArabic,
-                      canProceed: !(_booking == null && !widget.isTournamentPayment),
+                      canProceed: totalWithFees != null && totalWithFees > 0 &&
+                          (_booking != null || widget.isTournamentPayment),
                       totalAmount: totalWithFees,
                       onProceed: _startPaymobCheckout,
                     ),

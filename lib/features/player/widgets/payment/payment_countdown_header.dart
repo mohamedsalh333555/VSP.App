@@ -31,10 +31,9 @@ class PaymentCountdownHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double displayAmount = totalAmountWithFees ?? amountToPay;
-    final String formattedAmount = (displayAmount % 1 == 0)
-        ? displayAmount.toInt().toString()
-        : displayAmount.toStringAsFixed(1);
+    final String formattedAmount = totalAmountWithFees == null
+        ? (isArabic ? 'غير متاح حالياً' : 'Not available yet')
+        : '${totalAmountWithFees!.toStringAsFixed(2)} $currency';
 
     return Column(
       children: [
@@ -114,7 +113,7 @@ class PaymentCountdownHeader extends StatelessWidget {
               ),
               const SizedBox(height: VSPSpacing.xs),
               Text(
-                '$formattedAmount $currency',
+                formattedAmount,
                 style: VSPTypography.numericStyle.copyWith(
                   color: VSPColors.accent,
                   fontSize: 34,
