@@ -28,7 +28,7 @@ await db.exec(readFileSync(new URL('../../supabase/migrations/20261206010000_str
 const id=(n)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const one=async (sql,args=[]) => (await db.query(sql,args)).rows[0];
 await db.exec(readFileSync(new URL('../../supabase/migrations/20261206011000_strongest_team_paid_seat_reservations.sql',import.meta.url),'utf8'));
-await db.exec(readFileSync(new URL('../../supabase/migrations/20261206013000_vsp_strongest_team_result_readiness.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261206014000_vsp_strongest_team_result_readiness.sql',import.meta.url),'utf8'));
 const event=id(1), other=id(2), team=id(3), gk=id(4);
 for(const e of [event,other]) await db.query("insert into strongest_team_events(id,season_id,max_teams,required_players,status,entry_fee_egp) values($1,$2,2,5,'registration_open',0)",[e,id(99)]);
 const finalize=async(e=event,u=null,t=null)=>(await one("select admin_finalize_strongest_team_event_atomic($1,$2,$3) as res",[e,u,t])).res;
