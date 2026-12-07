@@ -7,59 +7,8 @@ import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../../../../shared/widgets/vsp_empty_state.dart';
-import '../../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
 import '../../screens/team_profile_screen.dart';
-import 'teams_ranking_tab.dart';
-
-class VspRankingsPanel extends StatefulWidget {
-  const VspRankingsPanel({
-    super.key,
-    required this.selectedLocation,
-    required this.selectedSport,
-    required this.onRetry,
-  });
-
-  final String selectedLocation;
-  final String selectedSport;
-  final VoidCallback onRetry;
-
-  @override
-  State<VspRankingsPanel> createState() => _VspRankingsPanelState();
-}
-
-class _VspRankingsPanelState extends State<VspRankingsPanel> {
-  var _selected = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: VspSegmentedTabs(
-          labels: ar
-              ? const ['الدوري الشهري', 'XP الموسم']
-              : const ['Monthly league', 'Season XP'],
-          selectedIndex: _selected,
-          onSelected: (index) => setState(() => _selected = index),
-        ),
-      ),
-      Expanded(
-        child: _selected == 0
-            ? TeamsRankingTab(
-                selectedLocation: widget.selectedLocation,
-                selectedSport: widget.selectedSport,
-                onRetry: widget.onRetry,
-              )
-            : SeasonXpBoard(
-                governorate: widget.selectedLocation,
-                sport: widget.selectedSport,
-              ),
-      ),
-    ]);
-  }
-}
 
 class SeasonXpBoard extends StatefulWidget {
   const SeasonXpBoard({
