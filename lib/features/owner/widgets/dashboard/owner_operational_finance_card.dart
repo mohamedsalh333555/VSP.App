@@ -204,10 +204,8 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                     foregroundColor: hasBalance
                         ? VSPDSColors.black
                         : VSPDSSemanticColors.textSecondary,
-                    textStyle: TextStyle(
-                      fontFamily: isArabic
-                          ? VSPDSTypography.arabicFont
-                          : VSPDSTypography.latinFont,
+                    textStyle: const TextStyle(
+                      fontFamily: VSPDSTypography.latinFont,
                       fontFamilyFallback: VSPDSTypography.fallback,
                       fontSize: VSPDSTypeScale.label,
                       fontWeight: FontWeight.w900,

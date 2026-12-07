@@ -80,10 +80,9 @@ class RefundBadgeWidget extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   'Ref: #${refundInfo.refundTransactionId}',
-                  style: TextStyle(
+                  style: VSPTypography.numericStyle.copyWith(
                     fontSize: 11,
                     color: refTextColor,
-                    fontFamily: 'monospace',
                     fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
                   ),
