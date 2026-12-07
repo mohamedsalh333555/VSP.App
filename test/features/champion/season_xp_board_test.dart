@@ -13,11 +13,11 @@ Map<String, dynamic> row(String id, String name, num xp) => {
 };
 
 void main() {
-  test('XP ties share a rank, next rank counts teams above', () {
-    final teams = SeasonXpEntry.ranked([
-      row('1', 'Team One', 1800),
-      row('2', 'Team Two', 1800),
-      row('3', 'Team Three', 1500),
+  test('XP board preserves tied ranks from the standings response', () {
+    final teams = SeasonXpEntry.fromRows([
+      {...row('1', 'Team One', 1800), 'rank': 1},
+      {...row('2', 'Team Two', 1800), 'rank': 1},
+      {...row('3', 'Team Three', 1500), 'rank': 3},
     ]);
     expect(teams.map((it) => it.rank), [1, 1, 3]);
   });
