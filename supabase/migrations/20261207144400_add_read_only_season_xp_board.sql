@@ -12,7 +12,7 @@ AS $$
   WITH season AS (
     SELECT id, year_number
     FROM public.competition_seasons
-    WHERE status = 'active'
+    WHERE auth.uid() IS NOT NULL AND status = 'active'
     ORDER BY starts_at DESC, id
     LIMIT 1
   ),
@@ -47,7 +47,12 @@ AS $$
     'leaders', COALESCE((SELECT jsonb_agg(to_jsonb(l) ORDER BY l.rank, l.team_id)
       FROM top_teams l), '[]'::jsonb),
     'own_teams', COALESCE((SELECT jsonb_agg(to_jsonb(r) ORDER BY r.rank NULLS LAST, r.team_id)
-      FROM ranked r WHERE r.team_id = ANY(p_own_team_ids[1:20])), '[]'::jsonb)
+      FROM ranked r
+      WHERE r.team_id = ANY(p_own_team_ids[1:20])
+        AND EXISTS (
+          SELECT 1 FROM public.team_members tm
+          WHERE tm.team_id = r.team_id AND tm.user_id = auth.uid()
+        )), '[]'::jsonb)
   );
 $$;
 
