@@ -79,7 +79,12 @@ class SeasonXpRepository {
         .limit(1)
         .maybeSingle();
     if (season == null) {
-      return (year: null, leaders: [], ownTeams: [], hasTeam: ownIds.isNotEmpty);
+      return (
+        year: null,
+        leaders: const <SeasonXpEntry>[],
+        ownTeams: const <SeasonXpEntry>[],
+        hasTeam: ownIds.isNotEmpty,
+      );
     }
 
     final seasonId = season['id'] as String;
