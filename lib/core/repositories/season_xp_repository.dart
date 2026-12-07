@@ -35,17 +35,11 @@ class SeasonXpEntry {
     );
   }
 
-  static List<SeasonXpEntry> ranked(List<Map<String, dynamic>> rows) {
-    var rank = 0;
-    num? previous;
+  static List<SeasonXpEntry> fromRows(Object? rows) {
+    if (rows is! List) throw const FormatException('Invalid XP standings');
     return [
-      for (final (i, row) in rows.indexed)
-        (() {
-          final xp = row['total_xp'] as num;
-          if (xp != previous) rank = i + 1;
-          previous = xp;
-          return SeasonXpEntry.fromRow(row, rank);
-        })(),
+      for (final raw in rows.cast<Map>())
+        fromRow(Map<String, dynamic>.from(raw), (raw['rank'] as num?)?.toInt()),
     ];
   }
 }
@@ -60,75 +54,27 @@ typedef SeasonXpBoardData = ({
 class SeasonXpRepository {
   const SeasonXpRepository();
 
-  static const _columns = 'team_id,total_xp,current_shield,'
-      'weighted_challenges_count,'
-      'team:teams!inner(id,name,logo_url,governorate,sport_type,is_active,is_official)';
-  static const leadersLimit = 50;
+  String? _filter(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty || trimmed.toLowerCase() == 'all' ? null : trimmed;
+  }
 
   Future<SeasonXpBoardData> load({
     required String governorate,
     required String sport,
     required Set<String> ownIds,
   }) async {
-    final db = Supabase.instance.client;
-    final season = await db
-        .from('competition_seasons')
-        .select('id,year_number')
-        .eq('status', 'active')
-        .order('starts_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-    if (season == null) {
-      return (
-        year: null,
-        leaders: const <SeasonXpEntry>[],
-        ownTeams: const <SeasonXpEntry>[],
-        hasTeam: ownIds.isNotEmpty,
-      );
-    }
-
-    final seasonId = season['id'] as String;
-    final year = (season['year_number'] as num?)?.toInt();
-    PostgrestFilterBuilder<PostgrestList> query() {
-      var q = db.from('team_season_progress').select(_columns)
-          .eq('season_id', seasonId)
-          .eq('team.is_active', true)
-          .eq('team.is_official', true);
-      if (governorate.toLowerCase() != 'all' && governorate.trim().isNotEmpty) {
-        q = q.ilike('team.governorate', governorate.trim());
-      }
-      if (sport.toLowerCase() != 'all' && sport.trim().isNotEmpty) {
-        q = q.ilike('team.sport_type', sport.trim());
-      }
-      return q;
-    }
-
-    final rows = await query()
-        .gt('total_xp', 0)
-        .order('total_xp', ascending: false)
-        .order('team_id')
-        .limit(leadersLimit);
-    final leaders = SeasonXpEntry.ranked(rows);
-    final byId = {for (final item in leaders) item.id: item};
-
-    final ownTeams = <SeasonXpEntry>[];
-    if (ownIds.isNotEmpty) {
-      final mine = await query().inFilter('team_id', ownIds.toList())
-          .order('total_xp', ascending: false).order('team_id');
-      for (final row in mine) {
-        final id = row['team_id'] as String;
-        if (byId.containsKey(id)) {
-          ownTeams.add(byId[id]!);
-          continue;
-        }
-        final xp = row['total_xp'] as num;
-        final rank = xp > 0
-            ? 1 + (await query().gt('total_xp', xp).limit(1)
-                .count(CountOption.exact)).count
-            : null;
-        ownTeams.add(SeasonXpEntry.fromRow(row, rank));
-      }
-    }
-    return (year: year, leaders: leaders, ownTeams: ownTeams, hasTeam: ownIds.isNotEmpty);
+    final result = await Supabase.instance.client.rpc('get_season_xp_board', params: {
+      'p_governorate': _filter(governorate),
+      'p_sport': _filter(sport),
+      'p_own_team_ids': ownIds.toList(),
+    });
+    if (result is! Map) throw const FormatException('Invalid XP standings');
+    return (
+      year: (result['season_year'] as num?)?.toInt(),
+      leaders: SeasonXpEntry.fromRows(result['leaders']),
+      ownTeams: SeasonXpEntry.fromRows(result['own_teams']),
+      hasTeam: ownIds.isNotEmpty,
+    );
   }
 }
