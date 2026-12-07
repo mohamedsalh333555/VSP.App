@@ -39,7 +39,10 @@ class SeasonXpEntry {
     if (rows is! List) throw const FormatException('Invalid XP standings');
     return [
       for (final raw in rows.cast<Map>())
-        fromRow(Map<String, dynamic>.from(raw), (raw['rank'] as num?)?.toInt()),
+        SeasonXpEntry.fromRow(
+          Map<String, dynamic>.from(raw),
+          (raw['rank'] as num?)?.toInt(),
+        ),
     ];
   }
 }
