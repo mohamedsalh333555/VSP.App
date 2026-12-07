@@ -135,6 +135,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
           return VSPEmptyState(
             icon: Icons.error_outline,
             title: ar ? 'تعذّر تحميل ترتيب XP' : 'Could not load XP standings',
+            subtitle: ar ? 'راجع اتصالك بالنت.' : 'Check your connection.',
             buttonText: ar ? 'حاول تاني' : 'Retry',
             onButtonPressed: _reload,
           );
@@ -144,6 +145,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
           return VSPEmptyState(
             icon: Icons.emoji_events_outlined,
             title: ar ? 'الموسم لسه ما بدأش' : 'No active season yet',
+            subtitle: ar ? 'الترتيب هيظهر مع بداية الموسم.' : 'Rankings appear when the season starts.',
             buttonText: ar ? 'تحديث' : 'Refresh',
             onButtonPressed: _reload,
           );
@@ -170,6 +172,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
                 VSPEmptyState(
                   icon: Icons.emoji_events_outlined,
                   title: ar ? 'مفيش فرق جمعت XP هنا لسه' : 'No teams have earned XP here yet',
+                  subtitle: ar ? 'جرّب تختار محافظة تانية.' : 'Try another governorate.',
                 )
               else ...[
                 Text(ar ? 'أفضل ${data.leaders.length} فريق' : 'Top ${data.leaders.length} teams',
