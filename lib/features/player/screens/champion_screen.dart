@@ -5,11 +5,15 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/champion/champion_podium_components.dart';
 import '../widgets/champion/championships_list_tab.dart';
-import '../widgets/champion/teams_ranking_tab.dart';
+import '../widgets/champion/season_xp_board.dart';
 import '../widgets/champion/strongest_team_tab.dart';
+import '../widgets/champion/teams_ranking_tab.dart';
+
+enum _RankingView { monthly, seasonXp }
 
 final GlobalKey<ChampionScreenState> championScreenKey = GlobalKey<ChampionScreenState>();
 
@@ -23,22 +27,17 @@ class ChampionScreen extends StatefulWidget {
 class ChampionScreenState extends State<ChampionScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _selectedTabIndex = 0;
 
   // Filter states
   String _selectedLocation = 'All';
   String _selectedSport = 'All';
+  _RankingView _rankingView = _RankingView.monthly;
   bool _locationInitialized = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      setState(() {
-        _selectedTabIndex = _tabController.index;
-      });
-    });
   }
   
   void switchToTab(int index) {
@@ -83,113 +82,17 @@ class ChampionScreenState extends State<ChampionScreen>
         bottom: false,
         child: Column(
           children: [
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              height: 48,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: VSPColors.surface,
-                borderRadius: BorderRadius.circular(VSPRadius.full),
-                border: Border.all(color: VSPColors.divider, width: 0.5),
-              ),
-              child: Stack(
-                children: [
-                  // Animated background pill for 3 tabs
-                  AnimatedAlign(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeInOut,
-                    alignment: Directionality.of(context) == TextDirection.rtl 
-                        ? (_selectedTabIndex == 0
-                            ? Alignment.centerRight
-                            : (_selectedTabIndex == 1
-                                ? Alignment.center
-                                : Alignment.centerLeft)) 
-                        : (_selectedTabIndex == 0
-                            ? Alignment.centerLeft
-                            : (_selectedTabIndex == 1
-                                ? Alignment.center
-                                : Alignment.centerRight)),
-                    child: FractionallySizedBox(
-                      widthFactor: 1.0 / 3.0,
-                      child: Container(
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: VSPColors.accent,
-                          borderRadius: BorderRadius.circular(VSPRadius.full),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      // Tab 0: Championships
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => _tabController.animateTo(0),
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: Builder(
-                              builder: (context) {
-                                final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-                                final label = isArabic ? 'البطولات' : 'Tournaments';
-                                return Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                        color: _selectedTabIndex == 0 ? Colors.black : VSPColors.textSecondary,
-                                        fontWeight: _selectedTabIndex == 0 ? FontWeight.w900 : FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Tab 1: Teams
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => _tabController.animateTo(1),
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: Text(
-                              AppLocalizations.of(context)!.teams,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: _selectedTabIndex == 1 ? Colors.black : VSPColors.textSecondary,
-                                    fontWeight: _selectedTabIndex == 1 ? FontWeight.w900 : FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Tab 2: Strongest Team Official VSP Championship
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => _tabController.animateTo(2),
-                          behavior: HitTestBehavior.opaque,
-                          child: Center(
-                            child: Text(
-                              Localizations.localeOf(context).languageCode == 'ar'
-                                  ? 'أقوى فريق'
-                                  : 'Strongest Team',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: _selectedTabIndex == 2 ? Colors.black : VSPColors.textSecondary,
-                                    fontWeight: _selectedTabIndex == 2 ? FontWeight.w900 : FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
+              child: AnimatedBuilder(
+                animation: _tabController,
+                builder: (context, _) => VspSegmentedTabs(
+                  labels: Localizations.localeOf(context).languageCode == 'ar'
+                      ? const ['البطولات', 'ترتيب الفرق', 'أقوى فريق']
+                      : const ['Tournaments', 'Rankings', 'Strongest Team'],
+                  selectedIndex: _tabController.index,
+                  onSelected: (index) => _tabController.animateTo(index),
+                ),
               ),
             ),
 
@@ -209,20 +112,25 @@ class ChampionScreenState extends State<ChampionScreen>
                     ),
                   ),
                   const SizedBox(width: 10), 
-                  // Dropdown 2: Team Sports
                   Expanded(
-                    child: _buildFunctionalDropdown(
-                      value: _selectedSport,
-                      items: ['All', ...VSPConstants.sports],
-                      onChanged: (val) => setState(() => _selectedSport = val!),
-                      isSport: true,
+                    child: AnimatedBuilder(
+                      animation: _tabController,
+                      builder: (context, _) => _tabController.index == 1
+                          ? _buildRankingDropdown()
+                          : _buildFunctionalDropdown(
+                              value: _selectedSport,
+                              items: ['All', ...VSPConstants.sports],
+                              onChanged: (val) =>
+                                  setState(() => _selectedSport = val!),
+                              isSport: true,
+                            ),
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: VSPSpacing.lg),
+            const SizedBox(height: VSPSpacing.md),
 
             // Tab Views with smooth swipe gestures
             Expanded(
@@ -236,11 +144,16 @@ class ChampionScreenState extends State<ChampionScreen>
                     onLocationChanged: (loc) => setState(() => _selectedLocation = loc),
                     onRetry: () => setState(() {}),
                   ),
-                  TeamsRankingTab(
-                    selectedLocation: _selectedLocation,
-                    selectedSport: _selectedSport,
-                    onRetry: () => setState(() {}),
-                  ),
+                  _rankingView == _RankingView.monthly
+                      ? TeamsRankingTab(
+                          selectedLocation: _selectedLocation,
+                          selectedSport: 'All',
+                          onRetry: () => setState(() {}),
+                        )
+                      : SeasonXpBoard(
+                          governorate: _selectedLocation,
+                          sport: 'All',
+                        ),
                   StrongestTeamTab(
                     selectedLocation: _selectedLocation,
                     onRetry: () => setState(() {}),
@@ -254,14 +167,50 @@ class ChampionScreenState extends State<ChampionScreen>
     );
   }
 
+  Widget _buildRankingDropdown() {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return _buildDropdown<_RankingView>(
+      value: _rankingView,
+      items: _RankingView.values,
+      labelFor: (item) => switch (item) {
+        _RankingView.monthly => isArabic ? 'الدوري الشهري' : 'Monthly league',
+        _RankingView.seasonXp => isArabic ? 'XP الموسم' : 'Season XP',
+      },
+      onChanged: (value) {
+        if (value == null || value == _rankingView) return;
+        setState(() => _rankingView = value);
+      },
+    );
+  }
+
   Widget _buildFunctionalDropdown({
     required String value,
     required List<String> items,
     required ValueChanged<String?> onChanged,
     bool isSport = false,
   }) {
-    final effectiveValue = items.contains(value) ? value : items.first;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final allLabel = isSport
+        ? (isArabic ? 'كل الرياضات' : 'All sports')
+        : (isArabic ? 'كل المحافظات' : 'All governorates');
+    String labelFor(String item) => item == 'All'
+        ? allLabel
+        : championTranslateItem(context, item, isSport: isSport);
+    return _buildDropdown<String>(
+      value: value,
+      items: items,
+      labelFor: labelFor,
+      onChanged: onChanged,
+    );
+  }
 
+  Widget _buildDropdown<T>({
+    required T value,
+    required List<T> items,
+    required String Function(T) labelFor,
+    required ValueChanged<T?> onChanged,
+  }) {
+    final effectiveValue = items.contains(value) ? value : items.first;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       height: 44,
@@ -271,9 +220,9 @@ class ChampionScreenState extends State<ChampionScreen>
         border: Border.all(color: VSPColors.divider, width: 0.5),
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
+        child: DropdownButton<T>(
           value: effectiveValue,
-          icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.accent, size: 16),
+          icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.textSecondary, size: 16),
           dropdownColor: VSPColors.surface,
           isExpanded: true,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -282,13 +231,13 @@ class ChampionScreenState extends State<ChampionScreen>
               ),
           onChanged: onChanged,
           selectedItemBuilder: (BuildContext context) {
-            return items.map<Widget>((String item) {
+            return items.map<Widget>((T item) {
               return Container(
                 alignment: AlignmentDirectional.centerStart,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    championTranslateItem(context, item, isSport: isSport),
+                    labelFor(item),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -298,11 +247,11 @@ class ChampionScreenState extends State<ChampionScreen>
               );
             }).toList();
           },
-          items: items.map<DropdownMenuItem<String>>((String item) {
-            return DropdownMenuItem<String>(
+          items: items.map<DropdownMenuItem<T>>((T item) {
+            return DropdownMenuItem<T>(
               value: item,
               child: Text(
-                championTranslateItem(context, item, isSport: isSport),
+                labelFor(item),
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 13),
               ),

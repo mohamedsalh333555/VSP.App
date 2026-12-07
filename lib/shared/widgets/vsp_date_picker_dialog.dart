@@ -96,17 +96,10 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  color: VSPColors.surface,
  borderRadius: BorderRadius.circular(VSPRadius.xl),
  border: Border.all(
- color: VSPColors.accent.withValues(alpha: 0.35),
- width: 1.5,
+ color: VSPColors.divider,
+ width: 1.0,
  ),
- boxShadow: [
- VSPShadow.strong,
- BoxShadow(
- color: VSPColors.accent.withValues(alpha: 0.08),
- blurRadius: 20,
- spreadRadius: 2,
- ),
- ],
+ boxShadow: const [VSPShadow.strong],
  ),
  child: Column(
  mainAxisSize: MainAxisSize.min,

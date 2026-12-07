@@ -41,9 +41,7 @@ class VSPCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: color ?? VSPDSSemanticColors.surface,
           borderRadius: BorderRadius.circular(radius),
-          border: border ??
-              const Border.fromBorderSide(VSPDSBorders.subtle),
-          boxShadow: const <BoxShadow>[VSPDSComponentEffects.cardShadow],
+          border: border,
         ),
         child: child,
       );
@@ -65,9 +63,7 @@ class VSPCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: color ?? VSPDSColors.glassSurface,
               borderRadius: BorderRadius.circular(radius),
-              border: border ??
-                  const Border.fromBorderSide(VSPDSBorders.subtle),
-              boxShadow: const <BoxShadow>[VSPDSComponentEffects.glassShadow],
+              border: border,
             ),
             child: child,
           ),

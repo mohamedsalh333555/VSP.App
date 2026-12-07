@@ -290,6 +290,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                 profile: _gamificationProfile!,
                 team: team,
                 isPrivateView: false,
+                showCurrentShield: false,
               ),
               const SizedBox(height: 24),
             ] else

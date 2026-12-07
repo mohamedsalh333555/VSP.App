@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'vsp_foundation_palette.dart';
 import '../../utils/device_performance.dart';
 
 /// VSP Design System V2
@@ -20,28 +21,36 @@ abstract final class VSPDSColors {
   static const Color zinc800 = Color(0xFF27272A);
   static const Color zinc750 = Color(0xFF323238);
 
-  static const Color voltGreen = Color(0xFF9FDF02);
+  static const Color voltGreen = VspFoundationPalette.action;
   static const Color black = Color(0xFF000000);
   static const Color transparent = Color(0x00000000);
   static const Color white = Color(0xFFFFFFFF);
   static const Color zinc100 = Color(0xFFE4E4E7);
   static const Color zinc400 = Color(0xFFA1A1AA);
   static const Color gray500 = Color(0xFF6B7280);
+  static const Color slateMutedAccessible = VspFoundationPalette.mutedText;
 
   static const Color red500 = Color(0xFFEF4444);
   static const Color amber500 = Color(0xFFF59E0B);
   static const Color blue500 = Color(0xFF3B82F6);
 
-  static const Color whatsappGreen = Color(0xFF25D366);
-
   static const Color gold = Color(0xFFFFD700);
   static const Color silver = Color(0xFFC0C0C0);
   static const Color bronze = Color(0xFFCD7F32);
 
+  // Team shield tier palette (moved from domain model into canonical tokens — zero green).
+  static const Color tierNone = gray500;
+  static const Color tierSilver = Color(0xFFE2E8F0);
+  static const Color tierGold = Color(0xFFFFC107);
+  static const Color tierDiamond = Color(0xFF38BDF8);
+  static const Color tierElite = Color(0xFFA855F7);
+  static const Color tierLegendary = Color(0xFFF97316);
+  static const Color tierImmortal = Color(0xFFFFE082);
+
   // Alpha primitives derived from the same palette.
-  static const Color voltGreenSoft = Color(0x1F9FDF02);
-  static const Color voltGreenMuted = Color(0x339FDF02);
-  static const Color voltGreenBorder = Color(0x409FDF02);
+  static const Color voltGreenSoft = VspFoundationPalette.actionSoft;
+  static const Color voltGreenMuted = VspFoundationPalette.actionMuted;
+  static const Color voltGreenBorder = VspFoundationPalette.actionBorder;
 
   static const Color white05 = Color(0x0DFFFFFF);
   static const Color white10 = Color(0x1AFFFFFF);
@@ -56,13 +65,13 @@ abstract final class VSPDSColors {
   static const Color glassSurface = Color(0x73141417);
   static const Color glassSurfaceAlt = Color(0x991C1C20);
   static const Color glassBorder = Color(0x26FFFFFF);
-  static const Color glassBorderAccent = Color(0x409FDF02);
-  static const Color glassGlow = Color(0x1F9FDF02);
+  static const Color glassBorderAccent = VspFoundationPalette.actionBorder;
+  static const Color glassGlow = VspFoundationPalette.actionSoft;
 }
 
 abstract final class VSPDSSemanticColors {
-  static const Color background = VSPDSColors.zinc950;
-  static const Color surface = VSPDSColors.zinc900;
+  static const Color background = VspFoundationPalette.charcoal;
+  static const Color surface = VspFoundationPalette.surface;
   static const Color surfaceRaised = VSPDSColors.zinc800;
   static const Color surfaceElevated = VSPDSColors.zinc750;
   static const Color inputFill = Color(0xFF1E1E22);
@@ -73,21 +82,22 @@ abstract final class VSPDSSemanticColors {
 
   static const Color textPrimary = VSPDSColors.zinc100;
   static const Color textSecondary = VSPDSColors.zinc400;
-  static const Color textMuted = VSPDSColors.gray500;
+  static const Color textMuted = VspFoundationPalette.mutedText;
 
   static const Color border = Color(0xFF262626);
+  static const Color borderMedium = Color(0x33262626);
   static const Color borderSubtle = VSPDSColors.white05;
 
   static const Color error = VSPDSColors.red500;
   static const Color warning = VSPDSColors.amber500;
   static const Color info = VSPDSColors.blue500;
-  static const Color success = VSPDSColors.voltGreen;
+  static const Color success = VSPDSColors.blue500;
 
   static const Color iconBadge = VSPDSColors.zinc800;
   static const Color iconBadgeElevated = VSPDSColors.zinc750;
 
   static const Color overlay = VSPDSColors.black80;
-  static const Color focusRing = VSPDSColors.voltGreen;
+  static const Color focusRing = VSPDSColors.zinc400;
 }
 
 abstract final class VSPDSSpacing {
@@ -152,6 +162,7 @@ abstract final class VSPDSizes {
 }
 
 abstract final class VSPDSRadius {
+  static const double grabHandle = 2.0;
   static const double xs = 4.0;
   static const double sm = 8.0;
   static const double md = 16.0;
@@ -168,6 +179,7 @@ abstract final class VSPDSRadius {
 }
 
 abstract final class VSPDSBorders {
+  static const double segmentedTrack = 0.5;
   static const double hairline = 1.0;
   static const double standard = 1.0;
   static const double focus = 2.0;
@@ -230,7 +242,7 @@ abstract final class VSPDSElevation {
 
 abstract final class VSPDSComponentEffects {
   static const BoxShadow buttonShadow = BoxShadow(
-    color: Color(0x2E9FDF02),
+    color: Color(0x59000000),
     blurRadius: 12.0,
     offset: Offset(0, 4),
   );
@@ -249,7 +261,7 @@ abstract final class VSPDSComponentEffects {
   );
 
   static const BoxShadow glassShadow = BoxShadow(
-    color: VSPDSColors.glassGlow,
+    color: Color(0x40000000),
     blurRadius: 16.0,
     spreadRadius: 0.0,
     offset: Offset(0, 4),
@@ -271,6 +283,8 @@ abstract final class VSPDSOpacity {
 abstract final class VSPDSTypography {
   static const String latinFont = 'Poppins';
   static const String arabicFont = 'Tajawal';
+  // Use Poppins first even in mixed-script labels so Latin text and
+  // Western digits stay consistent. Tajawal supplies Arabic glyphs.
   static const List<String> fallback = <String>[arabicFont, 'sans-serif'];
 
   // Existing VSP visual scale promoted to tokens.
@@ -419,7 +433,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle navigationSelected = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w800,
@@ -428,7 +442,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle navigationUnselected = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w500,
@@ -437,7 +451,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle status = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w700,
@@ -481,7 +495,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle modalTitle = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 18.0,
     fontWeight: FontWeight.w700,
@@ -490,7 +504,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle modalBody = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 14.0,
     fontWeight: FontWeight.w400,
@@ -499,7 +513,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarHeadline = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 22.0,
     fontWeight: FontWeight.w700,
@@ -508,7 +522,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarDay = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 14.0,
     fontWeight: FontWeight.w700,
@@ -517,7 +531,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarWeekday = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
@@ -526,7 +540,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle compactLabel = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
@@ -535,7 +549,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle actionLabel = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 13.0,
     fontWeight: FontWeight.w700,
@@ -550,9 +564,35 @@ abstract final class VSPDSTypography {
       FontFeature.tabularFigures(),
     ],
   );
+
+  static const TextStyle priceHero = TextStyle(
+    fontFamily: latinFont,
+    fontFamilyFallback: fallback,
+    fontSize: 20.0,
+    fontWeight: FontWeight.w900,
+    height: 1.20,
+    color: VSPDSSemanticColors.textPrimary,
+    fontFeatures: <FontFeature>[
+      FontFeature.tabularFigures(),
+    ],
+  );
+
+  static const TextStyle priceCompact = TextStyle(
+    fontFamily: latinFont,
+    fontFamilyFallback: fallback,
+    fontSize: 14.0,
+    fontWeight: FontWeight.w800,
+    height: 1.20,
+    color: VSPDSSemanticColors.accent,
+    fontFeatures: <FontFeature>[
+      FontFeature.tabularFigures(),
+    ],
+  );
 }
 
 abstract final class VSPDSMotion {
+  static const Duration shieldReveal = Duration(milliseconds: 520);
+  static const Duration surfaceSelection = Duration(milliseconds: 200);
   // [PROPOSED] centralized timings; current screen behavior remains unchanged
   // until individual components are migrated to these tokens.
   static const Duration fast = Duration(milliseconds: 150);
@@ -664,4 +704,182 @@ abstract final class VSPDSGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+}
+
+/// Centralized visual tokens for VSP Competitive Gamification (Phase V2).
+/// Strictly dark metallic athletic surfaces, zero decorative green outside Home,
+/// and semantic Gold / Silver / Bronze podium metals.
+abstract final class VSPDSGamification {
+  // Podium Metallic Palette (#1 Gold, #2 Silver, #3 Bronze)
+  static const Color podiumGold = Color(0xFFF59E0B);
+  static const Color podiumGoldLight = Color(0xFFFDE68A);
+  static const Color podiumGoldSurface = Color(0xFF1F190D);
+
+  static const Color podiumSilver = Color(0xFFCBD5E1);
+  static const Color podiumSilverLight = Color(0xFFF1F5F9);
+  static const Color podiumSilverSurface = Color(0xFF171A21);
+
+  static const Color podiumBronze = Color(0xFFD97706);
+  static const Color podiumBronzeLight = Color(0xFFFDBA74);
+  static const Color podiumBronzeSurface = Color(0xFF1D150F);
+
+  // Dark Metallic Campaign Surfaces (Arena Prestige V3.2)
+  static const Color arenaDeep = Color(0xFF151618);
+  static const Color arenaDark = Color(0xFF151618);
+  static const Color arenaSurface = Color(0xFF202124);
+  static const Color arenaPanel = Color(0xFF232427);
+  static const Color arenaElevated = Color(0xFF292A2D);
+  static const Color arenaTextSecondary = Color(0xFFB4BCCB);
+  static const Color arenaTextMuted = Color(0xFF8E97A8);
+  static const Color metallicHairline = Color(0x14FFFFFF);
+  static const Color xpTrackBg = Color(0xFF1A1F2B);
+
+  // Mission Segmented Bar Palette
+  static const Color missionCyan = Color(0xFF38BDF8);
+  static const Color missionAmber = Color(0xFFF59E0B);
+  static const Color missionPurple = Color(0xFFA855F7);
+  static const Color missionImmortal = Color(0xFFFFE082);
+
+  static const LinearGradient campaignBannerGradient = LinearGradient(
+    colors: <Color>[Color(0xFF191C26), Color(0xFF111218)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient arenaCardGradient = LinearGradient(
+    colors: <Color>[Color(0xFF1A1C24), Color(0xFF121319)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient platinumTrackFill = LinearGradient(
+    colors: <Color>[Color(0xFF94A3B8), Color(0xFFE2E8F0)],
+  );
+
+  static const LinearGradient completedBlueFill = LinearGradient(
+    colors: <Color>[Color(0xFF2563EB), Color(0xFF3B82F6)],
+  );
+
+  static Color podiumColor(int rank) => switch (rank) {
+    1 => podiumGold,
+    2 => podiumSilver,
+    _ => podiumBronze,
+  };
+
+  static Color podiumSurface(int rank) => switch (rank) {
+    1 => podiumGoldSurface,
+    2 => podiumSilverSurface,
+    _ => podiumBronzeSurface,
+  };
+
+  static LinearGradient podiumGradient(int rank) {
+    final tint = podiumSurface(rank);
+    return LinearGradient(
+      colors: <Color>[tint, arenaDark],
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+    );
+  }
+
+  static LinearGradient shieldSurfaceGradient(Color tierColor) {
+    return LinearGradient(
+      colors: <Color>[
+        Color.alphaBlend(tierColor.withValues(alpha: 0.14), arenaSurface),
+        arenaDark,
+      ],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    );
+  }
+}
+
+/// Centralized Arena Prestige V3.2 3D & Backdrop Asset Paths.
+abstract final class VSPDSGamificationAssets {
+  static const String _base = 'assets/images/gamification';
+
+  static const String shieldSilver = 'assets/images/shields/shield_gold.png';
+  static const String shieldGold = 'assets/images/shields/shield_gold.png';
+  static const String shieldPlatinum = 'assets/images/shields/shield_platinum.png';
+  static const String shieldDiamond = 'assets/images/shields/shield_diamond.png';
+  static const String shieldElite = 'assets/images/shields/shield_elite.png';
+  static const String shieldLegendary = 'assets/images/shields/shield_legendary.png';
+  static const String shieldImmortal = 'assets/images/shields/shield_immortal.png';
+
+  static const String badgeChampion = '$_base/badge_champion.png';
+  static const String badgeStreak = '$_base/badge_streak.png';
+  static const String badgeRival = '$_base/badge_rival.png';
+  static const String badgeLocked = 'assets/images/shields/badge_locked.png';
+
+  static const String trophyChampionship = '$_base/trophy_championship.png';
+  static const String trophyStrongestTeam = '$_base/trophy_strongest_team.png';
+
+  static const String podiumCrown1st = '$_base/podium_crown_1st.png';
+  static const String podiumSilver2nd = '$_base/podium_silver_2nd.png';
+  static const String podiumBronze3rd = '$_base/podium_bronze_3rd.png';
+
+  static const String campaignArenaHero = '$_base/campaign_arena_hero.jpg';
+  static const String strongestTeamBg = '$_base/strongest_team_bg.jpg';
+  static const String championshipBg = '$_base/championship_bg.jpg';
+
+  static String podiumAssetForRank(int rank) => switch (rank) {
+    1 => podiumCrown1st,
+    2 => podiumSilver2nd,
+    _ => podiumBronze3rd,
+  };
+}
+
+/// Chamfered corner clipper for Arena Prestige sports focal cards
+/// (Hero, Championships, Strongest Team, Missions).
+class VspChamferClipper extends CustomClipper<Path> {
+  final double topEndCut;
+  final double bottomStartCut;
+
+  const VspChamferClipper({
+    this.topEndCut = 14.0,
+    this.bottomStartCut = 0.0,
+  });
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width - topEndCut, 0)
+      ..lineTo(size.width, topEndCut)
+      ..lineTo(size.width, size.height);
+    if (bottomStartCut > 0) {
+      path
+        ..lineTo(bottomStartCut, size.height)
+        ..lineTo(0, size.height - bottomStartCut);
+    } else {
+      path.lineTo(0, size.height);
+    }
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant VspChamferClipper oldClipper) =>
+      oldClipper.topEndCut != topEndCut ||
+      oldClipper.bottomStartCut != bottomStartCut;
+}
+
+abstract final class VSPDSKitColors {
+  static const String greenShirtHex = '#22C55E';
+  static const Color greenShirtSwatch = Color(0xFF22C55E);
+}
+
+abstract final class VSPDSTypeScale {
+  static const double heroValue = 38;
+  static const double screenHeading = 22;
+  static const double subheading = 18;
+  static const double dayNumber = 20;
+  static const double confirmationCode = 24;
+  static const double metricValue = 26;
+  static const double emphasizedValue = 17;
+  static const double title = 16;
+  static const double numericControl = 15;
+  static const double sectionLabel = 14;
+  static const double body = 13;
+  static const double label = 12;
+  static const double caption = 11;
 }

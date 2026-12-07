@@ -132,10 +132,10 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة خاصة من VSP'), findsOneWidget);
-    expect(find.textContaining('المهام الشهرية المتدرجة'), findsOneWidget);
+    expect(find.textContaining('مهام الشهر'), findsOneWidget);
     expect(find.textContaining('جوائز بطل الشهر'), findsOneWidget);
-    expect(find.textContaining('61.5 / 60'), findsOneWidget);
-    expect(find.textContaining('إجمالي التحديات: 74'), findsOneWidget);
+    expect(find.textContaining('موزونة 61.5'), findsOneWidget);
+    expect(find.textContaining('تحديات معتمدة 74'), findsOneWidget);
     // Must never leak physical components like "تيشيرت" / "ميدالية" on user reward card
     expect(find.textContaining('ميدالية'), findsNothing);
   });
@@ -153,8 +153,12 @@ void main() {
     await tester.pump();
 
     expect(find.text('جائزة خاصة من VSP'), findsNothing);
-    expect(find.textContaining('المهام الشهرية المتدرجة'), findsNothing);
+    expect(find.textContaining('مهام الشهر'), findsNothing);
     expect(find.textContaining('جوائز بطل الشهر'), findsNothing);
+    expect(find.textContaining('الخالدون'), findsNothing);
+    await tester.ensureVisible(find.text('سجل الأوسمة (1)'));
+    await tester.tap(find.text('سجل الأوسمة (1)'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('الخالدون'), findsOneWidget);
     expect(find.textContaining('أقوى فريق أسوان'), findsOneWidget);
   });

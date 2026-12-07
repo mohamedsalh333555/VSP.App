@@ -231,7 +231,7 @@ class _TournamentRegistrationSuccessScreenState
       SnackBar(
         content: const Text(
           'تم نسخ كود الاشتراك بنجاح',
-          style: TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: VSPColors.accent,
         behavior: SnackBarBehavior.floating,
@@ -272,15 +272,6 @@ class _TournamentRegistrationSuccessScreenState
         backgroundColor: VSPColors.background,
         body: Stack(
           children: [
-            // خلفية نيونية خافتة ناعمة
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  gradient: VSPColors.backgroundAura,
-                ),
-              ),
-            ),
-
             // تأثير الكونفيتي المتساقط
             Align(
               alignment: Alignment.topCenter,
@@ -347,13 +338,6 @@ class _TournamentRegistrationSuccessScreenState
                                   color: VSPColors.accent,
                                   width: 2.5,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: VSPColors.accent.withValues(alpha: 0.35),
-                                    blurRadius: 32,
-                                    spreadRadius: 4,
-                                  ),
-                                ],
                               ),
                               child: const Center(
                                 child: Icon(
@@ -516,13 +500,6 @@ class _TournamentRegistrationSuccessScreenState
           color: VSPColors.accent.withValues(alpha: 0.4),
           width: 1.2,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: VSPColors.accentGlow,
-            blurRadius: 18,
-            offset: Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -551,8 +528,6 @@ class _TournamentRegistrationSuccessScreenState
                         color: VSPColors.accent,
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
-                        fontFamily: 'Tajawal',
-                        fontFamilyFallback: ['Poppins', 'sans-serif'],
                       ),
                     ),
                   ],
@@ -582,8 +557,6 @@ class _TournamentRegistrationSuccessScreenState
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
                   fontSize: 12,
-                  fontFamily: 'Tajawal',
-                  fontFamilyFallback: ['Poppins', 'sans-serif'],
                 ),
               ),
               Text(
@@ -736,9 +709,8 @@ class _TournamentRegistrationSuccessScreenState
                 Expanded(
                   child: Text(
                     refCode,
-                    style: const TextStyle(
+                    style: VSPTypography.numericStyle.copyWith(
                       color: VSPColors.accent,
-                      fontFamily: 'monospace',
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -788,8 +760,6 @@ class _TournamentRegistrationSuccessScreenState
               color: valueColor ?? VSPColors.textPrimary,
               fontSize: 12.5,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontFamily: 'Tajawal',
-              fontFamilyFallback: const ['Poppins', 'sans-serif'],
             ),
           ),
         ),

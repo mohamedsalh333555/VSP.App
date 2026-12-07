@@ -1,92 +1,134 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 
 class TeamProfileHeroHeader extends StatelessWidget {
   final Team team;
   final TeamShieldTier? currentShield;
+  final double? seasonXp;
   final int? monthlyRank;
+  final int? monthlyPoints;
 
   const TeamProfileHeroHeader({
     super.key,
     required this.team,
     this.currentShield,
+    this.seasonXp,
     this.monthlyRank,
+    this.monthlyPoints,
   });
 
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final effectiveShield = currentShield ?? TeamShieldTier.fromCode(team.currentShield);
-    return Center(
-      child: Column(
-        children: [
-          ShimmerImage(
-            imageUrl: team.logoUrl,
-            width: 100,
-            height: 100,
-            borderRadius: 50,
-            errorWidget: const CircleAvatar(
-              radius: 50,
-              backgroundColor: VSPColors.surface,
-              child: Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 40),
-            ),
-          ),
-          const SizedBox(height: VSPSpacing.md),
-          Text(
-            team.name,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: VSPSpacing.xs),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final effectiveShield =
+        currentShield ?? TeamShieldTier.fromCode(team.currentShield);
+    final governorate =
+        EgyptGovernorates.getLocalizedName(team.governorate, isArabic);
+    final sport = EgyptGovernorates.getLocalizedSport(team.sportType, isArabic);
+    final shieldTitle = effectiveShield.label(isArabic);
+    final shieldAction = isArabic ? 'عرض درع الموسم' : 'View season shield';
+    final theme = Theme.of(context).textTheme;
+
+    return Row(
+      children: [
+        VspTeamMonogram(teamName: team.name, logoUrl: team.logoUrl),
+        const SizedBox(width: VSPSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 14),
-              const SizedBox(width: 4),
-              Text(
-                '${team.governorate} • ${team.sportType}',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
-              ),
+              Text(team.name, style: theme.titleLarge),
+              Text('$governorate · $sport', style: theme.bodySmall),
+              if (monthlyRank != null)
+                Text(
+                  [
+                    isArabic
+                        ? 'المركز $monthlyRank هذا الشهر'
+                        : 'Rank $monthlyRank this month',
+                    if (monthlyPoints != null)
+                      isArabic ? '$monthlyPoints نقطة' : '$monthlyPoints pts',
+                  ].join(' · '),
+                  style: theme.bodySmall,
+                ),
             ],
           ),
-          const SizedBox(height: VSPSpacing.xs),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: effectiveShield.primaryColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: effectiveShield.primaryColor.withValues(alpha: 0.55)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                VspShieldBadge(tier: effectiveShield, size: 22),
-                const SizedBox(width: 6),
-                Text(
-                  effectiveShield.label(isArabic),
-                  style: TextStyle(
-                    color: effectiveShield.primaryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (monthlyRank != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    isArabic ? '• الترتيب الشهري #$monthlyRank' : '• Monthly #$monthlyRank',
-                    style: const TextStyle(
-                      color: VSPColors.textPrimary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+        ),
+        const SizedBox(width: VSPSpacing.sm),
+        if (currentShield != null && effectiveShield != TeamShieldTier.none)
+          Tooltip(
+            message: shieldAction,
+            child: InkWell(
+              key: const ValueKey('public-season-shield'),
+              borderRadius: BorderRadius.circular(VSPRadius.card),
+              onTap: () => _showShield(context, effectiveShield, isArabic),
+              child: SizedBox(
+                width: 64,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    VspShieldBadge(
+                      tier: effectiveShield,
+                      size: 44,
+                      isArabic: isArabic,
                     ),
-                  ),
-                ],
-              ],
+                    Text(
+                      shieldTitle,
+                      textAlign: TextAlign.center,
+                      style: theme.labelSmall,
+                    ),
+                  ],
+                ),
+              ),
             ),
+          )
+        else
+          VspShieldBadge(tier: effectiveShield, size: 44, isArabic: isArabic),
+      ],
+    );
+  }
+
+  Future<void> _showShield(
+    BuildContext context,
+    TeamShieldTier tier,
+    bool isArabic,
+  ) {
+    final close = AppLocalizations.of(context)!.close;
+    final xp = (seasonXp ?? team.currentSeasonXp).toStringAsFixed(0);
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: VSPColors.surface,
+        scrollable: true,
+        title: Text(
+          isArabic ? 'درع الموسم' : 'Season shield',
+          textAlign: TextAlign.center,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            VspShieldBadge(
+              tier: tier,
+              size: 110,
+              animateReveal: !MediaQuery.disableAnimationsOf(dialogContext),
+              isArabic: isArabic,
+            ),
+            const SizedBox(height: VSPSpacing.md),
+            Text(tier.label(isArabic), textAlign: TextAlign.center),
+            Text(isArabic ? '$xp نقطة خبرة' : '$xp XP'),
+          ],
+        ),
+        actions: [
+          PrimaryButton(
+            text: close,
+            onPressed: () => Navigator.of(dialogContext).pop(),
           ),
         ],
       ),
