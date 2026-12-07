@@ -283,6 +283,8 @@ abstract final class VSPDSOpacity {
 abstract final class VSPDSTypography {
   static const String latinFont = 'Poppins';
   static const String arabicFont = 'Tajawal';
+  // Use Poppins first even in mixed-script labels so Latin text and
+  // Western digits stay consistent. Tajawal supplies Arabic glyphs.
   static const List<String> fallback = <String>[arabicFont, 'sans-serif'];
 
   // Existing VSP visual scale promoted to tokens.
@@ -431,7 +433,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle navigationSelected = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w800,
@@ -440,7 +442,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle navigationUnselected = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w500,
@@ -449,7 +451,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle status = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 11.0,
     fontWeight: FontWeight.w700,
@@ -493,7 +495,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle modalTitle = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 18.0,
     fontWeight: FontWeight.w700,
@@ -502,7 +504,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle modalBody = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 14.0,
     fontWeight: FontWeight.w400,
@@ -511,7 +513,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarHeadline = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 22.0,
     fontWeight: FontWeight.w700,
@@ -520,7 +522,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarDay = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 14.0,
     fontWeight: FontWeight.w700,
@@ -529,7 +531,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle calendarWeekday = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
@@ -538,7 +540,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle compactLabel = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 12.0,
     fontWeight: FontWeight.w700,
@@ -547,7 +549,7 @@ abstract final class VSPDSTypography {
   );
 
   static const TextStyle actionLabel = TextStyle(
-    fontFamily: arabicFont,
+    fontFamily: latinFont,
     fontFamilyFallback: fallback,
     fontSize: 13.0,
     fontWeight: FontWeight.w700,
