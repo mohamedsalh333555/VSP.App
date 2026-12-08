@@ -95,7 +95,7 @@ jobs:
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyPassword=$ANDROID_KEY_PASSWORD
           keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=vsp-release-key.jks
+          storeFile=$GITHUB_WORKSPACE/android/vsp-release-key.jks
           EOF
 
       - name: Build signed Release APK
@@ -107,7 +107,9 @@ jobs:
           GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
         shell: bash
         run: |
-          DART_DEFINES=()
+          test "$SUPABASE_URL" = "https://mktqkddbcddrxjxabdua.supabase.co"
+          test -n "$SUPABASE_ANON_KEY"
+          DART_DEFINES=(--dart-define=VSP_ENVIRONMENT=production)
           [[ -z "$SUPABASE_URL" ]] || DART_DEFINES+=(--dart-define=SUPABASE_URL="$SUPABASE_URL")
           [[ -z "$SUPABASE_ANON_KEY" ]] || DART_DEFINES+=(--dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY")
           [[ -z "$PAYMOB_PUBLIC_KEY" ]] || DART_DEFINES+=(--dart-define=PAYMOB_PUBLIC_KEY="$PAYMOB_PUBLIC_KEY")

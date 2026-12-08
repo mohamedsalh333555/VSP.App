@@ -1,4 +1,4 @@
-import 'dart:io';
+import '../../../../shared/widgets/picked_image_preview.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/image_pick_service.dart';
-import '../../../../core/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -57,8 +56,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  aspectRatio: CropAspectRatioPreset.square,
  );
  if (image != null && mounted) {
- final compressed = await StorageService().compressImage(image);
- setState(() => _newProfileImage = compressed ?? image);
+ setState(() => _newProfileImage = image);
  }
  }
 
@@ -79,9 +77,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  try {
  // 1. Upload compressed new image if selected
  if (_newProfileImage != null) {
- final compressed = await StorageService().compressImage(_newProfileImage!);
- await auth.updateProfilePhoto(compressed ?? _newProfileImage!);
- // AuthProvider already handles the Firestore update for the photo
+ final uploaded = await auth.updateProfilePhoto(_newProfileImage!);
+ if (!uploaded) {
+   if (mounted) {
+     setState(() => _isLoading = false);
+     VSPFeedback.showError(context, AppLocalizations.of(context)!.profileUpdateFailed);
+   }
+   return;
+ }
  }
 
  // 2. Update other profile data
@@ -159,7 +162,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  ),
  child: ClipOval(
  child: _newProfileImage != null
- ? Image.file(File(_newProfileImage!.path), fit: BoxFit.cover)
+ ? PickedImagePreview(file: _newProfileImage!, cacheWidth: 256)
  : (userProfileUrl != null && userProfileUrl.isNotEmpty)
  ? CachedNetworkImage(
  imageUrl: userProfileUrl,

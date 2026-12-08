@@ -32,7 +32,6 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
   final List<UserModel> _teamMembers = [];
   bool _isSubmitting = false;
   XFile? _selectedLogo;
-  String? _uploadedLogoUrl;
 
   @override
   void dispose() {
@@ -118,6 +117,9 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
       return;
     }
 
+    final storage = StorageService();
+    String? uploadedLogoUrl;
+    var teamSaved = false;
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
@@ -149,10 +151,10 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
       }
 
       if (_selectedLogo != null) {
-        _uploadedLogoUrl = await StorageService().uploadFile(
+        uploadedLogoUrl = await storage.uploadImage(
           file: _selectedLogo!,
-          bucket: 'profile-pictures',
-          path: 'teams/$uid/logos/team_logo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          kind: ImageUploadKind.teamLogo,
+          userId: uid,
         );
       }
 
@@ -162,7 +164,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         'captainName': auth.userModel?.name ?? 'Captain',
         'captainPhone': PhoneUtils.normalize(auth.userModel?.phone ?? ''),
         'captainImageUrl': auth.userModel?.profileImageUrl ?? '',
-        'logoUrl': _uploadedLogoUrl ?? '',
+        'logoUrl': uploadedLogoUrl ?? '',
         'playersCount': _teamMembers.length + 1,
         'maxPlayers': 8,
         'memberUids': [uid, ..._teamMembers.map((m) => m.uid)],
@@ -175,7 +177,8 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
 
       final teamId = await TeamRepository().createTeam(teamData);
 
-      if (teamId != null && mounted) {
+      teamSaved = teamId != null;
+      if (teamSaved && mounted) {
         Navigator.pop(context, true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -203,6 +206,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         );
       }
     } finally {
+      if (!teamSaved && uploadedLogoUrl != null) await storage.deleteFile(uploadedLogoUrl);
       if (mounted) setState(() => _isSubmitting = false);
     }
   }

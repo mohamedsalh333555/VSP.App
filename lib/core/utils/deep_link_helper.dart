@@ -1,3 +1,4 @@
+import '../config/app_env.dart';
 class ParsedDeepLink {
   final String type; // 'match', 'team', 'championship', 'booking', 'stadium', 'payment-complete'
   final String id;
@@ -34,7 +35,7 @@ class DeepLinkHelper {
 
   /// التحقق من روابط OAuth العائدة من مزودي الخدمة (Google / Apple)
   static bool isOAuthCallback(Uri uri) {
-    if ((uri.scheme == 'io.supabase.fluttervsp' || uri.scheme == 'vspapp') &&
+    if ((uri.scheme == AppEnv.oauthRedirectScheme || uri.scheme == AppEnv.appLinkScheme) &&
         uri.host == 'login-callback') {
       return true;
     }
@@ -58,7 +59,7 @@ class DeepLinkHelper {
       String? type;
       String? id;
 
-      if (uri.scheme == 'vspapp' || uri.scheme == 'io.supabase.fluttervsp') {
+      if (uri.scheme == AppEnv.appLinkScheme || uri.scheme == AppEnv.oauthRedirectScheme) {
         type = uri.host.toLowerCase();
         if (uri.pathSegments.isNotEmpty) {
           id = uri.pathSegments.first;

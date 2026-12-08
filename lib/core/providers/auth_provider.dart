@@ -39,6 +39,7 @@ class AuthProvider with ChangeNotifier {
   bool _isInitializing = true;
   String? _errorMessage;
   bool _isFetchingUser = false;
+  int _avatarVersion = 0;
   bool _dataFetchError = false;
   bool _isGhostUser = false;
   bool _preserveError = false;
@@ -161,6 +162,7 @@ class AuthProvider with ChangeNotifier {
   Future<void> _fetchUserData(User user) async {
     if (_isFetchingUser) return;
     _isFetchingUser = true;
+    final avatarVersion = _avatarVersion;
     _isLoading = true;
     notifyListeners();
 
@@ -169,6 +171,11 @@ class AuthProvider with ChangeNotifier {
       currentUserType: _form.userType,
     );
     _isFetchingUser = false;
+    final currentAuth = _supabaseUser;
+    if (currentAuth?.id != user.id) {
+      if (currentAuth != null) await _fetchUserData(currentAuth);
+      return;
+    }
     _isLoading = false;
     _isInitializing = false;
 
@@ -179,7 +186,10 @@ class AuthProvider with ChangeNotifier {
       return;
     }
 
-    _userModel = result.userModel;
+    final current = _userModel;
+    _userModel = current?.uid == user.id && avatarVersion != _avatarVersion
+        ? result.userModel?.copyWith(profileImageUrl: current!.profileImageUrl)
+        : result.userModel;
     _form.userType = result.userType;
     _isGhostUser = result.isGhostUser;
     _errorMessage = result.errorMessage;
@@ -422,16 +432,25 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateProfilePhoto(XFile file) async {
-    if (_supabaseUser == null) return;
-    await _runAuthAction(() async {
+  Future<bool> updateProfilePhoto(XFile file) async {
+    final authUser = _supabaseUser;
+    if (authUser == null || _userModel?.uid != authUser.id || _isLoading) {
+      return false;
+    }
+    return _runAuthAction(() async {
       final res = await _c.profile.updateProfilePhoto(
-        authUser: _supabaseUser,
+        authUser: authUser,
         currentUserModel: _userModel,
         file: file,
       );
-      if (res.success && res.updatedModel != null) {
-        _userModel = res.updatedModel;
+      if (_supabaseUser?.id != authUser.id) return (success: false, error: null);
+      final uploaded = res.updatedModel;
+      if (res.success && uploaded != null) {
+        _avatarVersion++;
+        final current = _userModel;
+        _userModel = current?.uid == authUser.id
+            ? current!.copyWith(profileImageUrl: uploaded.profileImageUrl)
+            : uploaded;
       }
       return (success: res.success, error: res.error);
     });

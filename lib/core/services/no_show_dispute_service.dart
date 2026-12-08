@@ -10,6 +10,7 @@ import '../../main.dart';
 import '../repositories/notification_repository.dart';
 import '../utils/vsp_feedback.dart';
 import 'logger_service.dart';
+import 'storage_service.dart';
 
 /// Service managing player absence (No-Show) reporting and GPS / Geotagged selfie dispute verification.
 class NoShowDisputeService {
@@ -194,7 +195,7 @@ class NoShowDisputeService {
               final ImagePicker picker = ImagePicker();
               final XFile? selfieFile = await picker.pickImage(
                 source: ImageSource.camera,
-                imageQuality: 75,
+                requestFullMetadata: false,
               );
               if (selfieFile == null) {
                 if (context.mounted) {
@@ -203,19 +204,17 @@ class NoShowDisputeService {
                 return false;
               }
 
-              final bytes = await selfieFile.readAsBytes();
-              final storagePath = 'disputes/selfie_${bookingId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-              await Supabase.instance.client.storage
-                  .from('owner_documents')
-                  .uploadBinary(storagePath, bytes, fileOptions: const FileOptions(contentType: 'image/jpeg'));
-              final publicUrl = Supabase.instance.client.storage
-                  .from('owner_documents')
-                  .getPublicUrl(storagePath);
+              final storage = StorageService();
+              final privateLocator = await storage.uploadImage(
+                file: selfieFile,
+                kind: ImageUploadKind.disputeEvidence,
+                userId: playerId,
+              );
 
               final bool selfieSuccess = await disputeWithGeotaggedSelfie(
                 bookingId: bookingId,
                 playerId: playerId,
-                photoUrl: publicUrl,
+                photoUrl: privateLocator,
                 stadiumLat: stadiumLat,
                 stadiumLng: stadiumLng,
               );
@@ -227,6 +226,7 @@ class NoShowDisputeService {
                 }
                 return true;
               } else {
+                await storage.deleteFile(privateLocator);
                 if (context.mounted) {
                   VSPFeedback.showError(context, 'فشل التحقق من بيانات الصورة الموثقة. ');
                 }

@@ -1,4 +1,4 @@
-import 'dart:io';
+import '../../../shared/widgets/picked_image_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -35,16 +35,11 @@ class CreateTeamLogoPickerRow extends StatelessWidget {
               color: VSPColors.surface,
               borderRadius: BorderRadius.circular(VSPRadius.md),
               border: Border.all(color: VSPColors.divider),
-              image: selectedLogo != null
-                  ? DecorationImage(
-                      image: FileImage(File(selectedLogo!.path)),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
             ),
+            clipBehavior: Clip.antiAlias,
             child: selectedLogo == null
                 ? const Icon(Iconsax.image_copy, color: VSPColors.accent)
-                : null,
+                : PickedImagePreview(file: selectedLogo!),
           ),
           const SizedBox(width: VSPSpacing.md),
           Expanded(

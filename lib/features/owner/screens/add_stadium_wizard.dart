@@ -48,6 +48,7 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
 
   // Media, Geocoding, and UI states
   final List<Map<String, dynamic>> _images = [];
+  final Set<String> _removedImageUrls = {};
   final bool _isUploading = false;
   bool _isLocationLoading = false;
   bool _isSaving = false;
@@ -360,6 +361,7 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
         isSplitShift: _isSplitShift,
         breakTimes: _breakTimes,
         images: _images,
+        removedImageUrls: _removedImageUrls,
         latitude: _latitude,
         longitude: _longitude,
         uid: _uid,
@@ -434,6 +436,7 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
                     isSplitShiftValid: _isSplitShiftValid,
                     isLocationLoading: _isLocationLoading,
                     images: _images,
+                    removedImageUrls: _removedImageUrls,
                     isUploading: _isUploading,
                     isSaving: _isSaving,
                     onSelectSport: (val) => setState(() => _f.selectedSportType = val),

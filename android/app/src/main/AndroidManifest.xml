@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="VSP"
+        android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
@@ -39,9 +39,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!-- Accepts URIs that begin with "io.supabase.fluttervsp://login-callback" -->
-                <data android:scheme="io.supabase.fluttervsp" android:host="login-callback" />
+                <data android:scheme="${oauthScheme}" android:host="login-callback" />
                 <!-- Accepts URIs that begin with "io.supabase.fluttervsp://reset-callback" -->
-                <data android:scheme="io.supabase.fluttervsp" android:host="reset-callback" />
+                <data android:scheme="${oauthScheme}" android:host="reset-callback" />
             </intent-filter>
 
             <!-- DEEP LINKING (Android App Links for vspapp.online): Verified via assetlinks.json -->
@@ -49,7 +49,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vspapp.online" />
+                <data android:scheme="https" android:host="${publicLinkHost}" />
             </intent-filter>
 
             <!-- Custom App Scheme for direct deep linking (Paymob callback, booking, shortcuts) -->
@@ -57,7 +57,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vspapp" />
+                <data android:scheme="${appScheme}" />
             </intent-filter>
         </activity>
 

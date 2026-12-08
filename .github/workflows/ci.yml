@@ -66,13 +66,27 @@ jobs:
         run: test -s lib/firebase_options.dart
       - name: Analyze
         run: flutter analyze
-      - name: Test
-        run: flutter test --coverage
-      - name: Build Android debug APK
+      - name: Image pipeline targeted tests
+        run: flutter test test/unit/app_environment_isolation_test.dart test/unit/image_upload_pipeline_test.dart test/features/owner/stadium_wizard_steps_pager_test.dart
+      - name: Build isolated Android demo debug APK
+        env:
+          VSP_ANDROID_ENVIRONMENT: demo
+          SUPABASE_URL: https://vtwgqyxglevcsxwdmhop.supabase.co
+          SUPABASE_ANON_KEY: ${{ vars.VSP_DEMO_SUPABASE_ANON_KEY || 'sb_publishable_PZazWl2p0qR5lsqh6jr83A_cq-ov516' }}
         run: |
+          test -n "$SUPABASE_ANON_KEY"
           flutter build apk --debug \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
-            --dart-define=PAYMOB_PUBLIC_KEY="${{ secrets.PAYMOB_PUBLIC_KEY }}" \
-            --dart-define=GOOGLE_WEB_CLIENT_ID="${{ secrets.GOOGLE_WEB_CLIENT_ID }}" \
-            --dart-define=GOOGLE_IOS_CLIENT_ID="${{ secrets.GOOGLE_IOS_CLIENT_ID }}"
+            --dart-define=VSP_ENVIRONMENT=demo \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+          TOOL=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          "$TOOL" dump badging build/app/outputs/flutter-apk/app-debug.apk | grep -F "package: name='app.vsp.sports.demo'"
+      - name: Upload isolated demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsp-demo-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - name: Full regression suite
+        if: ${{ !cancelled() }}
+        run: flutter test --coverage

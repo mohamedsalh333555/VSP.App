@@ -36,6 +36,7 @@ void main() {
             isSplitShiftValid: true,
             isLocationLoading: false,
             images: const [],
+            removedImageUrls: {},
             isUploading: false,
             isSaving: false,
             onSelectSport: (_) {},

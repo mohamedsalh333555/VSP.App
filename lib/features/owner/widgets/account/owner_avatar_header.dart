@@ -43,7 +43,8 @@ class OwnerAvatarHeader extends StatelessWidget {
           final picked = await ImagePickService.pick(context, aspectRatio: CropAspectRatioPreset.square);
           if (picked != null && context.mounted) {
             try {
-              await auth.updateProfilePhoto(picked);
+              final saved = await auth.updateProfilePhoto(picked);
+              if (!saved) throw StateError('Photo not saved');
               if (context.mounted) {
                 VSPFeedback.showSuccess(context, isArabic ? 'تم تحديث الصورة بنجاح' : 'Photo updated');
               }

@@ -95,11 +95,14 @@ class StadiumWizardMediaCoordinator {
       ownerId: ownerId,
       onProgress: (progress) {
         imageEntry['progress'] = progress;
-        onStateChanged();
+        if (context.mounted) onStateChanged();
       },
     );
 
-    if (!context.mounted) return;
+    if (!context.mounted || !images.contains(imageEntry)) {
+      if (url != null) await StadiumWizardImageService.deleteUploadedImage(url);
+      return;
+    }
 
     if (url == null) {
       images.remove(imageEntry);
@@ -122,15 +125,22 @@ class StadiumWizardMediaCoordinator {
   static Future<void> deleteImage({
     required Map<String, dynamic> image,
     required List<Map<String, dynamic>> images,
+    required Set<String> removedImageUrls,
     required String? stadiumId,
     required String? uid,
     required VoidCallback onStateChanged,
   }) async {
-    if (image['url'] != null) {
-      await StadiumWizardImageService.deleteUploadedImage(image['url']!);
-    }
+    final url = image['url'] as String?;
     images.remove(image);
     onStateChanged();
+    if (url != null) {
+      if (stadiumId == null) {
+        await StadiumWizardImageService.deleteUploadedImage(url);
+      } else {
+        // Keep the persisted photo until the stadium update commits.
+        removedImageUrls.add(url);
+      }
+    }
     if (stadiumId == null) {
       StadiumWizardDraftService.saveImages(uid, images);
     }
