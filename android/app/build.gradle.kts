@@ -1,11 +1,12 @@
 // 🛡️ Keep imports before the plugins block.
 import java.util.Properties
+import java.util.Base64
 
 plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
+    id("com.google.gms.google-services") apply false
 }
 
 val keystorePropertiesFile = rootProject.projectDir.resolve("key.properties")
@@ -17,6 +18,19 @@ val isReleaseBuildRequested = gradle.startParameter.taskNames.any {
     it.contains("release", ignoreCase = true)
 }
 val isTestReleaseApk = System.getenv("VSP_TEST_RELEASE_APK") == "true"
+
+val buildsDemo = System.getenv("VSP_ANDROID_ENVIRONMENT") == "demo"
+if (!buildsDemo) apply(plugin = "com.google.gms.google-services")
+
+// Match the Android sandbox to the Dart environment, including auth and disk cache.
+val compiledTarget = providers.gradleProperty("dart-defines").orNull
+    ?.split(",")
+    ?.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+    ?.firstOrNull { it.startsWith("VSP_ENVIRONMENT=") }
+    ?.substringAfter("=")
+if (compiledTarget != null && compiledTarget != if (buildsDemo) "demo" else "production") {
+    throw GradleException("VSP_ANDROID_ENVIRONMENT and VSP_ENVIRONMENT disagree")
+}
 
 android {
     namespace = "app.vsp.sports"
@@ -43,7 +57,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.vsp.sports"
+        applicationId = if (buildsDemo) "app.vsp.sports.demo" else "app.vsp.sports"
+        manifestPlaceholders["appName"] = if (buildsDemo) "VSP Demo" else "VSP"
+        manifestPlaceholders["oauthScheme"] = if (buildsDemo) "io.supabase.fluttervsp.staging" else "io.supabase.fluttervsp"
+        manifestPlaceholders["appScheme"] = if (buildsDemo) "vspapp-demo" else "vspapp"
+        manifestPlaceholders["publicLinkHost"] = if (buildsDemo) "vsp-demo.invalid" else "vspapp.online"
         minSdk = flutter.minSdkVersion
         targetSdk = 36
         versionCode = flutter.versionCode

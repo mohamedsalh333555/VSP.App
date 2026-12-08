@@ -38,17 +38,21 @@ class AuthProfileCoordinator {
       file: file,
     );
     if (res.success && res.imageUrl != null) {
-      UserModel? updated = currentUserModel?.copyWith(profileImageUrl: res.imageUrl);
       final updateRes = await _profileService.updateProfile(
         authUser: authUser,
         currentUserModel: currentUserModel,
         userType: currentUserModel?.role,
         data: {'profileImageUrl': res.imageUrl},
       );
-      if (updateRes.success && updateRes.updatedModel != null) {
-        updated = updateRes.updatedModel;
+      if (!updateRes.success) {
+        await _profileService.deleteProfilePhotoAsset(res.imageUrl!);
+        return (success: false, error: updateRes.error, updatedModel: null);
       }
-      return (success: true, error: null, updatedModel: updated);
+      final oldUrl = currentUserModel?.profileImageUrl;
+      if (oldUrl != null && oldUrl.isNotEmpty && oldUrl != res.imageUrl) {
+        await _profileService.deleteProfilePhotoAsset(oldUrl);
+      }
+      return (success: true, error: null, updatedModel: updateRes.updatedModel);
     }
     return (success: res.success, error: res.error, updatedModel: null);
   }

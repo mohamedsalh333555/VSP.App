@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -84,44 +82,14 @@ class StadiumWizardImageService {
   static Future<String?> uploadImageFile({
     required XFile xFile,
     required void Function(int progress) onProgress,
-    required String ownerId,
   }) async {
-    final imageFile = File(xFile.path);
-    Timer? progressTimer;
-
     try {
-      int currentProgress = 10;
-      progressTimer = Timer.periodic(const Duration(milliseconds: 150), (t) {
-        if (currentProgress < 90) {
-          currentProgress += 10;
-          onProgress(currentProgress);
-        } else {
-          t.cancel();
-        }
-      });
-
-      final url = await _storageService.uploadFile(
-        file: xFile,
-        bucket: 'stadium-images',
-        path: '$ownerId/stadiums/images/std_${DateTime.now().microsecondsSinceEpoch}.jpg',
-      );
-      progressTimer.cancel();
-
-      if (url == null || url.isEmpty) {
-        return null;
-      }
-
-      // Cleanup cached file from local temp folder after upload
-      try {
-        if (await imageFile.exists()) {
-          await imageFile.delete();
-        }
-      } catch (_) {}
-
+      onProgress(25);
+      final url = await _storageService.uploadImage(file: xFile, kind: ImageUploadKind.stadium);
+      onProgress(100);
       return url;
-    } catch (e) {
-      progressTimer?.cancel();
-      debugPrint('Error uploading stadium image file: $e');
+    } catch (_) {
+      debugPrint('Stadium photo upload failed.');
       return null;
     }
   }

@@ -142,8 +142,14 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
 
     isSavingValue = true;
     setState(() {});
+    final storage = StorageService();
+    String? logoUrl;
+    var saved = false;
     try {
-      final logoUrl = await _uploadLogoIfSelected(user.uid);
+      final file = selectedLogo;
+      if (file != null) {
+        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo);
+      }
       final payload = TeamManagementService.buildCreateTeamPayload(
         name: teamName,
         sportType: selectedSport,
@@ -153,8 +159,9 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
       );
 
       final teamId = await TeamRepository().createTeam(payload);
+      saved = teamId != null;
 
-      if (teamId != null && mounted) {
+      if (saved && mounted) {
         await reloadTeam();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -169,6 +176,7 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
             SnackBar(content: Text(l10n.errorOccurred(e.toString())), backgroundColor: VSPColors.error));
       }
     } finally {
+      if (!saved && logoUrl != null) await storage.deleteFile(logoUrl);
       if (mounted) {
         isSavingValue = false;
         setState(() {});
@@ -181,9 +189,15 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
     final l10n = AppLocalizations.of(context)!;
     isSavingValue = true;
     setState(() {});
+    final storage = StorageService();
+    String? logoUrl;
+    var saved = false;
     try {
       final user = Provider.of<AuthProvider>(context, listen: false).userModel;
-      final logoUrl = await _uploadLogoIfSelected(user?.uid ?? 'unknown');
+      final file = selectedLogo;
+      if (file != null) {
+        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo);
+      }
 
       final payload = TeamManagementService.buildUpdateTeamPayload(
         name: teamNameText,
@@ -194,7 +208,11 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
         members: teamMembers,
       );
 
-      await TeamRepository().updateTeam(team.id, payload);
+      saved = await TeamRepository().updateTeam(team.id, payload);
+      if (!saved) throw StateError('Team update did not complete.');
+      if (logoUrl != null && team.logoUrl.isNotEmpty && team.logoUrl != logoUrl) {
+        await storage.deleteFile(team.logoUrl);
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -208,6 +226,7 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
             SnackBar(content: Text(l10n.errorOccurred(e.toString())), backgroundColor: VSPColors.error));
       }
     } finally {
+      if (!saved && logoUrl != null) await storage.deleteFile(logoUrl);
       if (mounted) {
         isSavingValue = false;
         setState(() {});
@@ -222,13 +241,4 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
   void clearSelectedLogo();
   Future<void> reloadTeam();
 
-  // ── Private helpers ───────────────────────────────────────────────────────
-  Future<String?> _uploadLogoIfSelected(String userId) async {
-    if (selectedLogo == null) return null;
-    return StorageService().uploadFile(
-      file: selectedLogo!,
-      bucket: 'profile-pictures',
-      path: 'teams/$userId/logo/logo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
-  }
 }

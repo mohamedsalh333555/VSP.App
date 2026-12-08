@@ -5,6 +5,7 @@ import '../../../../core/repositories/user_repository.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'stadium_wizard_draft_service.dart';
+import 'stadium_wizard_image_service.dart';
 import 'stadium_wizard_payload_builder.dart';
 
 /// Service executing create or update operations for the stadium wizard.
@@ -42,6 +43,7 @@ class StadiumWizardSubmitService {
     required bool isSplitShift,
     required List<Map<String, TimeOfDay?>> breakTimes,
     required List<Map<String, dynamic>> images,
+    required Set<String> removedImageUrls,
     required double? latitude,
     required double? longitude,
     required String? uid,
@@ -100,7 +102,12 @@ class StadiumWizardSubmitService {
           latitude: latitude,
           longitude: longitude,
         );
-        await databaseService.updateStadium(stadiumId, updatePayload);
+        final saved = await databaseService.updateStadium(stadiumId, updatePayload);
+        if (!saved) throw StateError("Stadium update failed.");
+        for (final removed in removedImageUrls.difference(uploadedUrls.toSet())) {
+          await StadiumWizardImageService.deleteUploadedImage(removed);
+        }
+        removedImageUrls.clear();
       } else {
         final newId = await databaseService.createStadium(
           name: name.trim(),

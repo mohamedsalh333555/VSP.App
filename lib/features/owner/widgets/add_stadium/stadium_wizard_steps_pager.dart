@@ -20,6 +20,7 @@ class StadiumWizardStepsPager extends StatelessWidget {
   final bool isSplitShiftValid;
   final bool isLocationLoading;
   final List<Map<String, dynamic>> images;
+  final Set<String> removedImageUrls;
   final bool isUploading;
   final bool isSaving;
 
@@ -50,6 +51,7 @@ class StadiumWizardStepsPager extends StatelessWidget {
     required this.isSplitShiftValid,
     required this.isLocationLoading,
     required this.images,
+    required this.removedImageUrls,
     required this.isUploading,
     required this.isSaving,
     required this.onSelectSport,
@@ -150,6 +152,7 @@ class StadiumWizardStepsPager extends StatelessWidget {
           onDeleteImage: (img) => StadiumWizardMediaCoordinator.deleteImage(
             image: img,
             images: images,
+            removedImageUrls: removedImageUrls,
             stadiumId: stadiumId,
             uid: uid,
             onStateChanged: onStateChanged,

@@ -52,7 +52,8 @@ class OwnerDashboardHeader extends StatelessWidget {
                   );
                   if (picked != null && context.mounted) {
                     try {
-                      await auth.updateProfilePhoto(picked);
+                      final saved = await auth.updateProfilePhoto(picked);
+                      if (!saved) throw StateError('Photo not saved');
                       if (context.mounted) {
                         VSPFeedback.showSuccess(
                           context,

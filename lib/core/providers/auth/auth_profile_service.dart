@@ -155,23 +155,15 @@ class AuthProfileService {
     if (authUser == null) return (success: false, imageUrl: null, error: 'User not authenticated');
 
     try {
-      final uid = authUser.id;
-      final oldUrl = currentUserModel?.profileImageUrl;
-
-      // Upload the selected file on every platform. Never substitute a stock image
-      // for the user's actual profile photo.
-      final String? url = await _storage.uploadProfilePicture(
-        file: file,
-        userId: uid,
-        oldImageUrl: oldUrl,
-      );
-      if (url == null) throw 'Upload returned null';
+      final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.avatar);
 
       return (success: true, imageUrl: url, error: null);
     } catch (e) {
       return (success: false, imageUrl: null, error: 'Failed to upload profile image: $e');
     }
   }
+
+  Future<bool> deleteProfilePhotoAsset(String url) => _storage.deleteFile(url);
 
   /// Toggles favorite stadium id in user profile.
   List<String> toggleFavoriteStadiumList({

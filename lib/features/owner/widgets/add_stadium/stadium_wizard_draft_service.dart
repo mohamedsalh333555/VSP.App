@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../core/config/app_env.dart';
 
 class StadiumDraftData {
   final int currentStep;
@@ -66,7 +69,8 @@ class StadiumDraftData {
 
 class StadiumWizardDraftService {
   static String getPrefix(String? uid) {
-    return (uid != null && uid.isNotEmpty) ? 'vsp_draft_stadium_${uid}_' : 'temp_stadium_';
+    final project = Uri.parse(AppEnv.supabaseUrl).host;
+    return 'vsp_${project}_draft_stadium_${uid ?? 'guest'}_';
   }
 
   static Future<void> saveString(String? uid, String key, String value) async {
@@ -137,10 +141,10 @@ class StadiumWizardDraftService {
       final prefs = await SharedPreferences.getInstance();
       final prefix = getPrefix(uid);
 
-      String getStr(String key) => prefs.getString('$prefix$key') ?? prefs.getString('temp_stadium_$key') ?? '';
-      bool? getBool(String key) => prefs.getBool('$prefix$key') ?? prefs.getBool('temp_stadium_$key');
-      double? getDouble(String key) => prefs.getDouble('$prefix$key') ?? prefs.getDouble('temp_stadium_$key');
-      int? getInt(String key) => prefs.getInt('${prefix}current_step') ?? prefs.getInt('temp_stadium_current_step');
+      String getStr(String key) => prefs.getString('$prefix$key') ?? '';
+      bool? getBool(String key) => prefs.getBool('$prefix$key');
+      double? getDouble(String key) => prefs.getDouble('$prefix$key');
+      int? getInt(String key) => prefs.getInt('${prefix}current_step');
 
       TimeOfDay? parseTime(String? str) {
         if (str == null || str.isEmpty) return null;
@@ -243,7 +247,6 @@ class StadiumWizardDraftService {
       ];
       for (final s in suffixes) {
         await prefs.remove('$prefix$s');
-        await prefs.remove('temp_stadium_$s');
       }
     } catch (_) {}
   }

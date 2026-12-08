@@ -1,4 +1,4 @@
-import 'dart:io';
+import '../../../../shared/widgets/picked_image_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -125,7 +125,7 @@ class TeamProfileForm extends StatelessWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(25),
           child: selectedLogo != null
-              ? Image.file(File(selectedLogo!.path), width: 50, height: 50, fit: BoxFit.cover)
+              ? PickedImagePreview(file: selectedLogo!, width: 50, height: 50)
               : ShimmerImage(imageUrl: teamLogoUrl ?? '', width: 50, height: 50, borderRadius: 25),
         ),
         const SizedBox(width: VSPSpacing.md),

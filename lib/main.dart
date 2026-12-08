@@ -94,21 +94,23 @@ void main() async {
     return;
   }
 
-  // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ).timeout(const Duration(seconds: 8));
-    VSPLogger.i("Firebase initialized successfully");
+  if (!AppEnv.isDemo) {
+    // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
     try {
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 8));
+      VSPLogger.i("Firebase initialized successfully");
+      try {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      } catch (e) {
+        VSPLogger.w("Firebase Messaging handler notice: $e");
+      }
     } catch (e) {
-      VSPLogger.w("Firebase Messaging handler notice: $e");
+      VSPLogger.w("Firebase auxiliary initialization notice: $e");
     }
-  } catch (e) {
-    VSPLogger.w("Firebase auxiliary initialization notice: $e");
   }
-  
+
   // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
   final configService = RemoteConfigService();
   try {
@@ -134,20 +136,20 @@ void main() async {
     if (isFontError) {
       VSPLogger.w('Font loader non-fatal notice: ${details.exception}');
       try {
-        FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
+        if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterError(details, fatal: false);
       } catch (_) {}
       return;
     }
     VSPLogger.e('Uncaught Flutter Error: ${details.exception}', details.exception, details.stack);
     try {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     } catch (_) {}
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     VSPLogger.e('Uncaught Platform Error: $error', error, stack);
     try {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     } catch (_) {}
     return true;
   };
@@ -155,7 +157,7 @@ void main() async {
  ErrorWidget.builder = (FlutterErrorDetails details) {
  // Log to Crashlytics for internal tracking - never expose to UI
  try {
-   FirebaseCrashlytics.instance.recordError(
+   if (!AppEnv.isDemo) FirebaseCrashlytics.instance.recordError(
      details.exception,
      details.stack,
      reason: 'Flutter ErrorWidget caught',
@@ -215,11 +217,13 @@ void main() async {
  runApp(const VSPApplication());
 
  // Background non-critical services (Notifications & Crashlytics)
+ if (!AppEnv.isDemo) {
  unawaited(
  NotificationService().initialize(navigatorKey).catchError((e) {
  VSPLogger.w(" Warning: Notification service failed to initialize: $e");
  }),
  );
+ }
 }
 
 class VSPApplication extends StatelessWidget {

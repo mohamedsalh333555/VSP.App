@@ -19,16 +19,14 @@ class OwnerDocumentService {
     required XFile file,
     required String uid,
   }) async {
-    // 1) رفع الملف على Storage
-    final url = await _storage.uploadOwnerDocument(
-      file: file,
-      ownerId: uid,
-      documentType: type.name,
-    );
-    if (url == null) throw 'Upload failed';
-
-    // 2) تفويض التحديث في قاعدة البيانات إلى UserRepository عبر الواجهة المكتوبة بقوة والمحمية
-    await _userRepository.updateVerificationDocument(uid, type, url);
+    final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.ownerDocument);
+    try {
+      await _userRepository.updateVerificationDocument(uid, type, url);
+    } catch (_) {
+      // The endpoint will keep it if the database write actually committed.
+      await _storage.deleteFile(url);
+      rethrow;
+    }
 
     return url;
   }

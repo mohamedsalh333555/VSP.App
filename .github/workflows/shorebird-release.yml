@@ -60,7 +60,7 @@ jobs:
         run: |
           test -f shorebird.yaml
           test -n "${SHOREBIRD_TOKEN}"
-          test -n "${SUPABASE_URL}"
+          test "${SUPABASE_URL}" = "https://mktqkddbcddrxjxabdua.supabase.co"
           test -n "${SUPABASE_ANON_KEY}"
           test -n "${PAYMOB_PUBLIC_KEY}"
           test -n "${GOOGLE_WEB_CLIENT_ID}"
@@ -95,6 +95,7 @@ jobs:
           args: >-
             --verbose
             --
+            --dart-define=VSP_ENVIRONMENT=production
             --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
             --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
             --dart-define=PAYMOB_PUBLIC_KEY=${{ secrets.PAYMOB_PUBLIC_KEY }}
