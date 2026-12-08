@@ -11,3 +11,8 @@ verify_jwt = false
 # Internal refund worker authenticates with the dedicated database-stored secret.
 [functions.process_tournament_refund]
 verify_jwt = false
+
+# The image gateway checks real Auth users against this same project's Auth API.
+# verify_jwt=false supports both asymmetric and legacy tokens and unauthenticated preflight.
+[functions.vsp-image-upload]
+verify_jwt = false
