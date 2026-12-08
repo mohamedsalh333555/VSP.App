@@ -8,7 +8,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'build/production-ranking-apk-20261208']
 
 jobs:
   build-release-apk:
@@ -95,7 +95,7 @@ jobs:
           storePassword=$ANDROID_KEYSTORE_PASSWORD
           keyPassword=$ANDROID_KEY_PASSWORD
           keyAlias=$ANDROID_KEY_ALIAS
-          storeFile=vsp-release-key.jks
+          storeFile=$GITHUB_WORKSPACE/android/vsp-release-key.jks
           EOF
 
       - name: Build signed Release APK
@@ -115,17 +115,26 @@ jobs:
           [[ -z "$GOOGLE_IOS_CLIENT_ID" ]] || DART_DEFINES+=(--dart-define=GOOGLE_IOS_CLIENT_ID="$GOOGLE_IOS_CLIENT_ID")
           flutter build apk --release "${DART_DEFINES[@]}"
 
-      - name: Locate generated APK
+      - name: Verify production package and release signature
+        shell: bash
         run: |
-          find build/app/outputs -type f -name "*.apk" -print
-          test -n "$(find build/app/outputs -type f -name "*.apk" -print -quit)"
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          tools="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$tools"
+          "$tools" verify --print-certs "$APK" > release-cert.txt
+          "$(dirname "$tools")/aapt" dump badging "$APK" > release-package.txt
+          grep -F "package: name='app.vsp.sports'" release-package.txt
+          mkdir -p release-artifact
+          cp "$APK" release-artifact/VSP-Production.apk
+          mv release-cert.txt release-package.txt release-artifact/
+          (cd release-artifact && sha256sum VSP-Production.apk > SHA256SUMS)
 
       - name: Upload VSP Test Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: vsp_app_release
-          path: |
-            build/app/outputs/flutter-apk/*.apk
-            build/app/outputs/apk/release/*.apk
+          name: VSP-Production-Android
+          path: release-artifact/
           if-no-files-found: error
           retention-days: 30
