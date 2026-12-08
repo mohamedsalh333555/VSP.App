@@ -154,6 +154,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         uploadedLogoUrl = await storage.uploadImage(
           file: _selectedLogo!,
           kind: ImageUploadKind.teamLogo,
+          userId: uid,
         );
       }
 

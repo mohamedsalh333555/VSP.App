@@ -81,11 +81,12 @@ class StadiumWizardImageService {
 
   static Future<String?> uploadImageFile({
     required XFile xFile,
+    required String ownerId,
     required void Function(int progress) onProgress,
   }) async {
     try {
       onProgress(25);
-      final url = await _storageService.uploadImage(file: xFile, kind: ImageUploadKind.stadium);
+      final url = await _storageService.uploadImage(file: xFile, kind: ImageUploadKind.stadium, userId: ownerId);
       onProgress(100);
       return url;
     } catch (_) {

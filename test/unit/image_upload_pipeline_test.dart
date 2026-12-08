@@ -28,9 +28,30 @@ Future<Uint8List> _transparentPng(int width, int height) async {
 
 // The encoder is injected: these tests target Flutter's pre-encoder validation
 // and pixels. Release QA must also exercise the platform's real WebP codec.
-Uint8List _webpResult(int length) =>
-    Uint8List(length)
-      ..setRange(0, 12, [82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80]);
+Uint8List _chunk(String tag, List<int> payload) {
+  final bytes = Uint8List(8 + payload.length + (payload.length & 1));
+  bytes.setRange(0, 4, tag.codeUnits);
+  ByteData.sublistView(bytes).setUint32(4, payload.length, Endian.little);
+  bytes.setRange(8, 8 + payload.length, payload);
+  return bytes;
+}
+
+Uint8List _container(List<Uint8List> chunks) {
+  final header = Uint8List(12)
+    ..setRange(0, 4, 'RIFF'.codeUnits)
+    ..setRange(8, 12, 'WEBP'.codeUnits);
+  final bytes = Uint8List.fromList([
+    ...header,
+    for (final chunk in chunks) ...chunk,
+  ]);
+  ByteData.sublistView(bytes).setUint32(4, bytes.length - 8, Endian.little);
+  return bytes;
+}
+
+Uint8List _webpResult(int length) {
+  final pixels = Uint8List(length - 20)..[0] = 0x2f;
+  return _container([_chunk('VP8L', pixels)]);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -99,6 +120,34 @@ void main() {
         XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'fake.png'),
         ImageUploadKind.avatar,
       ),
+      throwsFormatException,
+    );
+  });
+
+  test('strips encoder metadata and keeps alpha and encoded pixels intact', () {
+    final metadataFlags = [0x3c, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    final alpha = _chunk('ALPH', [1, 2]);
+    final pixels = _chunk('VP8 ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    final source = _container([
+      _chunk('VP8X', metadataFlags),
+      _chunk('ICCP', [1, 2, 3]),
+      alpha,
+      pixels,
+      _chunk('EXIF', [4, 5, 6]),
+      _chunk('XMP ', [7, 8, 9]),
+    ]);
+    final result = ImageUploadPipeline.pixelOnlyWebp(source);
+    expect(
+      result,
+      _container([
+        _chunk('VP8X', [0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        alpha,
+        pixels,
+      ]),
+    );
+    final truncated = Uint8List.sublistView(source, 0, source.length - 1);
+    expect(
+      () => ImageUploadPipeline.pixelOnlyWebp(truncated),
       throwsFormatException,
     );
   });

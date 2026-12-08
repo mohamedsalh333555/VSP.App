@@ -41,7 +41,10 @@ class AppEnv {
   }
 
   static String get paymobPublicKey {
-    if (isDemo) return 'demo_payments_disabled';
+    if (isDemo) {
+      return const String.fromEnvironment('PAYMOB_PUBLIC_KEY',
+          defaultValue: 'demo_payments_disabled');
+    }
     const value = String.fromEnvironment('PAYMOB_PUBLIC_KEY', defaultValue: _defaultPaymobPublicKey);
     return value.isNotEmpty ? value : _defaultPaymobPublicKey;
   }

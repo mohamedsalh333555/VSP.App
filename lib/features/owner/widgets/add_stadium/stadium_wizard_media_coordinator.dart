@@ -92,6 +92,7 @@ class StadiumWizardMediaCoordinator {
 
     final url = await StadiumWizardImageService.uploadImageFile(
       xFile: xFile,
+      ownerId: ownerId,
       onProgress: (progress) {
         imageEntry['progress'] = progress;
         if (context.mounted) onStateChanged();

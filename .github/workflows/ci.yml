@@ -66,8 +66,8 @@ jobs:
         run: test -s lib/firebase_options.dart
       - name: Analyze
         run: flutter analyze
-      - name: Test
-        run: flutter test --coverage
+      - name: Image pipeline targeted tests
+        run: flutter test test/unit/app_environment_isolation_test.dart test/unit/image_upload_pipeline_test.dart test/features/owner/stadium_wizard_steps_pager_test.dart
       - name: Build isolated Android demo debug APK
         env:
           VSP_ANDROID_ENVIRONMENT: demo
@@ -87,3 +87,6 @@ jobs:
           name: vsp-demo-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+      - name: Full regression suite
+        if: ${{ !cancelled() }}
+        run: flutter test --coverage

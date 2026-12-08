@@ -19,7 +19,7 @@ class OwnerDocumentService {
     required XFile file,
     required String uid,
   }) async {
-    final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.ownerDocument);
+    final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.ownerDocument, userId: uid);
     try {
       await _userRepository.updateVerificationDocument(uid, type, url);
     } catch (_) {

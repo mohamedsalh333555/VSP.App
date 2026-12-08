@@ -28,7 +28,7 @@ val compiledTarget = providers.gradleProperty("dart-defines").orNull
     ?.map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
     ?.firstOrNull { it.startsWith("VSP_ENVIRONMENT=") }
     ?.substringAfter("=")
-if (compiledTarget != null && compiledTarget != if (buildsDemo) "demo" else "production") {
+if (compiledTarget != null && compiledTarget != (if (buildsDemo) "demo" else "production")) {
     throw GradleException("VSP_ANDROID_ENVIRONMENT and VSP_ENVIRONMENT disagree")
 }
 

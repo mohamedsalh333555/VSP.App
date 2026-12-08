@@ -208,6 +208,7 @@ class NoShowDisputeService {
               final privateLocator = await storage.uploadImage(
                 file: selfieFile,
                 kind: ImageUploadKind.disputeEvidence,
+                userId: playerId,
               );
 
               final bool selfieSuccess = await disputeWithGeotaggedSelfie(

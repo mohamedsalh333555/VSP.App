@@ -155,7 +155,7 @@ class AuthProfileService {
     if (authUser == null) return (success: false, imageUrl: null, error: 'User not authenticated');
 
     try {
-      final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.avatar);
+      final url = await _storage.uploadImage(file: file, kind: ImageUploadKind.avatar, userId: authUser.id);
 
       return (success: true, imageUrl: url, error: null);
     } catch (e) {

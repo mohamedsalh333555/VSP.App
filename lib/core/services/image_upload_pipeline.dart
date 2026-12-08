@@ -55,6 +55,60 @@ class ImageUploadPipeline {
       _matches(bytes, 0, [82, 73, 70, 70]) &&
       _matches(bytes, 8, [87, 69, 66, 80]);
 
+  /// Strip ancillary chunks that a platform encoder may add even if its input
+  /// contains only pixels, while preserving the encoded image and its alpha.
+  static Uint8List pixelOnlyWebp(Uint8List bytes) {
+    if (!isWebp(bytes) || bytes.length < 26) {
+      throw const FormatException('WebP encoding failed on this device.');
+    }
+    final buffer = ByteData.sublistView(bytes);
+    if (buffer.getUint32(4, Endian.little) != bytes.length - 8) {
+      throw const FormatException('Invalid WebP container length.');
+    }
+
+    final result = BytesBuilder(copy: false)
+      ..add(Uint8List.sublistView(bytes, 0, 12));
+    var pos = 12;
+    var frames = 0;
+    var changed = false;
+    while (pos < bytes.length) {
+      if (pos + 8 > bytes.length) {
+        throw const FormatException('Truncated WebP chunk.');
+      }
+      final kind = String.fromCharCodes(bytes, pos, pos + 4);
+      final data = pos + 8;
+      final size = buffer.getUint32(pos + 4, Endian.little);
+      final next = data + size + (size & 1);
+      if (next > bytes.length) {
+        throw const FormatException('Truncated WebP chunk.');
+      }
+      if (const ['ICCP', 'EXIF', 'XMP '].contains(kind)) {
+        changed = true;
+      } else if (kind == 'VP8X') {
+        if (pos != 12 || size != 10 || (bytes[data] & 2) != 0) {
+          throw const FormatException('Unsupported WebP container.');
+        }
+        final clean = Uint8List.fromList(
+          Uint8List.sublistView(bytes, pos, next),
+        );
+        clean[8] &= ~0x2c; // ICCP, EXIF and XMP flags; keep alpha.
+        changed = changed || clean[8] != bytes[data];
+        result.add(clean);
+      } else if (kind == 'VP8 ' || kind == 'VP8L' || kind == 'ALPH') {
+        if (kind != 'ALPH') frames++;
+        result.add(Uint8List.sublistView(bytes, pos, next));
+      } else {
+        throw const FormatException('Unsupported WebP chunk.');
+      }
+      pos = next;
+    }
+    if (frames != 1) throw const FormatException('Expected one still image.');
+    if (!changed) return bytes;
+    final clean = result.takeBytes();
+    ByteData.sublistView(clean).setUint32(4, clean.length - 8, Endian.little);
+    return clean;
+  }
+
   static bool isPdf(Uint8List bytes) =>
       _matches(bytes, 0, [37, 80, 68, 70, 45]);
 
@@ -159,13 +213,9 @@ class ImageUploadPipeline {
                   image.height,
                   quality,
                 );
-                if (!isWebp(webp)) {
-                  throw const FormatException(
-                    'WebP encoding failed on this device.',
-                  );
-                }
-                if (webp.length <= kind.maxBytes) {
-                  return (bytes: webp, mime: 'image/webp');
+                final clean = pixelOnlyWebp(webp);
+                if (clean.length <= kind.maxBytes) {
+                  return (bytes: clean, mime: 'image/webp');
                 }
               }
             } finally {

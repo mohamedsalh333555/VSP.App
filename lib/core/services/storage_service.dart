@@ -24,11 +24,17 @@ class StorageService {
   Future<String> uploadImage({
     required XFile file,
     required ImageUploadKind kind,
+    required String userId,
   }) async {
-    if (_supabase.auth.currentUser == null) {
+    if (_supabase.auth.currentUser?.id != userId) {
       throw const FormatException('Please sign in again.');
     }
     final prepared = await _pipeline.prepare(file, kind);
+    if (_supabase.auth.currentUser?.id != userId) {
+      throw const FormatException(
+        'The signed-in account changed. Please try again.',
+      );
+    }
     final result = await _supabase.functions.invoke(
       _endpoint,
       headers: {
@@ -37,6 +43,12 @@ class StorageService {
       },
       body: prepared.bytes,
     );
+    if (_supabase.auth.currentUser?.id != userId) {
+      // The backend's deferred cleanup can retire an interrupted, unreferenced upload.
+      throw const FormatException(
+        'The signed-in account changed. Please try again.',
+      );
+    }
     final data = result.data;
     if (data is! Map ||
         data['bucket'] != kind.bucket ||

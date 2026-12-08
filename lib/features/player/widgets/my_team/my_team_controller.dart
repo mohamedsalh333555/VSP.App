@@ -148,7 +148,7 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
     try {
       final file = selectedLogo;
       if (file != null) {
-        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo);
+        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo, userId: user.uid);
       }
       final payload = TeamManagementService.buildCreateTeamPayload(
         name: teamName,
@@ -196,7 +196,8 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
       final user = Provider.of<AuthProvider>(context, listen: false).userModel;
       final file = selectedLogo;
       if (file != null) {
-        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo);
+        if (user == null) throw StateError('Please sign in again.');
+        logoUrl = await storage.uploadImage(file: file, kind: ImageUploadKind.teamLogo, userId: user.uid);
       }
 
       final payload = TeamManagementService.buildUpdateTeamPayload(
