@@ -1,0 +1,24 @@
+name: Verify isolated Flutter test fixtures
+on:
+  push:
+    branches: ['dot/verify-flutter-test-fixtures']
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Password reset routing
+        run: flutter test test/human_journey_deep_audit_test.dart --plain-name 'Authentication & Role Immutability Flow'
+      - name: Booking slot calculator
+        run: flutter test test/unit/booking_slot_calculator_test.dart
