@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/vsp_ui.dart';
+import '../../../../core/config/app_env.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,7 @@ import '../../../../shared/widgets/vsp_back_button.dart';
 import '../../../../shared/widgets/vsp_compact_section.dart';
 import '../../screens/player_home_screen.dart';
 import '../../widgets/my_team/my_team_controller.dart';
+import '../../widgets/my_team/staging_character_preview.dart';
 import '../../widgets/my_team/team_achievements_section.dart';
 import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
@@ -354,6 +356,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             titles: team.championshipsWon,
             isArabic: isArabic,
           ),
+          if (AppEnv.isDemo &&
+              (team.captainId == uid || team.memberUids.contains(uid))) ...[
+            const SizedBox(height: VSPSpacing.md),
+            const StagingCharacterPreview(key: ValueKey('my-character-preview')),
+          ],
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[
             Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
