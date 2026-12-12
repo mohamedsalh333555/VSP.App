@@ -78,7 +78,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await DevicePerformance.init();
+  final deviceReady = DevicePerformance.init();
   usePathUrlStrategy();
  
   try {
@@ -94,29 +94,36 @@ void main() async {
     return;
   }
 
-  // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    ).timeout(const Duration(seconds: 8));
-    VSPLogger.i("Firebase initialized successfully");
+  Future<void> initializeMessaging() async {
+    // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
     try {
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 8));
+      VSPLogger.i("Firebase initialized successfully");
+      try {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      } catch (e) {
+        VSPLogger.w("Firebase Messaging handler notice: $e");
+      }
     } catch (e) {
-      VSPLogger.w("Firebase Messaging handler notice: $e");
+      VSPLogger.w("Firebase auxiliary initialization notice: $e");
     }
-  } catch (e) {
-    VSPLogger.w("Firebase auxiliary initialization notice: $e");
   }
+
+  Future<void> initializeConfig() async {
+    // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
   
-  // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
-  final configService = RemoteConfigService();
-  try {
-    await configService.initialize().timeout(const Duration(seconds: 5));
-  } catch (e) {
-    VSPLogger.w("RemoteConfig initialization notice (using defaults): $e");
+    try {
+      await RemoteConfigService().initialize().timeout(const Duration(seconds: 5));
+    } catch (e) {
+      VSPLogger.w("RemoteConfig initialization notice (using defaults): $e");
+    }
   }
- 
+
+  // Keep the startup checks before routing, but overlap independent work.
+  await Future.wait<void>([deviceReady, initializeMessaging(), initializeConfig()]);
+
  // System UI Style
  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
