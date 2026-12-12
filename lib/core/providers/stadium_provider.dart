@@ -89,7 +89,8 @@ class StadiumProvider with ChangeNotifier {
  // the pre-sorted list from the database RPC instead of client-side loops.
  Position? userPosition;
  try {
- if (await Geolocator.isLocationServiceEnabled()) {
+ if ((_selectedGovernorate == null || _selectedGovernorate!.isEmpty) &&
+     await Geolocator.isLocationServiceEnabled()) {
  LocationPermission permission = await Geolocator.checkPermission();
  if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
  userPosition = await Geolocator.getLastKnownPosition();
@@ -205,7 +206,19 @@ class StadiumProvider with ChangeNotifier {
   }
 
  // Get stadium by ID
- Future<Stadium?> getStadiumById(String stadiumId) async {
+ // Share only overlapping reads. Never retain a completed or failed lookup.
+ final _pendingStadiumReads = <String, Future<Stadium?>>{};
+
+ Future<Stadium?> getStadiumById(String stadiumId) {
+   return _pendingStadiumReads.putIfAbsent(
+     stadiumId,
+     () => _readStadium(stadiumId).whenComplete(() {
+       _pendingStadiumReads.remove(stadiumId);
+     }),
+   );
+ }
+
+ Future<Stadium?> _readStadium(String stadiumId) async {
  try {
  return await _databaseService.getStadiumById(stadiumId);
  } catch (e) {
