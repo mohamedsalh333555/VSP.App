@@ -363,8 +363,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               key: ValueKey('my-character-workbench-$uid-${team.id}'),
               memberCount: team.rosterCount,
               ownerId: uid,
+              teamId: team.id,
               isCaptain: isCaptain,
-              goalkeeper: auth.currentUser?.position?.trim().toUpperCase() == 'GK',
+              goalkeeper: auth.userModel?.position?.trim().toUpperCase() == 'GK',
             ),
           ],
           if (_isLoadingMembers) const LinearProgressIndicator()
