@@ -23,7 +23,7 @@ import '../../../../shared/widgets/vsp_back_button.dart';
 import '../../../../shared/widgets/vsp_compact_section.dart';
 import '../../screens/player_home_screen.dart';
 import '../../widgets/my_team/my_team_controller.dart';
-import '../../widgets/my_team/staging_character_preview.dart';
+import '../../widgets/my_team/staging_avatar_workbench.dart';
 import '../../widgets/my_team/team_achievements_section.dart';
 import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
@@ -359,7 +359,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           if (AppEnv.isDemo &&
               (team.captainId == uid || team.memberUids.contains(uid))) ...[
             const SizedBox(height: VSPSpacing.md),
-            const StagingCharacterPreview(key: ValueKey('my-character-preview')),
+            StagingAvatarWorkbench(
+              key: ValueKey('my-character-workbench-$uid'),
+              memberCount: team.rosterCount,
+              ownerId: uid,
+            ),
           ],
           if (_isLoadingMembers) const LinearProgressIndicator()
           else if (team.rosterCount < 5) ...[

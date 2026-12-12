@@ -1,7 +1,7 @@
-name: VSP character preview staging APK
+name: VSP character editor staging APK
 on:
   push:
-    branches: ['dot/avatar-staging-preview-20261212']
+    branches: ['dot/avatar-staging-v2-20261212']
 permissions:
   contents: read
 concurrency:
@@ -53,7 +53,7 @@ jobs:
       - name: Analyze staging demo
         run: flutter analyze
       - name: Character preview interaction test
-        run: flutter test test/features/player/staging_character_preview_test.dart
+        run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart
       - name: Build isolated Android demo
         run: flutter build apk --debug --flavor staging
       - name: Verify and name demo APK
@@ -68,7 +68,36 @@ jobs:
           grep -F "package: name='app.vsp.sports.designreview'" demo-artifact/package.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: VSP-Character-Preview-Android
+          name: VSP-Character-Editor-Android
           path: demo-artifact/
           if-no-files-found: error
           retention-days: 14
+
+  isolated-ownership:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable_fixture_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check private avatar storage on disposable PostgreSQL
+        env:
+          PGPASSWORD: disposable_fixture_only
+        run: |
+          command -v psql >/dev/null || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            -f supabase/tests/avatar_isolated_postgres/setup.sql \
+            -f supabase/migrations/20261212232810_add_private_player_avatar_configs.sql \
+            -f supabase/tests/avatar_isolated_postgres/check.sql

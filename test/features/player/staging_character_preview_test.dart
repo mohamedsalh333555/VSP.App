@@ -31,4 +31,43 @@ void main() {
     expect(tester.widget<ChoiceChip>(blue).selected, isTrue);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('loads options and retries a failed save', (tester) async {
+    var calls = 0;
+    Map<String, int>? changed, saved;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(
+        child: StagingCharacterPreview(
+          initialParts: const {'hair': 1},
+          onChanged: (parts) => changed = parts,
+          onSave: (parts) async {
+            calls++;
+            if (calls == 1) throw StateError('test error');
+            saved = parts;
+          },
+        ),
+      )),
+    ));
+    final hair = find.byKey(const ValueKey('character-part-hair'));
+    await tester.ensureVisible(hair);
+    await tester.tap(hair);
+    await tester.pumpAndSettle();
+    final initial = find.byKey(const ValueKey('character-option-hair-1'));
+    expect(tester.widget<ChoiceChip>(initial).selected, isTrue);
+    final choice = find.byKey(const ValueKey('character-option-hair-2'));
+    await tester.ensureVisible(choice);
+    await tester.tap(choice);
+    await tester.pumpAndSettle();
+    expect(changed, hasLength(9));
+    expect(changed?['hair'], 2);
+    final save = find.byKey(const ValueKey('character-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(choice).selected, isTrue);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(saved, changed);
+    expect(find.text('Character saved'), findsOneWidget);
+  });
 }
