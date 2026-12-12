@@ -26,6 +26,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(painter(), isNot(same(initial)));
     final blue = find.widgetWithText(ChoiceChip, 'Blue');
+    await tester.ensureVisible(blue);
     await tester.tap(blue);
     await tester.pumpAndSettle();
     expect(tester.widget<ChoiceChip>(blue).selected, isTrue);
