@@ -10,12 +10,16 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
   const StagingTeamCharacterShowcase({
     required this.memberCount,
     this.currentParts = const {},
+    this.teamKit = 0,
+    this.goalkeeper = false,
     super.key,
   });
 
   static const sceneKey = ValueKey('staging-team-character-scene');
   static const currentCharacterKey = ValueKey('staging-team-character-current');
   final int memberCount;
+  final int teamKit;
+  final bool goalkeeper;
   final Map<String, int> currentParts;
 
   static final _demoParts = List.generate(
@@ -38,8 +42,6 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
   Widget build(BuildContext context) {
     if (memberCount < 5 || memberCount > 12) return const SizedBox.shrink();
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final perSide = memberCount >= 7 ? 2 : 1;
-    final backCount = memberCount - 1 - 2 * perSide;
     return Card(
       color: VSPColors.surface,
       margin: EdgeInsets.zero,
@@ -56,43 +58,61 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
             const SizedBox(height: VSPSpacing.sm),
             LayoutBuilder(builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final centerWidth = math.min(110.0, width * 0.30);
-              final lane = (width - centerWidth) / 2;
-              final flankWidth = math.min(74.0, lane / perSide);
-              final backWidth = math.min(62.0, width / backCount);
-              final centerHeight = math.min(146.0, centerWidth * 1.50);
-              Widget fixture(int i, double w, double h, double yaw) =>
-                  _figure(w, h, yaw, _demoParts[i], detail: 0.55);
+              final figureWidth = math.min(88.0, width * .25);
+              final centerHeight = figureWidth * 1.5;
+              const slots = [
+                (.73, 0.0), (.27, 0.0),
+                (.78, 1.0), (.22, 1.0),
+                (.69, 2.0), (.31, 2.0),
+                (.89, 2.0), (.11, 2.0),
+                (.88, 3.0), (.50, 3.0), (.12, 3.0),
+              ];
+              final depth = memberCount >= 10 ? 3 : (memberCount >= 6 ? 2 : 1);
+              final step = figureWidth * .55;
+              final height = centerHeight + depth * step;
               return Semantics(
                 container: true,
                 label: ar ? 'عرض تجريبي لعدد $memberCount لاعبين' : 'Demo lineup with $memberCount players',
-                child: SizedBox(
-                  key: sceneKey,
-                  width: width,
-                  child: Column(children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      for (var i = 0; i < backCount; i++)
-                        fixture(i, backWidth, backWidth * 1.47, i.isEven ? -0.23 : 0.23),
-                    ]),
-                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      SizedBox(width: lane, child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                        for (var i = 0; i < perSide; i++)
-                          fixture(backCount + i, flankWidth, flankWidth * 1.50, 0.29),
-                      ])),
-                      Semantics(
-                        image: true,
-                        label: ar ? 'شخصيتك في المنتصف' : 'Your character in the center',
-                        child: _figure(centerWidth, centerHeight, -0.12, currentParts,
-                            detail: 0.75, key: currentCharacterKey),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      key: sceneKey,
+                      height: height,
+                      width: width,
+                      child: Stack(
+                        children: [
+                          for (var index = memberCount - 2; index >= 0; index--)
+                            Positioned(
+                              left: width * slots[index].$1 -
+                                  figureWidth * (.78 - .09 * slots[index].$2) / 2,
+                              bottom: step * slots[index].$2,
+                              child: _figure(
+                                figureWidth * (.78 - .09 * slots[index].$2),
+                                centerHeight * (.83 - .12 * slots[index].$2),
+                                slots[index].$1 > .5 ? -.25 : .25,
+                                _demoParts[index],
+                                detail: .55,
+                                number: index + 1,
+                                keeper: index == 1 || (!goalkeeper && index == 3),
+                                key: ValueKey('character-slot-${index + 2}'),
+                              ),
+                            ),
+                          Positioned(
+                            bottom: 0,
+                            left: (width - figureWidth) / 2,
+                            child: Semantics(
+                              image: true,
+                              label: ar ? 'شخصيتك في المنتصف' : 'Your character in the center',
+                              child: _figure(figureWidth, centerHeight, -.12, currentParts,
+                                  detail: .75, keeper: goalkeeper, key: currentCharacterKey),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(width: lane, child: Row(children: [
-                        for (var i = 0; i < perSide; i++)
-                          fixture(backCount + perSide + i, flankWidth, flankWidth * 1.50, -0.29),
-                      ])),
-                    ]),
-                    Center(child: Text(ar ? 'أنت' : 'You',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: VSPColors.accent))),
-                  ]),
+                    ),
+                    Text(ar ? 'أنت' : 'You',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: VSPColors.accent)),
+                  ],
                 ),
               );
             }),
@@ -103,10 +123,11 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
   }
 
   Widget _figure(double width, double height, double yaw, Map<String, int> parts,
-      {required double detail, Key? key}) =>
+      {required double detail, Key? key, bool keeper = false, int? number}) =>
       RepaintBoundary(
         key: key,
         child: SizedBox(width: width, height: height,
-          child: CustomPaint(painter: PlayerCharacterPainter(yaw, parts, detail: detail))),
+          child: CustomPaint(painter: PlayerCharacterPainter(yaw, parts,
+              detail: detail, teamKit: teamKit, goalkeeper: keeper, number: number))),
       );
 }

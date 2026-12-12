@@ -12,10 +12,14 @@ class StagingAvatarWorkbench extends StatefulWidget {
     super.key,
     required this.memberCount,
     required this.ownerId,
+    this.isCaptain = false,
+    this.goalkeeper = false,
   });
 
   final int memberCount;
   final String ownerId;
+  final bool isCaptain;
+  final bool goalkeeper;
 
   @override
   State<StagingAvatarWorkbench> createState() => _StagingAvatarWorkbenchState();
@@ -29,6 +33,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> {
   bool _loading = true;
   bool _loadFailed = false;
   int _revision = 0;
+  int _teamKit = 0;
 
   @override
   void initState() {
@@ -95,9 +100,30 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> {
               ),
             ],
           ),
+        if (widget.isCaptain) ...[
+          Text(ar ? 'معاينة طقم الفريق للكابتن (غير محفوظة)'
+                  : 'Captain’s team kit preview (not saved)'),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (var index = 0; index < 3; index++)
+                ChoiceChip(
+                  key: ValueKey('team-kit-preview-$index'),
+                  label: Text((ar ? ['أخضر', 'أزرق', 'برتقالي']
+                      : ['Green', 'Blue', 'Orange'])[index]),
+                  selected: _teamKit == index,
+                  onSelected: (_) => setState(() => _teamKit = index),
+                ),
+            ],
+          ),
+        ],
         StagingCharacterPreview(
           key: ValueKey(_revision),
           initialParts: _initial,
+          teamKit: _teamKit,
+          goalkeeper: widget.goalkeeper,
+          firstName: ar ? 'علي' : 'Ali',
+          number: 8,
           onChanged: (value) => setState(() => _current = value),
           onSave: _loadFailed ? null : _save,
         ),
@@ -106,6 +132,8 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> {
           StagingTeamCharacterShowcase(
             memberCount: widget.memberCount,
             currentParts: _current,
+            teamKit: _teamKit,
+            goalkeeper: widget.goalkeeper,
           ),
         ],
       ],

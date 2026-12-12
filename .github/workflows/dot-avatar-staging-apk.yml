@@ -1,7 +1,7 @@
 name: VSP character editor staging APK
 on:
   push:
-    branches: ['dot/avatar-staging-v2-20261212']
+    branches: ['dot/avatar-staging-v3-20261212']
 permissions:
   contents: read
 concurrency:

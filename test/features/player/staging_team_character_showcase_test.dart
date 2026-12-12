@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vsp_application/features/player/widgets/my_team/staging_character_preview.dart';
 import 'package:vsp_application/features/player/widgets/my_team/staging_team_character_showcase.dart';
 
 void main() {
@@ -34,5 +35,27 @@ void main() {
       home: Scaffold(body: StagingTeamCharacterShowcase(memberCount: 4)),
     ));
     expect(find.byKey(StagingTeamCharacterShowcase.sceneKey), findsNothing);
+  });
+  testWidgets('uses the requested slots, a team kit, and two goalkeeper outfits', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(
+        child: StagingTeamCharacterShowcase(memberCount: 7, teamKit: 2),
+      )),
+    ));
+    Offset slot(int index) => tester.getCenter(find.byKey(ValueKey('character-slot-$index')));
+    final own = tester.getCenter(find.byKey(StagingTeamCharacterShowcase.currentCharacterKey));
+    for (final index in [2, 4, 6]) {
+      expect(slot(index).dx, greaterThan(own.dx));
+      expect(slot(index + 1).dx, lessThan(own.dx));
+    }
+    expect(slot(6).dy, lessThan(slot(4).dy));
+    expect(slot(4).dy, lessThan(slot(2).dy));
+    final paints = tester.widgetList<CustomPaint>(find.descendant(
+      of: find.byKey(StagingTeamCharacterShowcase.sceneKey),
+      matching: find.byType(CustomPaint),
+    )).map((widget) => widget.painter! as PlayerCharacterPainter);
+    expect(paints.every((painter) => painter.teamKit == 2), isTrue);
+    expect(paints.where((painter) => painter.goalkeeper), hasLength(2));
+    expect(tester.takeException(), isNull);
   });
 }

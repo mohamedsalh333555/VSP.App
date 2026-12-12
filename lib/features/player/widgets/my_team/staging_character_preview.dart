@@ -36,9 +36,17 @@ class StagingCharacterPreview extends StatefulWidget {
     this.initialParts = const {},
     this.onSave,
     this.onChanged,
+    this.teamKit,
+    this.goalkeeper = false,
+    this.firstName = '',
+    this.number,
   });
   static const canvasKey = ValueKey('staging-character-canvas');
   final Map<String, int> initialParts;
+  final int? teamKit;
+  final bool goalkeeper;
+  final String firstName;
+  final int? number;
   final PlayerCharacterSave? onSave;
   final ValueChanged<Map<String, int>>? onChanged;
 
@@ -58,6 +66,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   void initState() {
     super.initState();
     _parts = _saved = normalizePlayerCharacterParts(widget.initialParts);
+    if (widget.teamKit != null) _part = _Part.body;
   }
 
   @override
@@ -120,6 +129,9 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
           children: [
             Text(ar ? 'شخصيتي' : 'My character',
                 style: Theme.of(context).textTheme.titleMedium),
+            if (widget.number != null)
+              Text(ar ? 'الاسم والرقم في المعاينة أمثلة تجريبية.'
+                  : 'Name and number are demo examples.'),
             if (widget.onSave == null)
               Text(ar ? 'معاينة تجريبية، من غير حفظ' : 'Demo preview, not saved',
                   style: Theme.of(context).textTheme.bodySmall),
@@ -134,7 +146,9 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                   image: true,
                   label: ar ? 'شخصية لاعب ثلاثية الأبعاد' : '3D player character',
                   child: RepaintBoundary(
-                    child: CustomPaint(painter: PlayerCharacterPainter(_yaw, _parts)),
+                    child: CustomPaint(painter: PlayerCharacterPainter(_yaw, _parts,
+                      teamKit: widget.teamKit, goalkeeper: widget.goalkeeper,
+                      firstName: widget.firstName, number: widget.number, textDirection: Directionality.of(context))),
                   ),
                 ),
               ),
@@ -162,6 +176,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
               runSpacing: 4,
               children: [
                 for (final part in _Part.values)
+                  if (widget.teamKit == null || !const [_Part.jersey, _Part.shorts, _Part.socks].contains(part))
                   ChoiceChip(
                     key: ValueKey('character-part-${part.wireName}'),
                     label: Text(ar ? part.ar : part.en),
@@ -214,12 +229,24 @@ typedef _Face = ({List<Offset> points, double depth, Color paint});
 
 /// Projects modular 3D ellipsoid meshes through a perspective camera.
 class PlayerCharacterPainter extends CustomPainter {
-  PlayerCharacterPainter(this.yaw, Map<String, int> parts, {this.detail = 1.0})
+  PlayerCharacterPainter(this.yaw, Map<String, int> parts, {
+    this.detail = 1.0,
+    this.teamKit,
+    this.goalkeeper = false,
+    this.firstName = '',
+    this.number,
+    this.textDirection = TextDirection.ltr,
+  })
       : parts = normalizePlayerCharacterParts(parts);
 
   final double yaw;
   final Map<String, int> parts;
   final double detail;
+  final int? teamKit;
+  final bool goalkeeper;
+  final String firstName;
+  final int? number;
+  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -282,9 +309,15 @@ class PlayerCharacterPainter extends CustomPainter {
     final headHeight = [1.0, 1.12, .93][choice('face')];
     final skin = const [Color(0xffbc825c), Color(0xffdfb18d), Color(0xff87543e)][choice('skin')];
     const hair = Color(0xff292022);
-    final kit = const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][choice('jersey')];
-    final shorts = const [Color(0xff263245), Color(0xff637181), Color(0xffe7edf3)][choice('shorts')];
-    final socks = const [Color(0xffdce5ef), Color(0xff202127), Color(0xffedb640)][choice('socks')];
+    final kit = goalkeeper
+        ? const Color(0xff9959d5)
+        : const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][teamKit ?? choice('jersey')];
+    final shorts = goalkeeper
+        ? const Color(0xff232033)
+        : const [Color(0xff263245), Color(0xff637181), Color(0xffe7edf3)][teamKit ?? choice('shorts')];
+    final socks = goalkeeper
+        ? const Color(0xffc3aad9)
+        : const [Color(0xffdce5ef), Color(0xff202127), Color(0xffedb640)][teamKit ?? choice('socks')];
     final boot = const [Color(0xff303743), Color(0xffedf0f0), Color(0xffbc392f)][choice('boots')];
     const eye = Color(0xffe9eff5);
     final accessory = choice('accessory');
@@ -301,8 +334,9 @@ class PlayerCharacterPainter extends CustomPainter {
       solid(side * 0.23 * bodyWidth, 0.75, 0, 0.14, 0.22, 0.14, skin);
       solid(side * 0.22 * bodyWidth, 0.99, 0, 0.21, 0.25, 0.23, shorts);
       solid(side * 0.61 * bodyWidth, 1.80, 0, 0.18, 0.24, 0.19, kit);
-      solid(side * 0.70 * bodyWidth, 1.47, 0.035, 0.12, 0.25, 0.13, skin);
-      solid(side * 0.72 * bodyWidth, 1.19, 0.065, 0.13, 0.15, 0.14, skin);
+      solid(side * 0.70 * bodyWidth, 1.47, 0.035, 0.12, 0.25, 0.13, goalkeeper ? kit : skin);
+      solid(side * 0.72 * bodyWidth, 1.19, 0.065, goalkeeper ? .15 : .13, 0.15, 0.14,
+          goalkeeper ? const Color(0xffe4f4ed) : skin);
       if (accessory == 2) {
         solid(side * .72 * bodyWidth, 1.28, .05, .14, .055, .15, eye);
       }
@@ -343,6 +377,35 @@ class PlayerCharacterPainter extends CustomPainter {
       final path = Path()..addPolygon(face.points, true);
       canvas.drawPath(path, fill..color = face.paint);
     }
+    void mark(String value, _Point anchor, double size, double maxWidth, Color backing) {
+      if (value.isEmpty || size < 4) return;
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: TextStyle(
+          fontSize: size,
+          fontWeight: FontWeight.w800,
+          color: backing.computeLuminance() > .4 ? Colors.black : Colors.white,
+        )),
+        textDirection: textDirection,
+        maxLines: 1,
+        ellipsis: '…',
+      )..layout(maxWidth: maxWidth);
+      final point = screen(rotate(anchor.x, anchor.y, anchor.z));
+      canvas.save();
+      canvas.translate(point.dx, point.dy);
+      canvas.scale(cs.abs(), 1);
+      painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
+      canvas.restore();
+      painter.dispose();
+    }
+    final digits = number?.toString() ?? '';
+    if (cs < -.62) {
+      mark(firstName.trim().split(RegExp(r'\s+')).first, (x: 0, y: 1.87, z: -.285),
+          scale * .16, scale * .92, kit);
+      mark(digits, (x: 0, y: 1.58, z: -.288), scale * .28, scale * .55, kit);
+    } else if (cs > .68) {
+      mark(digits, (x: .22 * bodyWidth, y: 1.00, z: .237),
+          scale * .16, scale * .36, shorts);
+    }
     canvas.restore();
   }
 
@@ -350,5 +413,10 @@ class PlayerCharacterPainter extends CustomPainter {
   bool shouldRepaint(covariant PlayerCharacterPainter oldDelegate) =>
       oldDelegate.yaw != yaw ||
       oldDelegate.detail != detail ||
+      oldDelegate.teamKit != teamKit ||
+      oldDelegate.goalkeeper != goalkeeper ||
+      oldDelegate.number != number ||
+      oldDelegate.firstName != firstName ||
+      oldDelegate.textDirection != textDirection ||
       !mapEquals(oldDelegate.parts, parts);
 }

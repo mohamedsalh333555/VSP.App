@@ -360,9 +360,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               (team.captainId == uid || team.memberUids.contains(uid))) ...[
             const SizedBox(height: VSPSpacing.md),
             StagingAvatarWorkbench(
-              key: ValueKey('my-character-workbench-$uid'),
+              key: ValueKey('my-character-workbench-$uid-${team.id}'),
               memberCount: team.rosterCount,
               ownerId: uid,
+              isCaptain: isCaptain,
+              goalkeeper: auth.currentUser?.position?.trim().toUpperCase() == 'GK',
             ),
           ],
           if (_isLoadingMembers) const LinearProgressIndicator()
