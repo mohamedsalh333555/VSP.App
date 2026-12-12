@@ -122,7 +122,9 @@ void main() {
     });
 
     test('calculateNewSelectedSlots builds contiguous range for 2-point selection', () {
-      final date = DateTime(2026, 12, 1); // Future date to bypass past checks
+      // This scenario needs future slots even when CI runs on a later date.
+      final now = DateTime.now();
+      final date = DateTime(now.year, now.month, now.day + 1);
       final slots = <TimeSlotItem>[
         TimeSlotItem(startTime: '04:00 PM', endTime: '04:30 PM', key: '16:00:00', startMinutes: 960),
         TimeSlotItem(startTime: '04:30 PM', endTime: '05:00 PM', key: '16:30:00', startMinutes: 990),
