@@ -80,10 +80,12 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
         _kitFailed = false;
       });
     } catch (_) {
-      if (mounted) setState(() {
-        _kitLoading = false;
-        _kitFailed = true;
-      });
+      if (mounted) {
+        setState(() {
+          _kitLoading = false;
+          _kitFailed = true;
+        });
+      }
     }
   }
 
