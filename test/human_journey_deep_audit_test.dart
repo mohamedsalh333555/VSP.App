@@ -94,14 +94,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('1. Authentication & Role Immutability Flow', () {
-    test('Password recovery deep links (/set-new-password) bypass all redirect gates', () {
-      final mockAuth = FakeAuthProvider(isAuthenticated: false);
+    test('Password reset route accepts an authenticated session', () {
       final redirect = AppRouter.redirectLogic(
         DummyBuildContext(),
         FakeGoRouterState('/set-new-password'),
-        mockAuth,
+        FakeAuthProvider(isAuthenticated: true),
       );
       expect(redirect, isNull);
+    });
+
+    test('Password reset route redirects when there is no session', () {
+      final redirect = AppRouter.redirectLogic(
+        DummyBuildContext(),
+        FakeGoRouterState('/set-new-password'),
+        FakeAuthProvider(isAuthenticated: false),
+      );
+      expect(redirect, '/welcome');
     });
 
     test('Uncompleted profile (missing phone) redirects to /onboarding', () {
