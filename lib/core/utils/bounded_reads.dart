@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 
 /// For optional, read-only data. No results or failures survive completion.
 /// Each key includes the viewer, operation and all query parameters.
@@ -21,7 +20,7 @@ class BoundedReads<K, V> {
   final Duration cooldown;
   final Duration Function() _now;
   final _pending = <K, Future<V>>{};
-  final _breaks = LinkedHashMap<K, Duration>();
+  final _breaks = <K, Duration>{};
 
   Future<V> run(K key, Future<V> Function() read) {
     final existing = _pending[key];
