@@ -11,6 +11,10 @@ jobs:
   build-demo:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      # Hosted runners sign debug APKs independently. A separate package avoids
+      # replacing any previous demo or the Play Store app.
+      VSP_DEMO_PACKAGE_SUFFIX: .designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +34,7 @@ jobs:
       - name: Generate isolated staging build configuration
         run: |
           mkdir -p android/app/src/staging
-          cat > android/app/src/staging/google-services.json <<'EOF'
+          cat > android/app/src/staging/google-services.json <<EOF
           {
             "project_info": {
               "project_number": "123456789012",
@@ -41,7 +45,7 @@ jobs:
               "client_info": {
                 "mobilesdk_app_id": "1:123456789012:android:0000000000000000",
                 "android_client_info": {
-                  "package_name": "app.vsp.sports.designreview"
+                  "package_name": "app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}"
                 }
               },
               "api_key": [{"current_key": "visual-fixture-not-a-real-api-key"}]
@@ -65,7 +69,9 @@ jobs:
           sha256sum demo-artifact/VSP-Demo.apk > demo-artifact/SHA256SUMS
           aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
           "$aapt" dump badging demo-artifact/VSP-Demo.apk > demo-artifact/package.txt
-          grep -F "package: name='app.vsp.sports.designreview'" demo-artifact/package.txt
+          grep -F "package: name='app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}'" demo-artifact/package.txt
+          apksigner=$(dirname "$aapt")/apksigner
+          "$apksigner" verify --verbose --print-certs demo-artifact/VSP-Demo.apk > demo-artifact/signature.txt
       - uses: actions/upload-artifact@v4
         with:
           name: VSP-Character-Editor-Android
