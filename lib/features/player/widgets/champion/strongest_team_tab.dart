@@ -531,7 +531,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     final complete = event.status == 'completed' && entries.isNotEmpty &&
         entries.every((e) => e['final_rank'] is num && (e['final_rank'] as num) > 0);
     final champion = complete && winners.length == 1
-        ? (winners.first['teams'] as Map?)?['name'] : null;
+        ? ((winners.first['teams'] as Map?)?['name']) : null;
     return Container(
       margin: const EdgeInsets.only(top: VSPSpacing.md),
       decoration: BoxDecoration(color: VSPColors.background,
