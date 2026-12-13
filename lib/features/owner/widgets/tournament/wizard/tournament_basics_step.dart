@@ -90,7 +90,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
       borderRadius: BorderRadius.circular(VSPRadius.lg),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(VspSpace.inset),
         decoration: BoxDecoration(
           color: isSelected ? VSPColors.accent.withValues(alpha: 0.12) : VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -115,7 +115,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
                       fontSize: VspTypeSize.body,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(subtitle, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
                 ],
               ),
@@ -294,7 +294,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
         // 1. نظام البطولة (مختصر وأنيق إذا كان محدداً مسبقاً)
         if (!_showAllFormats) ...[
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(VspSpace.inset),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -312,7 +312,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
                         isAr ? 'نظام البطولة المختار' : 'Selected Format',
                         style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         _getFormatTitle(widget.selectedType, isAr),
                         style: const TextStyle(
@@ -372,7 +372,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             icon: Iconsax.cup_copy,
             isAr: isAr,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // دوري كامل (League)
           _buildFormatOptionCard(
@@ -382,7 +382,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             icon: Iconsax.award_copy,
             isAr: isAr,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // مجموعات وتصفيات (Groups + Knockout)
           _buildFormatOptionCard(

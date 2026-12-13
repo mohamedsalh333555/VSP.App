@@ -148,7 +148,7 @@ class TournamentDashboardDialogs {
             const SizedBox(height: VSPSpacing.md),
             if (paidTeamsCount > 0)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(VSPRadius.md),

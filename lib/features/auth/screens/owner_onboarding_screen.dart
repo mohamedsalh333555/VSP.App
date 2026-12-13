@@ -197,7 +197,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                     height: 1.1,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Text(
                   l10n.ownerContactAndPayoutInfo,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -268,7 +268,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                 value: _agreedToTerms,
                 onChanged: (val) => setState(() => _agreedToTerms = val),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               SizedBox(
                 width: double.infinity,
                 height: 56,

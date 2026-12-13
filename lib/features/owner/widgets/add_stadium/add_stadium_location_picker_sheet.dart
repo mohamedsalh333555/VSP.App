@@ -159,7 +159,7 @@ class AddStadiumLocationPickerSheet {
                             ),
                           ),
                           if (searchResults.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: VspSpace.tight),
                             Container(
                               constraints: const BoxConstraints(maxHeight: 200),
                               decoration: BoxDecoration(
@@ -310,7 +310,7 @@ class AddStadiumLocationPickerSheet {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Iconsax.edit_copy, size: 14, color: VSPColors.accent),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: VspSpace.tight),
                                 Text(
                                   isArabic ? 'مشكلة في تحديد الموقع؟' : 'Trouble locating the pitch?',
                                   style: const TextStyle(
@@ -436,7 +436,7 @@ class AddStadiumLocationPickerSheet {
                         height: 4,
                         decoration: BoxDecoration(
                           color: VSPColors.divider,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(VspCorner.track),
                         ),
                       ),
                     ),
@@ -451,7 +451,7 @@ class AddStadiumLocationPickerSheet {
                           ),
                           child: const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 20),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: VspSpace.compact),
                         Expanded(
                           child: Text(
                             isArabic ? 'إدخال موقع الملعب يدوياً' : 'Enter Stadium Location Manually',
@@ -488,7 +488,7 @@ class AddStadiumLocationPickerSheet {
                                   : 'You can type your address now and proceed. Precise GPS coordinates can be updated anytime later in stadium settings.',
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 11.5,
+                                fontSize: VspTypeSize.label,
                                 height: 1.4,
                               ),
                             ),
@@ -502,7 +502,7 @@ class AddStadiumLocationPickerSheet {
                       isArabic ? 'المحافظة' : 'Governorate',
                       style: Theme.of(ctx).textTheme.labelMedium?.copyWith(color: VSPColors.textSecondary),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
@@ -538,7 +538,7 @@ class AddStadiumLocationPickerSheet {
                       isArabic ? 'العنوان بالتفصيل' : 'Detailed Address',
                       style: Theme.of(ctx).textTheme.labelMedium?.copyWith(color: VSPColors.textSecondary),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     TextField(
                       controller: addressController,
                       maxLines: 2,

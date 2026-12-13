@@ -376,7 +376,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                                   : '100% VSP-funded 1 hour (select exactly 2 slots).',
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 11.5,
+                                fontSize: VspTypeSize.label,
                               ),
                             ),
                             value: _useFreeHourAward,

@@ -87,7 +87,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
             ),
           ),
           // ✅ سطر توضيحي يشرح مصدر الرصيد لتجنب قلق المالك
-          if (hasDetails) ...{const SizedBox(height: 6), _buildSourceHint()},
+          if (hasDetails) ...{const SizedBox(height: VspSpace.tight), _buildSourceHint()},
           if (upcomingOnlineRevenue != null && upcomingOnlineRevenue! > 0) ...[
             const SizedBox(height: VSPSpacing.sm),
             Container(
@@ -106,7 +106,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                     size: 14,
                     color: VSPColors.textSecondary,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Expanded(
                     child: Text(
                       isAr
@@ -135,7 +135,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Icons.card_giftcard_rounded, size: 14, color: VSPColors.medalGold),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Expanded(
                     child: Text(
                       isAr
@@ -168,7 +168,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                     style: const TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
+                      fontSize: VspTypeSize.bodySmall,
                     ),
                   ),
                 ),
@@ -239,10 +239,10 @@ class OwnerPitchCashCard extends StatelessWidget {
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 isAr ? 'تم استلامها كاش بالملعب' : 'Received in cash at pitch',
                 style: const TextStyle(

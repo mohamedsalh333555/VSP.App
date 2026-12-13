@@ -130,7 +130,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // 2. Title & Subtitle
                 Text(
@@ -140,7 +140,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 18,
+                    fontSize: VspTypeSize.section,
                     fontWeight: FontWeight.bold,
                     decoration: TextDecoration.none,
                     letterSpacing: -0.2,
@@ -226,7 +226,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                         style: const TextStyle(
                           color: VSPColors.whatsApp,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13.5,
+                          fontSize: VspTypeSize.body,
                           decoration: TextDecoration.none,
                         ),
                       ),
@@ -245,7 +245,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                           valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Text(
                         widget.isArabic ? 'جاري التحقق الفوري مع البنك...' : 'Verifying transaction...',
                         style: const TextStyle(

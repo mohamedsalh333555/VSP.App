@@ -87,7 +87,7 @@ class BookingSheetCancelDialog {
                 child: Row(
                   children: [
                     const Icon(Iconsax.convert_card_copy, color: VSPColors.info, size: 20),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: VspSpace.compact),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,7 +96,7 @@ class BookingSheetCancelDialog {
                             isArabic ? 'تم رد العربون للعميل' : 'Refund Deposit to Client',
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             isArabic
                                 ? 'تسجيل استرداد وخصم ${depositAmount.toInt()} ج.م من الدفتر'
@@ -110,7 +110,7 @@ class BookingSheetCancelDialog {
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
             // Option 2: Keep Penalty
             InkWell(
               onTap: () => Navigator.pop(ctx, ManualBookingCancelDecision.keepAsPenalty),
@@ -125,7 +125,7 @@ class BookingSheetCancelDialog {
                 child: Row(
                   children: [
                     const Icon(Iconsax.shield_tick_copy, color: VSPColors.warning, size: 20),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: VspSpace.compact),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +134,7 @@ class BookingSheetCancelDialog {
                             isArabic ? 'احتساب العربون كشرط جزائي' : 'Keep Deposit as Penalty',
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             isArabic
                                 ? 'تثبيت المبلغ كإيراد تعويضي لصالحك'

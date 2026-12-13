@@ -1,3 +1,4 @@
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_design_tokens.dart';
@@ -95,7 +96,7 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 380),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(VspSpace.xxl),
         decoration: BoxDecoration(
           color: VSPDSGamification.arenaSurface,
           borderRadius: BorderRadius.circular(VSPDSRadius.dialog),
@@ -152,7 +153,7 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
                   color: VSPDSSemanticColors.textSecondary,
                 ),
               ),
-            const SizedBox(height: 18),
+            const SizedBox(height: VspSpace.roomy),
             if (widget.badgeLabel != null && widget.badgeLabel!.isNotEmpty) ...[
               Text(
                 widget.badgeLabel!,
@@ -161,7 +162,7 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
                   color: VSPDSSemanticColors.textSecondary,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: VspSpace.md),
             ],
             Text(
               widget.title,
@@ -171,7 +172,7 @@ class _VspRewardRevealOverlayState extends State<VspRewardRevealOverlay>
                     fontWeight: FontWeight.w900,
                   ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VspSpace.sm),
             Text(
               widget.subtitle,
               textAlign: TextAlign.center,

@@ -34,7 +34,7 @@ class CheckoutChampionshipHeader extends StatelessWidget {
             ),
             child: const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 28),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: VspSpace.inset),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

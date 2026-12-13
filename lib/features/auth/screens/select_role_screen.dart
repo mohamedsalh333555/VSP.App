@@ -52,10 +52,10 @@ class SelectRoleScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 28,
+                      fontSize: VspTypeSize.hero,
                     ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               Text(
                 isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(

@@ -29,7 +29,7 @@ class PaymentSecurityFooter extends StatelessWidget {
     return Column(
       children: [
         if (isLoading || isAwaitingWebhook) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           const CircularProgressIndicator(
             color: VSPColors.accent,
             strokeWidth: 3,
@@ -43,7 +43,7 @@ class PaymentSecurityFooter extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
         ] else ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -80,7 +80,7 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2))),
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track))),
           const SizedBox(height: VSPSpacing.xl),
           Container(
             padding: const EdgeInsets.all(VSPSpacing.lg),
@@ -109,7 +109,7 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
             const SizedBox(height: VSPSpacing.sm),
             Text(email, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: VspSpace.roomy),
           TextField(
             controller: _passwordController,
             obscureText: true,
@@ -126,7 +126,7 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(VSPRadius.md), borderSide: const BorderSide(color: VSPColors.divider)),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: VspSpace.roomy),
           PrimaryButton(
             text: isArabic ? 'تحقق واحفظ' : 'Verify & Save',
             isLoading: _isVerifying,

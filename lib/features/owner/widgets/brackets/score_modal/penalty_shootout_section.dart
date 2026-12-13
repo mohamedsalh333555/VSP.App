@@ -63,7 +63,7 @@ class PenaltyShootoutSection extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.warning.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(VSPRadius.md),

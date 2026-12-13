@@ -31,7 +31,7 @@ class FilterLocationPanel extends StatelessWidget {
           height: 48,
           decoration: BoxDecoration(
             color: VSPColors.surfaceAlt,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(VspCorner.panel),
             border: Border.all(
               color: selectedGov != null ? VSPColors.accent : VSPColors.divider,
             ),
@@ -46,7 +46,7 @@ class FilterLocationPanel extends StatelessWidget {
               dropdownColor: VSPColors.surfaceAlt,
               icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.accent, size: 16),
               isExpanded: true,
-              style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
               onChanged: onSelectGov,
               items: [
                 DropdownMenuItem<String>(

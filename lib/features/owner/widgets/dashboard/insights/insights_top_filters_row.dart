@@ -61,7 +61,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 12.5,
+                          fontSize: VspTypeSize.bodySmall,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -74,7 +74,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
-                              fontSize: 12.5,
+                              fontSize: VspTypeSize.bodySmall,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -91,7 +91,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                       isArabic ? 'جميع الملاعب' : 'All Pitches',
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 12.5,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -102,7 +102,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                           s.name,
                           style: const TextStyle(
                             color: VSPColors.textPrimary,
-                            fontSize: 12.5,
+                            fontSize: VspTypeSize.bodySmall,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -118,7 +118,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: VspSpace.compact),
 
         // 2. Time Period Dropdown
         Expanded(
@@ -147,7 +147,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 12.5,
+                          fontSize: VspTypeSize.bodySmall,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -161,7 +161,7 @@ class InsightsTopFiltersRow extends StatelessWidget {
                       p['label']!,
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 12.5,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -243,7 +243,7 @@ class InsightsEmptyState extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'ستظهر الرسوم البيانية ومؤشرات الأداء تلقائياً بمجرد تسجيل أول حجز.'
@@ -251,7 +251,7 @@ class InsightsEmptyState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 12.5,
+              fontSize: VspTypeSize.bodySmall,
               height: 1.4,
             ),
           ),
@@ -278,7 +278,7 @@ class InsightsEmptyState extends StatelessWidget {
                 isArabic ? 'إدارة الحجوزات' : 'Go to Bookings',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontSize: 12.5,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w800,
                 ),
               ),

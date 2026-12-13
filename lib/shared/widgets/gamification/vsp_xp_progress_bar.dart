@@ -1,3 +1,4 @@
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 
@@ -37,7 +38,7 @@ class VspXpProgressBar extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: VSPDSGamification.xpTrackBg,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(VspCorner.track),
       ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
@@ -54,7 +55,7 @@ class VspXpProgressBar extends StatelessWidget {
               height: height,
               decoration: BoxDecoration(
                 gradient: gradient,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(VspCorner.track),
               ),
             ),
           );
@@ -95,7 +96,7 @@ class VspSegmentedXpBar extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: isOn ? activeColor : VSPDSColors.white10,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
         );

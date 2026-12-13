@@ -84,12 +84,12 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             '${isArabic ? "الموعد المقترح: " : "Proposed time: "}${AppDateFormatter.formatDayMonth(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)} • ${AppDateFormatter.formatTime(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)}',
             style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           if (_isLoading)
             const Center(
               child: SizedBox(

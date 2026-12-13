@@ -112,7 +112,7 @@ class _ChampionshipsListTabState extends State<ChampionshipsListTab>
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
                   TextButton.icon(
                     onPressed: _handleRetry,
                     icon: const Icon(Iconsax.refresh_copy, color: VSPColors.accent, size: 16),

@@ -314,7 +314,7 @@ class _BannerSliderWidgetState extends State<BannerSliderWidget> {
                       children: [
                         const Icon(Iconsax.gallery_slash_copy, color: VSPColors.textSecondary, size: 28),
                         if (banner.title.isNotEmpty) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: VspSpace.tight),
                           Text(
                             banner.title,
                             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),

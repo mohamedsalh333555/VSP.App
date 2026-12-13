@@ -97,7 +97,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  isAr ? 'أضف ملعبك الأول' : 'Add your first stadium',
  textAlign: TextAlign.center,
  style: Theme.of(context).textTheme.displaySmall?.copyWith(
- color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 24,
+ color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: VspTypeSize.pageTitle,
  ),
  ),
  const Spacer(),
@@ -173,7 +173,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  // Goal Gradient Progress Card
  Container(
  width: double.infinity,
- padding: const EdgeInsets.all(14),
+ padding: const EdgeInsets.all(VspSpace.inset),
  margin: const EdgeInsets.only(bottom: 14),
  decoration: BoxDecoration(
  color: VSPColors.surface,
@@ -204,7 +204,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
  decoration: BoxDecoration(
  color: VSPColors.accent.withValues(alpha: 0.2),
- borderRadius: BorderRadius.circular(10),
+ borderRadius: BorderRadius.circular(VspCorner.compact),
  ),
  child: Text(
  '$progressPct% ',
@@ -217,7 +217,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  ),
  ],
  ),
- const SizedBox(height: 10),
+ const SizedBox(height: VspSpace.compact),
  ClipRRect(
  borderRadius: BorderRadius.circular(4),
  child: LinearProgressIndicator(

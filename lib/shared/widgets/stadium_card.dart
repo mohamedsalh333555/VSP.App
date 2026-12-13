@@ -165,7 +165,7 @@ class StadiumCard extends StatelessWidget {
  ],
  ),
  ),
- const SizedBox(width: 6),
+ const SizedBox(width: VspSpace.tight),
  ],
  if (isOwnerView)
  GestureDetector(
@@ -238,7 +238,7 @@ class StadiumCard extends StatelessWidget {
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
  ),
- const SizedBox(height: 6),
+ const SizedBox(height: VspSpace.tight),
  // Working Hours
  Text(
  Localizations.localeOf(context).languageCode == 'ar'
@@ -250,7 +250,7 @@ class StadiumCard extends StatelessWidget {
  fontSize: VspTypeSize.label,
  ),
  ),
- const SizedBox(height: 6),
+ const SizedBox(height: VspSpace.tight),
  // Amenities (Baths, Cafeteria, Garage, etc.)
  Builder(builder: (context) {
  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -305,7 +305,7 @@ class StadiumCard extends StatelessWidget {
  overflow: TextOverflow.ellipsis,
  ),
  ),
- const SizedBox(width: 10),
+ const SizedBox(width: VspSpace.compact),
  Flexible(
  child: Text(
  stadium.governorate ?? stadium.location,
@@ -327,12 +327,12 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.titleLarge?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
- fontSize: 18,
+ fontSize: VspTypeSize.section,
  ),
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
  ),
- const SizedBox(height: 6),
+ const SizedBox(height: VspSpace.tight),
  Row(
  children: [
  Container(
@@ -358,7 +358,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.titleMedium?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
- fontSize: 18,
+ fontSize: VspTypeSize.section,
  ),
  ),
                           Text(

@@ -121,7 +121,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
               height: 4,
               decoration: BoxDecoration(
                 color: Colors.white24,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(VspCorner.track),
               ),
             ),
             const SizedBox(height: VSPSpacing.lg),
@@ -131,7 +131,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
               widget.isArabic ? 'تم تأكيد استلام النقدية!' : 'Cash Receipt Confirmed!',
               style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.heading, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Text(
               widget.isArabic
                   ? 'هل ترغب في إرسال إيصال رسمي للكابتن عبر واتساب؟'
@@ -218,7 +218,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -238,7 +238,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
                 ),
                 child: const Icon(Iconsax.wallet_2_copy, color: VSPColors.accent, size: 17),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       widget.isArabic
                           ? 'متبقي للتحصيل: ${totalRemainingCash.toInt()} ج.م'
@@ -265,7 +265,7 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                   border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                 ),
                 child: Text(
@@ -277,9 +277,9 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
           ),
           const SizedBox(height: VSPSpacing.md),
           Divider(color: Colors.white.withValues(alpha: 0.05), height: 1),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           for (int i = 0; i < pendingCashBookings.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
+            if (i > 0) const SizedBox(height: VspSpace.compact),
             _buildBookingCard(pendingCashBookings[i], locale),
           ],
         ],
@@ -333,10 +333,10 @@ class _OwnerQuickCashCardState extends State<OwnerQuickCashCard> {
             const SizedBox(height: VSPSpacing.xs),
             Text(
               widget.isArabic ? 'عربون مدفوع إلكترونياً: ${deposit.toInt()} ج.م' : 'Online deposit paid: ${deposit.toInt()} EGP',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: VspTypeSize.caption),
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Row(
             children: [
               Expanded(

@@ -26,7 +26,7 @@ class TournamentTeamCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -60,7 +60,7 @@ class TournamentTeamCard extends StatelessWidget {
                   team.name,
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   team.captainName,
                   style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),

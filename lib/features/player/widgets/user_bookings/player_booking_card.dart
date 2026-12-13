@@ -245,7 +245,7 @@ class PlayerBookingCard extends StatelessWidget {
                         if (booking.isChallenge &&
                             ((booking.playerTeamName != null && booking.playerTeamName!.isNotEmpty) ||
                              (booking.opponentTeamName != null && booking.opponentTeamName!.isNotEmpty))) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: VspSpace.tight),
                           Text(
                             '${booking.playerTeamName ?? (isArabic ? "فريقنا" : "Our Team")} VS ${booking.opponentTeamName ?? (isArabic ? "الخصم" : "Opponent")}',
                             style: const TextStyle(
@@ -550,7 +550,7 @@ class PlayerBookingCard extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(VSPColors.info),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Text(
             isArabic ? 'جاري الاسترداد البنكي...' : 'Bank refund processing...',
             style: const TextStyle(

@@ -236,7 +236,7 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
                   child: Row(
                     children: [
                       const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 20),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Expanded(
                         child: Text(
                           isArabic
@@ -259,7 +259,7 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
 
               // 2. Pill Segmented Switcher
               ChampionshipPillTabBar(tabController: _tabController),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
 
               // 3. Tab Body Views
               Expanded(

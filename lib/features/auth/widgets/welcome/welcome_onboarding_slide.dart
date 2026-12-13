@@ -140,7 +140,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 14.5,
+                      fontSize: VspTypeSize.subtitle,
                       color: VSPColors.textSecondary,
                       height: 1.5,
                       fontWeight: FontWeight.w400,

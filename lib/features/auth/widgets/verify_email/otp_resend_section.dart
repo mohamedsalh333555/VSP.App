@@ -55,7 +55,7 @@ class OtpResendSection extends StatelessWidget {
                               color: VSPColors.accent,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Text(isAr ? 'جاري الإرسال...' : 'Sending...'),
                         ],
                       )

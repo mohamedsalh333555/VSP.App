@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../vsp_reward_reveal_overlay.dart';
 import '../../../data/models/team_gamification_models.dart';
 import '../shields/vsp_shield_badge.dart';
@@ -117,19 +118,19 @@ class VspAchievementSpotlight extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: VSPColors.white,
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   if (description.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: VSPDSGamification.arenaTextSecondary,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         height: 1.35,
                       ),
                     ),
@@ -279,7 +280,7 @@ class VspAchievementCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: VSPColors.white,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w800,
                 ),
               ),

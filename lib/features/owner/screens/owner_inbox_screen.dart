@@ -4,6 +4,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/chat_repository.dart';
 import '../../../core/repositories/user_repository.dart';
@@ -66,7 +67,7 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
  centerTitle: true,
  title: Text(
  isArabic ? 'المحادثات' : 'Chats',
- style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
+ style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: VspTypeSize.headline, fontWeight: FontWeight.bold),
  ),
  actions: [
  IconButton(

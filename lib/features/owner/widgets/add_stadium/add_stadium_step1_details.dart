@@ -247,7 +247,7 @@ class AddStadiumStep1Details extends StatelessWidget {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: _buildTextField(
                 context,

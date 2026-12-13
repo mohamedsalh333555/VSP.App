@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/gamification/vsp_achievement_card.dart';
@@ -93,7 +94,7 @@ class TeamProfileAchievementsSection extends StatelessWidget {
                       l10n.winStreak(team.currentWinningStreak),
                       style: const TextStyle(
                         color: VSPDSGamification.podiumGold,
-                        fontSize: 10.5,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

@@ -582,7 +582,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                       : 'Choose a payment method in Paymob.',
                                   style: const TextStyle(
                                     color: VSPColors.textSecondary,
-                                    fontSize: 11.5,
+                                    fontSize: VspTypeSize.label,
                                     height: 1.35,
                                   ),
                                 ),

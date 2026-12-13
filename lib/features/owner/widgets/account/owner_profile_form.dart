@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
@@ -68,7 +69,7 @@ class OwnerProfileForm extends StatelessWidget {
               isArabic
                   ? 'البريد الإلكتروني مرتبط بالحساب ولا يمكن تغييره من هذه الشاشة.'
                   : 'This email is linked to your account and cannot be changed here.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10.5),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
             ),
           ),
           const SizedBox(height: VSPSpacing.lg),

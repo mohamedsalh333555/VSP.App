@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 
 class OwnerAvatarHeader extends StatelessWidget {
@@ -22,7 +23,7 @@ class OwnerAvatarHeader extends StatelessWidget {
         initial,
         style: const TextStyle(
           color: VSPColors.accent,
-          fontSize: 28,
+          fontSize: VspTypeSize.hero,
           fontWeight: FontWeight.w900,
         ),
       ),

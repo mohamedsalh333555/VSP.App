@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart' as app_auth;
 import '../../../core/repositories/stadium_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
@@ -389,7 +390,7 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
           child: SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 10),
+                const SizedBox(height: VspSpace.compact),
                 AddStadiumStepIndicator(
                   currentStep: _currentStep,
                   isEditing: widget.stadiumId != null,

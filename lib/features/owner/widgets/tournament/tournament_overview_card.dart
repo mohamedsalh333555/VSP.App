@@ -87,7 +87,7 @@ class TournamentOverviewCard extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.info_circle_copy, color: VSPColors.warning, size: 20),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
                       isArabic
@@ -95,7 +95,7 @@ class TournamentOverviewCard extends StatelessWidget {
                           : 'Tournament is pending admin approval and will appear to players once approved.',
                       style: const TextStyle(
                         color: VSPColors.warning,
-                        fontSize: 12.5,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.w600,
                         height: 1.3,
                       ),
@@ -162,7 +162,7 @@ class TournamentOverviewCard extends StatelessWidget {
           const Divider(color: VSPColors.divider, height: 24),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -174,7 +174,7 @@ class TournamentOverviewCard extends StatelessWidget {
                   : 'Season XP Rewards: 1st +800 XP • 2nd +600 XP • Qualified teams +200 XP (awarded automatically upon completion).',
               style: const TextStyle(
                 color: VSPColors.accent,
-                fontSize: 11.5,
+                fontSize: VspTypeSize.label,
                 fontWeight: FontWeight.w700,
               ),
             ),

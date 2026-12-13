@@ -104,14 +104,14 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Iconsax.clock_copy, color: VSPColors.accent, size: 14),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Text(
                 isArabic ? 'ينتهي التسجيل وتبدأ البطولة خلال:' : 'Registration Closes In:',
                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -144,10 +144,10 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: VspSpace.hairline),
         Text(
           label,
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 9),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.tiny),
         ),
       ],
     );

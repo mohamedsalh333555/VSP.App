@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Single OTP digit box with paste and backspace detection.
 class OtpBox extends StatelessWidget {
@@ -56,7 +57,7 @@ class OtpBox extends StatelessWidget {
           maxLength: 6, // allow paste of full code
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: VspTypeSize.headlineLarge,
             fontWeight: FontWeight.bold,
             color: VSPColors.textPrimary,
           ),

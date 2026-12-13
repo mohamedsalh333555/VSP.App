@@ -188,11 +188,11 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: VSPColors.divider,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(VspCorner.track),
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VspSpace.inset),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -201,7 +201,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                         Text(
                           isArabic ? 'تصفية الملاعب' : 'Filter Stadiums',
                           style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                                fontSize: 18,
+                                fontSize: VspTypeSize.section,
                                 fontWeight: FontWeight.bold,
                               ),
                         ),
@@ -211,7 +211,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: VSPColors.accent,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(VspCorner.compact),
                             ),
                             child: Text(
                               '$activeCount',

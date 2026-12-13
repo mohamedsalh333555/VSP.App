@@ -51,10 +51,10 @@ class FilterSportsPanel extends StatelessWidget {
               labelStyle: TextStyle(
                 color: isSelected ? VSPColors.accent : Colors.white,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 12.5,
+                fontSize: VspTypeSize.bodySmall,
               ),
               backgroundColor: VSPColors.surfaceAlt,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VspCorner.compact)),
             );
           }).toList(),
         ),

@@ -162,7 +162,7 @@ class TeamCardHero extends StatelessWidget {
                                   'XP',
                                   style: VSPTypography.numericStyle.copyWith(
                                     color: tierColor,
-                                    fontSize: 10.5,
+                                    fontSize: VspTypeSize.caption,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -170,13 +170,13 @@ class TeamCardHero extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 10),
+                          const SizedBox(height: VspSpace.compact),
 
                           // 4-cell borderless tonal telemetry strip
                           Container(
                             decoration: BoxDecoration(
                               color: VSPDSGamification.arenaDark.withValues(alpha: 0.74),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(VspCorner.compact),
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 7),
                             child: Row(
@@ -294,7 +294,7 @@ class _TelemetryCell extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: VspSpace.hairline),
           Text(
             label,
             maxLines: 1,

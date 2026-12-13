@@ -96,7 +96,7 @@ void showGovernorateChangeAlert(
             const SizedBox(width: VSPSpacing.sm),
             Text(
               title,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
             ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class DocWizardStepIndicator extends StatelessWidget {
   final int currentStep;
@@ -24,7 +25,7 @@ class DocWizardStepIndicator extends StatelessWidget {
           height: 4,
           decoration: BoxDecoration(
             color: isActive ? VSPColors.accent : VSPColors.divider,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(VspCorner.track),
           ),
         );
       }),

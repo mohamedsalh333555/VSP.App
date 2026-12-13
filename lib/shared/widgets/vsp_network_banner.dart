@@ -54,7 +54,7 @@ class VSPNetworkBanner extends StatelessWidget {
                                 color: VSPColors.error,
                                 size: 20,
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: VspSpace.compact),
                               Expanded(
                                 child: Text(
                                   isArabic

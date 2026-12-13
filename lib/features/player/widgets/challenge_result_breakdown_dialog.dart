@@ -76,7 +76,7 @@ Future<void> showChallengeResultBreakdownDialog(
           children: [
             if (isPreLaunch)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.14),
@@ -103,7 +103,7 @@ Future<void> showChallengeResultBreakdownDialog(
                     : null,
                 accentColor: VSPColors.textPrimary,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               // Season XP row
               _BreakdownMetricTile(
                 icon: Iconsax.flash_1_copy,
@@ -124,9 +124,9 @@ Future<void> showChallengeResultBreakdownDialog(
                   children: [Text(isArabic ? 'مواجهة الخصم المتكرر تمنح نصف خبرة المباراة. تحصل على نقاط الترتيب كاملة.' : 'A repeat opponent earns half match XP and full ranking points.')],
                 ),
               if (missions.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: VspSpace.compact),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -148,7 +148,7 @@ Future<void> showChallengeResultBreakdownDialog(
                         missions.map((m) => _localizeMissionCode(m, isArabic)).join(' • '),
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 11.5,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                     ],
@@ -176,7 +176,7 @@ Future<void> showChallengeResultBreakdownDialog(
                         displayState: VspShieldState.newUnlock,
                         animateReveal: true,
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: VspSpace.compact),
                       Text(
                         isArabic
                             ? 'ترقية درع جديدة: ${currentShield.label(true)}'
@@ -297,7 +297,7 @@ class _BreakdownMetricTile extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, color: accentColor, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +309,7 @@ class _BreakdownMetricTile extends StatelessWidget {
                     fontSize: VspTypeSize.caption,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   value,
                   style: TextStyle(
@@ -319,12 +319,12 @@ class _BreakdownMetricTile extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     subtitle!,
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                     ),
                   ),
                 ],

@@ -198,7 +198,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   ),
  child: Center(
  child: _isLoading 
- ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
+ ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
  : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: VspTypeSize.bodySmall, letterSpacing: 0.5)),
  ),
  ),
@@ -215,7 +215,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  crossAxisAlignment: CrossAxisAlignment.baseline,
  textBaseline: TextBaseline.alphabetic,
  children: [
- Text("$remaining", style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 20)),
+ Text("$remaining", style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: VspTypeSize.headline)),
  const SizedBox(width: VSPSpacing.xs),
  Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.micro)),
  ],

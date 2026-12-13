@@ -372,7 +372,7 @@ class _TournamentRegistrationSuccessScreenState
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w900,
-                              fontSize: 22,
+                              fontSize: VspTypeSize.headlineLarge,
                               height: 1.25,
                             ),
                           ),
@@ -521,7 +521,7 @@ class _TournamentRegistrationSuccessScreenState
                   children: [
                     const Icon(Iconsax.verify_copy,
                         color: VSPColors.accent, size: 16),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: VspSpace.tight),
                     Text(
                       hasPosition && hasCapacity
                           ? 'أنت $participantLabel رقم #$_myPosition من $_maxCapacity'
@@ -537,7 +537,7 @@ class _TournamentRegistrationSuccessScreenState
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           // شريط التقدم اللحظي للسعة
           ClipRRect(
             borderRadius: BorderRadius.circular(VSPRadius.full),
@@ -548,7 +548,7 @@ class _TournamentRegistrationSuccessScreenState
               minHeight: 8,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -595,7 +595,7 @@ class _TournamentRegistrationSuccessScreenState
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(VspSpace.roomy),
       decoration: BoxDecoration(
         color: VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -634,9 +634,9 @@ class _TournamentRegistrationSuccessScreenState
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           const Divider(color: VSPColors.divider, height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           // اسم البطولة
           _buildDetailRow(
@@ -647,7 +647,7 @@ class _TournamentRegistrationSuccessScreenState
                 : 'اسم البطولة غير متاح',
             isBold: true,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // المحافظة / الملعب
           _buildDetailRow(
@@ -657,7 +657,7 @@ class _TournamentRegistrationSuccessScreenState
                 ? '$_stadiumName${_governorate.isNotEmpty ? ' ($_governorate)' : ''}'
                 : (_governorate.isNotEmpty ? _governorate : 'المكان غير محدد'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // موعد الانطلاق
           _buildDetailRow(
@@ -665,7 +665,7 @@ class _TournamentRegistrationSuccessScreenState
             label: 'موعد الانطلاق:',
             value: formattedDate,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // الجائزة الأولى (إن وجدت)
           if (_prizePool > 0) ...[
@@ -676,7 +676,7 @@ class _TournamentRegistrationSuccessScreenState
               valueColor: VSPColors.medalGold,
               isBold: true,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
           ],
 
           // رسوم الاشتراك المدفوعة
@@ -750,7 +750,7 @@ class _TournamentRegistrationSuccessScreenState
           label,
           style: const TextStyle(
             color: VSPColors.textSecondary,
-            fontSize: 12.5,
+            fontSize: VspTypeSize.bodySmall,
           ),
         ),
         const SizedBox(width: VSPSpacing.sm),
@@ -760,7 +760,7 @@ class _TournamentRegistrationSuccessScreenState
             textAlign: TextAlign.end,
             style: TextStyle(
               color: valueColor ?? VSPColors.textPrimary,
-              fontSize: 12.5,
+              fontSize: VspTypeSize.bodySmall,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             ),
           ),

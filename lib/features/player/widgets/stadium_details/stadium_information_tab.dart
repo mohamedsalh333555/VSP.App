@@ -283,7 +283,7 @@ class StadiumInformationTab extends StatelessWidget {
                       isArabic ? 'المرافق والخدمات' : 'Amenities & Services',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 13.5,
+                        fontSize: VspTypeSize.body,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -321,7 +321,7 @@ class StadiumInformationTab extends StatelessWidget {
                             size: 16,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: VspSpace.compact),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +360,7 @@ class StadiumInformationTab extends StatelessWidget {
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
                               fontWeight: FontWeight.w900,
-                              fontSize: 11.5,
+                              fontSize: VspTypeSize.label,
                             ),
                           ),
                         ),

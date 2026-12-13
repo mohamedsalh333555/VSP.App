@@ -306,7 +306,7 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: VSPColors.divider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(VspCorner.track),
                   ),
                 ),
               ),
@@ -316,11 +316,11 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
-                  fontSize: 18,
+                  fontSize: VspTypeSize.section,
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: VspSpace.tight),
 
               // Unified Subtitle Line
               Row(
@@ -331,23 +331,23 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                     widget.stadium.name,
                     style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dateStr,
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dynamicSlotWindow,
                     style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: VspSpace.roomy),
 
               // Duration Selector
               QuickBookingDurationSection(

@@ -42,7 +42,7 @@ class OwnerProOverviewCard extends StatelessWidget {
                 isArabic ? 'الإيرادات' : 'Revenue',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: VspTypeSize.title,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -73,12 +73,12 @@ class OwnerProOverviewCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   isArabic ? 'ج.م إجمالي الإيرادات' : 'EGP Total Revenue',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           Row(
             children: [
@@ -106,7 +106,7 @@ class OwnerProOverviewCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -133,7 +133,7 @@ class OwnerProOverviewCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -171,7 +171,7 @@ class OwnerProOverviewCard extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(
                         isArabic ? 'كشف الحساب' : 'Export Ledger',
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),

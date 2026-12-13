@@ -113,7 +113,7 @@ void showTournamentScoreModal(
                     Container(
                       width: 40,
                       height: 4,
-                      decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
                     ),
                     const SizedBox(height: VSPSpacing.xl),
                     Padding(
@@ -180,7 +180,7 @@ void showTournamentScoreModal(
                                 ),
                                 const Text(
                                   'VS',
-                                  style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 24),
+                                  style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.pageTitle),
                                 ),
                                 Expanded(
                                   child: ScoreCounterColumn(
@@ -329,7 +329,7 @@ void showTournamentScoreModal(
                           isArabic
                               ? '⚠️ المباراة إقصائية وتعادلت: يرجى إدخال ركلات الترجيح وتحديد الفريق الفائز للمتابعة.'
                               : '⚠️ Knockout match is tied: Please record penalty score and select advancing winner.',
-                          style: const TextStyle(color: VSPColors.warning, fontSize: 11.5, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -351,7 +351,7 @@ void showTournamentScoreModal(
                               isArabic ? '✏️ سبب تعديل النتيجة (إلزامي للتوثيق):' : '✏️ Edit Reason (Required):',
                               style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: VspSpace.tight),
                             TextField(
                               controller: reasonController,
                               style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall),

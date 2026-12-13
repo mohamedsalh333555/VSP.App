@@ -61,7 +61,7 @@ class OwnerTimeSlotRow extends StatelessWidget {
                       ),
                 ),
                 if (isMerged) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     slot['endTimeStr'] as String,
                     style: const TextStyle(
@@ -72,13 +72,13 @@ class OwnerTimeSlotRow extends StatelessWidget {
                   ),
                 ],
                 if ((slot['nightLabel'] as String?)?.isNotEmpty ?? false) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     slot['nightLabel'] as String,
                     style: const TextStyle(
                       color: VSPColors.warning,
                       fontWeight: FontWeight.bold,
-                      fontSize: 9,
+                      fontSize: VspTypeSize.tiny,
                     ),
                   ),
                 ],

@@ -123,7 +123,7 @@ class MatchupRecordResultCard extends StatelessWidget {
                   isSelected: selectedOutcome == 'team_a_win',
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Expanded(
                 child: _buildOutcomeChip(
                   label: 'تعادل',
@@ -131,7 +131,7 @@ class MatchupRecordResultCard extends StatelessWidget {
                   isSelected: selectedOutcome == 'draw',
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Expanded(
                 child: _buildOutcomeChip(
                   label: 'فوز ${teamB.teamName}',

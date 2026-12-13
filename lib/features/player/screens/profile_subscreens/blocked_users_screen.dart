@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/block_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
@@ -66,7 +67,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
               ? Center(
                   child: Text(
                     isAr ? 'لا يوجد مستخدمون محظورون حالياً.' : 'No blocked users.',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
                   ),
                 )
               : ListView.separated(
@@ -87,7 +88,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                       child: Row(
                         children: [
                           const Icon(Iconsax.slash_copy, color: VSPColors.error, size: 20),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: VspSpace.md),
                           Expanded(
                             child: Text(
                               isAr ? 'مستخدم ($shortId)' : 'User ($shortId)',

@@ -112,7 +112,7 @@ class ChampionScreenState extends State<ChampionScreen>
                       onChanged: (val) => setState(() => _selectedLocation = val!),
                     ),
                   ),
-                  const SizedBox(width: 10), 
+                  const SizedBox(width: VspSpace.compact), 
                   Expanded(
                     child: AnimatedBuilder(
                       animation: _tabController,

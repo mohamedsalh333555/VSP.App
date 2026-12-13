@@ -132,7 +132,7 @@ Future<void> showInteractiveDrawRoomDialog(
           title: Row(
             children: [
               const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Text(
                 isAr ? 'غرفة سحب القرعة المباشر' : 'Live Draw Room',
                 style: const TextStyle(

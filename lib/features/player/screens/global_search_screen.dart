@@ -178,7 +178,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   if (_searchController.text.isEmpty) ...[
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(VspSpace.inset),
                       margin: const EdgeInsets.only(bottom: VSPSpacing.lg),
                       decoration: BoxDecoration(
                         color: VSPColors.surface,

@@ -184,7 +184,7 @@ class ChampionPodiumItem extends StatelessWidget {
                 color: metalColor,
               ),
 
-              const SizedBox(height: 6),
+              const SizedBox(height: VspSpace.tight),
 
               // 2. Rank Tag (#1 / #2 / #3) + Optional "Your Team" pill
               Row(
@@ -216,7 +216,7 @@ class ChampionPodiumItem extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
 
               // 3. Team Name (1 line clean, ellipsis on long names)
               Text(

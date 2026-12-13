@@ -38,7 +38,7 @@ class ChampionEmptyState extends StatelessWidget {
               ),
               child: Icon(icon, size: 38, color: VSPColors.textSecondary),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: VspSpace.roomy),
             Text(
               isArabic ? titleArabic : titleEnglish,
               textAlign: TextAlign.center,

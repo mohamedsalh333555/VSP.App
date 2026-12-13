@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 enum StadiumImagePickType { multiple, single16x9 }
 
@@ -31,7 +32,7 @@ class StadiumWizardImageService {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
               ),
               const SizedBox(height: VSPSpacing.lg),
               Text(

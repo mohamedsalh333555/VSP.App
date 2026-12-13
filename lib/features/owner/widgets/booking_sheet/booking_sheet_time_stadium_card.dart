@@ -24,7 +24,7 @@ class BookingSheetTimeStadiumCard extends StatelessWidget {
       child: Row(
         children: [
           const Icon(Iconsax.clock_copy, color: VSPColors.accent, size: 18),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Text(
               formattedTime,

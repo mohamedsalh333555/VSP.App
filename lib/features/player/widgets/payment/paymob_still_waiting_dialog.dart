@@ -19,7 +19,7 @@ class PaymobStillWaitingDialog {
         title: Row(
           children: [
             const Icon(Iconsax.timer_1_copy, color: VSPColors.accent, size: 22),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: Text(
                 isArabic ? 'الدفع يستغرق وقتاً أطول من المتوقع ' : 'Payment Taking Longer ',

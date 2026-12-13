@@ -72,7 +72,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                     isArabic ? 'المستندات قيد المراجعة' : 'Documents Under Review',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: VspTypeSize.body,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -107,7 +107,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                   isArabic ? 'عرض' : 'View',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -169,7 +169,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: isRejected ? VSPColors.error : VSPColors.warning,
-                    fontSize: 13.5,
+                    fontSize: VspTypeSize.body,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -207,7 +207,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                 isArabic ? 'توثيق الآن' : 'Verify Now',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -249,7 +249,7 @@ class OwnerSubscriptionExpiredAlert extends StatelessWidget {
             color: VSPColors.error,
             size: 18,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Text(
               isArabic
@@ -316,7 +316,7 @@ class OwnerGracePeriodAlert extends StatelessWidget {
             color: VSPColors.warning,
             size: 20,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +332,7 @@ class OwnerGracePeriodAlert extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   isArabic
                       ? 'يرجى تجديد الاشتراك لضمان استمرار ظهور ملعبك للاعبين.'
@@ -429,7 +429,7 @@ class OwnerTrialEndingSoonAlert extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   isArabic
                       ? 'قم بالترقية الآن لضمان استمرار استقبال الحجوزات دون انقطاع.'

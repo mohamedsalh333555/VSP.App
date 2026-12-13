@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../l10n/app_localizations.dart';
 import '../dialogs/vsp_terms_and_privacy_modal.dart';
 
@@ -63,7 +64,7 @@ class VSPTermsCheckbox extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: VspSpace.compact),
         Expanded(
           child: GestureDetector(
             onTap: () {
@@ -74,7 +75,7 @@ class VSPTermsCheckbox extends StatelessWidget {
                 text: TextSpan(
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: VSPColors.textSecondary,
-                        fontSize: 12.5,
+                        fontSize: VspTypeSize.bodySmall,
                         height: 1.4,
                       ),
                   children: [

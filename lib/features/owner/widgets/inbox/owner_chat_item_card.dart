@@ -46,7 +46,7 @@ class OwnerChatItemCard extends StatelessWidget {
                     ? const Icon(Iconsax.user_copy, color: VSPColors.accent)
                     : null,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: VspSpace.inset),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

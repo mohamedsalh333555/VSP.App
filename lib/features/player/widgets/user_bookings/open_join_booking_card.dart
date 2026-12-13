@@ -181,7 +181,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
             height: 6,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Flexible(
             child: Text(
               text,
@@ -212,7 +212,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 9,
+              fontSize: VspTypeSize.tiny,
               fontWeight: FontWeight.w700,
             ),
           ),

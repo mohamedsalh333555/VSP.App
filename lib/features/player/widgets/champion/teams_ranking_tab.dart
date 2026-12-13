@@ -323,7 +323,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                           children: [
                             if (myEntry.currentShield != TeamShieldTier.none)
                               VspShieldBadge(tier: myEntry.currentShield, size: 40, isArabic: isArabic),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: VspSpace.compact),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,7 +369,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: Row(mainAxisSize: MainAxisSize.min, children: [
         SizedBox(width: 30, child: Text('#${entry.rank}', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelLarge)),
-        const SizedBox(width: 6),
+        const SizedBox(width: VspSpace.tight),
         VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
       ]),
       title: Row(

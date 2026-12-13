@@ -38,7 +38,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                 isArabic ? 'الإيرادات' : 'Revenue',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: VspTypeSize.title,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -49,7 +49,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -57,7 +57,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                 metrics.totalPipeline.toStringAsFixed(0),
                 style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: VSPColors.textPrimary, height: 1),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(
@@ -93,7 +93,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

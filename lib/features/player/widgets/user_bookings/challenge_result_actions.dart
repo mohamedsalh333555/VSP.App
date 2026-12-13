@@ -195,7 +195,7 @@ class ChallengeResultActions extends StatelessWidget {
                             : 'Opponent recorded: ${outcomeText(pending)}'),
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 12.5,
+                      fontSize: VspTypeSize.bodySmall,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -210,7 +210,7 @@ class ChallengeResultActions extends StatelessWidget {
                     : 'Record your actual result. No points are added until both results match.',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
               const SizedBox(height: VSPSpacing.sm),

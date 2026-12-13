@@ -24,7 +24,10 @@ if(mobile){
   for(const name of ['charcoal','surface','action','mutedText']) assert(base.includes('VspFoundationPalette.'+name));
   const type='// Generated from design/vsp.json\nabstract final class VspTypeSize {\n'+
     entries(t.type).map(([name,size])=>'  static const double '+name+' = '+size+'.0;\n').join('')+'}\n';
-  emit('lib/core/ui/tokens/vsp_type_size.dart',type);
+  const geometry = [['VspSpace',t.space],['VspCorner',t.radius]].map(([name,values])=>
+    '\nabstract final class '+name+' {\n'+entries(values).map(([key,v])=>
+      '  static const double '+key+' = '+v+'.0;\n').join('')+'}\n').join('');
+  emit('lib/core/ui/tokens/vsp_type_size.dart',type+geometry);
 } else {
   const css = '/* Generated from design/vsp.json */\n:root {\n'+entries(t.colors).map(([key,hex])=>
     '  --vsp-'+key+': '+hex.match(/../g).map(v=>parseInt(v,16)).join(' ')+';\n').join('')+

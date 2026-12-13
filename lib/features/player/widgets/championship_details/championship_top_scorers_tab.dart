@@ -101,7 +101,7 @@ class ChampionshipTopScorersTab extends StatelessWidget {
                           ),
                         ),
                         if (team.isNotEmpty && team != 'فريق غير محدد') ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             team,
                             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),

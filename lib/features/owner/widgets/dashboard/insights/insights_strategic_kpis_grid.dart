@@ -70,7 +70,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // Icon + Title + Value
                 Row(
@@ -98,12 +98,12 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             value,
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
-                              fontSize: 12.5,
+                              fontSize: VspTypeSize.bodySmall,
                               fontWeight: FontWeight.w600,
                             ).merge(VSPTypography.numericStyle),
                           ),
@@ -117,7 +117,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                 // Explanation Box
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(VspSpace.inset),
                   decoration: BoxDecoration(
                     color: VSPColors.surface,
                     borderRadius: BorderRadius.circular(VSPRadius.input),
@@ -132,7 +132,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // Close Button
                 SizedBox(
@@ -151,7 +151,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                       isArabic ? 'إغلاق' : 'Close',
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: VspTypeSize.body,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -214,7 +214,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
@@ -240,7 +240,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 label,
                 style: const TextStyle(
@@ -249,14 +249,14 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 subtext,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: VSPColors.textMuted,
-                  fontSize: 10.5,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.w400,
                 ),
               ),

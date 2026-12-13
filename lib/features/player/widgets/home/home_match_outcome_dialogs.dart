@@ -36,7 +36,7 @@ void showPostMatchAddResultDialog(
             const SizedBox(height: VSPSpacing.sm),
             Text(
               isArabic ? 'انتهت مباراتك' : 'Match Completed',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
               textAlign: TextAlign.center,
             ),
           ],
@@ -168,7 +168,7 @@ void showPostMatchConfirmResultDialog(
             const SizedBox(height: VSPSpacing.sm),
             Text(
               isArabic ? 'تأكيد نتيجة مباراة التحدي ' : 'Confirm Challenge Match Result ',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
               textAlign: TextAlign.center,
             ),
           ],
@@ -181,7 +181,7 @@ void showPostMatchConfirmResultDialog(
               style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Text(
               isArabic ? 'ملعب: ${booking.stadiumName}' : 'Pitch: ${booking.stadiumName}',
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -269,7 +269,7 @@ void showPostMatchConfirmResultDialog(
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(isArabic ? 'تأجيل' : 'Later', style: const TextStyle(color: VSPColors.textSecondary)),

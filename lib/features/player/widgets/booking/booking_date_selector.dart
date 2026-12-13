@@ -94,7 +94,7 @@ class BookingDateSelector extends StatelessWidget {
                                 '${date.day}',
                                 style: const TextStyle(
                                   color: VSPColors.textPrimary,
-                                  fontSize: 20,
+                                  fontSize: VspTypeSize.headline,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../owner_notification_button.dart';
 
@@ -158,7 +159,7 @@ class OwnerDashboardHeader extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
-                              fontSize: 16.5,
+                              fontSize: VspTypeSize.heading,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -0.3,
                             ),
@@ -199,7 +200,7 @@ class OwnerDashboardHeader extends StatelessWidget {
         initials,
         style: const TextStyle(
           color: VSPColors.textPrimary,
-          fontSize: 18,
+          fontSize: VspTypeSize.section,
           fontWeight: FontWeight.w900,
         ),
       ),

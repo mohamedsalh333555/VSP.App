@@ -125,7 +125,7 @@ class ChatMessageBubble extends StatelessWidget {
                     ],
                   ],
                 ),
-              if (!isMe) const SizedBox(height: 2),
+              if (!isMe) const SizedBox(height: VspSpace.hairline),
               Text(
                 message.text,
                 style: TextStyle(
@@ -142,7 +142,7 @@ class ChatMessageBubble extends StatelessWidget {
                       isArabic ? '(مُعدلة) ' : '(edited) ',
                       style: TextStyle(
                         color: (isMe ? VSPColors.background : VSPColors.textSecondary).withValues(alpha: 0.65),
-                        fontSize: 9,
+                        fontSize: VspTypeSize.tiny,
                         fontStyle: FontStyle.italic,
                       ),
                     ),

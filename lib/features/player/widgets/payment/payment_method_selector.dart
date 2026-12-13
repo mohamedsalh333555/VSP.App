@@ -37,7 +37,7 @@ class PaymentMethodSelector extends StatelessWidget {
             isArabic ? 'وسائل الدفع' : 'Payment methods',
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           // ── 1. البطاقات البنكية وكروت ميزة ──
           _buildMethodItem(
@@ -112,7 +112,7 @@ class PaymentMethodSelector extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 subtitle,
                 style: const TextStyle(

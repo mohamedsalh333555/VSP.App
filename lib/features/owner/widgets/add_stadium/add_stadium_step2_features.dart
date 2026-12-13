@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -91,7 +92,7 @@ class AddStadiumStep2Features extends StatelessWidget {
         Row(
           children: [
             _optionBtn(isArabic ? 'نعم' : 'Yes', value == true, () => onChanged(true)),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             _optionBtn(isArabic ? 'لا' : 'No', value != null && value == false, () => onChanged(false)),
           ],
         )

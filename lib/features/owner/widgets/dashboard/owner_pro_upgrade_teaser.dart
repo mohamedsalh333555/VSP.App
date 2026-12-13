@@ -29,7 +29,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(VspSpace.tight),
                 decoration: BoxDecoration(
                   color: VSPColors.proAccentSoft,
                   borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -40,7 +40,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
               Expanded(
                 child: Text(
                   isArabic ? 'ضاعف أرباحك مع الباقة الاحترافية (PRO)' : 'Maximize Growth with PRO Plan',
-                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -68,7 +68,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
                   isArabic ? 'ترقية الآن (1000 ج.م / شهر)' : 'Upgrade to PRO (1000 EGP / mo)',
                   style: const TextStyle(
                     color: VSPColors.proAccent,
-                    fontSize: 12.5,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

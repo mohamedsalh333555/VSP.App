@@ -249,7 +249,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 alignment: Alignment.center,
                 child: Icon(Iconsax.crown_1_copy, color: immortalColor, size: 20),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   isArabic ? 'جائزة خاصة من VSP' : 'Special VSP reward',
@@ -431,7 +431,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   isArabic
@@ -446,7 +446,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...p.freeHourAwards.map((award) {
             final isIssued = award.status == 'issued';
             final gov = EgyptGovernorates.getLocalizedName(
@@ -623,7 +623,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...results.map((r) {
             final rankColor = r.finalRank != null && r.finalRank! <= 3
                 ? VSPDSGamification.podiumColor(r.finalRank!)
@@ -736,7 +736,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               fontSize: VspTypeSize.subtitle,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...history.map((h) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: VspShieldBadge(

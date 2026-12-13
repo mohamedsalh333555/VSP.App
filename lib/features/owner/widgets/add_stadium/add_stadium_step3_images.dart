@@ -172,14 +172,14 @@ class AddStadiumStep3Images extends StatelessWidget {
                               height: 12,
                               child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.warning),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: VspSpace.tight),
                             Text(
                               isArabic ? "جاري الرفع... $progress%" : "Uploading... $progress%",
                               style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: VspSpace.tight),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(VSPRadius.xs),
                           child: LinearProgressIndicator(

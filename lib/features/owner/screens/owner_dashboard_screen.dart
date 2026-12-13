@@ -411,7 +411,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   isArabic: isArabic,
                   onUpgrade: () => _showProUpgradeSheet(context),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VspSpace.inset),
 
                 OwnerProSegmentedTabs(
                   selectedIndex: _selectedDashboardTab,
@@ -590,7 +590,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   ),
                   const SizedBox(height: VSPSpacing.lg),
 
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
 
                   SizedBox(
                     height: VSPScrollPadding.bottom(

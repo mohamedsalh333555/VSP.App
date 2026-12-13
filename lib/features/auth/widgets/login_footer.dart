@@ -29,7 +29,7 @@ class LoginFooter extends StatelessWidget {
                 fontSize: VspTypeSize.body,
               ),
         ),
-        const SizedBox(width: 2),
+        const SizedBox(width: VspSpace.hairline),
         TextButton(
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
@@ -84,7 +84,7 @@ class _RoleSelectionSheet extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 20,
+                  fontSize: VspTypeSize.headline,
                 ),
           ),
           const SizedBox(height: VSPSpacing.sm),

@@ -142,7 +142,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                 ),
                 const SizedBox(height: VSPSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -306,7 +306,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               key: const ValueKey('no-current-strongest-team-event'),
               children: [
                 _title(ar ? 'لا توجد بطولة حالية' : 'No current event'),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 _detail(ar
                     ? 'هيظهر هنا أقرب موعد جديد للبطولة.'
                     : 'The next event will appear here when it is announced.'),
@@ -324,7 +324,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               onPressed: () => _openRegistrationModal(context, event, team, ar),
             ),
           ] else if (access != null && access.explanation != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
             _detail(access.explanation!),
           ],
           if (event != null && event.status == 'ongoing') ...[
@@ -489,7 +489,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
         _title(_eventTitle(event, ar)),
         const SizedBox(height: VSPSpacing.sm),
         _detail(_whenAndWhere(context, event, ar)),
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         _detail(hasCounts
             ? (ar ? 'الفرق المؤكدة: $confirmed من $max' : 'Confirmed teams: $confirmed of $max')
             : (ar ? 'سعة البطولة غير متاحة' : 'Team capacity is not available')),
@@ -516,9 +516,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       key: const ValueKey('strongest-team-skills'),
       children: [
         _title(ar ? 'الاختبارات الخمسة' : 'The five skills'),
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         _detail(names.values.join(' · ')),
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         _detail(ar
             ? '٥ لاعبين من فريقك، منهم حارس مرمى.'
             : 'Five players from your team, including one goalkeeper.'),
@@ -614,7 +614,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             : (finished
                 ? (ar ? 'النتائج لم تُنشر' : 'Results not published')
                 : (ar ? 'نتائج مؤقتة' : 'Provisional results'))),
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         if (confirmed.isEmpty)
           _detail(ar ? 'مفيش نتائج للعرض.' : 'No results to display.'),
         for (final team in confirmed) ...[
@@ -622,9 +622,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
           Row(
             children: [
               if (finalResults) _place((team['final_rank'] as num).toInt()),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               _crest((team['teams'] as Map?)?['logo_url']),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Expanded(flex: 2, child: Text(
                 ((team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')).toString(),
                 style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold))),
@@ -653,7 +653,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   Widget _section({Key? key, required List<Widget> children}) => Container(
     key: key,
     width: double.infinity,
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(VspSpace.inset),
     decoration: BoxDecoration(
       color: VSPColors.surface,
       borderRadius: BorderRadius.circular(VSPRadius.lg),

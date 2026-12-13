@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/secure_storage_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/social_auth_button.dart';
@@ -56,7 +57,7 @@ class SocialAuthButtonsRow extends StatelessWidget {
                     height: 20,
                     color: VSPColors.textPrimary,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Text(
                     'Apple',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -83,7 +84,7 @@ class SocialAuthButtonsRow extends StatelessWidget {
                   width: 22,
                   height: 22,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: VspSpace.compact),
                 Text(
                   AppLocalizations.of(context)!.continueWithGoogle,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(

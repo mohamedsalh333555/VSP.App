@@ -46,7 +46,7 @@ class TeamProfileCaptainCard extends StatelessWidget {
                       team.captainName,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic ? 'كابتن الفريق' : 'Manager / Captain',
                       style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),

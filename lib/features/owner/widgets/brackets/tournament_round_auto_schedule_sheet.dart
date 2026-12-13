@@ -59,7 +59,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                     isArabic ? 'جدول مباريات $roundName (مُغلق )' : '$roundName Schedule (Locked )',
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     isArabic
                         ? 'تم بدء مباريات هذا الدور وتسجيل نتائجها (لا يمكن إعادة الجدولة التلقائية)'
@@ -84,7 +84,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.2),
               shape: BoxShape.circle,
@@ -102,7 +102,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                       : (hasScheduledMatches ? 'Manage $roundName Schedule' : 'Auto-Schedule $roundName'),
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   isArabic
                       ? (hasScheduledMatches

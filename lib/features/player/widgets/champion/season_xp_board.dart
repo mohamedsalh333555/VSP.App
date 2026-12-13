@@ -5,6 +5,7 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/season_xp_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../../../../shared/widgets/vsp_empty_state.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
@@ -84,10 +85,10 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(VspSpace.lg),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(ar ? 'فريقك' : 'Your team', style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 4),
+          const SizedBox(height: VspSpace.xs),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: VspShieldBadge(tier: team.shield, size: 48, isArabic: ar),
@@ -101,14 +102,14 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
           ),
           Text('${_number(team.xp)} XP', textDirection: TextDirection.ltr),
           if (next != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VspSpace.sm),
             LinearProgressIndicator(
               value: (team.xp / next.requiredXp).clamp(0.0, 1.0).toDouble(),
               color: VSPColors.textPrimary,
               backgroundColor: VSPColors.surfaceAlt,
               semanticsLabel: ar ? 'التقدم للدرع التالي' : 'Progress to next shield',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VspSpace.sm),
             Text(ar
                 ? 'الدرع التالي: ${next.label(true)}'
                 : 'Next shield: ${next.label(false)}'),
@@ -157,7 +158,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
             children: [
               Text(ar ? 'موسم ${data.year}' : '${data.year} season',
                   style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
+              const SizedBox(height: VspSpace.sm),
               for (final team in data.ownTeams) _ownCard(team, ar),
               if (data.hasTeam && data.ownTeams.isEmpty)
                 Padding(
@@ -174,7 +175,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
               else ...[
                 Text(ar ? 'أفضل ${data.leaders.length} فريق' : 'Top ${data.leaders.length} teams',
                     style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
+                const SizedBox(height: VspSpace.xs),
                 for (final team in data.leaders)
                   ListTile(
                     tileColor: ownIds.contains(team.id) ? VSPColors.surfaceAlt : VSPColors.surface,
@@ -182,7 +183,7 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                     leading: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text('#${team.rank}', textDirection: TextDirection.ltr),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VspSpace.sm),
                       VspTeamMonogram(teamName: team.name, logoUrl: team.logoUrl, size: 30),
                     ]),
                     title: Text(team.name, overflow: TextOverflow.ellipsis),

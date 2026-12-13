@@ -30,7 +30,7 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
             height: 4,
             decoration: BoxDecoration(
               color: VSPColors.borderLight,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
           const SizedBox(height: VSPSpacing.lg),
@@ -38,9 +38,9 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
           const SizedBox(height: VSPSpacing.md),
           const Text(
             'كود دعوة المواجهة الجديد',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           const Text(
             'شارك هذا الكود مع كابتن الفريق المنافس لإضافتكم في مواجهة (صالح لمدة ساعة واحدة)',
             style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
@@ -61,7 +61,7 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
                   code,
                   style: const TextStyle(
                     color: VSPColors.accent,
-                    fontSize: 28,
+                    fontSize: VspTypeSize.hero,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 6,
                   ),

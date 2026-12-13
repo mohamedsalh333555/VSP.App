@@ -1,3 +1,4 @@
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'booking_sheet_form_fields.dart';
@@ -39,7 +40,7 @@ class BookingSheetDetailsForm extends StatelessWidget {
           keyboardType: TextInputType.name,
           enabled: !isReadOnly,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
         InputLabel(isArabic ? "رقم الهاتف" : "Phone Number"),
         PillTextField(
           controller: phoneController,
@@ -48,7 +49,7 @@ class BookingSheetDetailsForm extends StatelessWidget {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           enabled: !isReadOnly,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
         InputLabel(internalNotesLabel),
         PillTextField(
           controller: noteController,
@@ -56,7 +57,7 @@ class BookingSheetDetailsForm extends StatelessWidget {
           keyboardType: TextInputType.text,
           enabled: !isReadOnly,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
         if (showCollectedAmount && collectedAmountController != null) ...[
           InputLabel(isArabic ? "المبلغ المحصل (ج.م)" : "Collected Amount (EGP)"),
           PillTextField(

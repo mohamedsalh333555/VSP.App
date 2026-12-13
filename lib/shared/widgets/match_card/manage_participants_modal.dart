@@ -181,7 +181,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
           Container(
             width: 40,
             height: 4,
-            decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
           ),
           const SizedBox(height: VSPSpacing.xl),
           Padding(

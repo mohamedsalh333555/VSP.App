@@ -69,7 +69,7 @@ void showTournamentManualTeamSheet(
                     height: 4,
                     decoration: BoxDecoration(
                       color: VSPColors.divider,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(VspCorner.track),
                     ),
                   ),
                 ),
@@ -113,11 +113,11 @@ void showTournamentManualTeamSheet(
                           onChanged: (_) => setDialogState(() {}),
                         ),
                         if (!isNameValid) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: VspSpace.tight),
                           Row(
                             children: [
                               const Icon(Iconsax.warning_2_copy, color: VSPColors.textSecondary, size: 14),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: VspSpace.tight),
                               Text(
                                 isArabic
                                     ? ' يرجى كتابة اسم الفريق لتفعيل التنسيق'

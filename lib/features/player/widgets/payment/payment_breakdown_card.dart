@@ -47,7 +47,7 @@ class PaymentBreakdownCard extends StatefulWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: VSPColors.divider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(VspCorner.track),
                   ),
                 ),
               ),
@@ -76,7 +76,7 @@ class PaymentBreakdownCard extends StatefulWidget {
                 isArabic
                     ? 'تشمل الرسوم عمولة منصة VSP (5% من قيمة الحجز) لتأكيد الحجز الفوري وحماية المواعيد، بالإضافة إلى رسوم المعالجة البنكية لبوابة Paymob المعتمدة.'
                     : 'Fees include the 5% VSP platform fee for instant slot locking and support, plus certified Paymob gateway processing fees.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13.5, height: 1.6),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body, height: 1.6),
               ),
               const SizedBox(height: VSPSpacing.xl),
               SizedBox(
@@ -146,7 +146,7 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                 children: [
                   Icon(isChampionship ? Iconsax.cup_copy : Iconsax.building_copy,
                       color: VSPColors.textSecondary, size: 16),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
                       displayStadiumName,
@@ -164,9 +164,9 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                     DateFormat('yyyy/MM/dd', 'en').format(widget.bookingDraft.startTime),
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: VspSpace.inset),
                   const Icon(Iconsax.clock_copy, color: VSPColors.textSecondary, size: 14),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Text(
                     DateFormat('hh:mm', 'en').format(widget.bookingDraft.startTime) +
                         (widget.bookingDraft.startTime.hour < 12
@@ -218,7 +218,7 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                           isArabic
                               ? 'تعذر تحميل سياسة الرسوم المعتمدة.'
                               : 'Could not load fee policy.',
-                          style: const TextStyle(color: VSPColors.textPrimary, fontSize: 11.5),
+                          style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label),
                         ),
                       ),
                       TextButton(
@@ -242,7 +242,7 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                   isBold: false,
                   onInfoTap: () => PaymentBreakdownCard.showFeeTransparencyModal(context, isArabic),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 _buildFeeRow(
                   label: isArabic ? 'رسوم بوابة الدفع البنكية' : 'Payment Gateway Fee',
                   value: VSPFinancialFormatter.formatCurrency(
@@ -252,7 +252,7 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                   ),
                   isBold: false,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 _buildFeeRow(
                   label: isArabic ? 'إجمالي المطلوب دفعه الآن' : 'Total Amount Due Now',
                   value: VSPFinancialFormatter.formatCurrency(

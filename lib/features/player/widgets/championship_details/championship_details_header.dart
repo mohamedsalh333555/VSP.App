@@ -43,11 +43,11 @@ class ChampionshipStatCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 9),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.tiny),
                 maxLines: 1,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: VspSpace.hairline),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -144,7 +144,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Row(
                       children: [
                         const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 12),

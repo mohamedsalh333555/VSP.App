@@ -56,7 +56,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
               },
               child: Text(
                 isArabic ? 'عرض الكل' : 'View All',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11.5, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -78,7 +78,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                 const SizedBox(height: VSPSpacing.sm),
                 Text(
                   isArabic ? 'لا توجد حجوزات مسجلة اليوم' : 'No bookings recorded today',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w500),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: VSPSpacing.md),
                 GestureDetector(
@@ -152,7 +152,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                             AppDateFormatter.formatTime(b.startTime.toLocal(), locale),
                             style: TextStyle(
                               color: isOngoing ? VSPColors.success : VSPColors.textPrimary,
-                              fontSize: 11.5,
+                              fontSize: VspTypeSize.label,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -169,26 +169,26 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                             (b.hostName != null && b.hostName!.isNotEmpty) ? b.hostName! : (isArabic ? 'حجز ملعب' : 'Booking'),
                             style: TextStyle(
                               color: isPassed ? VSPColors.textSecondary : VSPColors.textPrimary,
-                              fontSize: 13.5,
+                              fontSize: VspTypeSize.body,
                               fontWeight: FontWeight.bold,
                               decoration: isPassed ? TextDecoration.lineThrough : null,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Row(
                             children: [
                               Text(
                                 '${b.totalPrice > 0 ? b.totalPrice.toStringAsFixed(0) : b.depositPaid.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
                                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: VspSpace.tight),
                               Text('•', style: TextStyle(color: Colors.white.withValues(alpha: 0.2))),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: VspSpace.tight),
                               Text(
                                 b.isPaid ? (isArabic ? 'مدفوع' : 'Paid') : (isArabic ? 'بانتظار الدفع' : 'Pending'),
                                 style: TextStyle(
                                   color: b.isPaid ? VSPColors.accent : VSPColors.warning,
-                                  fontSize: 10.5,
+                                  fontSize: VspTypeSize.caption,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

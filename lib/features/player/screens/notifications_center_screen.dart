@@ -198,7 +198,7 @@ class _NotificationCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: const BoxDecoration(
                 color: VSPColors.iconBadgeBg,
                 shape: BoxShape.circle,
@@ -349,7 +349,7 @@ class _NotificationCard extends StatelessWidget {
           _localizeText(context, notification.body),
           style: const TextStyle(
             color: VSPColors.textSecondary,
-            fontSize: 13.5,
+            fontSize: VspTypeSize.body,
             height: 1.5,
           ),
         ),

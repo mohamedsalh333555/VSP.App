@@ -48,7 +48,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
                 isArabic ? 'أنواع الحجوزات' : 'BOOKING TYPES',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -57,7 +57,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
                 isArabic ? 'إجمالي $totalBookings حجز' : '$totalBookings total',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -82,7 +82,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
               isArabic: isArabic,
               unit: isArabic ? 'حجز' : 'bookings',
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             FramedMetricProgressBar(
               title: isArabic ? 'تحديات ومباريات فرق' : 'Team Challenges',
               amount: challengeCount.toDouble(),
@@ -92,7 +92,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
               unit: isArabic ? 'حجز' : 'bookings',
             ),
             if (openJoinCount > 0) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: VspSpace.inset),
               FramedMetricProgressBar(
                 title: isArabic ? 'مباريات انضمام وتجميع' : 'Open-Join Matches',
                 amount: openJoinCount.toDouble(),

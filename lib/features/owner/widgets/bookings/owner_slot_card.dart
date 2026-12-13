@@ -139,7 +139,7 @@ class OwnerSlotCard extends StatelessWidget {
                   slot['name'] ?? '',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 14.5,
+                        fontSize: VspTypeSize.subtitle,
                         color: VSPColors.textPrimary,
                       ),
                   maxLines: 1,
@@ -159,12 +159,12 @@ class OwnerSlotCard extends StatelessWidget {
                           durationLabel,
                           style: const TextStyle(
                             color: VSPColors.info,
-                            fontSize: 9.5,
+                            fontSize: VspTypeSize.micro,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                     ],
                     if ((slot['subtitle'] as String?)?.isNotEmpty ?? false) ...[
                       Flexible(
@@ -174,11 +174,11 @@ class OwnerSlotCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: VSPColors.textSecondary,
-                                fontSize: 10.5,
+                                fontSize: VspTypeSize.caption,
                               ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                     ],
                     Builder(builder: (context) {
                       final String paymentStatus = booking?.paymentStatus ?? 'pending';
@@ -219,7 +219,7 @@ class OwnerSlotCard extends StatelessWidget {
                           badgeLabel,
                           style: TextStyle(
                             color: badgeColor,
-                            fontSize: 9.5,
+                            fontSize: VspTypeSize.micro,
                             fontWeight: FontWeight.bold,
                           ),
                       );

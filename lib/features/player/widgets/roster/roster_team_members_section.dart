@@ -40,7 +40,7 @@ class RosterTeamMembersSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: VSPColors.accent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(VspCorner.panel),
               ),
               child: Text(
                 '${selectedPlayerIds.length} ${isArabic ? "محدد" : "selected"}',
@@ -109,7 +109,7 @@ class RosterTeamMembersSection extends StatelessWidget {
                         ),
                       ),
                       if (isCaptain) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: VspSpace.tight),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(

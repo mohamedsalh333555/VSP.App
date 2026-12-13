@@ -28,7 +28,7 @@ class RosterListViewer extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(VSPSpacing.sm),

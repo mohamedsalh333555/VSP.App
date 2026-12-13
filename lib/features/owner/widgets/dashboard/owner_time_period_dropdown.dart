@@ -21,7 +21,7 @@ class OwnerTimePeriodDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     const itemStyle = TextStyle(
       color: VSPColors.textPrimary,
-      fontSize: 12.5,
+      fontSize: VspTypeSize.bodySmall,
       fontWeight: FontWeight.w700,
     );
 
@@ -53,7 +53,7 @@ class OwnerTimePeriodDropdown extends StatelessWidget {
                   p['label']!,
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
