@@ -94,7 +94,7 @@ void main() {
           keys.add(body['p_idempotency_key'] as String);
           return http.Response(
             jsonEncode({'success': true, 'booking_id': 'fixture', 'idempotent': true}),
-            200, headers: {'content-type': 'application/json'},
+            200, request: request, headers: {'content-type': 'application/json'},
           );
         }),
       );

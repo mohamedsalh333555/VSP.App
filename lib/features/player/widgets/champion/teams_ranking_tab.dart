@@ -119,7 +119,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
 
   void _showMostActiveModal(BuildContext context, bool isArabic) {
     final location = widget.selectedLocation;
-    final active = GamificationRepository.instance.getMostActiveTeamsRanking(
+    late final active = GamificationRepository.instance.getMostActiveTeamsRanking(
       governorate: location,
       reportFailure: true,
     );
