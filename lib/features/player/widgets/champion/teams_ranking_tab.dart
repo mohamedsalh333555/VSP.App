@@ -7,6 +7,7 @@ import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../../../../shared/widgets/vsp_error_state.dart';
@@ -223,7 +224,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: VSPFadeInItem(
                       index: 0,
@@ -247,7 +248,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: VSPFadeInItem(
                       index: 2,
@@ -273,7 +274,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             ...List.generate(rest.length, (index) {
               final entry = rest[index];
               return VSPFadeInItem(
@@ -332,7 +333,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                                     '${myEntry.teamName} • ${isArabic ? 'المركز #${myEntry.rank}' : 'Rank #${myEntry.rank}'}',
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 13,
+                                      fontSize: VspTypeSize.bodySmall,
                                       fontWeight: FontWeight.bold,
                                     ),
                                     maxLines: 1,
@@ -380,7 +381,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: VSPSpacing.xs),
           if (entry.currentShield != TeamShieldTier.none)
             VspShieldBadge(tier: entry.currentShield, size: 36, isArabic: isArabic),
         ],

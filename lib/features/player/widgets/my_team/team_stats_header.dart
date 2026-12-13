@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -41,7 +42,7 @@ class TeamStatsHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             context,
@@ -49,7 +50,7 @@ class TeamStatsHeader extends StatelessWidget {
             l10n.members,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             context,
@@ -58,7 +59,7 @@ class TeamStatsHeader extends StatelessWidget {
             accentColor: VSPDSGamification.podiumGoldLight,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             context,
@@ -110,7 +111,7 @@ class TeamStatsHeader extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -148,13 +149,13 @@ class TeamStatsHeader extends StatelessWidget {
               Iconsax.ranking_1_copy,
               color: VSPDSGamification.podiumGold,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: Text(
                 isAr ? 'نقاط الترتيب الشهري (3 / 1 / 0)' : 'Monthly Ranking Points (3 / 1 / 0)',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 16,
+                  fontSize: VspTypeSize.title,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -167,7 +168,7 @@ class TeamStatsHeader extends StatelessWidget {
               : 'Competitive monthly points follow standard football scoring (Win 3 / Draw 1 / Loss 0) per governorate, and stay completely independent from seasonal Shield XP.',
           style: const TextStyle(
             color: VSPColors.textSecondary,
-            fontSize: 13,
+            fontSize: VspTypeSize.bodySmall,
             height: 1.5,
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../widgets/welcome/scale_animated_button.dart';
@@ -165,7 +166,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 children: [
                   const WelcomeLanguageButton(),
                   if (_currentPage < 2) ...[
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     TextButton(
                       onPressed: () => _pageController.animateToPage(
                         2,
@@ -179,7 +180,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ),
                       child: Text(
                         l10n.skipButton,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                        style: const TextStyle(fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w500),
                       ),
                     ),
                   ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import 'tournament_auto_schedule_modal_sheet.dart';
@@ -42,28 +43,28 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(VSPSpacing.sm),
               decoration: const BoxDecoration(
                 color: Colors.white10,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 14),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     isArabic ? 'جدول مباريات $roundName (مُغلق )' : '$roundName Schedule (Locked )',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     isArabic
                         ? 'تم بدء مباريات هذا الدور وتسجيل نتائجها (لا يمكن إعادة الجدولة التلقائية)'
                         : 'Matches in this round have started (Auto-scheduling locked)',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                   ),
                 ],
               ),
@@ -90,7 +91,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
             ),
             child: const Icon(Iconsax.magic_star_copy, color: VSPColors.accent, size: 16),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +100,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                   isArabic
                       ? (hasScheduledMatches ? 'تعديل جدول $roundName' : 'جدولة تلقائية لمباريات $roundName')
                       : (hasScheduledMatches ? 'Manage $roundName Schedule' : 'Auto-Schedule $roundName'),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -110,7 +111,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                       : (hasScheduledMatches
                           ? 'Matches scheduled. You can reset or re-schedule.'
                           : 'Auto generate dates for ${matches.length} matches'),
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                 ),
               ],
             ),
@@ -130,7 +131,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: VSPSpacing.xs),
           ],
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -153,7 +154,7 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
               isArabic
                   ? (hasScheduledMatches ? 'إعادة الجدولة ' : 'جدولة ')
                   : (hasScheduledMatches ? 'Re-Schedule ' : 'Schedule '),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
             ),
           ),
         ],
@@ -183,10 +184,10 @@ void showResetRoundScheduleConfirmationDialog(
         title: Row(
           children: [
             const Icon(Iconsax.rotate_left_copy, color: VSPColors.warning, size: 18),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isArabic ? 'تصفير جدول $roundName' : 'Reset $roundName Schedule',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
             ),
           ],
         ),
@@ -194,7 +195,7 @@ void showResetRoundScheduleConfirmationDialog(
           isArabic
               ? 'هل أنت تأكد من إلغاء وتصفير مواعيد جميع مباريات ($roundName) وإعادتها إلى "غير مجدول"؟'
               : 'Are you sure you want to reset all match dates for ($roundName) to unscheduled?',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.bodySmall),
         ),
         actions: [
           TextButton(

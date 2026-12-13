@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import 'book_tonight_sheet.dart';
 
 /// بطاقة الحجز السريع لليوم في الصفحة الرئيسية (Fast-Track Book Tonight)
@@ -84,13 +85,13 @@ class BookTonightCard extends StatelessWidget {
                               isArabic ? 'جاهز تلعب الليلة؟' : 'Ready to play tonight?',
                               style: const TextStyle(
                                 color: VSPColors.textPrimary,
-                                fontSize: 15,
+                                fontSize: VspTypeSize.subtitle,
                                 fontWeight: FontWeight.bold,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
@@ -101,7 +102,7 @@ class BookTonightCard extends StatelessWidget {
                               isArabic ? 'سريع' : 'Fast',
                               style: const TextStyle(
                                 color: Colors.black,
-                                fontSize: 10,
+                                fontSize: VspTypeSize.micro,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -115,7 +116,7 @@ class BookTonightCard extends StatelessWidget {
                             : 'Explore open slots tonight & book with 1 tap',
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -123,7 +124,7 @@ class BookTonightCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Icon(
                   isArabic ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_3_copy,
                   color: VSPColors.accent,

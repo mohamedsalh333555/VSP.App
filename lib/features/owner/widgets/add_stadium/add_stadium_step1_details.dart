@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -137,7 +138,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             isLocationLoading: isLocationLoading,
             onOpenMapPicker: onOpenMapPicker,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildTextField(
             context,
             l10n.stadiumName,
@@ -145,7 +146,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             controller: nameController,
             maxLength: 50,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildTextField(
             context,
             isArabic ? 'رقم هاتف الملعب' : 'Stadium Phone Number',
@@ -155,7 +156,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             keyboardType: TextInputType.phone,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           // Sport Dropdown
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +199,7 @@ class AddStadiumStep1Details extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildTextField(
             context,
             l10n.pricePerHour,
@@ -208,7 +209,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d*'))],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildTextField(
             context,
             l10n.playersTeam,
@@ -218,7 +219,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           // Working Hours & Daily Breaks
           AddStadiumStep1HoursSection(
@@ -234,7 +235,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             onRemoveBreak: onRemoveBreak,
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Row(children: [
             Expanded(
               child: _buildTextField(
@@ -259,7 +260,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             ),
           ]),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildTextField(
             context,
             isArabic ? 'ملاحظات وتعليمات الملعب' : 'Notes',
@@ -270,7 +271,7 @@ class AddStadiumStep1Details extends StatelessWidget {
             maxLines: 3,
             maxLength: 500,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             scrollDirection: Axis.horizontal,
@@ -281,7 +282,7 @@ class AddStadiumStep1Details extends StatelessWidget {
                   .map((template) => Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ActionChip(
-                          label: Text(template, style: const TextStyle(fontSize: 12)),
+                          label: Text(template, style: const TextStyle(fontSize: VspTypeSize.label)),
                           backgroundColor: VSPColors.surface,
                           labelStyle: const TextStyle(color: VSPColors.accent),
                           onPressed: () => onAddNoteTemplate(template),

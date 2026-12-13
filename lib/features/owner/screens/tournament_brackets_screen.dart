@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -44,7 +45,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
   Widget _buildAdvanceGroupsBanner(BuildContext context, bool isArabic) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -60,12 +61,12 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
               Expanded(
                 child: Text(
                   isArabic ? 'اكتملت مواجهات دور المجموعات!' : 'Group Stage Completed!',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isArabic
                 ? 'انتهت جميع مباريات المجموعات، يمكنك الآن اعتماد صعود الفرق المتأهلة وبدء شجرة الأدوار الإقصائية.'
@@ -126,12 +127,12 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Iconsax.refresh_copy, color: VSPColors.warning, size: 36),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
                   const Text(
                     'تعذر التحديث اللحظي، اسحب للأسفل للتحديث',
-                    style: TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+                    style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   ElevatedButton.icon(
                     onPressed: () => setState(() => _refreshKey++),
                     icon: const Icon(Iconsax.refresh_copy, size: 18),

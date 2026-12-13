@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class FilterSpecsPanel extends StatelessWidget {
   final Map<String, bool> sizeFilters;
@@ -22,7 +23,7 @@ class FilterSpecsPanel extends StatelessWidget {
           isArabic ? 'سعة الملعب' : 'Pitch Capacity',
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -44,7 +45,7 @@ class FilterSpecsPanel extends StatelessWidget {
               labelStyle: TextStyle(
                 color: isSelected ? VSPColors.accent : Colors.white,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 12,
+                fontSize: VspTypeSize.label,
               ),
               backgroundColor: VSPColors.surfaceAlt,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

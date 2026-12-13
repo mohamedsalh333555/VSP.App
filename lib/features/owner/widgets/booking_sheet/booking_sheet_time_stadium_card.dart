@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Card widget displaying the slot time and day of week.
 class BookingSheetTimeStadiumCard extends StatelessWidget {
@@ -14,7 +15,7 @@ class BookingSheetTimeStadiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
         color: VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -27,7 +28,7 @@ class BookingSheetTimeStadiumCard extends StatelessWidget {
           Expanded(
             child: Text(
               formattedTime,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
             ),
           ),
         ],

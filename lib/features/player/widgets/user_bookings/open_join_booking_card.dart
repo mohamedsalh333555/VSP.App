@@ -10,6 +10,7 @@ import '../../../../core/repositories/match_repository.dart';
 import '../../../../core/repositories/chat_repository.dart';
 import '../../../../core/services/sharing_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../../../core/widgets/shimmer_image.dart';
@@ -188,7 +189,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: color,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -204,7 +205,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: VSPColors.accent),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(
             label,
             maxLines: 1,
@@ -223,7 +224,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 11,
+              fontSize: VspTypeSize.caption,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -303,7 +304,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                           : (isArabic ? 'تجميعية' : 'Collective match'),
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -352,7 +353,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                                 color: VSPColors.textPrimary,
                               ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: VSPSpacing.xs),
                         Text(
                           isArabic
                               ? 'مباراة تجميعية • ${booking.hostName ?? 'المنظّم'}'
@@ -361,7 +362,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: VspTypeSize.caption,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -447,7 +448,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                             : '${currentPlayers} of ${totalCapacity} players • ${remaining} spots left',
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -456,7 +457,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                       '${(progress * 100).round()}%',
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w900,
                       ),
                     ),

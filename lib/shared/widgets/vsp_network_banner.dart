@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/services/connectivity_service.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 
 /// Global network banner wrapper that floats at the top of the entire application
 /// whenever the device loses internet connection.
@@ -61,7 +62,7 @@ class VSPNetworkBanner extends StatelessWidget {
                                       : 'No internet connection — data may be outdated',
                                   style: const TextStyle(
                                     color: VSPColors.textPrimary,
-                                    fontSize: 12,
+                                    fontSize: VspTypeSize.label,
                                     fontWeight: FontWeight.bold,
                                     height: 1.2,
                                   ),

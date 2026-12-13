@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
@@ -228,7 +229,7 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
           widget.payoutOnly
               ? (isAr ? 'سجل السحوبات' : 'Withdrawal History')
               : (isAr ? 'السجل المالي والتسويات' : 'Financial Ledger'),
-          style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+          style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.heading, fontWeight: FontWeight.w800),
         ),
         centerTitle: true,
       ),
@@ -308,7 +309,7 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
                   ),
                   physics: const BouncingScrollPhysics(),
                   itemCount: transactions.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) => const SizedBox(height: VSPSpacing.sm),
                   itemBuilder: (context, index) {
                     return OwnerLedgerTransactionItem(
                       transaction: transactions[index],

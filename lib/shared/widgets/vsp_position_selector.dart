@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 
 /// محدد المركز المفضل الموحد لتطبيق VSP لضمان تطابق التصميم والبيانات عبر كل شاشات التسجيل
 class VSPPositionSelector extends StatelessWidget {
@@ -65,7 +66,7 @@ class VSPPositionSelector extends StatelessWidget {
                           style: TextStyle(
                             color: VSPColors.textPrimary,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                            fontSize: 13,
+                            fontSize: VspTypeSize.bodySmall,
                           ),
                         ),
                       ),

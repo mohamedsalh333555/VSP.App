@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/providers/auth_provider.dart' as app_auth;
 import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/team_repository.dart';
@@ -145,7 +146,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           // Title & Close Button
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -172,7 +173,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                 : 'Direct pitch booking for your group without extra player matching',
             iconData: Iconsax.calendar_1_copy,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           // Option 2: Open Gathering Match
           _buildOptionCard(
             context,
@@ -183,7 +184,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                 : 'Create a private collective booking and invite your players with a link or booking code',
             iconData: Iconsax.people_copy,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           // Option 3: Team Challenge Match
           _buildOptionCard(
             context,
@@ -219,7 +220,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
           child: InkWell(
             onTap: () => _handleOptionSelect(id),
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(VSPSpacing.lg),
               child: Row(
                 children: [
                   Container(
@@ -242,10 +243,10 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: VspTypeSize.body,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: VSPSpacing.xs),
                         Text(
                           subtitle,
                           style: const TextStyle(
@@ -257,7 +258,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   const Icon(
                     Iconsax.arrow_left_2_copy,
                     color: VSPColors.textSecondary,

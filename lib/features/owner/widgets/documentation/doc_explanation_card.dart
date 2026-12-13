@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class DocExplanationCard extends StatelessWidget {
   final String title;
@@ -17,7 +18,7 @@ class DocExplanationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surfaceAlt.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -50,7 +51,7 @@ class DocExplanationCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 16,
+                    fontSize: VspTypeSize.title,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -59,7 +60,7 @@ class DocExplanationCard extends StatelessWidget {
                   description,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     height: 1.5,
                   ),
                 ),

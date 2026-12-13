@@ -9,6 +9,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/repositories/booking_repository.dart';
 import '../../../data/models.dart';
 import '../widgets/payment/paymob_callback_url_parser.dart';
@@ -321,13 +322,13 @@ class _PaymobWebViewScreenState extends State<PaymobWebViewScreen> {
  mainAxisSize: MainAxisSize.min,
  children: [
  const Icon(Iconsax.security_card_copy, color: VSPColors.accent, size: 20),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Text(
  isArabic ? 'بوابة الدفع الإلكتروني' : 'Secure Checkout',
  style: const TextStyle(
  color: Colors.white,
  fontWeight: FontWeight.bold,
- fontSize: 16,
+ fontSize: VspTypeSize.title,
  ),
  ),
  ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Renders the full interactive bracket canvas inside
 /// [showTournamentBracketPreviewDialog].
@@ -25,7 +26,7 @@ class BracketPreviewCanvas extends StatelessWidget {
         (maxMatchesInFirstRound * 84.0).clamp(450.0, 1600.0);
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,7 +56,7 @@ class BracketPreviewCanvas extends StatelessWidget {
                       style: const TextStyle(
                         color: VSPColors.accent,
                         fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                       ),
                     ),
                   ),
@@ -106,13 +107,13 @@ class BracketPreviewCanvas extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 32),
+                const SizedBox(height: VSPSpacing.xxxl),
                 SizedBox(
                   height: totalBracketHeight,
                   child: Center(
                     child: Container(
                       width: 145,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(VSPSpacing.lg),
                       decoration: BoxDecoration(
                         color: VSPColors.black80,
                         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -129,20 +130,20 @@ class BracketPreviewCanvas extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 36),
-                          SizedBox(height: 8),
+                          SizedBox(height: VSPSpacing.sm),
                           Text(
                             'البطل',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: VspTypeSize.body,
                               fontWeight: FontWeight.bold,
                               color: VSPColors.accent,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          SizedBox(height: VSPSpacing.xs),
                           Text(
                             'الفائز بالنهائي',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 10, color: Colors.white70),
+                            style: TextStyle(fontSize: VspTypeSize.micro, color: Colors.white70),
                           ),
                         ],
                       ),

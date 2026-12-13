@@ -256,7 +256,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               isLoading: _isLoadingMembers,
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 5. Public Gamification, Shield, Achievements & Season History
             if (_gamificationProfile != null) ...[
@@ -266,7 +266,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                 isPrivateView: false,
                 showCurrentShield: false,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: VSPSpacing.xxl),
             ] else ...[
               if (_loadingGamification)
                 const Center(child: CircularProgressIndicator())
@@ -285,14 +285,14 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
             ),
             // 6. Head to Head History
             if (_headToHeadRecords.isNotEmpty) ...[
-              const SizedBox(height: 32),
+              const SizedBox(height: VSPSpacing.xxxl),
               TeamProfileHeadToHeadSection(
                 team: team,
                 headToHeadRecords: _headToHeadRecords,
               ),
             ],
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 7. Action Button (Generate Matchup Code for Captain OR Challenge)
             TeamProfileActionBar(
@@ -302,7 +302,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               onGenerateCode: _generateMatchupInviteCode,
               onChallengeTeam: _contactCaptain,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPSpacing.xxl),
           ],
         ),
       ),

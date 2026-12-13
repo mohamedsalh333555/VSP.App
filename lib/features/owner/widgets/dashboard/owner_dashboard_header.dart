@@ -184,7 +184,7 @@ class OwnerDashboardHeader extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
 
         // Notifications Button
         OwnerNotificationButton(userId: auth.currentUser?.uid ?? ''),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../../data/models.dart';
 import '../../../../../models/dashboard_filter.dart';
 import '../../../screens/owner_bookings_screen.dart';
@@ -233,12 +234,12 @@ class InsightsEmptyState extends StatelessWidget {
       child: Column(
         children: [
           const Icon(Iconsax.chart_21_copy, size: 28, color: VSPColors.textMuted),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isArabic ? 'التحليلات في انتظار أول حجز' : 'Awaiting Your First Booking',
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 15,
+              fontSize: VspTypeSize.subtitle,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -254,7 +255,7 @@ class InsightsEmptyState extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();

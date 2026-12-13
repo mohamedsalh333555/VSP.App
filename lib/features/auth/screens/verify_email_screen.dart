@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../core/services/secure_storage_service.dart';
 import '../widgets/verify_email/otp_box.dart';
@@ -276,7 +277,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: VSPColors.error,
-                              fontSize: 13,
+                              fontSize: VspTypeSize.bodySmall,
                             ),
                           ),
                         )

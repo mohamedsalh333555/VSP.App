@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -44,7 +45,7 @@ class TournamentMatchCard extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: const BoxDecoration(
               color: VSPColors.surfaceAlt,
               borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
@@ -56,7 +57,7 @@ class TournamentMatchCard extends StatelessWidget {
                   scheduleText,
                   style: TextStyle(
                     color: hasSchedule ? VSPColors.accent : VSPColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

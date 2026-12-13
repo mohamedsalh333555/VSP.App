@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -49,7 +50,7 @@ class TeamMembersSection extends StatelessWidget {
                 icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.textSecondary),
                 label: Text(
                   l10n.addMember,
-                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                 ),
               ),
           ],

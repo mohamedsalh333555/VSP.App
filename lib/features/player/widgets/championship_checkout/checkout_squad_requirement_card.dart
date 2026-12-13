@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/arabic_plural_utils.dart';
 
 class CheckoutSquadRequirementCard extends StatelessWidget {
@@ -52,7 +53,7 @@ class CheckoutSquadRequirementCard extends StatelessWidget {
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,10 +65,10 @@ class CheckoutSquadRequirementCard extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 14,
+                        fontSize: VspTypeSize.body,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
@@ -79,13 +80,13 @@ class CheckoutSquadRequirementCard extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.w900,
-                          fontSize: 11,
+                          fontSize: VspTypeSize.caption,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 Text(
                   minPlayers == maxPlayers
                       ? (isArabic
@@ -96,7 +97,7 @@ class CheckoutSquadRequirementCard extends StatelessWidget {
                           : 'Required: $minPlayers to $maxPlayers players'),
                   style: TextStyle(
                     color: isSelectionValid ? VSPColors.textSecondary : VSPColors.warning,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                   ),
                 ),
               ],

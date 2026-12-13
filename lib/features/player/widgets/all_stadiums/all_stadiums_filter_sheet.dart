@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../services/stadium_filter_sort_service.dart';
 
 /// Modal bottom sheet allowing users to filter and sort stadiums by floor type and sorting order.
@@ -68,7 +69,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
         label,
         style: TextStyle(
           color: isSelected ? Colors.black : Colors.white,
-          fontSize: 12,
+          fontSize: VspTypeSize.label,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -76,7 +77,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
       selectedColor: VSPColors.accent,
       backgroundColor: VSPColors.surfaceAlt,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(VSPRadius.md),
         side: BorderSide(color: isSelected ? VSPColors.accent : VSPColors.divider),
       ),
       onSelected: (selected) {
@@ -94,7 +95,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
         label,
         style: TextStyle(
           color: isSelected ? Colors.black : Colors.white,
-          fontSize: 12,
+          fontSize: VspTypeSize.label,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
@@ -102,7 +103,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
       selectedColor: VSPColors.accent,
       backgroundColor: VSPColors.surfaceAlt,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(VSPRadius.md),
         side: BorderSide(color: isSelected ? VSPColors.accent : VSPColors.divider),
       ),
       onSelected: (selected) {
@@ -130,7 +131,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
             children: [
               Text(
                 widget.isArabic ? 'تصفية وترتيب الملاعب' : 'Filter & Sort Stadiums',
-                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
               ),
               TextButton(
                 onPressed: () {
@@ -142,14 +143,14 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
             ],
           ),
           const Divider(color: VSPColors.divider),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // Sort Options
           Text(
             widget.isArabic ? 'ترتيب حسب:' : 'Sort By:',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -161,14 +162,14 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // Floor Type Options
           Text(
             widget.isArabic ? 'نوع الأرضية:' : 'Pitch / Floor Type:',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -181,7 +182,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
             ],
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: VSPSpacing.xxl),
 
           SizedBox(
             width: double.infinity,
@@ -198,7 +199,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
               ),
               child: Text(
                 widget.isArabic ? 'تطبيق الفلترة' : 'Apply Filters',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
               ),
             ),
           ),

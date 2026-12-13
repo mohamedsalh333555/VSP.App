@@ -11,6 +11,7 @@ import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/team_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/utils/vsp_launcher_utils.dart';
 import '../../../data/models.dart';
@@ -252,16 +253,16 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
                 color: VSPColors.accent.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Iconsax.ticket_star_copy, color: VSPColors.accent, size: 32),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             Text(
               isArabic ? 'كود تحدي فريقك' : 'Team Challenge Code',
               style: const TextStyle(
@@ -270,7 +271,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPSpacing.xxl),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
@@ -288,7 +289,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPSpacing.xxl),
             Row(
               children: [
                 Expanded(
@@ -308,7 +309,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
@@ -357,7 +358,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(VSPSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -365,7 +366,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                     isArabic ? 'كود التحدي' : 'Challenge code',
                     style: Theme.of(context).textTheme.displaySmall,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: VSPSpacing.xl),
 
                   // كرت كود فريق الكابتن الحالي للمشاركة
                   if (_userTeam != null) ...[
@@ -386,7 +387,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                             ),
                             child: const Icon(Iconsax.ticket_star_copy, color: VSPColors.accent, size: 22),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: VSPSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,7 +397,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 14,
+                                    fontSize: VspTypeSize.body,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -406,7 +407,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                       : 'Share with opponent to book directly',
                                   style: TextStyle(
                                     color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                                    fontSize: 12,
+                                    fontSize: VspTypeSize.label,
                                   ),
                                 ),
                               ],
@@ -428,18 +429,18 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                   )
                                 : Text(
                                     isArabic ? 'مشاركة' : 'Share',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                                   ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                   ],
 
                   // حقل إدخال والتحقق من كود التحدي
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(VSPSpacing.lg),
                     decoration: BoxDecoration(
                       color: VSPColors.surface,
                       borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -453,13 +454,13 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                         Row(
                           children: [
                             const Icon(Iconsax.key_copy, color: VSPColors.accent, size: 20),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: VSPSpacing.sm),
                             Text(
                               isArabic ? 'أدخل كود الخصم' : 'Enter the opponent’s code',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                                fontSize: VspTypeSize.body,
                               ),
                             ),
                             if (_appliedChallengeCode != null) ...[
@@ -474,7 +475,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                   _appliedChallengeCode!,
                                   style: const TextStyle(
                                     color: VSPColors.accent,
-                                    fontSize: 11,
+                                    fontSize: VspTypeSize.caption,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -482,7 +483,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                             ],
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: VSPSpacing.md),
                         Row(
                           children: [
                             Expanded(
@@ -500,7 +501,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                   enabled: !_isLookingUpCode,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 15,
+                                    fontSize: VspTypeSize.subtitle,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1.5,
                                   ),
@@ -510,7 +511,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                         : 'Enter code (e.g. VSP-7K9A2)',
                                     hintStyle: TextStyle(
                                       color: VSPColors.textSecondary.withValues(alpha: 0.5),
-                                      fontSize: 13,
+                                      fontSize: VspTypeSize.bodySmall,
                                       letterSpacing: 0,
                                     ),
                                     border: InputBorder.none,
@@ -544,7 +545,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                       )
                                     : Text(
                                         isArabic ? 'تحقق' : 'Verify',
-                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                                        style: const TextStyle(fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
                                       ),
                               ),
                             ),
@@ -554,7 +555,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: VSPSpacing.xxl),
 
                   // بطاقة الفريق المعتمد بعد نجاح الكود
                   if (_selectedTeam != null) ...[
@@ -570,18 +571,18 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                           icon: const Icon(Iconsax.refresh_copy, size: 14, color: VSPColors.textSecondary),
                           label: Text(
                             isArabic ? 'تغيير الكود' : 'Change',
-                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: VSPSpacing.md),
                     _buildVerifiedTeamCard(_selectedTeam!),
                   ] else ...[
                     // إرشادات عند عدم إدخال كود بعد
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(VSPSpacing.xxl),
                       decoration: BoxDecoration(
                         color: VSPColors.surface.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -594,7 +595,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                             color: VSPColors.textSecondary.withValues(alpha: 0.3),
                             size: 48,
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: VSPSpacing.lg),
                           Text(
                             isArabic
                                 ? 'احصل على الكود من كابتن الفريق المنافس.'
@@ -602,7 +603,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: VSPColors.textSecondary.withValues(alpha: 0.6),
-                              fontSize: 13,
+                              fontSize: VspTypeSize.bodySmall,
                               height: 1.4,
                             ),
                           ),

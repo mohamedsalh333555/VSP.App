@@ -72,7 +72,7 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
                   end: 0,
                   child: SafeArea(
                     child: Padding(
-                      padding: const EdgeInsets.all(12.0),
+                      padding: const EdgeInsets.all(VSPSpacing.md),
                       child: IconButton(
                         icon: const Icon(Iconsax.close_circle_copy, color: Colors.white, size: 28),
                         onPressed: () => Navigator.pop(dialogCtx),
@@ -249,7 +249,7 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
                             ShareParams(text: l10n.shareStadiumText(widget.stadium.name, widget.stadium.location)),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Consumer<AuthProvider>(
                           builder: (context, auth, _) {
                             final isFav = auth.userModel?.favoriteStadiums.contains(widget.stadium.id) ?? false;

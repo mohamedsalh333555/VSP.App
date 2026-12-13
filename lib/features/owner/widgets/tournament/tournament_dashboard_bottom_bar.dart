@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -54,7 +55,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
               isLoading: isLoading,
               onPressed: onActivateCompetition ?? () {},
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             PrimaryButton(
               text: isAr ? 'مراجعة جدول المباريات' : 'Review Match Fixtures',
               color: VSPColors.accent.withValues(alpha: 0.1),
@@ -90,7 +91,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
               },
             ),
           if (championship.status == 'completed' || championship.championTeamName != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
@@ -111,7 +112,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
                     style: const TextStyle(
                       color: VSPColors.accent,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                     ),
                   ),
                 ],

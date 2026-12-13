@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 
 class CheckoutFinancialCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class CheckoutFinancialCard extends StatelessWidget {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(VSPSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,32 +40,32 @@ class CheckoutFinancialCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(VSPSpacing.sm),
                     decoration: BoxDecoration(
                       color: VSPColors.accent.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: VSPSpacing.md),
                   Text(
                     isArabic ? 'رسوم المنصة' : 'Platform fee',
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               Text(
                 isArabic
                     ? 'رسوم خدمات المنصة تغطي تكاليف المعاملات البنكية المشفرة، وتأمين الجوائز، وتنظيم الجداول والقرعة إلكترونياً، والدعم الفني المباشر للبطولات.'
                     : 'The platform service fee covers encrypted payment processing, prize pool escrow, automated bracket generation, and dedicated tournament management support.',
                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13.5, height: 1.6),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: VSPSpacing.xl),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -107,11 +108,11 @@ class CheckoutFinancialCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(isArabic ? 'اشتراك البطولة' : 'Entry fee', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
+              Text(isArabic ? 'اشتراك البطولة' : 'Entry fee', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall)),
               Text(VSPFinancialFormatter.formatCurrency(entryFee, isArabic: isArabic), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -119,7 +120,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                 children: [
                   Text(
                     isArabic ? 'رسوم خدمات المنصة:' : 'Platform Service Fee:',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   ),
                   const SizedBox(width: 6),
                   GestureDetector(
@@ -134,7 +135,7 @@ class CheckoutFinancialCard extends StatelessWidget {
               ),
               Text(
                 VSPFinancialFormatter.formatCurrency(serviceFee, isArabic: isArabic),
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
             ],
           ),
@@ -144,7 +145,7 @@ class CheckoutFinancialCard extends StatelessWidget {
             children: [
               Text(
                 isArabic ? 'الإجمالي' : 'Total due',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
               ),
               Text(
                 VSPFinancialFormatter.formatCurrency(totalCheckoutPrice, isArabic: isArabic),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
 /// Handles inter-governorate attendance commitment confirmation when a player
@@ -39,7 +40,7 @@ class ChampionshipGovernorateDialog {
         title: Row(
           children: [
             const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 22),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: Text(
                 isArabic ? 'تأكيد موقع البطولة' : 'Confirm Tournament Location',
@@ -55,9 +56,9 @@ class ChampionshipGovernorateDialog {
           isArabic
               ? 'هذه البطولة تُقام في ملاعب محافظة [$champGovRaw]. هل أنت وفريقك مستعدون للالتزام بالحضور وخوض المباريات في الموعد والمكان المحدد؟'
               : 'This tournament is hosted in [$champGovRaw]. Are you and your team committed to attending and playing on-site as scheduled?',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
         ),
-        actionsPadding: const EdgeInsets.all(16),
+        actionsPadding: const EdgeInsets.all(VSPSpacing.lg),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -63,12 +64,12 @@ class StadiumBottomBookingBar extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(Iconsax.card_pos_copy, color: VSPColors.accent, size: 11),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: VSPSpacing.xs),
                         Text(
                           isArabic ? 'دفع إلكتروني فوري 100%' : '100% Instant Online Payment',
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                 color: VSPColors.accent,
-                                fontSize: 10,
+                                fontSize: VspTypeSize.micro,
                                 fontWeight: FontWeight.bold,
                               ),
                         ),

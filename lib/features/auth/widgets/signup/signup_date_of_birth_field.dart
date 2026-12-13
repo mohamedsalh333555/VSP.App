@@ -41,7 +41,7 @@ class SignupDateOfBirthField extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 18),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Text(
                   dateOfBirth != null
                       ? '${dateOfBirth!.year}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}'

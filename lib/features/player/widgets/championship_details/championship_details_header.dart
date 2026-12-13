@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/vsp_countdown_timer.dart';
@@ -37,7 +38,7 @@ class ChampionshipStatCard extends StatelessWidget {
         child: Column(
           children: [
             Icon(icon, color: iconColor, size: 16),
-            const SizedBox(height: 4),
+            const SizedBox(height: VSPSpacing.xs),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
@@ -51,7 +52,7 @@ class ChampionshipStatCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
-                style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 11),
+                style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
                 maxLines: 1,
               ),
             ),
@@ -129,7 +130,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                       iconSize: 24,
                       hasBorder: true,
                     ),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +148,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 12),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: VSPSpacing.xs),
                         Text(
                           championship.governorate.isNotEmpty
                               ? EgyptGovernorates.getLocalizedName(
@@ -155,7 +156,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                                   isArabic,
                                 )
                               : (isArabic ? 'مصر' : 'Egypt'),
-                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                         ),
                       ],
                     ),
@@ -202,11 +203,11 @@ class ChampionshipDetailsHeader extends StatelessWidget {
             ],
           ),
           if (championship.status == 'open' && !isFull && championship.startDate.isAfter(DateTime.now())) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             VSPCountdownTimer(targetDate: championship.startDate),
           ],
           if (championship.status == 'completed') ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
@@ -227,7 +228,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                     color: championship.prizeDelivered ? VSPColors.success : VSPColors.warning,
                     size: 18,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: Text(
                       championship.prizeDelivered
@@ -239,7 +240,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                               : 'Pending prize delivery to champion'),
                       style: TextStyle(
                         color: championship.prizeDelivered ? VSPColors.success : VSPColors.warning,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -248,7 +249,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           // Stats Grid
           Row(
             children: [
@@ -262,21 +263,21 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                         ? '${championship.grandPrize.toInt()} ${isArabic ? "ج.م" : "EGP"}'
                         : (isArabic ? 'كأس وميداليات' : 'Cup & Medals')),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               ChampionshipStatCard(
                 icon: Iconsax.card_copy,
                 iconColor: VSPColors.accent,
                 label: isArabic ? 'رسوم الاشتراك' : 'Entry Fee',
                 value: '${championship.entryFee.toInt()} ${isArabic ? "ج.م" : "EGP"}',
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               ChampionshipStatCard(
                 icon: Iconsax.calendar_1_copy,
                 iconColor: VSPColors.accent,
                 label: isArabic ? 'الموعد' : 'Date',
                 value: startDateDisplay,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               ChampionshipStatCard(
                 icon: Iconsax.people_copy,
                 iconColor: VSPColors.accent,

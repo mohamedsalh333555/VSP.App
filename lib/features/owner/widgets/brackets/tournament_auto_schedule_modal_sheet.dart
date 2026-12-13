@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -101,11 +102,11 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(VSPSpacing.sm),
                 decoration: const BoxDecoration(color: VSPColors.accent, shape: BoxShape.circle),
                 child: const Icon(Iconsax.magic_star_copy, color: Colors.black, size: 14),
               ),
@@ -113,7 +114,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               Expanded(
                 child: Text(
                   isArabic ? 'الجدولة التلقائية (${widget.roundName})' : 'Auto Schedule (${widget.roundName})',
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -132,9 +133,9 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
             isArabic
                 ? 'كيف تريد توزيع مباريات الدور (${widget.matches.length} مباراة)؟'
                 : 'How to divide ${widget.matches.length} matches?',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Row(
             children: _availableDaysOptions.map((d) {
               final isSelected = _daysCount == d;
@@ -173,7 +174,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                           style: TextStyle(
                             color: isSelected ? Colors.black : Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            fontSize: VspTypeSize.label,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -182,7 +183,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: isSelected ? Colors.black87 : VSPColors.textSecondary,
-                            fontSize: 10,
+                            fontSize: VspTypeSize.micro,
                           ),
                         ),
                       ],
@@ -192,7 +193,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               );
             }).toList(),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // 2. Start Date & Start Time Pickers
           Row(
@@ -202,7 +203,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(isArabic ? 'تاريخ أول مباراة:' : 'Start Date:',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
                     const SizedBox(height: 6),
                     InkWell(
                       onTap: () async {
@@ -227,7 +228,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                             Text(
                               DateFormat('yyyy-MM-dd').format(_selectedDate),
                               style: const TextStyle(
-                                  color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                  color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                             ),
                             const Icon(Iconsax.calendar_1_copy, color: VSPColors.accent, size: 14),
                           ],
@@ -237,13 +238,13 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(isArabic ? 'وقت أول مباراة:' : 'Start Time:',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
                     const SizedBox(height: 6),
                     InkWell(
                       onTap: () async {
@@ -263,7 +264,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                             Text(
                               _selectedTime.format(context),
                               style: const TextStyle(
-                                  color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                                  color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                             ),
                             const Icon(Iconsax.clock_copy, color: VSPColors.accent, size: 14),
                           ],
@@ -275,7 +276,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           // 3. Match Duration Selector
           Row(
@@ -284,10 +285,10 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               Row(
                 children: [
                   const Icon(Iconsax.clock_copy, color: VSPColors.accent, size: 14),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text(
                     isArabic ? 'مدة المباراة / الفاصل:' : 'Match Duration:',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                   ),
                 ],
               ),
@@ -303,7 +304,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                   underline: const SizedBox(),
                   dropdownColor: VSPColors.surface,
                   style: const TextStyle(
-                      color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                      color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                   items: _durationOptions.map((mins) {
                     return DropdownMenuItem<int>(
                       value: mins,
@@ -319,7 +320,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           // 4. Summary Preview Box
           Container(
@@ -335,27 +336,27 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
               children: [
                 Row(
                   children: [
-                    const Text('', style: TextStyle(fontSize: 14)),
+                    const Text('', style: TextStyle(fontSize: VspTypeSize.body)),
                     const SizedBox(width: 6),
                     Text(
                       isArabic ? 'ملخص الجدولة التلقائية:' : 'Schedule Summary:',
                       style: const TextStyle(
-                          color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 13),
+                          color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 for (final bullet in summaryBullets) ...[
                   Text(
                     bullet,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                    style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.label, height: 1.4),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // 5. Confirm Button
           SizedBox(

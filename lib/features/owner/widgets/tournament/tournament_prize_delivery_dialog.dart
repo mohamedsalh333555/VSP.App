@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
@@ -31,10 +32,10 @@ Future<void> showTournamentPrizeDeliveryDialog(
             title: Row(
               children: [
                 const Icon(Iconsax.award_copy, color: VSPColors.success, size: 22),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Text(
                   isAr ? 'توثيق تسليم الجائزة للبطل' : 'Record Prize Handover',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                 ),
               ],
             ),
@@ -44,7 +45,7 @@ Future<void> showTournamentPrizeDeliveryDialog(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(VSPSpacing.md),
                     decoration: BoxDecoration(
                       color: VSPColors.background,
                       borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -55,7 +56,7 @@ Future<void> showTournamentPrizeDeliveryDialog(
                       children: [
                         Text(
                           championship.name,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                         ),
                         const SizedBox(height: 6),
                         Row(
@@ -63,24 +64,24 @@ Future<void> showTournamentPrizeDeliveryDialog(
                           children: [
                             Text(
                               isAr ? 'مبلغ الجائزة (الوعاء الفعلي):' : 'Prize Pool:',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                             ),
                             Text(
                               '${prizeAmount.toInt()} ${isAr ? "ج.م" : "EGP"}',
                               style: const TextStyle(
-                                  color: VSPColors.success, fontWeight: FontWeight.bold, fontSize: 13),
+                                  color: VSPColors.success, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                             ),
                           ],
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   Text(
                     isAr ? 'ملاحظات التسليم / وسيلة التحويل:' : 'Handover Notes / Method:',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: VSPSpacing.sm),
                   CustomTextField(
                     controller: notesController,
                     hintText: isAr

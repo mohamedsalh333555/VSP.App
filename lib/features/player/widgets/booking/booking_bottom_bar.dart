@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// الشريط السفلي المتكامل لشاشة الحجز (الخيارات الإضافية، السعر الإجمالي، وزر التأكيد)
 class BookingBottomBar extends StatelessWidget {
@@ -85,7 +86,7 @@ class BookingBottomBar extends StatelessWidget {
                           isArabic ? 'حجز تجميعي خاص' : 'Private Collective Booking',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 15,
+                            fontSize: VspTypeSize.subtitle,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -96,7 +97,7 @@ class BookingBottomBar extends StatelessWidget {
                               : 'After full online payment is confirmed, you will get a link and code to send to invited players.',
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: VspTypeSize.caption,
                             height: 1.35,
                           ),
                         ),
@@ -106,7 +107,7 @@ class BookingBottomBar extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
           ],
 
           // ── عداد اللاعبين المتوفرين معك (خاص بـ OpenJoin) ──
@@ -121,7 +122,7 @@ class BookingBottomBar extends StatelessWidget {
                       isArabic ? 'إجمالي عدد لاعبي الحجز' : 'Total players in booking',
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 16,
+                        fontSize: VspTypeSize.title,
                         fontWeight: FontWeight.bold,
                         letterSpacing: -0.3,
                       ),
@@ -131,7 +132,7 @@ class BookingBottomBar extends StatelessWidget {
                       isArabic ? 'يشمل أنت وأي لاعبين ستضيفهم قبل إرسال الدعوة' : 'Includes you and any players you add before sharing the invite',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -159,7 +160,7 @@ class BookingBottomBar extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Text(
                           '$initialPlayersCount',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                         ),
                       ),
                       IconButton(
@@ -177,7 +178,7 @@ class BookingBottomBar extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
           ],
 
           // ── خيار إيجار الكرة ──
@@ -207,7 +208,7 @@ class BookingBottomBar extends StatelessWidget {
                             isArabic ? 'إيجار كرة / ${ballPrice.toInt()} ج.م' : 'Ball / ${ballPrice.toInt()}eg',
                             style: TextStyle(
                               color: isBallRented ? Colors.white : VSPColors.textPrimary,
-                              fontSize: 15,
+                              fontSize: VspTypeSize.subtitle,
                               fontWeight: FontWeight.bold,
                             ).merge(VSPTypography.numericStyle),
                           ),
@@ -216,7 +217,7 @@ class BookingBottomBar extends StatelessWidget {
                             isArabic ? 'دفع رسوم إيجار الكرة في هذا الملعب' : 'Pay Per Ball At This Pitch',
                             style: const TextStyle(
                               color: VSPColors.textSecondary,
-                              fontSize: 11,
+                              fontSize: VspTypeSize.caption,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -261,7 +262,7 @@ class BookingBottomBar extends StatelessWidget {
                     isArabic ? 'المبلغ المطلوب' : 'Amount due',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.2,
                     ),
@@ -283,7 +284,7 @@ class BookingBottomBar extends StatelessWidget {
                           : '+ 5% VSP fee & online payment fees',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -320,7 +321,7 @@ class BookingBottomBar extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: isSlotSelected ? Colors.black : VSPColors.textMuted,
-                              fontSize: 14,
+                              fontSize: VspTypeSize.body,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

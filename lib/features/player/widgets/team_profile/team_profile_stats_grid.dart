@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -26,14 +27,14 @@ class TeamProfileStatsGrid extends StatelessWidget {
 
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             totalMembersCount.toString(),
             l10n.members,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             team.championshipsWon.toString(),
@@ -41,7 +42,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
 
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: _buildStatCard(
             team.wins.toString(),
@@ -72,7 +73,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -81,7 +82,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 11,
+                fontSize: VspTypeSize.caption,
                 fontWeight: FontWeight.w700,
               ),
             ),

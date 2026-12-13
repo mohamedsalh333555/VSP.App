@@ -6,6 +6,7 @@ import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/components/vsp_section_title.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -34,7 +35,7 @@ class HomeSectionHeader extends StatelessWidget {
               onPressed: onSeeAll,
               child: Text(
                 AppLocalizations.of(context)!.seeAll,
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
               ),
             ),
         ],
@@ -156,7 +157,7 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
               title: AppLocalizations.of(context)!.joinMatches,
               onSeeAll: matches.isNotEmpty ? () => widget.onNavigate(1) : null,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             if (isLoading)
               SizedBox(
                 height: 240,
@@ -181,14 +182,14 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                   child: Row(
                     children: [
                       const Icon(Icons.event_outlined, size: 24, color: VSPColors.textSecondary),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: VSPSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               isArabic ? 'لا توجد مباريات مفتوحة حالياً' : 'No open matches right now',
-                              style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
+                              style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -259,7 +260,7 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                   ? () => widget.onNavigate(2, arguments: {'initialTab': 0})
                   : null,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             if (isLoading)
               SizedBox(
                 height: 250,
@@ -284,14 +285,14 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                   child: Row(
                     children: [
                       const Icon(Iconsax.cup_copy, size: 24, color: VSPColors.textSecondary),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: VSPSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               isArabic ? 'لا توجد بطولات متاحة حالياً' : 'No tournaments available right now',
-                              style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w700),
+                              style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),

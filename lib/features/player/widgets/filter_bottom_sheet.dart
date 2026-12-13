@@ -5,6 +5,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 
 import '../../../core/providers/stadium_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/primary_button.dart';
 import 'filter/filter_amenities_panel.dart';
 import 'filter/filter_category_sidebar.dart';
@@ -205,7 +206,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                               ),
                         ),
                         if (activeCount > 0) ...[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
@@ -216,7 +217,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                               '$activeCount',
                               style: const TextStyle(
                                 color: Colors.black,
-                                fontSize: 11,
+                                fontSize: VspTypeSize.caption,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
@@ -256,7 +257,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   ),
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(VSPSpacing.lg),
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
                         child: _buildCategoryContent(isArabic, l10n, maxDbPrice),
@@ -297,7 +298,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     textColor: Colors.white,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   flex: 2,
                   child: PrimaryButton(

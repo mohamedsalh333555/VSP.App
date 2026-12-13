@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/dialogs/vsp_terms_and_privacy_modal.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -84,7 +85,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: VSPSpacing.md),
 
                     // Header Nav
                     const VSPAuthHeader(showLogo: true),
@@ -105,7 +106,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                   letterSpacing: -1,
                                 ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: VSPSpacing.sm),
                           Text(
                             AppLocalizations.of(context)!.createNewAccount,
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -178,7 +179,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             AppLocalizations.of(context)!.alreadyHaveAccount,
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: VSPColors.textSecondary,
-                                  fontSize: 14,
+                                  fontSize: VspTypeSize.body,
                                 ),
                           ),
                           GestureDetector(
@@ -190,7 +191,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: VSPColors.accent,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 14,
+                                    fontSize: VspTypeSize.body,
                                   ),
                             ),
                           ),

@@ -72,7 +72,7 @@ class OwnerPendingActionsBar extends StatelessWidget {
                   size: 20,
                   color: VSPColors.textSecondary,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
 
                 // نص الإجراء
                 Expanded(

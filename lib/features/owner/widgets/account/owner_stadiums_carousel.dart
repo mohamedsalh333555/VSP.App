@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/stadium_card.dart';
 import '../../screens/add_stadium_wizard.dart';
@@ -74,7 +75,7 @@ class OwnerStadiumsCarousel extends StatelessWidget {
               style: const TextStyle(
                 color: VSPColors.textPrimary,
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: VspTypeSize.title,
               ),
             ),
           ],

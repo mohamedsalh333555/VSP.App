@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/owner_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../screens/owner_account_management_screen.dart';
 
@@ -37,13 +38,13 @@ class OwnerPayoutDialog {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
           title: Text(
             isAr ? 'وسيلة التحصيل غير مسجلة' : 'Payout Method Required',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
           ),
           content: Text(
             isAr
                 ? 'يرجى تسجيل وسيلة تحصيل واحدة على الأقل (إنستاباي أو محفظة إلكترونية أو حساب بنكي) في إعدادات الحساب لتتمكن من استلام مستحقاتك.'
                 : 'Please add at least one payout method (InstaPay, Mobile Wallet, or Bank IBAN) in Account Settings to request settlements.',
-            style: const TextStyle(color: VSPColors.textSecondary, height: 1.5, fontSize: 13),
+            style: const TextStyle(color: VSPColors.textSecondary, height: 1.5, fontSize: VspTypeSize.bodySmall),
           ),
           actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           actions: [
@@ -199,7 +200,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
       title: Text(
         widget.isAr ? 'طلب تسوية وسحب الرصيد' : 'Request Payout Settlement',
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -211,18 +212,18 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
               children: [
                 Text(
                   widget.isAr ? 'الرصيد المتاح للسحب:' : 'Available Balance:',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                 ),
                 Text(
                   '${widget.digitalBalance.toStringAsFixed(0)} ${widget.isAr ? "ج.م" : "EGP"}',
-                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Text(
               widget.isAr ? 'المبلغ المطلوب سحبه:' : 'Payout Amount:',
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             TextField(
@@ -230,7 +231,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d*'))],
               onChanged: _validateAmount,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               decoration: InputDecoration(
                 filled: true,
                 fillColor: VSPColors.inputFill,
@@ -252,14 +253,14 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                 },
                 child: Text(
                   widget.isAr ? 'سحب كامل الرصيد (${widget.digitalBalance.toInt()} ج.م)' : 'Withdraw Full Balance (${widget.digitalBalance.toInt()} EGP)',
-                  style: const TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                 ),
               ),
             ),
             const SizedBox(height: 14),
             Text(
               widget.isAr ? 'جهة التحويل المطلوبة:' : 'Transfer Destination:',
-              style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             ...widget.destinations.map((dest) {
@@ -294,7 +295,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                               style: TextStyle(
                                 color: isSelected ? Colors.white : VSPColors.textSecondary,
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                               ),
                             ),
                             Text(
@@ -302,7 +303,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                               style: TextStyle(
                                 color: isSelected ? VSPColors.accent : Colors.white70,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                               ),
                             ),
                           ],
@@ -313,12 +314,12 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                 ),
               );
             }),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               widget.isAr
                   ? 'التسوية في يوم العمل البنكي التالي، مع مراعاة العطلات البنكية.'
                   : 'Settlement on the next banking business day, subject to bank holidays.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, height: 1.4),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, height: 1.4),
             ),
           ],
         ),
@@ -333,7 +334,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                 child: Text(widget.isAr ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: ElevatedButton(
                 onPressed: (_isSubmitting || _amountError != null)

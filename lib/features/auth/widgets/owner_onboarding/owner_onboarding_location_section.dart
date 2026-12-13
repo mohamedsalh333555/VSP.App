@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Location selector with GPS auto-detect and fallback dropdown for Owner Onboarding.
@@ -35,7 +36,7 @@ class OwnerOnboardingLocationSection extends StatelessWidget {
             Text(l10n.governorate, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500)),
             const Spacer(),
             if (isFetchingLocation)
-              const SizedBox(width: 48, height: 48, child: Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))))
+              const SizedBox(width: 48, height: 48, child: Center(child: SizedBox(width: VSPSpacing.lg, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))))
             else
               IconButton(
                 onPressed: onAutoDetectTapped,
@@ -45,11 +46,11 @@ class OwnerOnboardingLocationSection extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         if (isLocationFallbackActive)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             margin: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
               color: VSPColors.error.withValues(alpha: 0.1),
@@ -58,7 +59,7 @@ class OwnerOnboardingLocationSection extends StatelessWidget {
             ),
             child: Text(
               l10n.locationAutoDetectFailed,
-              style: const TextStyle(color: VSPColors.error, fontSize: 12, fontWeight: FontWeight.bold, height: 1.5),
+              style: const TextStyle(color: VSPColors.error, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold, height: 1.5),
             ),
           ),
         Container(

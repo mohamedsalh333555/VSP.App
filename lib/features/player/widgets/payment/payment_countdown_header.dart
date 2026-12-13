@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// Renders the 5-minute atomic hold countdown banner and the large checkout amount header card.
@@ -86,7 +87,7 @@ class PaymentCountdownHeader extends StatelessWidget {
                         color: remainingSeconds <= 60
                             ? VSPColors.error
                             : VSPColors.textPrimary,
-                        fontSize: 15,
+                        fontSize: VspTypeSize.subtitle,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -114,7 +115,7 @@ class PaymentCountdownHeader extends StatelessWidget {
                     ? (isArabic ? 'المبلغ قبل رسوم الدفع' : 'Amount before payment fees')
                     : (isArabic ? 'إجمالي الدفع' : 'Total due'),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: VSPSpacing.xs),
               Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// Card displaying withdrawable digital balance and payout action.
@@ -56,7 +57,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               style: const TextStyle(
                 color: VSPColors.textSecondary,
                 fontWeight: FontWeight.w700,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
               ),
             ),
           ),
@@ -80,7 +81,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                   : 'Net owner earnings after 5% VSP fee (player gateway fees excluded)',
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 12,
+                fontSize: VspTypeSize.label,
                 height: 1.4,
               ),
             ),
@@ -88,7 +89,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
           // ✅ سطر توضيحي يشرح مصدر الرصيد لتجنب قلق المالك
           if (hasDetails) ...{const SizedBox(height: 6), _buildSourceHint()},
           if (upcomingOnlineRevenue != null && upcomingOnlineRevenue! > 0) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -113,7 +114,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                           : 'Upcoming confirmed: ${upcomingOnlineRevenue!.toStringAsFixed(0)} EGP (available after match)',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                       ),
                     ),
                   ),
@@ -123,7 +124,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
           ],
           if ((vspFundedAwardsAmount != null && vspFundedAwardsAmount! > 0) ||
               (sponsorFreeHoursCount != null && sponsorFreeHoursCount! > 0)) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -140,7 +141,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                       isAr
                           ? 'ساعات جوائز مجانية: ${vspFundedAwardsAmount != null && vspFundedAwardsAmount! > 0 ? 'تمويل VSP ${vspFundedAwardsAmount!.toStringAsFixed(0)} ج.م' : ''}${sponsorFreeHoursCount != null && sponsorFreeHoursCount! > 0 ? ' • رعاية الملعب ($sponsorFreeHoursCount)' : ''}'
                           : 'Free Hour Rewards: ${vspFundedAwardsAmount != null && vspFundedAwardsAmount! > 0 ? 'VSP-funded ${vspFundedAwardsAmount!.toStringAsFixed(0)} EGP' : ''}${sponsorFreeHoursCount != null && sponsorFreeHoursCount! > 0 ? ' • Sponsor-funded ($sponsorFreeHoursCount)' : ''}',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                     ),
                   ),
                 ],
@@ -148,7 +149,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
             ),
           ],
           if (digitalBalance > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             GestureDetector(
               onTap: onRequestPayout,
               child: Container(
@@ -200,7 +201,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Text(
         hint,
-        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
       ),
     );
   }
@@ -246,7 +247,7 @@ class OwnerPitchCashCard extends StatelessWidget {
                 isAr ? 'تم استلامها كاش بالملعب' : 'Received in cash at pitch',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
             ],

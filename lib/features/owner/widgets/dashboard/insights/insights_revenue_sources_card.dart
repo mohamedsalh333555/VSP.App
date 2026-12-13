@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Reusable framed progress bar item with title, percentage, formatted amount, and custom color.
 class FramedMetricProgressBar extends StatelessWidget {
@@ -34,19 +35,19 @@ class FramedMetricProgressBar extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               title,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(width: 6),
             Text(
               '(${percentage.toStringAsFixed(0)}%)',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
             const Spacer(),
             Text(
@@ -95,7 +96,7 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -107,7 +108,7 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.wallet_3_copy, size: 15, color: VSPColors.textSecondary),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 isArabic ? 'طرق التحصيل والإيراد' : 'COLLECTION & PAYMENT METHODS',
                 style: const TextStyle(
@@ -118,7 +119,7 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           FramedMetricProgressBar(
             title: isArabic ? 'دفع إلكتروني ورقمي' : 'Digital & Online',
             amount: digitalRevenue,

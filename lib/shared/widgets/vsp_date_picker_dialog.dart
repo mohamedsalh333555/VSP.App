@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../core/utils/vsp_feedback.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'date_picker/vsp_date_picker_calculator.dart';
@@ -240,7 +241,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
 
  // 4. VSP Actions Footer
  Padding(
- padding: const EdgeInsets.all(16),
+ padding: const EdgeInsets.all(VSPSpacing.lg),
  child: Row(
  children: [
  if (_currentStep > 0)
@@ -262,12 +263,12 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  style: const TextStyle(
  color: VSPColors.textSecondary,
  fontWeight: FontWeight.bold,
- fontSize: 15,
+ fontSize: VspTypeSize.subtitle,
  ),
  ),
  ),
  ),
- if (_currentStep > 0) const SizedBox(width: 12),
+ if (_currentStep > 0) const SizedBox(width: VSPSpacing.md),
  Expanded(
  flex: 2,
  child: PrimaryButton(

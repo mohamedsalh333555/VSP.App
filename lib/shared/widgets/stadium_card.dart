@@ -2,6 +2,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/utils/geo_helper.dart';
 import '../../data/models.dart';
@@ -120,7 +121,7 @@ class StadiumCard extends StatelessWidget {
  mainAxisSize: MainAxisSize.min,
  children: [
  const Icon(Iconsax.location_copy, color: VSPColors.textPrimary, size: 14),
- const SizedBox(width: 4),
+ const SizedBox(width: VSPSpacing.xs),
  Flexible(
  child: Text(
  EgyptGovernorates.formatSmartLocation(
@@ -132,7 +133,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.labelSmall?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.bold,
- fontSize: 11,
+ fontSize: VspTypeSize.caption,
  ),
  overflow: TextOverflow.ellipsis,
  maxLines: 1,
@@ -156,10 +157,10 @@ class StadiumCard extends StatelessWidget {
  mainAxisSize: MainAxisSize.min,
  children: [
  const Icon(Iconsax.clock_copy, color: VSPColors.warning, size: 12),
- const SizedBox(width: 4),
+ const SizedBox(width: VSPSpacing.xs),
  Text(
  Localizations.localeOf(context).languageCode == 'ar' ? 'قيد المراجعة ' : 'Under Review ',
- style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
  ),
  ],
  ),
@@ -232,7 +233,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.titleLarge?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
- fontSize: 16,
+ fontSize: VspTypeSize.title,
  ),
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
@@ -246,7 +247,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.bodySmall?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.bold,
- fontSize: 12,
+ fontSize: VspTypeSize.label,
  ),
  ),
  const SizedBox(height: 6),
@@ -268,25 +269,25 @@ class StadiumCard extends StatelessWidget {
  children: [
  if (hasBaths) ...[
  const Icon(Iconsax.drop, color: VSPColors.textPrimary, size: 14),
- const SizedBox(width: 4),
- Text(isArabic ? 'حمامات ' : 'Baths ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+ const SizedBox(width: VSPSpacing.xs),
+ Text(isArabic ? 'حمامات ' : 'Baths ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
  ],
  if (hasCafe) ...[
  const Icon(Iconsax.coffee_copy, color: VSPColors.textPrimary, size: 14),
- const SizedBox(width: 4),
- Text(isArabic ? 'كافتيريا ' : 'Cafeteria ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+ const SizedBox(width: VSPSpacing.xs),
+ Text(isArabic ? 'كافتيريا ' : 'Cafeteria ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
  ],
  if (hasGarage) ...[
  const Icon(Iconsax.car_copy, color: VSPColors.textPrimary, size: 14),
- const SizedBox(width: 4),
- Text(isArabic ? 'جراج ' : 'Garage ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+ const SizedBox(width: VSPSpacing.xs),
+ Text(isArabic ? 'جراج ' : 'Garage ', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
  ],
  if (!hasBaths && !hasCafe && !hasGarage)
- Text(isArabic ? 'لا توجد خدمات مضافة ' : 'No amenities listed ', style: const TextStyle(color: VSPColors.textMuted, fontSize: 11)),
+ Text(isArabic ? 'لا توجد خدمات مضافة ' : 'No amenities listed ', style: const TextStyle(color: VSPColors.textMuted, fontSize: VspTypeSize.caption)),
  ],
  );
  }),
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
  // Price & Governorate
  Row(
  children: [
@@ -298,7 +299,7 @@ class StadiumCard extends StatelessWidget {
  style: Theme.of(context).textTheme.titleMedium?.copyWith(
  color: VSPColors.textPrimary,
  fontWeight: FontWeight.w900,
- fontSize: 16,
+ fontSize: VspTypeSize.title,
  ),
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
@@ -364,7 +365,7 @@ class StadiumCard extends StatelessWidget {
                             AppLocalizations.of(context)!.perHour,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                               color: VSPColors.textSecondary,
-                              fontSize: 11,
+                              fontSize: VspTypeSize.caption,
                             ),
                           ),
                         ],

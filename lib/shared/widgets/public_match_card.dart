@@ -10,6 +10,7 @@ import '../../core/providers/auth_provider.dart' as app_auth;
 import '../../core/repositories/match_repository.dart';
 import '../../core/services/sharing_service.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../core/utils/vsp_feedback.dart';
 import '../../data/models.dart';
 import 'match_card/manage_participants_modal.dart';
@@ -139,14 +140,14 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  text,
  style: const TextStyle(
  color: Colors.white,
- fontSize: 13,
+ fontSize: VspTypeSize.bodySmall,
  fontWeight: FontWeight.bold,
  ),
  );
  }
 
  Widget _buildStatusBadge(String text) {
- return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12));
+ return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label));
  }
 
  Widget _buildCompactInfo(IconData? icon, String headerTitle, String value) {
@@ -158,7 +159,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  headerTitle,
  style: const TextStyle(
  color: VSPColors.textSecondary,
- fontSize: 11,
+ fontSize: VspTypeSize.caption,
  fontWeight: FontWeight.w600,
  ),
  maxLines: 1,
@@ -172,7 +173,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  value,
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
- style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
  ),
  ),
  ),
@@ -198,7 +199,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Center(
  child: _isLoading 
  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
- : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.5)),
+ : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: VspTypeSize.bodySmall, letterSpacing: 0.5)),
  ),
  ),
  ),
@@ -215,11 +216,11 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  textBaseline: TextBaseline.alphabetic,
  children: [
  Text("$remaining", style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 20)),
- const SizedBox(width: 4),
- Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 10)),
+ const SizedBox(width: VSPSpacing.xs),
+ Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.micro)),
  ],
  ),
- Text(AppLocalizations.of(context)!.playersJoined(current, total), style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500)),
+ Text(AppLocalizations.of(context)!.playersJoined(current, total), style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500)),
  ],
  );
  }
@@ -303,7 +304,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   _buildStatusBadge(booking.isOpenJoin ? (isArabic ? 'بدعوة فقط' : 'Invite only') : AppLocalizations.of(context)!.open),
  ],
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Row(
  children: [
  Container(
@@ -317,13 +318,13 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  : const Icon(Iconsax.user_copy, color: VSPColors.textSecondary, size: 20),
  ),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Expanded(
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(booking.stadiumName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis),
- Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.stadiumName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: VspTypeSize.title), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w500, fontSize: VspTypeSize.label), maxLines: 1, overflow: TextOverflow.ellipsis),
  ],
  ),
  ),
@@ -331,7 +332,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary, size: 18), onPressed: () => _handleShare(booking)),
  ],
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Container(
  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
  decoration: BoxDecoration(color: VSPColors.background, borderRadius: BorderRadius.circular(VSPRadius.md)),
@@ -352,14 +353,14 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  ],
  ),
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Row(
  mainAxisAlignment: MainAxisAlignment.spaceBetween,
  children: [
  Expanded(
  child: _buildSpotsIndicator(remainingPlayers, booking.currentPlayers, totalFieldCapacity),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Builder(builder: (context) {
  if (_isLoading) return const SizedBox(width: 100, height: 44, child: Center(child: CircularProgressIndicator(color: VSPColors.accent, strokeWidth: 2)));
  if (isEnded || isCancelled) {

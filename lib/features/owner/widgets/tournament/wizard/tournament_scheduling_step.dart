@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class TournamentSchedulingStep extends StatelessWidget {
   final DateTime? startDate;
@@ -109,7 +110,7 @@ class TournamentSchedulingStep extends StatelessWidget {
           counterText: '',
           isDense: true,
           hintText: hint,
-          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
           suffixIcon: !enabled
               ? const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 16)
               : null,
@@ -144,7 +145,7 @@ class TournamentSchedulingStep extends StatelessWidget {
         if (!_isDatesEditable || !_isPrizeEditable || !_isDurationEditable) ...[
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(
               color: VSPColors.warning.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -161,7 +162,7 @@ class TournamentSchedulingStep extends StatelessWidget {
                         : 'Locked fields (dates or prizes) cannot be changed after registration begins to protect tournament commitments.',
                     style: const TextStyle(
                       color: VSPColors.warning,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

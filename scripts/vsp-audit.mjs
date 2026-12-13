@@ -5,7 +5,7 @@ const raw = /(?:fontSize:\s*\d|SizedBox\((?:height|width):\s*\d|EdgeInsets\.all\
 const scores=files.map(f=>[f,(fs.readFileSync(f,'utf8').match(raw)||[]).length]).sort((a,b)=>b[1]-a[1]);
 const total=scores.reduce((a,row)=>a+row[1],0);
 console.log('VSP inventory',files.length,'files,',scores.filter(s=>s[1]).length,'with local values,',total,'review points');
-console.log(scores.slice(0,12));
+for(const [f,n] of scores) if(n) console.log('VSP_FILE',n,f);
 if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
   '## VSP design inventory\n'+files.length+' files scanned. Review candidates, including artwork and intentional exceptions.\n\n| File | Matches |\n|---|---:|\n'+
   scores.map(([f,n])=>'| '+f+' | '+n+' |').join('\n')+'\n');

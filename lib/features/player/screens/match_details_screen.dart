@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../data/models.dart';
 import '../../../core/providers/booking_provider.dart';
@@ -223,7 +224,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
              ar
                  ? 'سيتم ربط البلاغ بهذا الحجز ومراجعته إداريًا. لن يتم حظر الطرف الآخر تلقائيًا.'
                  : 'The report will be linked to this booking for administrative review. The other party will not be auto-blocked.',
-             style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
            ),
            const SizedBox(height: VSPSpacing.md),
            TextField(
@@ -318,9 +319,9 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  children: [
  Text(
  AppLocalizations.of(context)!.reportSubtitle,
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  DropdownButton<String>(
  value: selectedReason,
  dropdownColor: VSPColors.surface,
@@ -397,10 +398,10 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
         title: Row(
           children: [
             const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 22),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isArabic ? 'مغادرة المباراة' : 'Leave Match',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
             ),
           ],
         ),
@@ -408,7 +409,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
           isArabic
               ? 'هل أنت متأكد من رغبتك في مغادرة المباراة؟ سيتم إتاحة مكانك للاعبين آخرين.'
               : 'Are you sure you want to leave this match? Your spot will be made available to other players.',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
         ),
         actions: [
           TextButton(
@@ -461,7 +462,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
   Widget _buildHostSettingsCard(BuildContext context) {
  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
  return Container(
- padding: const EdgeInsets.all(12),
+ padding: const EdgeInsets.all(VSPSpacing.md),
  decoration: BoxDecoration(
  color: VSPColors.accent.withValues(alpha: 0.1),
  borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -470,13 +471,13 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  child: Row(
  children: [
  const Icon(Iconsax.star_copy, color: VSPColors.accent),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Expanded(
  child: Text(
  isArabic 
  ? 'أنت مستضيف هذه المباراة يمكنك مشاركة رابط المباراة ودعوة أصدقائك لاكتمال الفريق.' 
  : 'You are the host of this match Share the link to invite friends and complete your squad.',
- style: const TextStyle(color: VSPColors.accent, fontSize: 13, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
  ),
  ),
  ],
@@ -518,7 +519,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  mainAxisAlignment: MainAxisAlignment.center,
  children: [
  const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 48),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  Text(AppLocalizations.of(context)!.matchNotFound, style: const TextStyle(color: Colors.white)),
  TextButton(
  onPressed: () => Navigator.pop(context),
@@ -630,7 +631,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
    icon: const Icon(Iconsax.warning_2_copy, color: VSPColors.textSecondary),
    onPressed: _onReport,
  ),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  ],
  flexibleSpace: FlexibleSpaceBar(
  background: _stadium != null
@@ -687,7 +688,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  if (_booking!.isChallenge) ...[
    const SizedBox(height: VSPSpacing.md),
    Container(
-     padding: const EdgeInsets.all(16),
+     padding: const EdgeInsets.all(VSPSpacing.lg),
      decoration: BoxDecoration(
        color: VSPColors.surface,
        borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -708,10 +709,10 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
                      ? const Icon(Iconsax.shield_tick_copy, color: VSPColors.accent)
                      : null,
                ),
-               const SizedBox(height: 8),
+               const SizedBox(height: VSPSpacing.sm),
                Text(
                  _booking!.playerTeamName ?? (isAr ? 'فريقنا' : 'Our Team'),
-                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                  textAlign: TextAlign.center,
                  maxLines: 1,
                  overflow: TextOverflow.ellipsis,
@@ -727,7 +728,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
            ),
            child: const Text(
              'VS',
-             style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 14),
+             style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.body),
            ),
          ),
          Expanded(
@@ -743,10 +744,10 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
                    ? const Icon(Iconsax.shield_tick_copy, color: VSPColors.textSecondary)
                    : null,
                ),
-               const SizedBox(height: 8),
+               const SizedBox(height: VSPSpacing.sm),
                Text(
                  _booking!.opponentTeamName ?? (isAr ? 'الخصم' : 'Opponent'),
-                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                  textAlign: TextAlign.center,
                  maxLines: 1,
                  overflow: TextOverflow.ellipsis,
@@ -801,12 +802,12 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
 
  _buildDetailRow(Iconsax.location_copy, AppLocalizations.of(context)!.location, _stadium?.location ?? 'Unknown'),
  if (isHost) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     _buildHostSettingsCard(context),
                   ] else if (alreadyJoined) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(VSPSpacing.md),
                       decoration: BoxDecoration(
                         color: VSPColors.accent.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -815,13 +816,13 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
                       child: Row(
                         children: [
                           const Icon(Iconsax.tick_circle_copy, color: VSPColors.accent),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: VSPSpacing.md),
                           Expanded(
                             child: Text(
                               Localizations.localeOf(context).languageCode == 'ar'
                                   ? 'أنت منضم لهذه المباراة! استخدم زر المحادثة بالأسفل للتنسيق مع باقي اللاعبين.'
                                   : 'You are registered for this match! Use the chat button below to coordinate with the team.',
-                              style: const TextStyle(color: VSPColors.accent, fontSize: 13, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -865,7 +866,7 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                         subtitle: user?.position != null
-                            ? Text(user!.position!, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12))
+                            ? Text(user!.position!, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label))
                             : null,
                         trailing: isUserHost
                             ? Container(
@@ -877,14 +878,14 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
                                 ),
                                 child: Text(
                                   AppLocalizations.of(context)!.host,
-                                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                                 ),
                               )
                             : null,
                       );
                     },
  ),
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
  ],
  ],
  ),
@@ -987,11 +988,11 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  return Row(
  children: [
  Icon(icon, color: VSPColors.accent, size: 20),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(label, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+ Text(label, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
  Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
  ],
  ),

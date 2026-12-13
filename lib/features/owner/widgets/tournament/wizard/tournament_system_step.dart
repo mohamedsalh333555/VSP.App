@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class TournamentSystemStep extends StatelessWidget {
   final String selectedType;
@@ -93,7 +94,7 @@ class TournamentSystemStep extends StatelessWidget {
         if (!_isStructureEditable) ...[
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(
               color: VSPColors.warning.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -110,7 +111,7 @@ class TournamentSystemStep extends StatelessWidget {
                         : 'Format settings are locked: Number of teams and group structure cannot be changed after registration starts.',
                     style: const TextStyle(
                       color: VSPColors.warning,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -121,9 +122,9 @@ class TournamentSystemStep extends StatelessWidget {
         ],
         Text(
           isArabic ? 'إعدادات وقواعد البطولة ' : 'Tournament Rules & Format ',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
 
         _buildLabel(context, AppLocalizations.of(context)!.maxTeamsLabel),
         _buildDropdown(
@@ -135,7 +136,7 @@ class TournamentSystemStep extends StatelessWidget {
           },
           enabled: _isStructureEditable,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
 
         // إعدادات خاصة بالمجموعات والدوري
         if (selectedType == 'GroupsAndKnockout') ...[
@@ -149,7 +150,7 @@ class TournamentSystemStep extends StatelessWidget {
             },
             enabled: _isStructureEditable,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           _buildLabel(context, isArabic ? 'المتأهلين من كل مجموعة:' : 'Qualifiers per Group:'),
           _buildDropdown(
             context,
@@ -160,7 +161,7 @@ class TournamentSystemStep extends StatelessWidget {
             },
             enabled: _isStructureEditable,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
         ],
 
         if (selectedType == 'League') ...[
@@ -181,7 +182,7 @@ class TournamentSystemStep extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
         ],
         const SizedBox(height: 40),
       ],

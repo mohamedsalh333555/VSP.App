@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -33,12 +34,12 @@ class PaymentSecurityFooter extends StatelessWidget {
             color: VSPColors.accent,
             strokeWidth: 3,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Text(
             isArabic ? 'جاري إصدار وتأكيد تذكرة الحجز... ' : 'Issuing your booking ticket... ',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -52,13 +53,13 @@ class PaymentSecurityFooter extends StatelessWidget {
               Flexible(
                 child: Text(
                   isArabic ? 'الدفع عبر Paymob' : 'Payment via Paymob',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                 ),
               ),
             ],
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
         SizedBox(
           width: double.infinity,
           child: PrimaryButton(
@@ -73,7 +74,7 @@ class PaymentSecurityFooter extends StatelessWidget {
             onPressed: canProceed ? onProceed : null,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
       ],
     );
   }

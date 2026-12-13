@@ -9,6 +9,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/booking_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import '../../../core/repositories/booking/booking_domain_rules.dart';
@@ -534,7 +535,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       currency: l10n.egCurrency,
                       isArabic: isArabic,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     PaymentBreakdownCard(
                       bookingDraft: widget.bookingDraft,
                       isChampionship: isChampionship,
@@ -571,7 +572,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                                   style: const TextStyle(
                                     color: VSPColors.textPrimary,
                                     fontWeight: FontWeight.w800,
-                                    fontSize: 13,
+                                    fontSize: VspTypeSize.bodySmall,
                                   ),
                                 ),
                                 const SizedBox(height: 3),

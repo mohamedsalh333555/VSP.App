@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_launcher_utils.dart';
 import 'champion_screen.dart';
 import 'player_home_screen.dart';
@@ -321,7 +322,7 @@ class _TournamentRegistrationSuccessScreenState
                           style: const TextStyle(
                             color: VSPColors.textPrimary,
                             fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                            fontSize: VspTypeSize.title,
                           ),
                         ),
                         IconButton(
@@ -340,7 +341,7 @@ class _TournamentRegistrationSuccessScreenState
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       child: Column(
                         children: [
-                          const SizedBox(height: 12),
+                          const SizedBox(height: VSPSpacing.md),
 
                           // شارة الكأس الاحتفالية المعدنية
                           ScaleTransition(
@@ -362,7 +363,7 @@ class _TournamentRegistrationSuccessScreenState
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: VSPSpacing.xl),
 
                           // عنوان التهاني
                           Text(
@@ -376,17 +377,17 @@ class _TournamentRegistrationSuccessScreenState
                             ),
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: VSPSpacing.xxl),
 
                           // بطاقة المقعد والترتيب اللحظي الديناميكي (أنت اللاعب رقم X من Y)
                           _buildDynamicPositionCard(participantLabel),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: VSPSpacing.lg),
 
                           // كارت تفاصيل البطولة المسترجعة ديناميكياً من السيرفر
                           _buildTournamentDetailsCard(),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: VSPSpacing.xxl),
 
                           // Primary next step: open the tournament
                           SizedBox(
@@ -406,7 +407,7 @@ class _TournamentRegistrationSuccessScreenState
                                     : (isArabic ? 'عرض البطولة' : 'View tournament'),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 14,
+                                  fontSize: VspTypeSize.body,
                                 ),
                               ),
                             ),
@@ -425,7 +426,7 @@ class _TournamentRegistrationSuccessScreenState
                                 isArabic ? 'مشاركة' : 'Share',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 14,
+                                  fontSize: VspTypeSize.body,
                                 ),
                               ),
                               style: OutlinedButton.styleFrom(
@@ -436,7 +437,7 @@ class _TournamentRegistrationSuccessScreenState
                             ),
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: VSPSpacing.md),
 
                           // زر العودة للرئيسية
                           TextButton(
@@ -445,13 +446,13 @@ class _TournamentRegistrationSuccessScreenState
                               isArabic ? 'الرئيسية' : 'Home',
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 13,
+                                fontSize: VspTypeSize.bodySmall,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: VSPSpacing.xxl),
                         ],
                       ),
                     ),
@@ -469,7 +470,7 @@ class _TournamentRegistrationSuccessScreenState
   Widget _buildDynamicPositionCard(String participantLabel) {
     if (_isLoading) {
       return Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(VSPSpacing.xl),
         decoration: BoxDecoration(
           color: VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -496,7 +497,7 @@ class _TournamentRegistrationSuccessScreenState
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(VSPSpacing.xl),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -528,7 +529,7 @@ class _TournamentRegistrationSuccessScreenState
                       style: const TextStyle(
                         color: VSPColors.accent,
                         fontWeight: FontWeight.w900,
-                        fontSize: 15,
+                        fontSize: VspTypeSize.subtitle,
                       ),
                     ),
                   ],
@@ -557,7 +558,7 @@ class _TournamentRegistrationSuccessScreenState
                     : 'بيانات السعة غير متاحة حالياً',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
               Text(
@@ -570,7 +571,7 @@ class _TournamentRegistrationSuccessScreenState
                   color: _maxCapacity - _totalParticipants <= 2
                       ? VSPColors.warning
                       : VSPColors.accent,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -606,13 +607,13 @@ class _TournamentRegistrationSuccessScreenState
           Row(
             children: [
               const Icon(Iconsax.note_copy, color: VSPColors.accent, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               const Text(
                 'بيانات الاشتراك المعتمدة',
                 style: TextStyle(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
               const Spacer(),
@@ -626,7 +627,7 @@ class _TournamentRegistrationSuccessScreenState
                   'مدفوع إلكترونياً ✓',
                   style: TextStyle(
                     color: VSPColors.accent,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -684,7 +685,7 @@ class _TournamentRegistrationSuccessScreenState
             label: 'رسوم الاشتراك المسددة:',
             value: '${_entryFee.toStringAsFixed(0)} ج.م (باي موب)',
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // كود الحجز المرجعي مع زر النسخ
           Container(
@@ -698,22 +699,22 @@ class _TournamentRegistrationSuccessScreenState
               children: [
                 const Icon(Iconsax.ticket_copy,
                     color: VSPColors.textSecondary, size: 16),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 const Text(
                   'كود الحجز:',
                   style: TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
                     refCode,
                     style: VSPTypography.numericStyle.copyWith(
                       color: VSPColors.accent,
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: VspTypeSize.bodySmall,
                     ),
                   ),
                 ),
@@ -721,7 +722,7 @@ class _TournamentRegistrationSuccessScreenState
                   onTap: _copyOrderReference,
                   borderRadius: BorderRadius.circular(VSPRadius.xs),
                   child: const Padding(
-                    padding: EdgeInsets.all(4),
+                    padding: EdgeInsets.all(VSPSpacing.xs),
                     child: Icon(Iconsax.copy_copy,
                         color: VSPColors.textSecondary, size: 18),
                   ),
@@ -744,7 +745,7 @@ class _TournamentRegistrationSuccessScreenState
     return Row(
       children: [
         Icon(icon, color: VSPColors.textSecondary, size: 16),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Text(
           label,
           style: const TextStyle(
@@ -752,7 +753,7 @@ class _TournamentRegistrationSuccessScreenState
             fontSize: 12.5,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
         Expanded(
           child: Text(
             value,

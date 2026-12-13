@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
@@ -60,7 +61,7 @@ class ChallengeTeamCard extends StatelessWidget {
                   height: 50,
                   borderRadius: VSPRadius.full,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: VSPSpacing.lg),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,7 +76,7 @@ class ChallengeTeamCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: VSPSpacing.xs),
                           VspShieldBadge(
                             tier: TeamShieldTier.fromCode(team.currentShield),
                             size: 24,
@@ -83,7 +84,7 @@ class ChallengeTeamCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         l10n.matchesPlayedCount(team.matchesPlayed),
                         style: Theme.of(context)
@@ -105,14 +106,14 @@ class ChallengeTeamCard extends StatelessWidget {
             ),
             if (isSelected) ...[
               if (repeatStatus != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 _buildRepeatXpNotice(context, repeatStatus!),
               ],
               const Divider(color: VSPColors.divider, height: 32),
               if (isLoadingH2H)
                 const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(8.0),
+                    padding: EdgeInsets.all(VSPSpacing.sm),
                     child: SizedBox(
                       width: 20,
                       height: 20,
@@ -130,7 +131,7 @@ class ChallengeTeamCard extends StatelessWidget {
                   l10n.firstTimePlaying,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -165,7 +166,7 @@ class ChallengeTeamCard extends StatelessWidget {
             size: 18,
             color: color,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           Expanded(
             child: Text(
               isRepeat
@@ -218,12 +219,12 @@ class ChallengeTeamCard extends StatelessWidget {
           l10n.headToHeadHistory,
           style: const TextStyle(
             color: VSPColors.textSecondary,
-            fontSize: 10,
+            fontSize: VspTypeSize.micro,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
         Row(
           children: [
             _buildH2HStatItem(l10n.yourWins, wins, VSPColors.accent),
@@ -231,7 +232,7 @@ class ChallengeTeamCard extends StatelessWidget {
             _buildH2HStatItem(l10n.theirWins, opposingWins, VSPColors.error),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),

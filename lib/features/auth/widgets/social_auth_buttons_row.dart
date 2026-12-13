@@ -69,7 +69,7 @@ class SocialAuthButtonsRow extends StatelessWidget {
               onPressed: () => _handleOAuth(context, isApple: true),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
         ],
         Expanded(
           child: SocialAuthButton(

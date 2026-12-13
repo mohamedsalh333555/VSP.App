@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// تبويب قواعد وتعليمات البطولة وآلية تسليم الجوائز
@@ -25,7 +26,7 @@ class ChampionshipRulesTab extends StatelessWidget {
                     ? 'بطولة رسمية تنافسية لفرق كرة القدم بمدينة ${championship.governorate.isNotEmpty ? championship.governorate : "مصر"}.'
                     : 'Official competitive football tournament.'),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInfoSection(
             isArabic ? 'نقاط الخبرة (XP) في البطولة' : 'Championship XP Rewards',
             isArabic
@@ -40,14 +41,14 @@ class ChampionshipRulesTab extends StatelessWidget {
                     '• Counts once per month toward the +150 XP Tournament Mission.\n'
                     '• Tournament matches do not alter the Monthly Governorate League Ranking.',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInfoSection(
             isArabic ? 'آلية تسليم الجوائز المالية' : 'Prize Handover & Distribution',
             isArabic
                 ? '• تُسلم الجوائز والمكافآت المالية للفرق الفائزة بالمركز الأول والوصيف فور انتهاء المباراة النهائية مباشرة.\n• التسليم يتم نقداً بالملعب أو عبر تحويل فوري معتمد (InstaPay / المحفظة الإلكترونية) بمعرفة إدارة الملعب والمنظم.'
                 : '• Monetary prizes are awarded to the Champion and Runner-up immediately post-final match.\n• Prizes are handed on-pitch in cash or via instant verified InstaPay / E-Wallet transfer by stadium organizers.',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInfoSection(
             isArabic ? 'قوانين المباريات' : 'Match Rules',
             isArabic
@@ -60,7 +61,7 @@ class ChampionshipRulesTab extends StatelessWidget {
                     '• Max Players: ${championship.maxPlayersPerTeam}.\n'
                     '• Points: ${championship.winningPoints} Win / ${championship.drawPoints} Draw / ${championship.lossPoints} Loss.',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInfoSection(
             isArabic ? 'تعليمات وإرشادات مهمة' : 'Important Instructions',
             isArabic
@@ -90,12 +91,12 @@ class ChampionshipRulesTab extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             content,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.6),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.6),
           ),
         ],
       ),

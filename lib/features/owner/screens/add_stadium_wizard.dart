@@ -394,7 +394,7 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
                   currentStep: _currentStep,
                   isEditing: widget.stadiumId != null,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 Expanded(
                   child: StadiumWizardStepsPager(
                     pageController: _pageController,

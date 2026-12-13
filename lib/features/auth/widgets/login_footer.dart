@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../l10n/app_localizations.dart';
 
 class LoginFooter extends StatelessWidget {
@@ -25,7 +26,7 @@ class LoginFooter extends StatelessWidget {
           AppLocalizations.of(context)!.dontHaveAccount,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: VSPColors.textSecondary,
-                fontSize: 14,
+                fontSize: VspTypeSize.body,
               ),
         ),
         const SizedBox(width: 2),
@@ -40,7 +41,7 @@ class LoginFooter extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: VSPColors.accent,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
           ),
         ),
@@ -86,12 +87,12 @@ class _RoleSelectionSheet extends StatelessWidget {
                   fontSize: 20,
                 ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: VSPColors.textSecondary,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
           ),
           const SizedBox(height: 28),
@@ -106,7 +107,7 @@ class _RoleSelectionSheet extends StatelessWidget {
               context.push('/create-account-player');
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // زر صاحب ملعب
           _RoleCard(
@@ -118,7 +119,7 @@ class _RoleSelectionSheet extends StatelessWidget {
               context.push('/create-account-owner');
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
         ],
       ),
     );
@@ -171,7 +172,7 @@ class _RoleCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: VSPSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,7 +182,7 @@ class _RoleCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: VSPColors.textPrimary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: VspTypeSize.title,
                         ),
                   ),
                   const SizedBox(height: 3),
@@ -189,7 +190,7 @@ class _RoleCard extends StatelessWidget {
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: VSPColors.textSecondary,
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                         ),
                   ),
                 ],

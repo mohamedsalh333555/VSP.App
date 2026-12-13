@@ -4,6 +4,7 @@ import '../../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
 
@@ -70,11 +71,11 @@ class _LanguageScreenState extends State<LanguageScreen> {
                   ),
                   child: Text(
                     AppLocalizations.of(context)!.done, 
-                    style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.bold)
+                    style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold)
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: VSPSpacing.sm),
             ],
           ),
         ),

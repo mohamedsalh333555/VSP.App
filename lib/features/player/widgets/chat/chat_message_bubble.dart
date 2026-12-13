@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/models/chat_model.dart';
 import '../../../../core/repositories/chat_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 class ChatMessageBubble extends StatelessWidget {
@@ -28,7 +29,7 @@ class ChatMessageBubble extends StatelessWidget {
       context: context,
       builder: (dlgCtx) => AlertDialog(
         backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
         title: Text(
           isArabic ? 'تعديل الرسالة ' : 'Edit Message ',
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -39,7 +40,7 @@ class ChatMessageBubble extends StatelessWidget {
           maxLines: 3,
           decoration: InputDecoration(
             hintText: isArabic ? 'اكتب الرسالة الجديدة...' : 'Enter new message...',
-            hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+            hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
           ),
         ),
         actions: [
@@ -107,17 +108,17 @@ class ChatMessageBubble extends StatelessWidget {
                       message.senderName,
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 10,
+                        fontSize: VspTypeSize.micro,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     if (host) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(width: VSPSpacing.xs),
                       Text(
                         isArabic ? '[المُضيف ]' : '[HOST ]',
                         style: const TextStyle(
                           color: VSPColors.warning,
-                          fontSize: 10,
+                          fontSize: VspTypeSize.micro,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -129,10 +130,10 @@ class ChatMessageBubble extends StatelessWidget {
                 message.text,
                 style: TextStyle(
                   color: isMe ? VSPColors.background : VSPColors.textPrimary,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: VSPSpacing.xs),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -150,11 +151,11 @@ class ChatMessageBubble extends StatelessWidget {
                     DateFormat('hh:mm a').format(message.timestamp),
                     style: TextStyle(
                       color: (isMe ? VSPColors.background : VSPColors.textSecondary).withValues(alpha: 0.6),
-                      fontSize: 10,
+                      fontSize: VspTypeSize.micro,
                     ),
                   ),
                   if (isMe) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Icon(
                       message.isRead ? Iconsax.tick_circle_copy : Iconsax.tick_circle_copy,
                       size: 14,

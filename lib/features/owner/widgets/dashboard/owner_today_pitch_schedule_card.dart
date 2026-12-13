@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../owner_booking_sheet.dart';
 
@@ -71,7 +72,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                     isArabic ? 'عرض الكل' : 'View All',
                     style: const TextStyle(
                       color: VSPColors.accent,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -192,7 +193,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                   ]),
                 ),
 
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
 
                 // نص الحالة على اليسار
                 Text(
@@ -237,7 +238,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                 isArabic ? 'لا توجد حجوزات مقررة لباقي اليوم' : 'No bookings scheduled for today',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w600,
                 ),
               )),

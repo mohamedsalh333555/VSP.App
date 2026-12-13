@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vsp_team_monogram.dart';
 import '../../../../data/models/team_gamification_models.dart';
@@ -56,7 +57,7 @@ class ChampionInitialBadge extends StatelessWidget {
         style: TextStyle(
           color: accentColor,
           fontWeight: FontWeight.w900,
-          fontSize: 16,
+          fontSize: VspTypeSize.title,
           height: 1.0,
         ),
       ),
@@ -202,7 +203,7 @@ class ChampionPodiumItem extends StatelessWidget {
                     ),
                   ),
                   if (isMyTeam) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                         isArabic ? 'فريقك' : 'You',
                         style: TextStyle(
@@ -231,7 +232,7 @@ class ChampionPodiumItem extends StatelessWidget {
                     ),
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: VSPSpacing.xs),
 
               if (currentShield != null && currentShield != TeamShieldTier.none) ...[
                 VspShieldBadge(
@@ -239,7 +240,7 @@ class ChampionPodiumItem extends StatelessWidget {
                   size: 36,
                   isArabic: isArabic,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
               ],
               // 4. Points Pill (LTR isolated)
               FittedBox(

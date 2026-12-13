@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// بطاقة الترقية الذكية للباقة الأساسية
 class OwnerProUpgradeTeaser extends StatelessWidget {
@@ -49,7 +50,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
             isArabic
                 ? 'أدر حتى 3 ملاعب كاملة، واحصل على مركز التحليلات العميقة، وتقارير نسبة الإشغال، ورسوم بيانية لأفضل أيام الأسبوع وساعات الذروة.'
                 : 'Operate up to 3 pitches, get Deep Insights Center, Occupancy rate analytics, and weekly revenue & peak hour charts.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.45),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.45),
           ),
           const SizedBox(height: VSPSpacing.md),
           GestureDetector(

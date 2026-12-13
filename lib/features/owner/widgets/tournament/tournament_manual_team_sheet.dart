@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
@@ -72,7 +73,7 @@ void showTournamentManualTeamSheet(
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -94,9 +95,9 @@ void showTournamentManualTeamSheet(
                   isArabic
                       ? 'تسجيل وتنسيق فريق خارجي يدويًا في قائمة البطولة'
                       : 'Manually add and register an external team to the tournament',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
 
                 Expanded(
                   child: SingleChildScrollView(
@@ -123,14 +124,14 @@ void showTournamentManualTeamSheet(
                                     : ' Please enter team name',
                                 style: const TextStyle(
                                   color: VSPColors.textSecondary,
-                                  fontSize: 11,
+                                  fontSize: VspTypeSize.caption,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
                         ],
-                        const SizedBox(height: 16),
+                        const SizedBox(height: VSPSpacing.lg),
 
                         // 2 & 3. Options Section (Payment Status + Shirt Color)
                         TournamentManualTeamOptionsSection(
@@ -141,7 +142,7 @@ void showTournamentManualTeamSheet(
                           onColorSelected: (val) =>
                               setDialogState(() => selectedPrimaryColor = val),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: VSPSpacing.xl),
 
                         // 4. Roster Section
                         TournamentManualTeamRosterSection(
@@ -170,7 +171,7 @@ void showTournamentManualTeamSheet(
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
 
                 // Action Buttons
                 Row(
@@ -192,7 +193,7 @@ void showTournamentManualTeamSheet(
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: VSPSpacing.md),
                     Expanded(
                       child: SizedBox(
                         height: 52,
@@ -293,7 +294,7 @@ Widget _buildSectionLabel(String label) {
       label,
       style: const TextStyle(
         color: VSPColors.textSecondary,
-        fontSize: 12,
+        fontSize: VspTypeSize.label,
         fontWeight: FontWeight.bold,
       ),
     ),

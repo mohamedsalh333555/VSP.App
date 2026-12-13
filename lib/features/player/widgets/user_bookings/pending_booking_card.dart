@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart' as app_auth;
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../screens/payment_gateway_screen.dart';
 
@@ -34,11 +35,11 @@ class PendingBookingCard extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.timer_1_copy, color: VSPColors.warning, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
                   isArabic ? 'لديك حجز معلق في انتظار السداد' : 'Pending Booking Awaiting Payment',
-                  style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
                 ),
               ),
               IconButton(
@@ -70,9 +71,9 @@ class PendingBookingCard extends StatelessWidget {
             isArabic
                 ? 'الحجز لملعب "${pendingBooking.stadiumName}" مثبت لك مؤقتاً. يمكنك الاستعلام عن الدفع أو استكماله الآن.'
                 : 'Booking held for "${pendingBooking.stadiumName}". Verify status or complete checkout now.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Row(
             children: [
               Expanded(
@@ -111,7 +112,7 @@ class PendingBookingCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () {

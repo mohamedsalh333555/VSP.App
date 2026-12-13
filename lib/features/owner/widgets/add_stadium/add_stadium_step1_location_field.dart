@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AddStadiumStep1LocationField extends StatelessWidget {
@@ -51,7 +52,7 @@ class AddStadiumStep1LocationField extends StatelessWidget {
                   color: VSPColors.accent,
                   size: 20,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Text(
                     hasLocation
@@ -63,7 +64,7 @@ class AddStadiumStep1LocationField extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: hasLocation ? Colors.white : VSPColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: VspTypeSize.bodySmall,
                       fontWeight: hasLocation ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),

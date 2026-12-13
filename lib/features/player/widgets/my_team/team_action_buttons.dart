@@ -2,6 +2,7 @@ import '../../../../core/utils/vsp_launcher_utils.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -68,7 +69,7 @@ class TeamActionButtons extends StatelessWidget {
                 Localizations.localeOf(context).languageCode == 'ar'
                     ? 'دعوة لاعبين للفريق عبر واتساب'
                     : 'Invite Players via WhatsApp',
-                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 14),
+                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: VspTypeSize.body),
               ),
             ),
           ),

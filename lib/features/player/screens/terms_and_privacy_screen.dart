@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 
@@ -48,14 +49,14 @@ class TermsAndPrivacyScreen extends StatelessWidget {
                     isOwner
                         ? (isArabic ? 'اتفاقية تشغيل وحماية أصحاب الملاعب' : 'Stadium Operator & Data Agreement')
                         : (isArabic ? 'اتفاقية الاستخدام وحماية البيانات' : 'Terms of Use & Data Agreement'),
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                   Text(
                     isArabic
                         ? 'معلومات الشروط والخصوصية وحماية البيانات'
                         : 'Terms, privacy and data protection information',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                 ],
               ),
@@ -236,12 +237,12 @@ class TermsAndPrivacyScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
           ),
           const SizedBox(height: 10),
           Text(
             content,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.6),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.6),
           ),
         ],
       ),

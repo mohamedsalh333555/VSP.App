@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 
 /// Interactive Step Tracker Chip used in the 3-step date picker.
@@ -58,7 +59,7 @@ class VspDatePickerStepChip extends StatelessWidget {
                 title.toUpperCase(),
                 style: TextStyle(
                   color: isCurrent ? VSPColors.textPrimary : VSPColors.textSecondary,
-                  fontSize: 10,
+                  fontSize: VspTypeSize.micro,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
                 ),
@@ -70,7 +71,7 @@ class VspDatePickerStepChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: isCurrent ? Colors.white : (isDone ? VSPColors.textPrimary : VSPColors.textMuted),
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w900,
                 ),
               ),

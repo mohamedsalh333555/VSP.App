@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class AddStadiumStep1HoursSection extends StatelessWidget {
@@ -95,7 +96,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
           ],
         ),
         if (endTime != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -110,7 +111,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
                         : 'Note: Selecting closing time ($selectedEndStr) means the pitch actually closes and the last booking ends at this time.',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       height: 1.4,
                     ),
                   );
@@ -119,7 +120,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         // Break Time Switch
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -138,7 +139,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
           ],
         ),
         if (isSplitShift) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           ...breakTimes.asMap().entries.map((entry) {
             final index = entry.key;
             final bt = entry.value;
@@ -147,7 +148,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (index > 0) const SizedBox(height: 12),
+                if (index > 0) const SizedBox(height: VSPSpacing.md),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -155,7 +156,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
                       isArabic ? 'فترة راحة ${index + 1}' : 'Break ${index + 1}',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -198,7 +199,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
               ],
             );
           }),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Align(
             alignment: isArabic ? Alignment.centerRight : Alignment.centerLeft,
             child: TextButton.icon(
@@ -206,12 +207,12 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
               icon: const Icon(Iconsax.add_circle_copy, color: VSPColors.accent, size: 18),
               label: Text(
                 isArabic ? 'إضافة فترة راحة أخرى' : 'Add Another Break',
-                style: const TextStyle(color: VSPColors.accent, fontSize: 13),
+                style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
               ),
             ),
           ),
           if (!isSplitShiftValid) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -222,13 +223,13 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 16),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: Text(
                       isArabic
                           ? 'ساعات الراحة يجب أن تكون داخل مواعيد العمل الرسمية للملعب!'
                           : 'Break hours must fall strictly inside the opening and closing hours!',
-                      style: const TextStyle(color: VSPColors.error, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.error, fontSize: VspTypeSize.label),
                     ),
                   ),
                 ],

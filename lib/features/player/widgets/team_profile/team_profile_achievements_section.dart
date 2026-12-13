@@ -88,7 +88,7 @@ class TeamProfileAchievementsSection extends StatelessWidget {
                       color: VSPDSGamification.podiumGold,
                       size: 14,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       l10n.winStreak(team.currentWinningStreak),
                       style: const TextStyle(

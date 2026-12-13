@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../models/dashboard_filter.dart';
 
 class OwnerTimePeriodDropdown extends StatelessWidget {
@@ -67,7 +68,7 @@ class OwnerTimePeriodDropdown extends StatelessWidget {
                 p['label']!,
                 style: TextStyle(
                   color: isCurrent ? VSPColors.accent : VSPColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),

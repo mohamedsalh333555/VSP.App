@@ -8,6 +8,7 @@ import '../../../core/repositories/team_repository.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/services/sharing_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -241,7 +242,7 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
                           isArabic
                               ? 'فريقك [${_myTeam!.name}] مسجّل رسمياً في هذه البطولة '
                               : 'Your team [${_myTeam!.name}] is registered in this tournament ',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                         ),
                       ),
                     ],

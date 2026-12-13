@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Duration selector component for owner booking management.
 /// Provides choice chips, custom +/- 30-minute adjustments, and constraint indications.
@@ -71,7 +72,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.black : VSPColors.textPrimary,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                   ),
                   backgroundColor: VSPColors.surfaceAlt,
                   shape: const StadiumBorder(),
@@ -86,7 +87,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
           children: [
             Text(
               isArabic ? 'مدة مخصصة:' : 'Custom Duration:',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
             Container(
               decoration: BoxDecoration(
@@ -110,7 +111,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
                       style: const TextStyle(
                         color: VSPColors.accent,
                         fontWeight: FontWeight.w900,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                       ),
                     ),
                   ),
@@ -133,7 +134,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
                 ? ' الحد الأقصى المتاح حتى الموعد القادم/الإغلاق: ${formatDurationLabel(maxMins, isArabic)}'
                 : ' Max available until next booking/closing: ${formatDurationLabel(maxMins, isArabic)}',
             style: const TextStyle(
-                color: VSPColors.warning, fontSize: 11, fontWeight: FontWeight.bold),
+                color: VSPColors.warning, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
           ),
         ],
       ],

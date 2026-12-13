@@ -5,6 +5,7 @@ import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -21,7 +22,7 @@ void showLocationPickerHelper(BuildContext context, AuthProvider auth) {
     builder: (context) {
       const governorates = EgyptGovernorates.allGovernorates;
       return Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(VSPSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -29,7 +30,7 @@ void showLocationPickerHelper(BuildContext context, AuthProvider auth) {
               AppLocalizations.of(context)!.selectLocation,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             Expanded(
               child: ListView.builder(
                 itemCount: governorates.length,
@@ -92,7 +93,7 @@ void showGovernorateChangeAlert(
         title: Row(
           children: [
             const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 28),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               title,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
@@ -101,7 +102,7 @@ void showGovernorateChangeAlert(
         ),
         content: Text(
           content,
-          style: const TextStyle(color: VSPColors.textSecondary, height: 1.5, fontSize: 14),
+          style: const TextStyle(color: VSPColors.textSecondary, height: 1.5, fontSize: VspTypeSize.body),
         ),
         actions: [
           TextButton(

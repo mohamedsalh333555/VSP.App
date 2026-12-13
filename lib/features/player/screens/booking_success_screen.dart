@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:confetti/confetti.dart';
 import 'dart:math';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_financial_formatter.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../data/models.dart';
@@ -149,7 +150,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  child: const Icon(Iconsax.tick_circle_copy, color: VSPColors.accent, size: 48),
  ),
  ),
- const SizedBox(height: 20),
+ const SizedBox(height: VSPSpacing.xl),
  
  // Title
  Text(
@@ -158,7 +159,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 22),
  ),
  
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
 
  Container(
    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -177,14 +178,14 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
          style: const TextStyle(
            color: VSPColors.accent,
            fontWeight: FontWeight.w800,
-           fontSize: 12,
+           fontSize: VspTypeSize.label,
          ),
        ),
      ],
    ),
  ),
 
- const SizedBox(height: 20),
+ const SizedBox(height: VSPSpacing.xl),
  
  // Booking Details Summary (Receipt Summary Card)
  Container(
@@ -248,7 +249,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  child: Row(
  children: [
  const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 16),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Expanded(
  child: Text(
  isArabic
@@ -274,7 +275,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  child: Row(
  children: [
  const Icon(Iconsax.info_circle_copy, color: VSPColors.warning, size: 16),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Expanded(
  child: Text(
  isArabic
@@ -318,7 +319,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  const SizedBox(width: 6),
  Text(
  isArabic ? 'مرجع الحجز: ' : 'Ref #: ',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
  ),
  Directionality(
  textDirection: TextDirection.ltr,
@@ -327,7 +328,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  style: const TextStyle(
  color: VSPColors.accent,
  fontWeight: FontWeight.bold,
- fontSize: 14,
+ fontSize: VspTypeSize.body,
  letterSpacing: 1.2,
  ),
  ),
@@ -338,7 +339,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  onTap: _copyLink,
  borderRadius: BorderRadius.circular(VSPRadius.xs),
  child: Container(
- padding: const EdgeInsets.all(8),
+ padding: const EdgeInsets.all(VSPSpacing.sm),
  decoration: BoxDecoration(
  color: VSPColors.accent,
  borderRadius: BorderRadius.circular(VSPRadius.xs),
@@ -350,7 +351,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  ),
  ),
  
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
 
  // Primary next step: My Bookings
  SizedBox(
@@ -474,7 +475,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  const SizedBox(width: 10),
  Text(
  '$label: ',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
  ),
  Expanded(
  child: isDirectionalText
@@ -483,13 +484,13 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  child: Text(
  value,
  textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
  ),
  )
  : Text(
  value,
  textAlign: TextAlign.end,
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
  overflow: TextOverflow.ellipsis,
  ),
  ),

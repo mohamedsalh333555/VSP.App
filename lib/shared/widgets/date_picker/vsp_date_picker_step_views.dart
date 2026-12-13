@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import 'vsp_date_picker_calculator.dart';
 
@@ -33,7 +34,7 @@ class VspDatePickerYearStep extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       itemCount: years.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.sm),
       itemBuilder: (context, index) {
         final year = years[index];
         final isSelected = selectedYear == year;
@@ -106,7 +107,7 @@ class VspDatePickerMonthStep extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       itemCount: VspDatePickerCalculator.months.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.sm),
       itemBuilder: (context, index) {
         final monthItem = VspDatePickerCalculator.months[index];
         final monthNum = monthItem['number'] as int;
@@ -153,7 +154,7 @@ class VspDatePickerMonthStep extends StatelessWidget {
                       monthNum.toString().padLeft(2, '0'),
                       style: TextStyle(
                         color: isSelected ? Colors.black : VSPColors.accent,
-                        fontSize: 14,
+                        fontSize: VspTypeSize.body,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -208,7 +209,7 @@ class VspDatePickerDayStep extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       itemCount: days.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.sm),
       itemBuilder: (context, index) {
         final day = days[index];
         final isSelected = selectedDay == day;

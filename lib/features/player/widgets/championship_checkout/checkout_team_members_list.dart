@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class CheckoutTeamMembersList extends StatelessWidget {
   final List<Map<String, dynamic>> teamMembers;
@@ -23,7 +24,7 @@ class CheckoutTeamMembersList extends StatelessWidget {
     if (isLoading) {
       return const Center(
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: EdgeInsets.all(VSPSpacing.xl),
           child: CircularProgressIndicator(color: VSPColors.accent),
         ),
       );
@@ -61,12 +62,12 @@ class CheckoutTeamMembersList extends StatelessWidget {
                 activeColor: VSPColors.accent,
                 title: Text(
                   member['name'] ?? '',
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+                  style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body, fontWeight: FontWeight.w500),
                 ),
                 subtitle: isCaptain
                     ? const Text(
                         'قائد الفريق (إجباري)',
-                        style: TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                       )
                     : null,
                 secondary: CircleAvatar(

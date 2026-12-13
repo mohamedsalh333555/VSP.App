@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// كارت موحد لعرض وسائل الدفع الإلكتروني المعتمدة (فيزا، ماستركارد، ميزة، ومحافظ الهاتف)
 /// بتصميم نظام VSP (فحمي وأخضر نيون فقط) بدون تكرار أو تشتيت للعميل
@@ -20,7 +21,7 @@ class PaymentMethodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface, // #18181B الفحمي
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -61,13 +62,13 @@ class PaymentMethodSelector extends StatelessWidget {
                 : 'Vodafone Cash, Orange, Etisalat, WE & Bank Wallets',
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           Text(
             isArabic
                 ? 'اختر وسيلة الدفع داخل بوابة Paymob.'
                 : 'Choose your payment method in Paymob.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
           ),
         ],
       ),
@@ -98,7 +99,7 @@ class PaymentMethodSelector extends StatelessWidget {
             size: 18,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: VSPSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +108,7 @@ class PaymentMethodSelector extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -116,7 +117,7 @@ class PaymentMethodSelector extends StatelessWidget {
                 subtitle,
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
             ],

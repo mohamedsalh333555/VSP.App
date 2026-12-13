@@ -8,6 +8,7 @@ import '../../../core/repositories/stadium_repository.dart';
 import '../../../core/repositories/user_repository.dart';
 import '../../../core/services/logger_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models.dart';
 import 'add_stadium_wizard.dart';
 import '../services/facility_onboarding_service.dart';
@@ -116,11 +117,11 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  ),
  child: Text(
  isAr ? 'إضافة ملعب' : 'Add stadium',
- style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+ style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
  ),
  ),
  ),
-              const SizedBox(height: 12),
+              const SizedBox(height: VSPSpacing.md),
               TextButton(
                 onPressed: () async {
                   final uid = authProvider.currentUser?.uid ?? authProvider.userModel?.uid;
@@ -138,12 +139,12 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
                   isAr ? 'هضيف الملعب بعدين' : "I'll add stadium later",
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 14,
+                    fontSize: VspTypeSize.body,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  ],
  ),
  );
@@ -160,14 +161,14 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.center,
  children: [
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  Text(
  isAr ? 'ملاعبك المضافة' : 'Your Stadiums',
  style: Theme.of(context).textTheme.displaySmall?.copyWith(
  color: VSPColors.textPrimary, fontWeight: FontWeight.w900,
  ),
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
 
  // Goal Gradient Progress Card
  Container(
@@ -188,12 +189,12 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  Row(
  children: [
  const Icon(Iconsax.chart_1_copy, color: VSPColors.accent, size: 18),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Text(
  isAr ? 'تقدم إكتمال ملفك الرياضي' : 'Profile Completion',
  style: const TextStyle(
  color: Colors.white,
- fontSize: 13,
+ fontSize: VspTypeSize.bodySmall,
  fontWeight: FontWeight.bold,
  ),
  ),
@@ -209,7 +210,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  '$progressPct% ',
  style: const TextStyle(
  color: VSPColors.accent,
- fontSize: 12,
+ fontSize: VspTypeSize.label,
  fontWeight: FontWeight.w900,
  ),
  ),
@@ -226,14 +227,14 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  valueColor: const AlwaysStoppedAnimation<Color>(VSPColors.accent),
  ),
  ),
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
  Text(
  isAr
  ? 'تابع رفع الوثائق لإكمال التوثيق.'
  : 'Upload the remaining documents to complete verification.',
  style: const TextStyle(
  color: VSPColors.textSecondary,
- fontSize: 11,
+ fontSize: VspTypeSize.caption,
  height: 1.4,
  ),
  ),
@@ -244,7 +245,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  // ملاحظة المعاينة
  Container(
  width: double.infinity,
- padding: const EdgeInsets.all(12),
+ padding: const EdgeInsets.all(VSPSpacing.md),
  decoration: BoxDecoration(
  color: VSPColors.accent.withValues(alpha: 0.1),
  borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -253,27 +254,27 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  child: Row(
  children: [
  const Icon(Iconsax.flash_1_copy, color: VSPColors.accent, size: 20),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Expanded(
  child: Text(
  isAr
  ? 'معاينة الملعب'
  : 'Stadium preview',
  style: const TextStyle(
- color: VSPColors.accent, fontSize: 13, fontWeight: FontWeight.bold,
+ color: VSPColors.accent, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold,
  ),
  ),
  ),
  ],
  ),
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
 
  ListView.separated(
  shrinkWrap: true,
  physics: const NeverScrollableScrollPhysics(),
  itemCount: stadiums.length,
- separatorBuilder: (_, __) => const SizedBox(height: 16),
+ separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.lg),
  itemBuilder: (context, index) {
  return StadiumCard(
  stadium: stadiums[index],
@@ -289,7 +290,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  );
  },
  ),
- const SizedBox(height: 32),
+ const SizedBox(height: VSPSpacing.xxxl),
 
  Column(
  children: [
@@ -301,7 +302,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  icon: const Icon(Iconsax.add_circle_copy, color: Colors.white),
  label: Text(
  isAr ? 'إضافة ملعب آخر' : 'Add another stadium',
- style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+ style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
  ),
  style: ElevatedButton.styleFrom(
  backgroundColor: VSPColors.surfaceAlt,
@@ -313,7 +314,7 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  ),
  ),
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  SizedBox(
  width: double.infinity, height: 56,
  child: ElevatedButton(
@@ -343,13 +344,13 @@ class _FacilityOnboardingScreenState extends State<FacilityOnboardingScreen> {
  ),
  child: Text(
  isAr ? 'متابعة لرفع الوثائق' : 'Continue to Upload Docs',
- style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+ style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
  ),
  ),
  ),
  ],
  ),
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
  ],
  ),
  );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../data/models.dart';
 import '../../data/models/team_gamification_models.dart';
 import 'shields/vsp_shield_badge.dart';
@@ -111,7 +112,7 @@ class TeamCardHero extends StatelessWidget {
                             logoUrl: team.logoUrl,
                             size: 32,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: VSPSpacing.xs),
 
                           // Team Name
                           Text(
@@ -133,11 +134,11 @@ class TeamCardHero extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: tierColor,
-                              fontSize: 14,
+                              fontSize: VspTypeSize.body,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: VSPSpacing.xs),
 
                           // Big XP Counter (LTR isolated)
                           Directionality(

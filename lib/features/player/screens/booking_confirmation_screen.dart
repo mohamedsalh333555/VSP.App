@@ -9,6 +9,7 @@ import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/gamification_repository.dart';
 import '../../../core/repositories/team_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
@@ -340,7 +341,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                             Localizations.localeOf(context).languageCode ==
                             'ar';
                         return Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: const EdgeInsets.all(VSPSpacing.md),
                           decoration: BoxDecoration(
                             color: _useFreeHourAward
                                 ? VSPColors.accent.withValues(alpha: 0.14)
@@ -366,7 +367,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 13,
+                                fontSize: VspTypeSize.bodySmall,
                               ),
                             ),
                             subtitle: Text(

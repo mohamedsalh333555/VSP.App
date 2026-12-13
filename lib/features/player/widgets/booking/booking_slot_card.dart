@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
 import '../../../../shared/widgets/vsp_surface_style.dart';
 import 'booking_slot_models.dart';
@@ -86,7 +87,7 @@ class BookingSlotCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: VSPTypography.numericStyle.copyWith(
                     color: timeColor,
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                     decoration: enabled ? TextDecoration.none : TextDecoration.lineThrough,
                   ),
@@ -116,7 +117,7 @@ class BookingSlotCard extends StatelessWidget {
               isArabic ? 'بعد منتصف الليل ($nextDayName)' : 'After Midnight ($nextDayName)',
               style: const TextStyle(
                 color: VSPColors.textPrimary,
-                fontSize: 14,
+                fontSize: VspTypeSize.body,
                 fontWeight: FontWeight.bold,
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
@@ -74,11 +75,11 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
           Row(
             children: [
               const Icon(Iconsax.clock_copy, color: VSPColors.warning, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
                   isArabic ? ' اقتراح من المالك بنقل موعد المباراة:' : ' Pitch owner proposed a new match time:',
-                  style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
               ),
             ],
@@ -86,7 +87,7 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
           const SizedBox(height: 6),
           Text(
             '${isArabic ? "الموعد المقترح: " : "Proposed time: "}${AppDateFormatter.formatDayMonth(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)} • ${AppDateFormatter.formatTime(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)}',
-            style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           if (_isLoading)
@@ -106,18 +107,18 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
                     onPressed: () => _respond(true),
                     child: Text(
                       isArabic ? ' موافقة على الموعد' : ' Accept New Time',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: VSPColors.error, foregroundColor: Colors.white),
                     onPressed: () => _respond(false),
                     child: Text(
                       isArabic ? ' رفض واسترداد كامل' : ' Reject & Refund',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
                     ),
                   ),
                 ),

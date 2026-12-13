@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 
@@ -49,7 +50,7 @@ class TournamentTeamCard extends StatelessWidget {
                   : const Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 20),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
 
           Expanded(
             child: Column(
@@ -57,12 +58,12 @@ class TournamentTeamCard extends StatelessWidget {
               children: [
                 Text(
                   team.name,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   team.captainName,
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                 ),
               ],
             ),
@@ -99,12 +100,12 @@ class TournamentTeamCard extends StatelessWidget {
                     size: 14,
                     color: isPaid ? VSPColors.success : VSPColors.warning,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: VSPSpacing.xs),
                   Text(
                     isPaid ? (isArabic ? 'تم الدفع' : 'Paid') : (isArabic ? 'معلق' : 'Pending'),
                     style: TextStyle(
                       color: isPaid ? VSPColors.success : VSPColors.warning,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -113,7 +114,7 @@ class TournamentTeamCard extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
 
           IconButton(
             icon: const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 20),
@@ -142,10 +143,10 @@ Future<void> showDeleteTeamConfirmationDialog(
       title: Row(
         children: [
           const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 22),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           Text(
             isArabic ? 'إلغاء انضمام الفريق؟' : 'Remove Team?',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
           ),
         ],
       ),
@@ -153,7 +154,7 @@ Future<void> showDeleteTeamConfirmationDialog(
         isArabic
             ? 'هل أنت متأكد من إلغاء انضمام فريق "${team.name}" من هذه البطولة؟'
             : 'Are you sure you want to remove team "${team.name}" from this tournament?',
-        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.4),
+        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.4),
       ),
       actions: [
         TextButton(
