@@ -13,6 +13,7 @@ import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/services/sharing_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
@@ -261,7 +262,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               governorate: team.governorate,
             ),
           ),
-        const SizedBox(width: 8),
+        const SizedBox(width: VSPSpacing.sm),
       ],
       centerTitle: true,
     );
@@ -294,7 +295,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
                     labelStyle: TextStyle(
                       color: selected ? Colors.black : Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                     ),
                     onSelected: (_) => _selectActiveTeam(t),
                   ),

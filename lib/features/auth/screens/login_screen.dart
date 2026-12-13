@@ -2,6 +2,7 @@ import '../../../shared/widgets/vsp_auth_header.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'dart:ui';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
@@ -128,21 +129,21 @@ class _LoginScreenState extends State<LoginScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  
  // Header Nav
               const VSPAuthHeader(showLogo: true),
 
- const SizedBox(height: 32),
+ const SizedBox(height: VSPSpacing.xxxl),
 
  Text(
  AppLocalizations.of(context)!.login,
  style: Theme.of(context).textTheme.displayLarge?.copyWith(
- fontSize: 48,
+ fontSize: VspTypeSize.display,
  height: 1.0,
  ),
  ),
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
  Text(
  AppLocalizations.of(context)!.signInSubtitle,
  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -164,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
  borderRadius: BorderRadius.circular(VSPRadius.xs),
  ),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Text(
  AppLocalizations.of(context)!.credentialAccess,
  style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -175,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
  ],
  ),
 
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
 
  CustomTextField(
  controller: _emailController,
@@ -184,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
  textInputAction: TextInputAction.next,
  prefixIcon: Iconsax.sms_copy,
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  CustomTextField(
  controller: _passwordController,
  hintText: AppLocalizations.of(context)!.password,
@@ -209,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
  ),
 
  
-  const SizedBox(height: 12),
+  const SizedBox(height: VSPSpacing.md),
   Align(
   alignment: Alignment.centerRight,
   child: TextButton(
@@ -224,7 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
   ),
   ),
 
- const SizedBox(height: 32),
+ const SizedBox(height: VSPSpacing.xxxl),
 
   VSPAnimatedButton(
     text: AppLocalizations.of(context)!.login,
@@ -254,14 +255,14 @@ class _LoginScreenState extends State<LoginScreen> {
     ],
   ),
 
-  const SizedBox(height: 20),
+  const SizedBox(height: VSPSpacing.xl),
 
   LoginSocialAuthRow(
     isLoading: _isLoading,
     onLoadingChanged: (val) => setState(() => _isLoading = val),
   ),
 
-  const SizedBox(height: 32),
+  const SizedBox(height: VSPSpacing.xxxl),
 
   const LoginFooter(),
 

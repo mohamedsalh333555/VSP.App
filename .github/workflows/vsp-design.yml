@@ -1,0 +1,16 @@
+name: VSP design checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node scripts/vsp-design.mjs
+      - run: node scripts/vsp-audit.mjs
+        env:
+          VSP_BASE: ${{ github.event.before || github.event.pull_request.base.sha }}

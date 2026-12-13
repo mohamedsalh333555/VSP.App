@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/champion/champion_podium_components.dart';
 import '../widgets/champion/championships_list_tab.dart';
@@ -139,7 +140,7 @@ class ChampionScreenState extends State<ChampionScreen>
                                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                         color: _selectedTabIndex == 0 ? Colors.black : VSPColors.textSecondary,
                                         fontWeight: _selectedTabIndex == 0 ? FontWeight.w900 : FontWeight.bold,
-                                        fontSize: 13,
+                                        fontSize: VspTypeSize.bodySmall,
                                       ),
                                 );
                               },
@@ -160,7 +161,7 @@ class ChampionScreenState extends State<ChampionScreen>
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                     color: _selectedTabIndex == 1 ? Colors.black : VSPColors.textSecondary,
                                     fontWeight: _selectedTabIndex == 1 ? FontWeight.w900 : FontWeight.bold,
-                                    fontSize: 13,
+                                    fontSize: VspTypeSize.bodySmall,
                                   ),
                             ),
                           ),
@@ -181,7 +182,7 @@ class ChampionScreenState extends State<ChampionScreen>
                               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                     color: _selectedTabIndex == 2 ? Colors.black : VSPColors.textSecondary,
                                     fontWeight: _selectedTabIndex == 2 ? FontWeight.w900 : FontWeight.bold,
-                                    fontSize: 13,
+                                    fontSize: VspTypeSize.bodySmall,
                                   ),
                             ),
                           ),
@@ -278,7 +279,7 @@ class ChampionScreenState extends State<ChampionScreen>
           isExpanded: true,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
               ),
           onChanged: onChanged,
           selectedItemBuilder: (BuildContext context) {
@@ -291,7 +292,7 @@ class ChampionScreenState extends State<ChampionScreen>
                     championTranslateItem(context, item, isSport: isSport),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                         ),
                   ),
                 ),
@@ -304,7 +305,7 @@ class ChampionScreenState extends State<ChampionScreen>
               child: Text(
                 championTranslateItem(context, item, isSport: isSport),
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 13),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: VspTypeSize.bodySmall),
               ),
             );
           }).toList(),

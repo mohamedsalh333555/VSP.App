@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/stadium_provider.dart';
@@ -327,7 +328,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     backgroundColor: Colors.transparent,
                     valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: VSPSpacing.sm),
                 ],
                 if (_analyticsError != null) ...[
                   Container(
@@ -350,13 +351,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                           size: 14,
                           color: VSPColors.error,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Expanded(
                           child: Text(
                             _analyticsError!,
                             style: const TextStyle(
                               color: VSPColors.error,
-                              fontSize: 11.5,
+                              fontSize: VspTypeSize.label,
                             ),
                           ),
                         ),
@@ -404,7 +405,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                     ? Colors.black
                                     : VSPColors.textSecondary,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                                fontSize: VspTypeSize.bodySmall,
                               ),
                             ),
                           ),
@@ -434,7 +435,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                         ? Colors.black
                                         : VSPColors.textSecondary,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 13,
+                                    fontSize: VspTypeSize.bodySmall,
                                   ),
                                 ),
                               ],
@@ -565,7 +566,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
                       return Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(VSPSpacing.lg),
                         decoration: BoxDecoration(
                           color: VSPColors.surface,
                           borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -589,14 +590,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                       : VSPColors.accent,
                                   size: 20,
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: VSPSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     title,
                                     style: const TextStyle(
                                       color: VSPColors.textPrimary,
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 15,
+                                      fontSize: VspTypeSize.subtitle,
                                     ),
                                   ),
                                 ),
@@ -606,13 +607,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                     color: isPending
                                         ? VSPColors.textSecondary
                                         : VSPColors.accent,
-                                    fontSize: 11,
+                                    fontSize: VspTypeSize.caption,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: VSPSpacing.md),
                             Text(
                               championship.name,
                               maxLines: 1,
@@ -620,7 +621,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                               style: const TextStyle(
                                 color: VSPColors.textPrimary,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 14,
+                                fontSize: VspTypeSize.body,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -634,7 +635,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                         : 'Shown for 24 hours from your first Home visit.'),
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                               ),
                             ),
                           ],
@@ -642,7 +643,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
 
                   // د. شريط الإجراء التشغيلي الفوري للحجوزات المعلقة
                   OwnerPendingActionsBar(
@@ -662,7 +663,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                       }
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
 
                   SizedBox(
                     height: VSPScrollPadding.bottom(
@@ -751,7 +752,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   Widget _buildNoStadiumsPrompt(BuildContext context, bool isArabic) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(VSPSpacing.xl),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -760,7 +761,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -771,12 +772,12 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               color: VSPColors.accent,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Text(
             isArabic ? 'ابدأ بتسجيل ملعبك الأول' : 'Add Your First Stadium',
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 16,
+              fontSize: VspTypeSize.title,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -788,11 +789,11 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 12.5,
+              fontSize: VspTypeSize.bodySmall,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -808,7 +809,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 isArabic ? 'إضافة ملعب الآن' : 'Add Stadium Now',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
               style: ElevatedButton.styleFrom(

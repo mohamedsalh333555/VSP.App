@@ -69,7 +69,7 @@ class OwnerMainScreenState extends State<OwnerMainScreen> {
  title: Row(
  children: [
  const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 28),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Expanded(
  child: Text(
  isAr ? "تم توثيق الحساب! " : "Account Verified! ",
