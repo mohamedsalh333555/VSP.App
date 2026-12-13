@@ -2,6 +2,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../shared/widgets/vsp_animated_button.dart';
 import '../../../shared/widgets/vsp_empty_state.dart';
@@ -50,9 +51,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         actions: [
           TextButton(
             onPressed: () => NotificationRepository().markAllAsRead(_userId),
-            child: Text(AppLocalizations.of(context)!.markAll, style: const TextStyle(color: VSPColors.accent, fontSize: 13)),
+            child: Text(AppLocalizations.of(context)!.markAll, style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall)),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
         ],
       ),
       body: StreamBuilder<List<AppNotification>>(
@@ -200,7 +201,7 @@ class _NotificationCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Text(
                         _formatTime(context, notification.createdAt),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary.withValues(alpha: 0.5)),
@@ -288,11 +289,11 @@ class _NotificationCard extends StatelessWidget {
         title: Row(
           children: [
             Icon(_getIcon(notification.type), color: _getIconColor(notification.type), size: 22),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: Text(
                 _localizeText(context, notification.title),
-                style: const TextStyle(color: VSPColors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
               ),
             ),
           ],

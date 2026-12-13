@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../services/matchup_dashboard_service.dart';
 
@@ -23,7 +24,7 @@ class MatchupResultsTimeline extends StatelessWidget {
         alignment: Alignment.center,
         child: const Text(
           'لم تُسجل أي مباريات في هذه المواجهة بعد',
-          style: TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
         ),
       );
     }
@@ -33,14 +34,14 @@ class MatchupResultsTimeline extends StatelessWidget {
       children: [
         Text(
           'سجل مباريات الجلسة (${results.length})',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: results.reversed.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.sm),
           itemBuilder: (context, index) {
             final result = results.reversed.toList()[index];
             final tA = teams.firstWhere(
@@ -73,7 +74,7 @@ class MatchupResultsTimeline extends StatelessWidget {
             );
 
             return Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
                 color: VSPColors.surface,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -82,11 +83,11 @@ class MatchupResultsTimeline extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.activity_copy, color: VSPColors.accent, size: 16),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: Text(
                       '${tA.teamName} ضد ${tB.teamName}',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                     ),
                   ),
                   Container(
@@ -99,7 +100,7 @@ class MatchupResultsTimeline extends StatelessWidget {
                       presentation.text,
                       style: TextStyle(
                         color: presentation.color,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
 class QuickBookingPaymentSection extends StatelessWidget {
@@ -47,7 +48,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
           label,
           style: TextStyle(
             color: isSelected ? Colors.black : Colors.white70,
-            fontSize: 11,
+            fontSize: VspTypeSize.caption,
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
           ),
         ),
@@ -87,7 +88,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
 
         // Quick Amount Selection Chips
         Builder(
@@ -127,7 +128,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
 
         // Custom Paid Amount Input
         CustomTextField(
@@ -168,7 +169,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
                     : (isPartiallyPaid ? VSPColors.info : VSPColors.textSecondary),
                 size: 16,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
                   isFullyPaid

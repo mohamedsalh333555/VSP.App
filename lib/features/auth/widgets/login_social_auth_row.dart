@@ -95,7 +95,7 @@ class LoginSocialAuthRow extends StatelessWidget {
               onPressed: isLoading ? null : () => _handleAppleSignIn(context),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
         ],
         Expanded(
           child: SocialAuthButton(

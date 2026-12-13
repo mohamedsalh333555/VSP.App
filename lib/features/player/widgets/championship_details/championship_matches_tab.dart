@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../owner/screens/tournament_brackets_screen.dart';
@@ -98,18 +99,18 @@ class ChampionshipMatchesTab extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
-                          fontSize: 15,
+                          fontSize: VspTypeSize.subtitle,
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: VSPSpacing.sm),
                       Text(
                         isArabic
                             ? 'سيتم الإعلان عن جدول المباريات بمجرد اكتمال التسجيل'
                             : 'Match schedule will be announced once registration is complete',
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           height: 1.5,
                         ),
                         textAlign: TextAlign.center,
@@ -158,7 +159,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                 children: [
                   Text(
                     isArabic ? 'المباريات والمواجهات' : 'Match Fixtures',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.subtitle),
                   ),
                   const SizedBox(height: VSPSpacing.md),
                   ...sortedRounds.map((roundIdx) {
@@ -185,12 +186,12 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                   roundLabel,
                                   style: const TextStyle(
                                     color: VSPColors.accent,
-                                    fontSize: 11,
+                                    fontSize: VspTypeSize.caption,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: VSPSpacing.sm),
                               Expanded(
                                 child: Divider(color: VSPColors.divider.withValues(alpha: 0.4), height: 1),
                               ),
@@ -241,7 +242,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                         isArabic ? 'مباراة $matchNum' : 'Match $matchNum',
                                         style: const TextStyle(
                                           color: VSPColors.textSecondary,
-                                          fontSize: 11,
+                                          fontSize: VspTypeSize.caption,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -250,17 +251,17 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                           children: [
                                             const Icon(Iconsax.calendar_1_copy,
                                                 size: 11, color: VSPColors.textSecondary),
-                                            const SizedBox(width: 4),
+                                            const SizedBox(width: VSPSpacing.xs),
                                             Text(
                                               scheduledLabel,
-                                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                                             ),
                                           ],
                                         )
                                       else
                                         Text(
                                           isArabic ? 'لم يحدد التاريخ' : 'TBD',
-                                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                                         ),
                                     ],
                                   ),
@@ -277,7 +278,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 13,
+                                            fontSize: VspTypeSize.bodySmall,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -296,7 +297,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                           style: TextStyle(
                                             color: m.isCompleted ? VSPColors.accent : VSPColors.textSecondary,
                                             fontWeight: FontWeight.w900,
-                                            fontSize: 13,
+                                            fontSize: VspTypeSize.bodySmall,
                                           ),
                                         ),
                                       ),
@@ -307,7 +308,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 13,
+                                            fontSize: VspTypeSize.bodySmall,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -320,7 +321,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                             ),
                           );
                         }),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: VSPSpacing.xs),
                       ],
                     );
                   }),

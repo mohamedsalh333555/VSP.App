@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class RosterListViewer extends StatelessWidget {
   final String homeTeamName;
@@ -23,19 +24,19 @@ class RosterListViewer extends StatelessWidget {
       children: [
         Text(
           teamName,
-          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.all(VSPSpacing.sm),
+          decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.sm)),
           child: roster.isEmpty
               ? const Text(
                   'لا يوجد لاعبون مسجلون',
-                  style: TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                  style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +47,7 @@ class RosterListViewer extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
                         '${idx + 1}. $name',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.caption),
                       ),
                     );
                   }).toList(),
@@ -65,13 +66,13 @@ class RosterListViewer extends StatelessWidget {
       children: [
         Text(
           isArabic ? ' كشف أسماء اللاعبين المشاركين بالبطولة:' : ' Championship Team Rosters:',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         if (isLoading)
           const Center(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(VSPSpacing.xl),
               child: CircularProgressIndicator(color: VSPColors.accent),
             ),
           )
@@ -80,7 +81,7 @@ class RosterListViewer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: _buildRosterListColumn(homeTeamName, homeRoster)),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(child: _buildRosterListColumn(awayTeamName, awayRoster)),
             ],
           ),

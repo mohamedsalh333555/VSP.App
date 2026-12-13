@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../auth/screens/welcome_screen.dart';
@@ -36,12 +37,12 @@ class OwnerDeleteAccountCard extends StatelessWidget {
                       : 'This action is permanent. Active bookings and pending settlements must be clear first. No partial deletion will occur if secure deletion cannot complete.',
                   style: const TextStyle(color: VSPColors.textSecondary, height: 1.5),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
                 Text(
                   isArabic ? 'أدخل كلمة مرور الحساب للتأكيد' : 'Enter your account password to confirm',
-                  style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 TextField(
                   controller: passwordController,
                   obscureText: true,
@@ -170,7 +171,7 @@ class OwnerDeleteAccountCard extends StatelessWidget {
                     style: const TextStyle(
                       color: VSPColors.error,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -178,7 +179,7 @@ class OwnerDeleteAccountCard extends StatelessWidget {
                     isArabic ? 'حذف كافة البيانات والملاعب السابقة' : 'Permanently remove profile & stadiums',
                     style: TextStyle(
                       color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                     ),
                   ),
                 ],
@@ -194,7 +195,7 @@ class OwnerDeleteAccountCard extends StatelessWidget {
               ),
               child: Text(
                 isArabic ? 'حذف' : 'Delete',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
               ),
             ),
           ],

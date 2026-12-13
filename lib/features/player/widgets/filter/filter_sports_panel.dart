@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class FilterSportsPanel extends StatelessWidget {
   final Map<String, bool> sportsFilters;
@@ -20,7 +21,7 @@ class FilterSportsPanel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Text(
           isArabic ? 'جاري تحميل أنواع الرياضات...' : 'Loading sports...',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
         ),
       );
     }

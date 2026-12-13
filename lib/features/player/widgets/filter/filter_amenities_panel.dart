@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class FilterAmenitiesPanel extends StatelessWidget {
   final Map<String, bool> amenitiesFilters;
@@ -20,9 +21,9 @@ class FilterAmenitiesPanel extends StatelessWidget {
       children: [
         Text(
           isArabic ? 'المرافق المتاحة بالملعب' : 'Available Amenities',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -38,7 +39,7 @@ class FilterAmenitiesPanel extends StatelessWidget {
               labelStyle: TextStyle(
                 color: isSelected ? VSPColors.accent : Colors.white,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                fontSize: 12,
+                fontSize: VspTypeSize.label,
               ),
               backgroundColor: VSPColors.surfaceAlt,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

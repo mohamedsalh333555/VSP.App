@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
@@ -188,7 +189,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                     if (shouldSignOut == true) await auth.abortRegistration();
                   },
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: VSPSpacing.xxl),
                 Text(
                   l10n.completeYourOwnerProfile,
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
@@ -201,7 +202,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                   l10n.ownerContactAndPayoutInfo,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: VSPColors.textSecondary,
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -218,7 +219,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                         ),
                       ]),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: VSPSpacing.md),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _buildLabel(l10n.lastName),
@@ -232,10 +233,10 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildLabel(l10n.dateOfBirth),
                 _buildDatePicker(l10n),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildLabel(l10n.phoneNumber),
                 CustomTextField(
                   controller: _phoneController,
@@ -244,7 +245,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                   textInputAction: TextInputAction.next,
                   prefixIcon: Iconsax.call_copy,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 OwnerOnboardingLocationSection(
                   selectedGovernorate: _selectedGovernorate,
                   isFetchingLocation: _isFetchingLocation,
@@ -252,7 +253,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
                   onGovernorateChanged: (v) => setState(() => _selectedGovernorate = v),
                   onAutoDetectTapped: _fetchAutoLocation,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
               ],
             ),
           ),
@@ -298,7 +299,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
         child: Row(
           children: [
             const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 18),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Text(
               _dateOfBirth != null
                   ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}'

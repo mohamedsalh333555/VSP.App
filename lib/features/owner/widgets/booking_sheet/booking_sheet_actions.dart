@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import 'booking_sheet_action_panels.dart';
@@ -30,7 +31,7 @@ class OngoingMatchBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
         color: VSPColors.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -42,13 +43,13 @@ class OngoingMatchBanner extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.timer_start_copy, color: VSPColors.accent, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 isArabic ? 'المباراة جارية الآن ' : 'Match Ongoing Now ',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
             ],
@@ -58,7 +59,7 @@ class OngoingMatchBanner extends StatelessWidget {
             icon: const Icon(Iconsax.add_circle_copy, size: 14),
             label: Text(
               isArabic ? 'تمديد (+30د)' : 'Extend (+30m)',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: VSPColors.accent,
@@ -101,7 +102,7 @@ class UpcomingOnlinePaidActions extends StatelessWidget {
               icon: const Icon(Iconsax.clock_copy, size: 16),
               label: Text(
                 isArabic ? 'ترحيل موعد ' : 'Reschedule ',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
               ),
               onPressed: () async {
                 final pickedDate = await showDatePicker(
@@ -147,7 +148,7 @@ class UpcomingOnlinePaidActions extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           Expanded(
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
@@ -158,7 +159,7 @@ class UpcomingOnlinePaidActions extends StatelessWidget {
               icon: const Icon(Iconsax.danger_copy, size: 16),
               label: Text(
                 isArabic ? 'إغلاق طارئ ' : 'Emergency Close ',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
               ),
               onPressed: () async {
                 final confirmed = await showDialog<bool>(

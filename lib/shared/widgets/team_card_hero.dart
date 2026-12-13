@@ -2,6 +2,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models.dart';
 import '../../data/models/team_gamification_models.dart';
@@ -130,7 +131,7 @@ class TeamCardHero extends StatelessWidget {
                     shieldTier.label(isArabic).toUpperCase(),
                     style: TextStyle(
                       color: shieldTier.primaryColor,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
                     ),
@@ -157,12 +158,12 @@ class TeamCardHero extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset('assets/images/logo.png', height: 20, errorBuilder: (_, __, ___) => const SizedBox()),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     const Text(
                       'VSP CHAMPIONSHIP',
                       style: TextStyle(
                         color: VSPColors.white38,
-                        fontSize: 10,
+                        fontSize: VspTypeSize.micro,
                         letterSpacing: 3,
                         fontWeight: FontWeight.w300,
                       ),
@@ -184,7 +185,7 @@ class TeamCardHero extends StatelessWidget {
           label,
           style: TextStyle(
             color: isGold ? VSPColors.warning : VSPColors.white38,
-            fontSize: 12,
+            fontSize: VspTypeSize.label,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -207,11 +208,11 @@ class TeamCardHero extends StatelessWidget {
           label,
           style: const TextStyle(
             color: VSPColors.white38,
-            fontSize: 10,
+            fontSize: VspTypeSize.micro,
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         Text(
           value,
           style: const TextStyle(

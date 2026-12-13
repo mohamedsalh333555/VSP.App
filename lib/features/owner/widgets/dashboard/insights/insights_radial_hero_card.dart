@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../radial_tick_gauge_painter.dart';
 
 /// Hero card for Pro Insights featuring a custom radial tick dial gauge and 2-column comparative metrics.
@@ -80,7 +81,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                       isArabic ? 'جنيه $periodLabel' : 'EGP $periodLabel',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -89,7 +90,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // Balanced 2-Column Micro-Stats Strip
           Row(
@@ -115,7 +116,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                         size: 16,
                         color: VSPColors.textSecondary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,7 +131,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: VSPColors.textPrimary,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -171,7 +172,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                         size: 16,
                         color: VSPColors.textSecondary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +185,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: VSPColors.textPrimary,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

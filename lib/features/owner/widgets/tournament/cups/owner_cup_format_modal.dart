@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../screens/create_tournament_wizard.dart';
 
 void showOwnerCupFormatModal(BuildContext context) {
@@ -38,7 +39,7 @@ void showOwnerCupFormatModal(BuildContext context) {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             Text(
               isArabic ? 'اختر نظام البطولة' : 'Choose Tournament Format',
               style: const TextStyle(
@@ -47,14 +48,14 @@ void showOwnerCupFormatModal(BuildContext context) {
                 fontSize: 18,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: VSPSpacing.xs),
             Text(
               isArabic
                   ? 'اختر النظام التنافسي الأنسب لملعبك وعملائك'
                   : 'Select the best competitive style for your pitch',
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             _buildTypeOption(
               ctx,
               icon: Iconsax.cup_copy,
@@ -69,7 +70,7 @@ void showOwnerCupFormatModal(BuildContext context) {
                 CreateTournamentWizard.open(context, preselectedType: 'Cup');
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             _buildTypeOption(
               ctx,
               icon: Iconsax.security_safe_copy,
@@ -84,7 +85,7 @@ void showOwnerCupFormatModal(BuildContext context) {
                 CreateTournamentWizard.open(context, preselectedType: 'GroupsAndKnockout');
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             _buildTypeOption(
               ctx,
               icon: Iconsax.award_copy,
@@ -116,12 +117,12 @@ Widget _buildTypeOption(
 }) {
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(VSPRadius.md),
     child: Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPColors.divider, width: 0.8),
       ),
       child: Row(
@@ -148,11 +149,11 @@ Widget _buildTypeOption(
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontSize: VspTypeSize.subtitle,
                       ),
                     ),
                     if (badgeText != null) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                         decoration: BoxDecoration(
@@ -164,7 +165,7 @@ Widget _buildTypeOption(
                           badgeText,
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 10,
+                            fontSize: VspTypeSize.micro,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -172,7 +173,7 @@ Widget _buildTypeOption(
                     ],
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 Text(
                   subtitle,
                   style: const TextStyle(

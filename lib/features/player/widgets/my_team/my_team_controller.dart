@@ -7,6 +7,7 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -68,12 +69,12 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
             content: Row(
               children: [
                 const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 20),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Text(
                     errorMsg,
                     style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                        color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                 ),
               ],

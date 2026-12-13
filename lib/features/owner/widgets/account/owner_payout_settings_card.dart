@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
 class OwnerPayoutSettingsCard extends StatefulWidget {
@@ -47,7 +48,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
             Row(
               children: [
                 const Icon(Iconsax.security_card_copy, color: VSPColors.accent, size: 20),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
                     isArabic ? 'بيانات استلام المستحقات والتسويات المالية ' : 'Payout & Settlement Method',
@@ -64,9 +65,9 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
               isArabic
                   ? 'تستخدم هذه البيانات من قبل إدارة المنصة VSP لتحويل أرباح ومستحقات حجز ملاعبك إليك بشكل دوري.'
                   : 'This data is used by VSP Admin to disburse your stadium booking payouts.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -77,7 +78,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
               child: Row(
                 children: [
                   const Icon(Iconsax.shield_tick_copy, color: VSPColors.accent, size: 16),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: Text(
                       isArabic
@@ -85,7 +86,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
                           : 'Security Notice: Changing payout details requires account re-authentication.',
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -93,7 +94,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             _buildInputLabel(
               context,
               isArabic ? ' عنوان إنستا باي (InstaPay IPN / Phone)' : ' InstaPay IPN / Phone',
@@ -108,7 +109,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
                     )
                   : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             _buildInputLabel(
               context,
               isArabic ? ' رقم تحويل كاش (فودافون كاش / أورنج / اتصالات / وي كاش)' : ' Cash Transfer Number (Vodafone / Orange / etc.)',
@@ -124,7 +125,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
                     )
                   : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             _buildInputLabel(
               context,
               isArabic ? ' الحساب البنكي / المستفيد (IBAN & Holder)' : ' Bank Account Number / IBAN',

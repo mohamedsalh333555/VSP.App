@@ -60,7 +60,7 @@ class VspUploadMainCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                   Text(
                     helper,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -126,7 +126,7 @@ class VspUploadedItemRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +151,7 @@ class VspUploadedItemRow extends StatelessWidget {
               children: [
                 const Icon(Iconsax.tick_circle_copy, color: VSPColors.success, size: 20),
                 if (onDelete != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   IconButton(
                     icon: const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 20),
                     onPressed: onDelete,

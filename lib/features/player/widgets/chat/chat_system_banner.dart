@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 class ChatSystemBanner extends StatelessWidget {
@@ -43,7 +44,7 @@ class ChatSystemBanner extends StatelessWidget {
           ),
           child: Text(
             text,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             textAlign: TextAlign.center,
           ),
         ),
@@ -78,13 +79,13 @@ class ChatSystemBanner extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Iconsax.cup_copy, color: VSPColors.warning, size: 20),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Flexible(
                     child: Text(
                       text,
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.bold,
                       ),
                       textAlign: TextAlign.center,

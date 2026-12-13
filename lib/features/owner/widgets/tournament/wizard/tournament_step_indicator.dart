@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class TournamentStepIndicator extends StatelessWidget {
   final int currentStep;
@@ -73,19 +74,19 @@ class TournamentStepIndicator extends StatelessWidget {
                               '${i + 1}',
                               style: TextStyle(
                                 color: isActive ? Colors.black : VSPColors.textSecondary,
-                                fontSize: 12,
+                                fontSize: VspTypeSize.label,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                   Text(
                     labels[i],
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: isCurrent ? VSPColors.accent : VSPColors.textSecondary,
                           fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 10,
+                          fontSize: VspTypeSize.micro,
                         ),
                   ),
                 ],

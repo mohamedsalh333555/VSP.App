@@ -7,6 +7,7 @@ import '../../../core/repositories/stadium_repository.dart';
 import '../../../core/ui/components/vsp_menu_item.dart';
 import '../../../core/ui/components/vsp_section_title.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/arabic_plural_utils.dart';
 import '../../../data/models.dart';
 import '../../../l10n/app_localizations.dart';
@@ -31,10 +32,10 @@ class OwnerProfileScreen extends StatelessWidget {
         title: Row(
           children: [
             const Icon(Iconsax.logout_copy, color: VSPColors.error, size: 22),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isAr ? 'تسجيل الخروج' : 'Log Out',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
             ),
           ],
         ),
@@ -42,7 +43,7 @@ class OwnerProfileScreen extends StatelessWidget {
           isAr
               ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب المالك؟'
               : 'Are you sure you want to sign out of your owner account?',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
         ),
         actions: [
           TextButton(
@@ -112,7 +113,7 @@ class OwnerProfileScreen extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: VSPColors.textPrimary,
-                        fontSize: 17,
+                        fontSize: VspTypeSize.heading,
                       ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -123,11 +124,11 @@ class OwnerProfileScreen extends StatelessWidget {
                     phone,
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                     ),
                   ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
 
                 // Status Badges Row
                 Wrap(
@@ -156,13 +157,13 @@ class OwnerProfileScreen extends StatelessWidget {
                             size: 11,
                             color: isVerified ? VSPColors.accent : VSPColors.textSecondary,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: VSPSpacing.xs),
                           Text(
                             isVerified
                                 ? (isArabic ? 'شريك معتمد' : 'Verified Partner')
                                 : (isArabic ? 'قيد التدقيق' : 'Pending Verification'),
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: VspTypeSize.micro,
                               fontWeight: FontWeight.bold,
                               color: isVerified ? VSPColors.accent : VSPColors.textSecondary,
                             ),
@@ -189,11 +190,11 @@ class OwnerProfileScreen extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Icon(Iconsax.building_copy, size: 11, color: VSPColors.textSecondary),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: VSPSpacing.xs),
                               Text(
                                 ArabicPluralUtils.formatStadiumCount(count, isArabic: isArabic),
                                 style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: VspTypeSize.micro,
                                   color: VSPColors.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -280,7 +281,7 @@ class OwnerProfileScreen extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             VSPFadeInItem(
               index: 1,
               child: VSPMenuItem(

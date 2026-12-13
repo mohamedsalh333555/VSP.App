@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Card displaying withdrawable digital balance and payout action.
 class OwnerDigitalBalanceCard extends StatelessWidget {
@@ -30,7 +31,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -51,7 +52,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     isAr ? 'رصيد إلكتروني متاح للسحب' : 'Available online balance',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                   ),
                 ],
               ),
@@ -71,7 +72,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
             _buildSourceHint(),
           },
           if (upcomingOnlineRevenue != null && upcomingOnlineRevenue! > 0) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -88,7 +89,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                       isAr
                           ? 'مباريات قادمة مؤكدة: ${upcomingOnlineRevenue!.toStringAsFixed(0)} ج.م (تتاح للسحب بعد انتهاء موعد اللعب)'
                           : 'Upcoming confirmed: ${upcomingOnlineRevenue!.toStringAsFixed(0)} EGP (available after match)',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                     ),
                   ),
                 ],
@@ -96,7 +97,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
             ),
           ],
           if (digitalBalance > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             GestureDetector(
               onTap: onRequestPayout,
               child: Container(
@@ -137,7 +138,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Text(
         hint,
-        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
       ),
     );
   }
@@ -158,7 +159,7 @@ class OwnerPitchCashCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -177,7 +178,7 @@ class OwnerPitchCashCard extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 isAr ? 'تم استلامها كاش بالملعب' : 'Received in cash at pitch',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
               ),
             ],
           ),

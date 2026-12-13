@@ -26,7 +26,7 @@ class CopyablePhoneText extends StatelessWidget {
               content: Row(
                 children: [
                   const Icon(Iconsax.copy_copy, color: Colors.black, size: 16),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text(
                     isArabic ? 'تم نسخ رقم الهاتف: $phone' : 'Phone number copied: $phone',
                     style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),

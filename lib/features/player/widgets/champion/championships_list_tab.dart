@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../shared/widgets/vsp_fade_in_item.dart';
@@ -103,13 +104,13 @@ class _ChampionshipsListTabState extends State<ChampionshipsListTab>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Iconsax.refresh_copy, color: VSPColors.warning, size: 36),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
                   Text(
                     isArabic
                         ? 'تعذر التحديث اللحظي، اسحب للأسفل للتحديث'
                         : 'Realtime update unavailable, pull to refresh',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   ),
                   const SizedBox(height: 14),
                   TextButton.icon(
@@ -117,7 +118,7 @@ class _ChampionshipsListTabState extends State<ChampionshipsListTab>
                     icon: const Icon(Iconsax.refresh_copy, color: VSPColors.accent, size: 16),
                     label: Text(
                       isArabic ? 'إعادة المحاولة' : 'Retry',
-                      style: const TextStyle(color: VSPColors.accent, fontSize: 13),
+                      style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
                     ),
                   ),
                 ],
@@ -143,11 +144,11 @@ class _ChampionshipsListTabState extends State<ChampionshipsListTab>
                 child: Row(
                   children: [
                     const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 16),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Expanded(
                       child: Text(
                         isArabic ? 'تتصفح بطولات: ${widget.selectedLocation}' : 'Viewing: ${widget.selectedLocation}',
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                       ),
                     ),
                     InkWell(
@@ -157,7 +158,7 @@ class _ChampionshipsListTabState extends State<ChampionshipsListTab>
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         child: Text(
                           isArabic ? 'بطولاتي ($userGov)' : 'My City ($userGov)',
-                          style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),

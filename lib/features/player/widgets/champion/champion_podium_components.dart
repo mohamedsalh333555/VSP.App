@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Translates filter items (governorates and sports) according to current locale.
@@ -180,7 +181,7 @@ class ChampionPodiumItem extends StatelessWidget {
               '$points $ptsText',
               style: VSPTypography.numericStyle.copyWith(
                 color: isCenter ? VSPColors.accent : Colors.white70,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
                 fontWeight: FontWeight.bold,
               ),
             ),

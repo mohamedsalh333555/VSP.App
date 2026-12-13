@@ -123,7 +123,7 @@ class _OwnerCupScreenState extends State<OwnerCupScreen> {
             onCategoryChanged: (cat) => setState(() => _selectedCategory = cat),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // 3. Championships List Stream
           Expanded(

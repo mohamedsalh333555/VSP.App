@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/owner_financial_calculator.dart';
 import '../../../../data/models.dart';
 import '../../../../models/dashboard_analytics.dart';
@@ -75,11 +76,11 @@ class OwnerProInsightsView extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(VSPSpacing.xxl),
             child: Text(
               isArabic ? 'بيانات التحليلات غير متاحة حالياً.' : 'Analytics data is currently unavailable.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
             ),
           ),
         ],
@@ -335,7 +336,7 @@ class OwnerProInsightsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
 
         // 0. TOP FILTERS ROW (زر فلتر الملاعب + زر فلتر الأيام في صف متقابل)
         InsightsTopFiltersRow(
@@ -399,7 +400,7 @@ class OwnerProInsightsView extends StatelessWidget {
           openJoinPct: openJoinPct,
           isArabic: isArabic,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: VSPSpacing.xxl),
       ],
     );
   }

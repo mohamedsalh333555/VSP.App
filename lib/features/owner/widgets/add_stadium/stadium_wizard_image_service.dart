@@ -33,12 +33,12 @@ class StadiumWizardImageService {
                 height: 4,
                 decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               Text(
                 isArabic ? 'إضافة صور للملعب' : 'Add Stadium Photos',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               ListTile(
                 leading: const Icon(Iconsax.gallery_copy, color: VSPColors.accent),
                 title: Text(isArabic ? 'اختيار عدة صور من المعرض' : 'Pick multiple photos'),

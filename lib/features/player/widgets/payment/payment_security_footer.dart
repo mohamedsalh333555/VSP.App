@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
 /// Footer section displaying the encryption security guarantee, progress indicator, and payment CTA button.
@@ -32,12 +33,12 @@ class PaymentSecurityFooter extends StatelessWidget {
             color: VSPColors.accent,
             strokeWidth: 3,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Text(
             isArabic ? 'جاري إصدار وتأكيد تذكرة الحجز... ' : 'Issuing your booking ticket... ',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -46,7 +47,7 @@ class PaymentSecurityFooter extends StatelessWidget {
             isArabic ? 'لحظات وننقلك لتفاصيل الحجز' : 'Redirecting in a moment...',
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 12,
+              fontSize: VspTypeSize.label,
             ),
           ),
           const SizedBox(height: 10),
@@ -58,10 +59,10 @@ class PaymentSecurityFooter extends StatelessWidget {
                 ? 'جميع المعاملات تشفير آمن 100% ومحمية بواسطة بوابة الدفع المعتمدة.'
                 : '100% secure encrypted payment via licensed Payment Gateway.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
         SizedBox(
           width: double.infinity,
           height: 54,
@@ -77,7 +78,7 @@ class PaymentSecurityFooter extends StatelessWidget {
             onPressed: canProceed ? onProceed : null,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
       ],
     );
   }

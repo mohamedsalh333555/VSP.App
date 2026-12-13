@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class CupsFilterDropdowns extends StatelessWidget {
   final List<String> availableSports;
@@ -93,7 +94,7 @@ class CupsFilterDropdowns extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: VSPColors.textPrimary,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
               ),
           items: items.map((String item) {
             return DropdownMenuItem<String>(
@@ -102,7 +103,7 @@ class CupsFilterDropdowns extends StatelessWidget {
                 translateItem(item),
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w600,
                 ),
               ),

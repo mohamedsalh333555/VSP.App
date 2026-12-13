@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class ScoreCounterColumn extends StatelessWidget {
   final String teamName;
@@ -22,19 +23,19 @@ class ScoreCounterColumn extends StatelessWidget {
       children: [
         Text(
           teamName,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             GestureDetector(
               onTap: onDecrement,
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(VSPSpacing.sm),
                 decoration: const BoxDecoration(color: VSPColors.surfaceAlt, shape: BoxShape.circle),
                 child: const Icon(Iconsax.minus_cirlce_copy, color: Colors.white, size: 14),
               ),
@@ -49,7 +50,7 @@ class ScoreCounterColumn extends StatelessWidget {
             GestureDetector(
               onTap: onIncrement,
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(VSPSpacing.sm),
                 decoration: const BoxDecoration(color: VSPColors.accent, shape: BoxShape.circle),
                 child: const Icon(Iconsax.add_circle_copy, color: Colors.black, size: 14),
               ),

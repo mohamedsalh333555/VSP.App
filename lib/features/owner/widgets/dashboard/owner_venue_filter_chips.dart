@@ -33,7 +33,7 @@ class OwnerVenueFilterChips extends StatelessWidget {
             label: isArabic ? 'كافة الملاعب' : 'All Pitches',
             icon: Iconsax.buildings_copy,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           ...stadiums.map((s) => Padding(
             padding: const EdgeInsets.only(left: 8),
             child: _buildVenueChip(

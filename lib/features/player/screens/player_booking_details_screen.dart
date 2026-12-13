@@ -6,6 +6,7 @@ import '../../../core/repositories/chat_repository.dart';
 import '../../../core/repositories/report_repository.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../core/utils/vsp_feedback.dart';
@@ -41,7 +42,7 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
           children: [
             Text(
               ar ? 'سيتم ربط البلاغ بهذا الحجز لإتاحة المراجعة الإدارية.' : 'The report will be linked to this booking for administrative review.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
             const SizedBox(height: VSPSpacing.md),
             TextField(controller: reasonController, decoration: InputDecoration(hintText: ar ? 'سبب البلاغ' : 'Reason')),

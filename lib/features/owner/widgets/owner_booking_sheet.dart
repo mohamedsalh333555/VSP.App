@@ -6,6 +6,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
@@ -414,7 +415,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
             isDeleting: _isDeleting,
             onDelete: () => _handleCancelBooking(booking!, l10n, isArabic),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Expanded(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -479,7 +480,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                   if (!flags.isOwnerManual && booking != null && booking.depositPaid > 0 && booking.depositPaid < booking.totalPrice) ...[
                     const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(VSPSpacing.md),
                       decoration: BoxDecoration(
                         color: VSPColors.surfaceAlt,
                         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -496,7 +497,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                 style: const TextStyle(
                                   color: VSPColors.textPrimary,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                  fontSize: VspTypeSize.bodySmall,
                                 ),
                               ),
                               Container(
@@ -515,14 +516,14 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                     color: (booking.isPaid || booking.paymentStatus == 'paid')
                                         ? VSPColors.success
                                         : VSPColors.warning,
-                                    fontSize: 11,
+                                    fontSize: VspTypeSize.caption,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: VSPSpacing.sm),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -530,15 +531,15 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                 isArabic
                                     ? (flags.isOwnerManual ? 'المبلغ المحصل كاش:' : 'العربون المسدد إلكترونياً (في المحفظة):')
                                     : (flags.isOwnerManual ? 'Cash Collected:' : 'Online Deposit (In Balance):'),
-                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                               ),
                               Text(
                                 '${booking.depositPaid.toInt()} ج.م',
-                                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: VSPSpacing.xs),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -546,7 +547,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                 isArabic
                                     ? (flags.isOwnerManual ? 'المتبقي من قيمة الحجز:' : 'المتبقي للتحصيل نقداً بالملعب:')
                                     : (flags.isOwnerManual ? 'Remaining Booking Balance:' : 'Remaining Cash Due:'),
-                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                               ),
                               Text(
                                 (booking.isPaid || booking.paymentStatus == 'paid')
@@ -557,7 +558,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                       ? VSPColors.success
                                       : VSPColors.warning,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                                  fontSize: VspTypeSize.label,
                                 ),
                               ),
                             ],
@@ -566,12 +567,12 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           BookingSheetBottomActions(
             booking: booking,
             isEdit: widget.isEdit,

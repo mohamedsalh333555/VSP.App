@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Card widget representing a single conversation row in the Owner Inbox.
 class OwnerChatItemCard extends StatelessWidget {
@@ -32,7 +33,7 @@ class OwnerChatItemCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         child: VSPCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(VSPSpacing.lg),
           border: hasUnread ? Border.all(color: VSPColors.accent, width: 1.5) : null,
           color: hasUnread ? VSPColors.accent.withValues(alpha: 0.05) : VSPColors.surface,
           child: Row(
@@ -63,7 +64,7 @@ class OwnerChatItemCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Text(
                           timeStr,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -72,7 +73,7 @@ class OwnerChatItemCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: VSPSpacing.xs),
                     Text(
                       subtitle,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -84,7 +85,7 @@ class OwnerChatItemCard extends StatelessWidget {
                 ),
               ),
               if (hasUnread) ...[
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 CircleAvatar(
                   radius: 10,
                   backgroundColor: VSPColors.accent,
@@ -92,7 +93,7 @@ class OwnerChatItemCard extends StatelessWidget {
                     unreadCount > 0 ? '$unreadCount' : '',
                     style: const TextStyle(
                       color: Colors.black,
-                      fontSize: 10,
+                      fontSize: VspTypeSize.micro,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

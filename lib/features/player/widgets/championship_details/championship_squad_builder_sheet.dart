@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../screens/championship_checkout_screen.dart';
@@ -50,7 +51,7 @@ Future<void> showIncompleteSquadBridgeSheet({
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             Row(
               children: [
                 const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 24),
@@ -60,14 +61,14 @@ Future<void> showIncompleteSquadBridgeSheet({
                     isArabic ? 'استكمال تشكيلة البطولة' : 'Tournament Squad Builder',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
                 color: VSPColors.background,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -86,13 +87,13 @@ Future<void> showIncompleteSquadBridgeSheet({
                           : (isArabic
                               ? 'ينقص فريقك [$missingCount] لاعبين للمشاركة في البطولة (الحد الأدنى 5 لاعبين).'
                               : 'Your team needs [$missingCount] more players to meet the 5-player minimum.'),
-                      style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                      style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, height: 1.4),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             if (team == null) ...[
               PrimaryButton(
                 text: isArabic ? 'إنشاء فريق الآن في ثوانٍ ' : 'Create Team Now in Seconds ',

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/dialogs/vsp_terms_and_privacy_modal.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -105,12 +106,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: VSPSpacing.md),
 
                     // Header Nav
                     const VSPAuthHeader(showLogo: true),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: VSPSpacing.xxl),
 
                     // Greeting Section
                     VSPFadeInItem(
@@ -126,7 +127,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                   letterSpacing: -1,
                                 ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: VSPSpacing.sm),
                           Text(
                             AppLocalizations.of(context)!.createNewAccount,
                             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -139,7 +140,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: VSPSpacing.xxl),
 
                     // Subtitle
                     VSPFadeInItem(
@@ -149,12 +150,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: VSPColors.textSecondary,
                               height: 1.5,
-                              fontSize: 15,
+                              fontSize: VspTypeSize.subtitle,
                             ),
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    const SizedBox(height: VSPSpacing.xxxl),
 
                     // Action Button: Continue with email
                     VSPFadeInItem(
@@ -198,7 +199,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       child: SocialAuthButtonsRow(isOwner: isUserOwner),
                     ),
 
-                    const SizedBox(height: 32),
+                    const SizedBox(height: VSPSpacing.xxxl),
 
                     // Already have an account? Sign in
                     VSPFadeInItem(
@@ -210,7 +211,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             AppLocalizations.of(context)!.alreadyHaveAccount,
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                   color: VSPColors.textSecondary,
-                                  fontSize: 14,
+                                  fontSize: VspTypeSize.body,
                                 ),
                           ),
                           const SizedBox(width: 6),
@@ -223,7 +224,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: VSPColors.accent,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 14,
+                                    fontSize: VspTypeSize.body,
                                   ),
                             ),
                           ),
@@ -231,7 +232,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 32),
+                    const SizedBox(height: VSPSpacing.xxxl),
 
                     // Footer Links
                     VSPFadeInItem(

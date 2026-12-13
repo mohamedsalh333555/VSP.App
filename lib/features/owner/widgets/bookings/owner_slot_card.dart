@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/services/vsp_time_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -41,13 +42,13 @@ class OwnerSlotCard extends StatelessWidget {
         child: Row(
           children: [
             const Icon(Iconsax.slash_copy, color: VSPColors.warning, size: 21),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: Text(
                 isAr ? 'مغلق للصيانة' : 'Closed for maintenance',
                 style: const TextStyle(
                   color: VSPColors.warning,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w800,
                 ),
                 maxLines: 1,
@@ -58,7 +59,7 @@ class OwnerSlotCard extends StatelessWidget {
               isAr ? 'غير متاح للحجز' : 'Not bookable',
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -101,7 +102,7 @@ class OwnerSlotCard extends StatelessWidget {
                   : (isNowSlot ? VSPColors.accent : VSPColors.textSecondary),
               size: 22,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Text(
               isBreak
                   ? l10n.breakTime
@@ -123,7 +124,7 @@ class OwnerSlotCard extends StatelessWidget {
                 badgeText,
                 style: TextStyle(
                   color: badgeColor,
-                  fontSize: 10,
+                  fontSize: VspTypeSize.micro,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -167,7 +168,7 @@ class OwnerSlotCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 Row(
                   children: [
                     if (durationLabel != null) ...[
@@ -273,7 +274,7 @@ class OwnerSlotCard extends StatelessWidget {
                 style: const TextStyle(
                   color: VSPColors.accent,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                 ),
               ),
             );

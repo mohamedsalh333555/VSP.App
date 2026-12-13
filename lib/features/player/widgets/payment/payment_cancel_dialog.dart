@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Confirmation dialog when user attempts to leave the checkout payment screen.
 class PaymentCancelDialog {
@@ -35,7 +36,7 @@ class PaymentCancelDialog {
         title: Text(dialogTitle, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         content: Text(
           dialogContent,
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
         ),
         actions: [
           TextButton(

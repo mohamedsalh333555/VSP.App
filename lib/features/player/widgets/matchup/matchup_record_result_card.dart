@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -55,14 +56,14 @@ class MatchupRecordResultCard extends StatelessWidget {
           const Row(
             children: [
               Icon(Iconsax.direct_up_copy, color: VSPColors.accent, size: 20),
-              SizedBox(width: 8),
+              SizedBox(width: VSPSpacing.sm),
               Text(
                 'تسجيل نتيجة مباراة جديدة',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // Team Selection Pickers
           Row(
@@ -71,14 +72,14 @@ class MatchupRecordResultCard extends StatelessWidget {
                 child: DropdownButtonFormField<String>(
                   value: selectedTeamAId,
                   dropdownColor: VSPColors.surfaceAlt,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
                   decoration: InputDecoration(
                     labelText: 'الفريق الأول',
-                    labelStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    labelStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     filled: true,
                     fillColor: VSPColors.surfaceAlt,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
                   ),
                   items: teams.map((t) => DropdownMenuItem(value: t.teamId, child: Text(t.teamName))).toList(),
                   onChanged: onTeamAChanged,
@@ -92,14 +93,14 @@ class MatchupRecordResultCard extends StatelessWidget {
                 child: DropdownButtonFormField<String>(
                   value: selectedTeamBId,
                   dropdownColor: VSPColors.surfaceAlt,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
                   decoration: InputDecoration(
                     labelText: 'الفريق الثاني',
-                    labelStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    labelStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     filled: true,
                     fillColor: VSPColors.surfaceAlt,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
                   ),
                   items: teams.map((t) => DropdownMenuItem(value: t.teamId, child: Text(t.teamName))).toList(),
                   onChanged: onTeamBChanged,
@@ -108,11 +109,11 @@ class MatchupRecordResultCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           // Outcome Selector Chips
-          const Text('النتيجة:', style: TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
-          const SizedBox(height: 8),
+          const Text('النتيجة:', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall)),
+          const SizedBox(height: VSPSpacing.sm),
           Row(
             children: [
               Expanded(
@@ -141,7 +142,7 @@ class MatchupRecordResultCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           PrimaryButton(
             text: 'تسجيل النتيجة واعتماد الترتيب',
@@ -159,13 +160,13 @@ class MatchupRecordResultCard extends StatelessWidget {
   }) {
     return InkWell(
       onTap: () => onOutcomeChanged(value),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(VSPRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected ? VSPColors.accent : VSPColors.surfaceAlt,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(VSPRadius.sm),
           border: Border.all(color: isSelected ? VSPColors.accent : VSPColors.borderLight),
         ),
         child: Text(
@@ -174,7 +175,7 @@ class MatchupRecordResultCard extends StatelessWidget {
           style: TextStyle(
             color: isSelected ? Colors.black : Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 11,
+            fontSize: VspTypeSize.caption,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

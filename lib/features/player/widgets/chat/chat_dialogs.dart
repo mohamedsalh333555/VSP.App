@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/repositories/report_repository.dart';
 import '../../../../core/repositories/chat_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 
@@ -33,25 +34,25 @@ class ChatDialogs {
           children: [
             Text(
               ar ? 'سيتم ربط البلاغ بالمحادثة والحجز/المباراة كدليل سياقي. لن يتم حظر الطرف الآخر تلقائيًا.' : 'The report will include the chat and booking/match context. The other user will not be auto-blocked.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             TextField(
               controller: reasonController,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: ar ? 'سبب الإبلاغ' : 'Reason for report',
-                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             TextField(
               controller: detailsController,
               maxLines: 2,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: ar ? 'تفاصيل إضافية (اختياري)' : 'Additional details (optional)',
-                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
             ),
           ],
@@ -105,7 +106,7 @@ class ChatDialogs {
         backgroundColor: VSPColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.dialog)),
         title: Text(ar ? 'حذف المحادثة' : 'Delete Conversation', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: Text(ar ? 'ستختفي المحادثة من صندوقك فقط، ولن تُحذف من الطرف الآخر.' : 'The conversation will be hidden from your inbox only.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13)),
+        content: Text(ar ? 'ستختفي المحادثة من صندوقك فقط، ولن تُحذف من الطرف الآخر.' : 'The conversation will be hidden from your inbox only.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dlgCtx), child: Text(ar ? 'إلغاء' : 'Cancel')),
           TextButton(

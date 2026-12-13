@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// كارت موحد لعرض وسائل الدفع الإلكتروني المعتمدة (فيزا، ماستركارد، ميزة، ومحافظ الهاتف)
 /// بتصميم نظام VSP (فحمي وأخضر نيون فقط) بدون تكرار أو تشتيت للعميل
@@ -20,7 +21,7 @@ class PaymentMethodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface, // #18181B الفحمي
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -44,7 +45,7 @@ class PaymentMethodSelector extends StatelessWidget {
                     color: VSPColors.accent, // #9FDF02
                     size: 18,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text(
                     isArabic ? 'وسائل الدفع المعتمدة' : 'Accepted Payment Methods',
                     style: const TextStyle(
@@ -73,7 +74,7 @@ class PaymentMethodSelector extends StatelessWidget {
                       color: VSPColors.accent,
                       size: 11,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       isArabic ? 'دفع آمن 100%' : '100% Secure',
                       style: const TextStyle(
@@ -113,7 +114,7 @@ class PaymentMethodSelector extends StatelessWidget {
                 : 'Vodafone Cash, Orange, Etisalat, WE & Bank Wallets',
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // ── ملاحظة إرشادية هادئة ──
           Container(
@@ -130,7 +131,7 @@ class PaymentMethodSelector extends StatelessWidget {
                   color: VSPColors.textSecondary,
                   size: 14,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
                     isArabic
@@ -138,7 +139,7 @@ class PaymentMethodSelector extends StatelessWidget {
                         : 'You will choose your preferred payment method on the official Paymob gateway.',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -175,7 +176,7 @@ class PaymentMethodSelector extends StatelessWidget {
             size: 18,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: VSPSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,7 +185,7 @@ class PaymentMethodSelector extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -193,7 +194,7 @@ class PaymentMethodSelector extends StatelessWidget {
                 subtitle,
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 class CheckoutChampionshipHeader extends StatelessWidget {
@@ -40,23 +41,23 @@ class CheckoutChampionshipHeader extends StatelessWidget {
               children: [
                 Text(
                   championship.name,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 Row(
                   children: [
                     const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 14),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       championship.governorate,
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: VSPSpacing.md),
                     const Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 14),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       team.name,
-                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                     ),
                   ],
                 ),

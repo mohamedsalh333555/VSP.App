@@ -465,7 +465,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
               serviceFee: serviceFee,
               totalCheckoutPrice: totalCheckoutPrice,
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
           ],
         ),
       ),

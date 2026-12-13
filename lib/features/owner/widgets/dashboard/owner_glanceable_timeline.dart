@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/vsp_launcher_utils.dart';
 import '../../../../data/models.dart';
@@ -44,7 +45,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
               isArabic ? 'حجوزات اليوم' : "Today's Bookings",
               style: const TextStyle(
                 color: VSPColors.textPrimary,
-                fontSize: 15,
+                fontSize: VspTypeSize.subtitle,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -60,7 +61,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
 
         if (todayBookings.isEmpty)
           Container(
@@ -74,12 +75,12 @@ class OwnerGlanceableTimeline extends StatelessWidget {
             child: Column(
               children: [
                 const Icon(Iconsax.calendar_tick_copy, size: 28, color: Colors.white54),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Text(
                   isArabic ? 'لا توجد حجوزات مسجلة اليوم' : 'No bookings recorded today',
                   style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w500),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 GestureDetector(
                   onTap: () {
                     HapticFeedback.lightImpact();
@@ -93,7 +94,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                     ),
                     child: Text(
                       isArabic ? 'إدارة الحجوزات' : 'Manage Bookings',
-                      style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w800),
+                      style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.label, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ),
@@ -105,7 +106,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: todayBookings.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => const SizedBox(height: VSPSpacing.sm),
             itemBuilder: (context, index) {
               final b = todayBookings[index];
               final isOngoing = now.isAfter(b.startTime.toLocal()) && now.isBefore(b.endTime.toLocal());
@@ -158,7 +159,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: VSPSpacing.md),
 
                     Expanded(
                       child: Column(
@@ -178,7 +179,7 @@ class OwnerGlanceableTimeline extends StatelessWidget {
                             children: [
                               Text(
                                 '${b.totalPrice > 0 ? b.totalPrice.toStringAsFixed(0) : b.depositPaid.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(width: 6),
                               Text('•', style: TextStyle(color: Colors.white.withValues(alpha: 0.2))),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../../data/models.dart';
 
 class GoalScorersList extends StatelessWidget {
@@ -36,18 +37,18 @@ class GoalScorersList extends StatelessWidget {
               Expanded(
                 child: Text(
                   isArabic ? 'هدافو $teamName' : '$teamName Scorers',
-                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 11),
+                  style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           if (goals.isEmpty)
             Text(
               isArabic ? 'لم يتم تسجيل أهداف بعد' : 'No goals recorded',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.micro),
             )
           else
             Wrap(
@@ -68,11 +69,11 @@ class GoalScorersList extends StatelessWidget {
                         g.playerName,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 10,
+                          fontSize: VspTypeSize.micro,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: VSPSpacing.xs),
                       GestureDetector(
                         onTap: () => onRemoveGoal(g),
                         child: const Icon(Iconsax.close_circle_copy, color: Colors.white54, size: 10),
@@ -111,11 +112,11 @@ void openAddGoalModal(
             title: Row(
               children: [
                 const Icon(Iconsax.element_4_copy, color: VSPColors.accent, size: 18),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
                     isArabic ? 'تسجيل هدف لـ $teamName ' : 'Record Goal for $teamName ',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                   ),
                 ),
               ],
@@ -128,7 +129,7 @@ void openAddGoalModal(
                   if (roster.isNotEmpty) ...[
                     Text(
                       isArabic ? 'اختر اسم الهداف من كشف اللاعبين:' : 'Select scorer from roster:',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     ),
                     const SizedBox(height: 6),
                     Container(
@@ -144,11 +145,11 @@ void openAddGoalModal(
                         isExpanded: true,
                         hint: Text(
                           isArabic ? 'اختر لاعباً...' : 'Select a player...',
-                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          style: const TextStyle(color: Colors.white54, fontSize: VspTypeSize.label),
                         ),
                         dropdownColor: VSPColors.surface,
                         underline: const SizedBox(),
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label),
                         items: roster.map((name) {
                           return DropdownMenuItem<String>(
                             value: name,
@@ -169,7 +170,7 @@ void openAddGoalModal(
                         isArabic ? 'أو' : 'OR',
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: VspTypeSize.caption,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -178,15 +179,15 @@ void openAddGoalModal(
                   ],
                   Text(
                     isArabic ? 'ادخل اسم الهداف يدوياً (للقوائم اليدوية):' : 'Enter scorer name manually:',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: customNameController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall),
                     decoration: InputDecoration(
                       hintText: isArabic ? 'مثال: أحمد حسام / لاعب 1' : 'e.g. Ahmed / Player 1',
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+                      hintStyle: const TextStyle(color: Colors.white38, fontSize: VspTypeSize.label),
                       filled: true,
                       fillColor: VSPColors.surfaceAlt,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

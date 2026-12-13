@@ -66,7 +66,7 @@ class VerifyEmailHeader extends StatelessWidget {
               ?.copyWith(color: VSPColors.textSecondary),
         ),
         if (maskedEmail.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(
             maskedEmail,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(

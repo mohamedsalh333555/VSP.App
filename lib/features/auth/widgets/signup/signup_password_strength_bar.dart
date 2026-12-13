@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../services/signup_validation_service.dart';
 
 /// Visual progress indicator for password strength.
@@ -22,7 +23,7 @@ class SignupPasswordStrengthBar extends StatelessWidget {
               strength.label,
               style: TextStyle(
                 color: strength.color,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -30,12 +31,12 @@ class SignupPasswordStrengthBar extends StatelessWidget {
               '${(strength.score * 100).toInt()}%',
               style: TextStyle(
                 color: strength.color,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         LinearProgressIndicator(
           value: strength.score,
           backgroundColor: VSPColors.surfaceAlt,

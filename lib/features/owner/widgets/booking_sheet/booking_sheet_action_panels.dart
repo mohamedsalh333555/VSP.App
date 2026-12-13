@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -22,7 +23,7 @@ class BookingSheetManualPanel extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: isSaving ? null : () => BookingSheetWhatsAppUtils.sendWhatsAppReceipt(context, booking, isArabic),
               icon: const Icon(Iconsax.message_copy, size: 18),
-              label: Text(isArabic ? 'إرسال عبر واتساب' : 'Send via WhatsApp', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+              label: Text(isArabic ? 'إرسال عبر واتساب' : 'Send via WhatsApp', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: VSPColors.success.withValues(alpha: 0.15),
                 foregroundColor: VSPColors.success,
@@ -69,7 +70,7 @@ class BookingSheetPastPanel extends StatelessWidget {
                   label: Text(
                     isArabic ? 'إرسال الوصل ' : 'Send Receipt ',
                     style:
-                        const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VSPColors.success.withValues(alpha: 0.15),
@@ -81,7 +82,7 @@ class BookingSheetPastPanel extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: SizedBox(
                 height: VSPSize.buttonHeight,
@@ -127,7 +128,7 @@ class BookingSheetCashPanel extends StatelessWidget {
               icon: const Icon(Iconsax.close_circle_copy, size: 16),
               label: Text(
                 isArabic ? 'إلغاء الحجز ' : 'Cancel Slot ',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: VSPColors.error,
@@ -181,7 +182,7 @@ class BookingSheetDefaultPanel extends StatelessWidget {
                 isArabic
                     ? 'إرسال وصل الحجز الإلكتروني '
                     : 'Send WhatsApp Digital Receipt ',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: VSPColors.success.withValues(alpha: 0.15),
@@ -221,7 +222,7 @@ class BookingSheetDefaultPanel extends StatelessWidget {
               ),
             ),
             if (!isUpcomingOnlinePaid) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
                 child: SizedBox(
                   height: VSPSize.buttonHeight,

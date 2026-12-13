@@ -3,6 +3,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../core/repositories/app_settings_repository.dart';
@@ -102,10 +103,10 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                   Row(
                     children: [
                       const Icon(Iconsax.headphones_copy, color: VSPColors.accent, size: 22),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Text(
                         isOwner ? l10n.supportOwnerDirectTitle : l10n.supportPlayerDirectTitle,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                       ),
                     ],
                   ),
@@ -119,7 +120,7 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                           icon: const Icon(Iconsax.messages_3_copy, size: 16, color: Colors.black),
                           label: Text(
                             l10n.supportInAppButton,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall, color: Colors.black),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: VSPColors.accent,
@@ -157,7 +158,7 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   l10n.supportCallButton,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                                 ),
                               ),
                             ),
@@ -219,14 +220,14 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
           collapsedIconColor: VSPColors.textSecondary,
           title: Text(
             question,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
           ),
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Text(
                 answer,
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
               ),
             ),
           ],

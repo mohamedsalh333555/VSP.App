@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// لوحة ملخص الدفع الإلكتروني الكامل 100% لتأكيد الحجز
@@ -28,7 +29,7 @@ class BookingFinancialSummary extends StatelessWidget {
       child: Row(
         children: [
           const Icon(Iconsax.card_pos_copy, color: VSPColors.accent, size: 18),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           Expanded(
             child: Text(
               isArabic
@@ -37,7 +38,7 @@ class BookingFinancialSummary extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: 12,
+                fontSize: VspTypeSize.label,
               ),
             ),
           ),

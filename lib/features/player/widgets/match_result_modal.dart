@@ -127,13 +127,13 @@ class _MatchResultModalState extends State<MatchResultModal> {
  ],
  ),
  ),
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
 
  // Selection Options
  _buildSelectionOption(0, isArabic ? 'فزنا بالمباراة ' : 'We Won', Iconsax.cup_copy, VSPColors.warning),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  _buildSelectionOption(1, isArabic ? 'تعادل ' : 'Draw', Iconsax.repeat_copy, VSPColors.info),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  _buildSelectionOption(2, isArabic ? 'خسرنا المباراة' : 'We Lost', Iconsax.warning_2_copy, VSPColors.error),
 
  const SizedBox(height: VSPSpacing.lg),
@@ -143,7 +143,7 @@ class _MatchResultModalState extends State<MatchResultModal> {
  // Rating Section
  _buildRatingSection(isArabic),
 
- const SizedBox(height: 32),
+ const SizedBox(height: VSPSpacing.xxxl),
  // Actions
  Row(
  children: [

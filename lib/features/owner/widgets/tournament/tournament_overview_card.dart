@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -77,7 +78,7 @@ class TournamentOverviewCard extends StatelessWidget {
           if (!championship.isApproved) ...[
             Container(
               margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
                 color: VSPColors.warning.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -179,7 +180,7 @@ class TournamentOverviewCard extends StatelessWidget {
             ),
           ),
           if (championship.status == 'completed' && !championship.prizeDelivered) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -192,7 +193,7 @@ class TournamentOverviewCard extends StatelessWidget {
                 icon: const Icon(Iconsax.award_copy, size: 16),
                 label: Text(
                   isArabic ? 'توثيق تسليم الجائزة للبطل' : 'Record Prize Delivery',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                 ),
                 onPressed: onRecordPrizeDelivery,
               ),
@@ -215,7 +216,7 @@ class TournamentOverviewCard extends StatelessWidget {
                 letterSpacing: 1.1,
               ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         isLtr
             ? Directionality(
                 textDirection: TextDirection.ltr,

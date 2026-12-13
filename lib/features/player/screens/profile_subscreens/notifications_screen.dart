@@ -3,6 +3,7 @@ import '../../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
@@ -91,13 +92,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ? const Center(child: CircularProgressIndicator(color: VSPColors.accent))
           : SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(VSPSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Group 1: General Settings (Both Roles)
                   _buildSectionHeader(isAr ? 'إعدادات عامة' : 'General Settings'),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
                   _buildSwitchTile(
                     isAr ? 'إشعارات عامة' : 'General Notifications',
                     isAr ? 'تلقي التحديثات والإعلانات الهامة' : 'Receive important updates and announcements',
@@ -107,7 +108,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       _saveSetting('notif_general', v);
                     },
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: VSPSpacing.xl),
                   _buildSwitchTile(
                     isAr ? 'تنبيهات صوتية' : 'Sound Alerts',
                     isAr ? 'تفعيل التنبيهات الصوتية للإشعارات' : 'Enable sound alerts for notifications',
@@ -120,7 +121,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
                   const SizedBox(height: 28),
                   const Divider(color: VSPColors.divider, height: 1),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: VSPSpacing.xl),
 
                   // Group 2: Role Specific Preferences
                   _buildSectionHeader(
@@ -128,7 +129,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         ? (isAr ? 'تفضيلات إشعارات أصحاب الملاعب' : 'Stadium Owner Preferences')
                         : (isAr ? 'تفضيلات إشعارات اللاعبين' : 'Player Notification Preferences'),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
 
                   // Common Chat Switch
                   _buildSwitchTile(
@@ -147,7 +148,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
                   if (isOwner) ...[
                     // STADIUM OWNER SPECIFIC TOGGLES
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'الحجوزات والطلبات الجديدة' : 'New Bookings & Requests',
                       isAr ? 'إشعار فوري عند قيام لاعب بحجز موعد جديد في ملعبك' : 'Instant alert when a player places a new booking on your pitch',
@@ -159,7 +160,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             }
                           : null,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'تنبيهات التسويات والأرباح' : 'Payout & Earnings Settlements',
                       isAr ? 'تنبيهات تحويل مستحقات الدفع الإلكتروني وتسوية الأرباح' : 'Alerts for online booking earnings and payout settlements',
@@ -171,7 +172,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             }
                           : null,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'تذكيرات جدول التشغيل اليومي' : 'Daily Schedule Reminders',
                       isAr ? 'تذكير يومي بقائمة حجوزات الملعب وساعات التشغيل' : 'Daily summary reminder of upcoming pitch bookings and schedule',
@@ -185,7 +186,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                   ] else ...[
                     // PLAYER SPECIFIC TOGGLES
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'تأكيدات الحجوزات' : 'Booking Confirmations',
                       isAr ? 'تأكيد أو تعديل موعد حجز الملعب' : 'Confirmation or status updates for your pitch bookings',
@@ -197,7 +198,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             }
                           : null,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'تذكيرات المباريات (قبل ساعتين)' : 'Match Reminders (2 Hours Before)',
                       isAr ? 'تذكير تلقائي على جهازك قبل بدء المباراة بساعتين' : 'Automatic reminder 2 hours before your match kickoff',
@@ -209,7 +210,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             }
                           : null,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'الانتقالات والفرق' : 'Team & Squad Transfers',
                       isAr ? 'طلبات انضمام اللاعبين وتحديثات تشكيلة الفريق' : 'Join requests and squad roster updates',
@@ -221,7 +222,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             }
                           : null,
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     _buildSwitchTile(
                       isAr ? 'نتائج التحديات والترتيب' : 'Challenge Results & Ranking',
                       isAr ? 'تنبيه عند اعتماد نتيجة مباراة أو اعتراض المنافس' : 'Alert when a challenge score is submitted or disputed',
@@ -234,7 +235,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           : null,
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: VSPSpacing.xxl),
                 ],
               ),
             ),
@@ -247,7 +248,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: VSPColors.accent,
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: VspTypeSize.title,
           ),
     );
   }
@@ -266,7 +267,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: isEnabled ? VSPColors.textPrimary : VSPColors.textSecondary.withValues(alpha: 0.5),
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                       fontWeight: FontWeight.bold,
                     ),
                 overflow: TextOverflow.ellipsis,
@@ -284,7 +285,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ],
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: VSPSpacing.lg),
         Switch(
           value: isEnabled ? value : false,
           onChanged: onChanged,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 class ChatInputBar extends StatelessWidget {
@@ -34,14 +35,14 @@ class ChatInputBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 18),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Flexible(
               child: Text(
                 ar
                     ? 'انتهت فترة الكتابة لهذه المحادثة. يمكنك قراءة الرسائل السابقة.'
                     : 'Messaging is closed for this conversation. Previous messages remain available.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -68,11 +69,11 @@ class ChatInputBar extends StatelessWidget {
               ),
               child: TextField(
                 controller: messageController,
-                style: const TextStyle(color: VSPColors.textPrimary, fontSize: 14),
+                style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body),
                 textAlign: ar ? TextAlign.right : TextAlign.left,
                 decoration: InputDecoration(
                   hintText: ar ? 'اكتب رسالتك هنا...' : 'Type a message...',
-                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                 ),

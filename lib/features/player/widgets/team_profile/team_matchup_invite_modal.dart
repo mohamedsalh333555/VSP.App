@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -42,7 +43,7 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
           const SizedBox(height: 6),
           const Text(
             'شارك هذا الكود مع كابتن الفريق المنافس لإضافتكم في مواجهة (صالح لمدة ساعة واحدة)',
-            style: TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: VSPSpacing.xl),
@@ -65,7 +66,7 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
                     letterSpacing: 6,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: VSPSpacing.lg),
                 IconButton(
                   icon: const Icon(Iconsax.copy_copy, color: Colors.white),
                   onPressed: () {

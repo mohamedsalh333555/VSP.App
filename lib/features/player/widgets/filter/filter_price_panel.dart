@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class FilterPricePanel extends StatelessWidget {
   final RangeValues priceRange;
@@ -37,18 +38,18 @@ class FilterPricePanel extends StatelessWidget {
             ),
             Text(
               '${priceRange.start.round()} - ${priceRange.end.round()} $currency',
-              style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 13),
+              style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.bodySmall),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         Text(
           isArabic
               ? 'الحد الأقصى يعتمد على أعلى سعر مسجل (${effectiveMax.round()} ج.م)'
               : 'Max based on registered stadiums (${effectiveMax.round()} EGP)',
           style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10.5),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: VSPColors.accent,

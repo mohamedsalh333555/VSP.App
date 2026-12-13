@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 
 class VSPCountdownTimer extends StatefulWidget {
   final DateTime targetDate;
@@ -58,7 +59,7 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
         ),
         child: Text(
           isArabic ? 'البطولة انطلقت الآن!' : 'Tournament Started!',
-          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 11),
+          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
         ),
       );
     }
@@ -80,10 +81,10 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Iconsax.clock_copy, color: VSPColors.accent, size: 12),
-            const SizedBox(width: 4),
+            const SizedBox(width: VSPSpacing.xs),
             Text(
               '${days}d ${hours}h ${minutes}m',
-              style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 10),
+              style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.micro),
             ),
           ],
         ),
@@ -106,7 +107,7 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
               const SizedBox(width: 6),
               Text(
                 isArabic ? 'ينتهي التسجيل وتبدأ البطولة خلال:' : 'Registration Closes In:',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -140,7 +141,7 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
           ),
           child: Text(
             value,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
           ),
         ),
         const SizedBox(height: 2),
@@ -157,7 +158,7 @@ class _VSPCountdownTimerState extends State<VSPCountdownTimer> {
       padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: Text(
         ':',
-        style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 14),
+        style: TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
       ),
     );
   }

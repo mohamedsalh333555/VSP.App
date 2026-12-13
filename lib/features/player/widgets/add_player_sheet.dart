@@ -1,6 +1,7 @@
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/widgets/shimmer_image.dart';
@@ -166,7 +167,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  _buildFoundUserCard(isArabic)
  else if (_hasSearched)
  _buildInviteCard(),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  ],
  ),
  ),
@@ -216,7 +217,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  child: Row(
  children: [
  const Icon(Iconsax.tick_circle_copy, color: VSPColors.accent, size: 16),
- const SizedBox(width: 4),
+ const SizedBox(width: VSPSpacing.xs),
  Text(isArabic ? 'منضم' : 'Joined', style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold)),
  ],
  ),
@@ -275,19 +276,19 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
           Row(
             children: [
               const Icon(Iconsax.user_add_copy, color: VSPColors.accent, size: 24),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 "رقم غير مسجل في VSP",
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             "هذا الرقم لم يسجل حسابه بعد في تطبيق VSP. أرسل له دعوة سريعة عبر واتساب ليحمّل التطبيق وتسجله فوراً في تشكيلة فريقك:",
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -306,7 +307,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
               icon: const Icon(Iconsax.messages_3_copy, color: Colors.white, size: 20),
               label: const Text(
                 'إرسال دعوة للاعب عبر واتساب',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
               ),
             ),
           ),

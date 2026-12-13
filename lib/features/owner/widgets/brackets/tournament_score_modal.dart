@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -108,13 +109,13 @@ void showTournamentScoreModal(
 
                 return Column(
                   children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: VSPSpacing.md),
                     Container(
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
@@ -134,7 +135,7 @@ void showTournamentScoreModal(
                     const Divider(color: VSPColors.divider),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(VSPSpacing.xl),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -219,7 +220,7 @@ void showTournamentScoreModal(
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: VSPSpacing.lg),
 
                             // 2. Goal scorers lists
                             Row(
@@ -241,7 +242,7 @@ void showTournamentScoreModal(
                                     },
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: VSPSpacing.md),
                                 Expanded(
                                   child: GoalScorersList(
                                     teamName: match.awayTeamName ?? 'Team B',
@@ -260,7 +261,7 @@ void showTournamentScoreModal(
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: VSPSpacing.xl),
 
                             // 3. Penalty Shootout (Knockout Draw Scenario)
                             if (isCupAndTied) ...[
@@ -295,11 +296,11 @@ void showTournamentScoreModal(
                                 }),
                                 onSelectWinner: (winnerId) => setModalState(() => selectedWinnerId = winnerId),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: VSPSpacing.xxl),
                             ],
 
                             const Divider(color: VSPColors.divider),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: VSPSpacing.md),
 
                             // 4. Team Rosters Viewer
                             RosterListViewer(
@@ -318,7 +319,7 @@ void showTournamentScoreModal(
                       Container(
                         width: double.infinity,
                         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(VSPSpacing.sm),
                         decoration: BoxDecoration(
                           color: VSPColors.warning.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -337,7 +338,7 @@ void showTournamentScoreModal(
                       Container(
                         width: double.infinity,
                         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(VSPSpacing.md),
                         decoration: BoxDecoration(
                           color: VSPColors.surfaceAlt,
                           borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -348,17 +349,17 @@ void showTournamentScoreModal(
                           children: [
                             Text(
                               isArabic ? '✏️ سبب تعديل النتيجة (إلزامي للتوثيق):' : '✏️ Edit Reason (Required):',
-                              style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 6),
                             TextField(
                               controller: reasonController,
-                              style: const TextStyle(color: Colors.white, fontSize: 13),
+                              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall),
                               decoration: InputDecoration(
                                 hintText: isArabic
                                     ? 'مثال: تصحيح خطأ كتابي في نتيجة المباراة'
                                     : 'e.g. Corrected typo in recorded score',
-                                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                                hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                                 border: InputBorder.none,
                                 isDense: true,
                               ),
@@ -390,7 +391,7 @@ void showTournamentScoreModal(
                               onPressed: () => Navigator.pop(sheetContext),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: VSPSpacing.md),
                           Expanded(
                             child: PrimaryButton(
                               text: isArabic ? 'تأكيد النتيجة والهدافين ' : 'Submit & Advance',
