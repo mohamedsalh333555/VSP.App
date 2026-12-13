@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -141,14 +142,14 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
               onHorizontalDragUpdate: (details) => _turn(details.delta.dx * 0.017),
               child: SizedBox(
                 width: double.infinity,
-                height: 232,
+                height: 302,
                 child: Semantics(
                   image: true,
                   label: ar ? 'شخصية لاعب ثلاثية الأبعاد' : '3D player character',
                   child: RepaintBoundary(
-                    child: CustomPaint(painter: PlayerCharacterPainter(_yaw, _parts,
+                    child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(_yaw, _parts, art: art,
                       teamKit: widget.teamKit, goalkeeper: widget.goalkeeper,
-                      firstName: widget.firstName, number: widget.number, textDirection: Directionality.of(context))),
+                      firstName: widget.firstName, number: widget.number, textDirection: Directionality.of(context)))),
                   ),
                 ),
               ),
@@ -178,8 +179,10 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                 for (final part in _Part.values)
                   if (widget.teamKit == null || !const [_Part.jersey, _Part.shorts, _Part.socks].contains(part))
                   ChoiceChip(
+                    selectedColor: VSPColors.accent,
+                    showCheckmark: false,
                     key: ValueKey('character-part-${part.wireName}'),
-                    label: Text(ar ? part.ar : part.en),
+                    label: Text(ar ? part.ar : part.en, style: TextStyle(color: _part == part ? VSPColors.background : VSPColors.textPrimary)),
                     selected: _part == part,
                     onSelected: (_) => setState(() => _part = part),
                   ),
@@ -192,8 +195,19 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
               children: [
                 for (var i = 0; i < options.length; i++)
                   ChoiceChip(
+                    selectedColor: VSPColors.accent,
+                    showCheckmark: false,
                     key: ValueKey('character-option-${_part.wireName}-$i'),
-                    label: Text(options[i]),
+                    label: Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (_part == _Part.hair || _part == _Part.face || _part == _Part.skin)
+                        SizedBox(width: 51, height: 58, child: ClipRect(child: OverflowBox(
+                          alignment: Alignment.topCenter, maxWidth: 90, maxHeight: 174,
+                          child: SizedBox(width: 90,height: 174,child: SquadArt(builder: (art) =>
+                            CustomPaint(painter: PlayerCharacterPainter(0,
+                              {..._parts, _part.wireName: i},art: art))))))),
+                      Text(options[i], style: TextStyle(color: _parts[_part.wireName] == i
+                          ? VSPColors.background : VSPColors.textPrimary)),
+                    ]),
                     selected: _parts[_part.wireName] == i,
                     onSelected: _saving ? null : (_) => _select(i),
                   ),
@@ -201,13 +215,13 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
             ),
             if (widget.onSave != null) ...[
               const SizedBox(height: VSPSpacing.md),
-              FilledButton.icon(
+              SizedBox(width: double.infinity, child: FilledButton.icon(
                 key: const ValueKey('character-save'),
                 onPressed: _saving || !dirty ? null : _save,
                 icon: const Icon(Icons.save_outlined),
                 label: Text(_saving
                     ? (ar ? 'جاري الحفظ…' : 'Saving…')
-                    : (ar ? 'احفظ شخصيتي' : 'Save my character')),
+                    : (ar ? 'احفظ شخصيتي' : 'Save my character'))),
               ),
               if (_saveSucceeded != null)
                 Semantics(
@@ -224,12 +238,58 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   }
 }
 
+class SquadArt extends StatefulWidget {
+  const SquadArt({super.key, required this.builder});
+  final Widget Function(ui.Image?) builder;
+  @override
+  State<SquadArt> createState() => _SquadArtState();
+}
+
+class _SquadArtState extends State<SquadArt> {
+  ImageStream? _stream;
+  ImageInfo? _info;
+  late final ImageStreamListener _listener = ImageStreamListener((info, sync) {
+    final previous = _info;
+    if (sync) {
+      _info = info;
+    } else {
+      setState(() => _info = info);
+    }
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+  }, onError: (Object error, StackTrace? stack) {
+    debugPrint('Squad art unavailable: $error');
+  });
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = const AssetImage('assets/images/vsp_squad.png')
+        .resolve(createLocalImageConfiguration(context));
+    if (next.key == _stream?.key) return;
+    _stream?.removeListener(_listener);
+    _stream = next..addListener(_listener);
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    _info?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_info?.image);
+}
+
 typedef _Point = ({double x, double y, double z});
 typedef _Face = ({List<Offset> points, double depth, Color paint});
 
 /// Projects modular 3D ellipsoid meshes through a perspective camera.
 class PlayerCharacterPainter extends CustomPainter {
   PlayerCharacterPainter(this.yaw, Map<String, int> parts, {
+    this.art,
     this.detail = 1.0,
     this.teamKit,
     this.goalkeeper = false,
@@ -239,6 +299,7 @@ class PlayerCharacterPainter extends CustomPainter {
   })
       : parts = normalizePlayerCharacterParts(parts);
 
+  final ui.Image? art;
   final double yaw;
   final Map<String, int> parts;
   final double detail;
@@ -321,6 +382,85 @@ class PlayerCharacterPainter extends CustomPainter {
     final boot = const [Color(0xff303743), Color(0xffedf0f0), Color(0xffbc392f)][choice('boots')];
     const eye = Color(0xffe9eff5);
     final accessory = choice('accessory');
+
+    final sheet = art;
+    if (sheet != null) {
+      final back = cs < 0;
+      final x = [287.0, 766.0, 1255.0][choice('hair')];
+      final y = back ? 512.0 : 0.0;
+      final unit = math.min(size.height / 512, size.width / 250);
+      final width = [1.0, 1.10, .91][choice('body')];
+      final face = [1.0, .92, 1.08][choice('face')];
+      canvas.save();
+      canvas.clipRect(Offset.zero & size);
+      canvas.translate(size.width / 2, (size.height - 512 * unit) / 2);
+      canvas.scale(unit * (.76 + .24 * cs.abs()), unit);
+      canvas.drawOval(const Rect.fromLTWH(-102, 488, 204, 20),
+          Paint()..color = const Color(0x55000000));
+      void slice(double top, double bottom, double stretch) {
+        canvas.drawImageRect(sheet, Rect.fromLTRB(x-120,y+top,x+120,y+bottom),
+          Rect.fromLTRB(-120*stretch,top,120*stretch,bottom),
+          Paint()..filterQuality = FilterQuality.medium);
+      }
+      canvas.saveLayer(const Rect.fromLTWH(-140,0,280,512), Paint());
+      slice(0, 150, face);
+      slice(150, 512, width);
+      void tint(Path path, Color color, {BlendMode mode = BlendMode.modulate}) {
+        canvas.save();
+        canvas.clipPath(path);
+        canvas.drawColor(color, mode);
+        canvas.restore();
+      }
+      final tone = choice('skin');
+      if (tone != 0) {
+        final skinArea = Path()
+          ..addRect(const Rect.fromLTRB(-95,0,95,169))
+          ..addRect(const Rect.fromLTRB(-90,376,90,398));
+        for (final side in [-1,1]) {
+          skinArea.addPolygon([for (final p in const [Offset(50,254),Offset(95,236),
+            Offset(120,370),Offset(67,370),Offset(46,289)]) Offset(side*p.dx*width,p.dy)],true);
+        }
+        if (tone == 2) {
+          tint(skinArea, const Color(0xff936f61));
+        } else {
+          tint(skinArea, const Color(0x30ffe6c5),mode: BlendMode.srcATop);
+        }
+      }
+      canvas.scale(width,1);
+      final shirt = Path()..addPolygon(const [
+        Offset(-86,224),Offset(-68,177),Offset(-23,155),Offset(0,187),
+        Offset(23,155),Offset(68,177),Offset(86,224),Offset(49,244),
+        Offset(46,311),Offset(-46,311),Offset(-49,244)],true);
+      if (goalkeeper || (teamKit ?? choice('jersey')) != 2) {
+        tint(shirt,kit.withAlpha(222),mode: BlendMode.srcATop);
+      }
+      tint(Path()..addRect(const Rect.fromLTRB(-62,313,62,375)),shorts);
+      if (goalkeeper || (teamKit ?? choice('socks')) != 2) {
+        tint(Path()..addRect(const Rect.fromLTRB(-70,399,70,458)),socks.withAlpha(223),mode: BlendMode.srcATop);
+      }
+      tint(Path()..addRect(const Rect.fromLTRB(-110,459,110,511)),boot);
+      if (accessory == 1) {
+        tint(Path()..addRect(const Rect.fromLTRB(-65,48,65,62)),kit,mode: BlendMode.srcATop);
+      } else if (accessory == 2) {
+        tint(Path()..addRect(const Rect.fromLTRB(-115,304,-65,318)),
+          VSPColors.textPrimary,mode: BlendMode.srcATop);
+      }
+      canvas.restore();
+      void printKit(String label,double dx,double dy,double font) {
+        final text = TextPainter(text: TextSpan(text: label,style: TextStyle(
+            color: back || goalkeeper || (teamKit ?? choice('shorts')) != 2
+              ? VSPColors.textPrimary : VSPColors.background,
+            fontSize: font,fontWeight: FontWeight.w900,
+            shadows: const [Shadow(blurRadius: 3)])),
+            textDirection: textDirection,maxLines: 1,ellipsis: '…')..layout(maxWidth: 82);
+        text.paint(canvas,Offset(dx-text.width/2,dy));
+        text.dispose();
+      }
+      if (back) printKit(firstName,0,193,18);
+      if (number != null) printKit('$number',back ? 0 : 30,back ? 216 : 338,back ? 47 : 19);
+      canvas.restore();
+      return;
+    }
 
     canvas.save();
     canvas.clipRect(Offset.zero & size);
@@ -411,6 +551,7 @@ class PlayerCharacterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant PlayerCharacterPainter oldDelegate) =>
+      oldDelegate.art != art ||
       oldDelegate.yaw != yaw ||
       oldDelegate.detail != detail ||
       oldDelegate.teamKit != teamKit ||

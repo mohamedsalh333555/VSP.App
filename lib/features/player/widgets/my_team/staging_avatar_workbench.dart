@@ -186,6 +186,9 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
               for (var index = 0; index < 3; index++)
                 ChoiceChip(
                   key: ValueKey('team-kit-preview-$index'),
+                  avatar: CircleAvatar(backgroundColor: const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][index]),
+                  selectedColor: VSPColors.surfaceAlt,
+                  side: BorderSide(color: _teamKit == index ? VSPColors.accent : VSPColors.divider),
                   label: Text((ar ? ['أخضر', 'أزرق', 'برتقالي']
                       : ['Green', 'Blue', 'Orange'])[index]),
                   selected: _teamKit == index,
@@ -205,6 +208,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
             Text(ar ? 'تعذّر مزامنة الطقم. جرّب تاني.'
                 : 'Could not sync the team kit. Try again.'),
         ],
+        const SizedBox(height: VSPSpacing.md),
         StagingCharacterPreview(
           key: ValueKey(_revision),
           initialParts: _initial,

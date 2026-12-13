@@ -365,17 +365,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               key: const ValueKey('strongest-team-archive'),
               children: [
                 _title(ar ? 'البطولات السابقة والمغلقة' : 'Past and closed events'),
-                for (final previous in archive)
-                  ExpansionTile(
-                    key: ValueKey('strongest-team-archive-${previous.id}'),
-                    tilePadding: EdgeInsets.zero,
-                    title: _detail(_eventTitle(previous, ar)),
-                    subtitle: _detail(_status(previous, ar)),
-                    children: [
-                      _detail(_whenAndWhere(context, previous, ar)),
-                      if (previous.status == 'completed') _results(previous, ar),
-                    ],
-                  ),
+                for (final previous in archive) _archiveCard(context, previous, ar),
               ],
             ),
           ],
@@ -535,6 +525,63 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     );
   }
 
+  Widget _archiveCard(BuildContext context, StrongestTeamEvent event, bool ar) {
+    final entries = event.participants.where((e) => e['registration_status'] == 'confirmed');
+    final winners = entries.where((e) => e['final_rank'] == 1);
+    final complete = event.status == 'completed' && entries.isNotEmpty &&
+        entries.every((e) => e['final_rank'] is num && (e['final_rank'] as num) > 0);
+    final champion = complete && winners.length == 1
+        ? (winners.first['teams'] as Map?)?['name'] : null;
+    return Container(
+      margin: const EdgeInsets.only(top: VSPSpacing.md),
+      decoration: BoxDecoration(color: VSPColors.background,
+          borderRadius: BorderRadius.circular(VSPRadius.lg)),
+      child: ExpansionTile(
+        key: ValueKey('strongest-team-archive-${event.id}'),
+        shape: const Border(), collapsedShape: const Border(),
+        tilePadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.sm),
+        iconColor: VSPColors.accent,
+        title: _title(_eventTitle(event, ar)),
+        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SizedBox(height: VSPSpacing.xs),
+          Text(_status(event, ar), style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: complete ? VSPColors.accent : VSPColors.textSecondary)),
+          _detail(_whenAndWhere(context, event, ar)),
+          if (champion != null) Padding(
+            padding: const EdgeInsets.only(top: VSPSpacing.sm),
+            child: Row(children: [
+              const Icon(Icons.emoji_events_rounded, size: 20, color: Color(0xffffcb60)),
+              const SizedBox(width: VSPSpacing.xs),
+              Expanded(child: Text('${ar ? "البطل" : "Winner"} · $champion',
+                style: Theme.of(context).textTheme.labelLarge)),
+            ]),
+          ),
+        ]),
+        children: [
+          if (event.status == 'completed') _results(event, ar)
+          else Padding(padding: const EdgeInsets.all(VSPSpacing.md),
+            child: _detail(ar ? 'النتائج لم تُنشر' : 'Results not published')),
+        ],
+      ),
+    );
+  }
+
+  Widget _place(int rank) {
+    const medals = [Color(0xffffcb60), Color(0xffc4cedc), Color(0xffdb925d)];
+    return SizedBox(width: 30, child: Center(child: rank >= 1 && rank <= 3
+      ? CircleAvatar(radius: 13, backgroundColor: medals[rank - 1],
+          child: Text('$rank', style: const TextStyle(color: VSPColors.background,
+            fontSize: 14, fontWeight: FontWeight.w800)))
+      : Text('$rank')));
+  }
+
+  Widget _crest(Object? url) {
+    const fallback = Icon(Icons.shield_outlined, size: 25, color: VSPColors.textSecondary);
+    if (url is! String || !url.startsWith('https://')) return fallback;
+    return Image.network(url, width: 28, height: 28, cacheWidth: 96,
+      errorBuilder: (_, error, stack) => fallback);
+  }
+
   Widget _results(StrongestTeamEvent event, bool ar) {
     final finished = event.status == 'completed';
     final confirmed = event.participants.where((row) =>
@@ -570,15 +617,16 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
         if (confirmed.isEmpty)
           _detail(ar ? 'مفيش نتائج للعرض.' : 'No results to display.'),
         for (final team in confirmed) ...[
-          const SizedBox(height: 5),
+          const Divider(color: VSPColors.divider, height: 22),
           Row(
             children: [
-              Expanded(
-                child: _detail(
-                  '${finalResults ? '#${team['final_rank']} · ' : ''}'
-                  '${(team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')}',
-                ),
-              ),
+              if (finalResults) _place((team['final_rank'] as num).toInt()),
+              const SizedBox(width: 6),
+              _crest((team['teams'] as Map?)?['logo_url']),
+              const SizedBox(width: 6),
+              Expanded(flex: 2, child: Text(
+                ((team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')).toString(),
+                style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold))),
               const SizedBox(width: 8),
               Flexible(
                 child: _detail(_scoreLabel(

@@ -58,12 +58,12 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
             const SizedBox(height: VSPSpacing.sm),
             LayoutBuilder(builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final figureWidth = math.min(88.0, width * .25);
-              final centerHeight = figureWidth * 1.5;
+              final figureWidth = math.min(114.0, width * .30);
+              final centerHeight = figureWidth * 1.85;
               const slots = [
-                (.73, 0.0), (.27, 0.0),
-                (.78, 1.0), (.22, 1.0),
-                (.69, 2.0), (.31, 2.0),
+                (.82, 0.0), (.18, 0.0),
+                (.69, 1.0), (.31, 1.0),
+                (.61, 2.0), (.39, 2.0),
                 (.89, 2.0), (.11, 2.0),
                 (.88, 3.0), (.50, 3.0), (.12, 3.0),
               ];
@@ -79,7 +79,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                       key: sceneKey,
                       height: height,
                       width: width,
-                      child: Stack(
+                      child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [VSPColors.surface, VSPColors.accent.withAlpha(22)]), borderRadius: BorderRadius.circular(VSPRadius.lg)),child: Stack(
                         children: [
                           for (var index = memberCount - 2; index >= 0; index--)
                             Positioned(
@@ -108,7 +108,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
+                      )),
                     ),
                     Text(ar ? 'أنت' : 'You',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: VSPColors.accent)),
@@ -127,7 +127,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
       RepaintBoundary(
         key: key,
         child: SizedBox(width: width, height: height,
-          child: CustomPaint(painter: PlayerCharacterPainter(yaw, parts,
-              detail: detail, teamKit: teamKit, goalkeeper: keeper, number: number))),
+          child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(yaw, parts, art: art,
+              detail: detail, teamKit: teamKit, goalkeeper: keeper, number: number)))),
       );
 }
