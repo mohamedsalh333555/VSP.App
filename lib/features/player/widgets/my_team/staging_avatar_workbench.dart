@@ -14,6 +14,7 @@ class StagingAvatarWorkbench extends StatefulWidget {
     required this.ownerId,
     required this.teamId,
     this.isCaptain = false,
+    this.showTeamManagement = false,
     this.goalkeeper = false,
   });
 
@@ -21,6 +22,7 @@ class StagingAvatarWorkbench extends StatefulWidget {
   final String ownerId;
   final String teamId;
   final bool isCaptain;
+  final bool showTeamManagement;
   final bool goalkeeper;
 
   @override
@@ -31,10 +33,8 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   final _client = Supabase.instance.client;
   late final _repository = PlayerAvatarRepository(_client);
   Map<String, int> _initial = const {};
-  Map<String, int> _current = const {};
   bool _loading = true;
   bool _loadFailed = false;
-  int _revision = 0;
   int _teamKit = 0;
   int? _savedKit;
   bool _kitLoading = true;
@@ -130,10 +130,8 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
       final next = Map<String, int>.of(saved ?? const {})..remove('version');
       setState(() {
         _initial = Map.unmodifiable(next);
-        _current = _initial;
         _loading = false;
         _loadFailed = false;
-        _revision++;
       });
     } catch (_) {
       if (!mounted) return;
@@ -147,57 +145,56 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   Future<void> _save(Map<String, int> parts) async {
     _checkOwner();
     await _repository.save({...parts, 'version': 1});
-    if (mounted) _checkOwner();
+    if (!mounted) return;
+    _checkOwner();
+    setState(() => _initial = Map.unmodifiable(parts));
+  }
+
+  void _openCharacter(bool ar) {
+    Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        backgroundColor: VSPColors.background,
+        appBar: AppBar(title: Text(ar ? 'شخصيتي' : 'My character')),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.all(VSPSpacing.md),
+            children: [
+              if (_loadFailed)
+                Text(ar
+                    ? 'تعذّر تحميل شخصيتك. دي معاينة من غير حفظ.'
+                    : 'Could not load your character. Preview only.'),
+              StagingCharacterPreview(
+                initialParts: _initial,
+                teamKit: _savedKit ?? 0,
+                goalkeeper: widget.goalkeeper,
+                firstName: ar ? 'علي' : 'Ali',
+                number: 8,
+                onSave: _loadFailed ? null : _save,
+                showTitle: false,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    if (_loading) {
-      return const LinearProgressIndicator();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_loadFailed)
-          Row(
-            children: [
-              Expanded(
-                child: Text(ar
-                    ? 'تعذّر تحميل شخصيتك. تقدر تجرّب التخصيص من غير حفظ.'
-                    : 'Could not load your character. You can still try options without saving.'),
-              ),
-              TextButton(
-                onPressed: _load,
-                child: Text(ar ? 'حاول تاني' : 'Retry'),
-              ),
-            ],
-          ),
-        if (_kitLoading) const LinearProgressIndicator(),
-        if (_kitFailed && _savedKit == null)
-          TextButton(onPressed: _kitLoading ? null : _loadKit,
+    if (widget.showTeamManagement) {
+      if (!widget.isCaptain) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_kitLoading) const LinearProgressIndicator(),
+          if (_kitFailed && _savedKit == null)
+            TextButton(
+              onPressed: _kitLoading ? null : _loadKit,
               child: Text(ar ? 'تعذّر تحميل طقم الفريق. حاول تاني'
-                  : 'Could not load team kit. Retry')),
-        if (widget.memberCount >= 5 && widget.memberCount <= 12) ...[
-          const SizedBox(height: VSPSpacing.md),
-          StagingTeamCharacterShowcase(
-            memberCount: widget.memberCount,
-            currentParts: _current,
-            teamKit: _teamKit,
-            goalkeeper: widget.goalkeeper,
-          ),
-        ],
-        const SizedBox(height: VSPSpacing.sm),
-        ExpansionTile(
-          maintainState: true,
-          shape: const Border(),
-          collapsedShape: const Border(),
-          leading: const Icon(Icons.tune_rounded, color: VSPColors.accent),
-          title: Text(ar ? 'تخصيص الشخصية والطقم' : 'Customize player and kit',
-              style: Theme.of(context).textTheme.titleMedium),
-          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-          expandedAlignment: Alignment.center,
-          children: [
+                  : 'Could not load team kit. Retry'),
+            ),
         if (widget.isCaptain && _savedKit != null) ...[
           Text(ar ? 'طقم الفريق' : 'Team kit'),
           Wrap(
@@ -228,18 +225,32 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
             Text(ar ? 'تعذّر مزامنة الطقم. جرّب تاني.'
                 : 'Could not sync the team kit. Try again.'),
         ],
-        const SizedBox(height: VSPSpacing.md),
-        StagingCharacterPreview(
-          key: ValueKey(_revision),
-          initialParts: _initial,
-          teamKit: _teamKit,
-          goalkeeper: widget.goalkeeper,
-          firstName: ar ? 'علي' : 'Ali',
-          number: 8,
-          onChanged: (value) => setState(() => _current = value),
-          onSave: _loadFailed ? null : _save,
-        ),
-          ],
+
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.memberCount >= 5 && widget.memberCount <= 12)
+          StagingTeamCharacterShowcase(
+            memberCount: widget.memberCount,
+            currentParts: _initial,
+            teamKit: _savedKit ?? 0,
+            goalkeeper: widget.goalkeeper,
+          ),
+        const SizedBox(height: VSPSpacing.sm),
+        if (_loading) const LinearProgressIndicator(),
+        if (_loadFailed)
+          TextButton(
+            onPressed: _loading ? null : _load,
+            child: Text(ar ? 'حاول تحميل شخصيتك تاني' : 'Retry loading your character'),
+          ),
+        FilledButton.icon(
+          key: const ValueKey('open-my-character'),
+          onPressed: _loading ? null : () => _openCharacter(ar),
+          icon: const Icon(Icons.checkroom_outlined),
+          label: Text(ar ? 'شخصيتي' : 'My character'),
         ),
       ],
     );

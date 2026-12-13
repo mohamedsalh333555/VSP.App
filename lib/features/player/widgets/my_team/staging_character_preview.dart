@@ -41,6 +41,7 @@ class StagingCharacterPreview extends StatefulWidget {
     this.goalkeeper = false,
     this.firstName = '',
     this.number,
+    this.showTitle = true,
   });
   static const canvasKey = ValueKey('staging-character-canvas');
   final Map<String, int> initialParts;
@@ -48,6 +49,7 @@ class StagingCharacterPreview extends StatefulWidget {
   final bool goalkeeper;
   final String firstName;
   final int? number;
+  final bool showTitle;
   final PlayerCharacterSave? onSave;
   final ValueChanged<Map<String, int>>? onChanged;
 
@@ -67,7 +69,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   void initState() {
     super.initState();
     _parts = _saved = normalizePlayerCharacterParts(widget.initialParts);
-    if (widget.teamKit != null) _part = _Part.body;
+    if (widget.teamKit != null) _part = _Part.boots;
   }
 
   @override
@@ -128,7 +130,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(ar ? 'شخصيتي' : 'My character',
+            if (widget.showTitle) Text(ar ? 'شخصيتي' : 'My character',
                 style: Theme.of(context).textTheme.titleMedium),
             if (widget.number != null)
               Text(ar ? 'الاسم والرقم في المعاينة أمثلة تجريبية.'
@@ -205,6 +207,15 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                           child: SizedBox(width: 90,height: 174,child: SquadArt(builder: (art) =>
                             CustomPaint(painter: PlayerCharacterPainter(0,
                               {..._parts, _part.wireName: i},art: art))))))),
+                      if (_part == _Part.boots)
+                        CircleAvatar(
+                          key: ValueKey('boot-color-$i'),
+                          radius: 14,
+                          backgroundColor: const [Colors.black, Colors.white, Color(0xffe85a4f)][i],
+                          child: _parts[_part.wireName] == i
+                              ? Icon(Icons.check, size: 16, color: i == 1 ? Colors.black : Colors.white)
+                              : null,
+                        ),
                       Text(options[i], style: TextStyle(color: _parts[_part.wireName] == i
                           ? VSPColors.background : VSPColors.textPrimary)),
                     ]),

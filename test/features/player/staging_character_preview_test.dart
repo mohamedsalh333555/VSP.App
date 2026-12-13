@@ -71,4 +71,34 @@ void main() {
     expect(saved, changed);
     expect(find.text('Character saved'), findsOneWidget);
   });
+
+  testWidgets('wardrobe previews boot swatches without saving over the current look',
+      (tester) async {
+    var saves = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: StagingCharacterPreview(
+            teamKit: 0,
+            showTitle: false,
+            onSave: (_) async { saves++; },
+          ),
+        ),
+      ),
+    ));
+    expect(find.text('My character'), findsNothing);
+    expect(find.byKey(const ValueKey('character-part-jersey')), findsNothing);
+    final white = find.byKey(const ValueKey('character-option-boots-1'));
+    expect(find.byKey(const ValueKey('boot-color-1')), findsOneWidget);
+    await tester.ensureVisible(white);
+    await tester.tap(white);
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(white).selected, isTrue);
+    expect(saves, 0);
+    final save = find.byKey(const ValueKey('character-save'));
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(saves, 1);
+  });
 }

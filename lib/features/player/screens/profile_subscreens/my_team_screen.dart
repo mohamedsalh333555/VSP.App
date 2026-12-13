@@ -366,6 +366,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               ownerId: uid,
               teamId: team.id,
               isCaptain: isCaptain,
+              showTeamManagement: _editing,
               goalkeeper: auth.userModel?.position?.trim().toUpperCase() == 'GK',
             ),
           ],
