@@ -26,4 +26,13 @@ void main() {
     expect(openWardrobe, isTrue);
     expect(find.text('Result'), findsOneWidget);
   });
+  testWidgets('the second pack lists both distinct accessories', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(
+      body: StagingMatchReward(round: 2),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.text('Two new accessories'), findsOneWidget);
+    expect(find.text('Headband and wrist tape'), findsOneWidget);
+    expect(find.text('Red boots color'), findsNothing);
+  });
 }

@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 /// Demonstrates one known, deterministic post-match unlock in staging only.
-Future<bool?> showStagingMatchReward(BuildContext context) => showDialog<bool>(
+Future<bool?> showStagingMatchReward(BuildContext context, {required int round}) => showDialog<bool>(
       context: context,
-      builder: (_) => const StagingMatchReward(),
+      builder: (_) => StagingMatchReward(round: round),
     );
 
 class StagingMatchReward extends StatelessWidget {
-  const StagingMatchReward({super.key});
+  const StagingMatchReward({super.key, required this.round});
+
+  final int round;
 
   @override
   Widget build(BuildContext context) {
@@ -17,12 +19,17 @@ class StagingMatchReward extends StatelessWidget {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(width: 120, height: 76, child: CustomPaint(painter: _RewardBootPainter())),
+        if (round == 1)
+          const SizedBox(width: 120, height: 76, child: CustomPaint(painter: _RewardBootPainter()))
+        else
+          const Icon(Icons.sports_rounded, size: 64, color: VSPColors.accent),
         const SizedBox(height: VSPSpacing.md),
-        Text(ar ? 'أحمر للحذاء' : 'Red boots color',
+        Text(round == 1 ? (ar ? 'أحمر للحذاء' : 'Red boots color')
+            : (ar ? 'إكسسوارين جداد' : 'Two new accessories'),
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: VSPSpacing.xs),
-        Text(ar ? 'اتضاف لدولابك التجريبي' : 'Added to your demo wardrobe'),
+        Text(round == 1 ? (ar ? 'اتضاف لدولابك التجريبي' : 'Added to your demo wardrobe')
+            : (ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape')),
       ],
     );
     return AlertDialog(
@@ -59,7 +66,9 @@ class StagingMatchReward extends StatelessWidget {
 }
 
 class StagingDemoMatchResult extends StatefulWidget {
-  const StagingDemoMatchResult({super.key});
+  const StagingDemoMatchResult({super.key, this.round = 1});
+
+  final int round;
 
   @override
   State<StagingDemoMatchResult> createState() => _StagingDemoMatchResultState();
@@ -78,7 +87,7 @@ class _StagingDemoMatchResultState extends State<StagingDemoMatchResult> {
       await Future<void>.delayed(const Duration(milliseconds: 650));
     }
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    final next = await showStagingMatchReward(context);
+    final next = await showStagingMatchReward(context, round: widget.round);
     if (next == true && mounted) Navigator.of(context).pop(true);
   }
 

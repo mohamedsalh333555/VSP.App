@@ -42,10 +42,12 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   bool _kitLoading = true;
   bool _kitSaving = false;
   bool _kitFailed = false;
-  bool _demoRewardUnlocked = false;
+  int _demoRound = 0;
+  bool _demoRewardReady = false;
   bool _demoRewardBusy = false;
 
   String get _rewardKey => 'vsp_staging_wardrobe_demo_reward_${widget.ownerId}';
+  String get _roundKey => '${_rewardKey}_round';
 
   @override
   void initState() {
@@ -160,12 +162,16 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   Future<void> _loadDemoReward() async {
     try {
       _checkOwner();
-      final unlocked = await SharedPreferencesAsync().getBool(_rewardKey) ?? false;
+      final prefs = SharedPreferencesAsync();
+      final cachedRound = await prefs.getInt(_roundKey);
+      final legacy = (await prefs.getBool(_rewardKey)) ?? false;
       if (!mounted) return;
       _checkOwner();
-      if (unlocked) setState(() => _demoRewardUnlocked = true);
+      setState(() => _demoRound = (cachedRound ?? (legacy ? 1 : 0)).clamp(0, 2).toInt());
     } catch (_) {
       // A missing local demo receipt must not hide the personal wardrobe.
+    } finally {
+      if (mounted) setState(() => _demoRewardReady = true);
     }
   }
 
@@ -174,14 +180,15 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     setState(() => _demoRewardBusy = true);
     try {
       _checkOwner();
-      await SharedPreferencesAsync().setBool(_rewardKey, true);
+      final round = _demoRound < 2 ? _demoRound + 1 : 2;
+      await SharedPreferencesAsync().setInt(_roundKey, round);
       if (!mounted) return;
       _checkOwner();
-      setState(() => _demoRewardUnlocked = true);
+      setState(() => _demoRound = round);
       final open = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
-        builder: (_) => const StagingDemoMatchResult(),
+        builder: (_) => StagingDemoMatchResult(round: round),
       ));
-      if (open == true && mounted) _openCharacter(ar, showNewReward: true);
+      if (open == true && mounted) _openCharacter(ar, newRewardRound: round);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -192,7 +199,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     }
   }
 
-  void _openCharacter(bool ar, {bool showNewReward = false}) {
+  void _openCharacter(bool ar, {int newRewardRound = 0}) {
     Navigator.of(context).push<void>(MaterialPageRoute<void>(
       builder: (context) => Scaffold(
         backgroundColor: VSPColors.background,
@@ -215,8 +222,10 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
                 onSave: _loadFailed ? null : _save,
                 showTitle: false,
                 showcaseLockedBoot: true,
-                newBootUnlocked: _demoRewardUnlocked,
-                showNewReward: showNewReward,
+                newBootUnlocked: _demoRound >= 1,
+                newAccessoriesUnlocked: _demoRound >= 2,
+                showNewReward: newRewardRound > 0,
+                focusAccessories: newRewardRound == 2,
               ),
             ],
           ),
@@ -298,8 +307,10 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
           label: Text(ar ? 'شخصيتي' : 'My character'),
         ),
         TextButton(
-          onPressed: _loading || _demoRewardBusy ? null : () => _showDemoResult(ar),
-          child: Text(ar ? 'جرّب مكافأة مباراة' : 'Try a demo match reward'),
+          onPressed: _loading || !_demoRewardReady || _demoRewardBusy ? null : () => _showDemoResult(ar),
+          child: Text(_demoRound < 2
+              ? (ar ? 'جرّب مكافأة مباراة' : 'Try a demo match reward')
+              : (ar ? 'شوف آخر باكج تجريبي' : 'Replay last demo reward')),
         ),
       ],
     );

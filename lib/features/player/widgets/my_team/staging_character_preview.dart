@@ -45,6 +45,8 @@ class StagingCharacterPreview extends StatefulWidget {
     this.showcaseLockedBoot = false,
     this.newBootUnlocked = false,
     this.showNewReward = false,
+    this.newAccessoriesUnlocked = false,
+    this.focusAccessories = false,
   });
   static const canvasKey = ValueKey('staging-character-canvas');
   final Map<String, int> initialParts;
@@ -56,6 +58,8 @@ class StagingCharacterPreview extends StatefulWidget {
   final bool showcaseLockedBoot;
   final bool newBootUnlocked;
   final bool showNewReward;
+  final bool newAccessoriesUnlocked;
+  final bool focusAccessories;
   final PlayerCharacterSave? onSave;
   final ValueChanged<Map<String, int>>? onChanged;
 
@@ -69,17 +73,24 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   late Map<String, int> _saved;
   late Map<String, int> _parts;
   bool _saving = false;
-  int? _lockedBootPreview;
+  Map<String, int>? _lockedPartPreview;
 
   bool get _redBootLocked => widget.showcaseLockedBoot &&
       !widget.newBootUnlocked && _saved['boots'] != 2;
+
+  bool _locked(_Part part, int choice) =>
+      (part == _Part.boots && choice == 2 && _redBootLocked) ||
+      (part == _Part.accessory && choice != 0 && widget.showcaseLockedBoot &&
+          !widget.newAccessoriesUnlocked && _saved['accessory'] != choice);
   bool? _saveSucceeded;
 
   @override
   void initState() {
     super.initState();
     _parts = _saved = normalizePlayerCharacterParts(widget.initialParts);
-    if (widget.teamKit != null) _part = _Part.boots;
+    if (widget.teamKit != null) {
+      _part = widget.focusAccessories ? _Part.accessory : _Part.boots;
+    }
   }
 
   @override
@@ -95,11 +106,11 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
       setState(() => _yaw = (_yaw + radians) % (math.pi * 2));
 
   void _select(int choice) {
-    if (_part == _Part.boots && choice == 2 && _redBootLocked) {
-      setState(() => _lockedBootPreview = choice);
+    if (_locked(_part, choice)) {
+      setState(() => _lockedPartPreview = {..._parts, _part.wireName: choice});
       return;
     }
-    if (_lockedBootPreview != null) setState(() => _lockedBootPreview = null);
+    if (_lockedPartPreview != null) setState(() => _lockedPartPreview = null);
     if (_parts[_part.wireName] == choice) return;
     final next = normalizePlayerCharacterParts({..._parts, _part.wireName: choice});
     setState(() {
@@ -167,8 +178,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                   image: true,
                   label: ar ? 'شخصية لاعب ثلاثية الأبعاد' : '3D player character',
                   child: RepaintBoundary(
-                    child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(_yaw, _lockedBootPreview == null ? _parts :
-                      {..._parts, 'boots': _lockedBootPreview!}, art: art,
+                    child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(_yaw, _lockedPartPreview ?? _parts, art: art,
                       teamKit: widget.teamKit, goalkeeper: widget.goalkeeper,
                       firstName: widget.firstName, number: widget.number, textDirection: Directionality.of(context)))),
                   ),
@@ -207,7 +217,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                     selected: _part == part,
                     onSelected: (_) => setState(() {
                       _part = part;
-                      _lockedBootPreview = null;
+                      _lockedPartPreview = null;
                     }),
                   ),
               ],
@@ -238,9 +248,10 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                               ? Icon(Icons.check, size: 16, color: i == 1 ? Colors.black : Colors.white)
                               : null,
                         ),
-                      if (_part == _Part.boots && i == 2 && _redBootLocked)
+                      if (_locked(_part, i))
                         Text(ar ? 'مقفول · معاينة' : 'Locked · preview'),
-                      if (_part == _Part.boots && i == 2 && widget.showNewReward)
+                      if (widget.showNewReward && ((widget.focusAccessories && _part == _Part.accessory && i > 0) ||
+                          (!widget.focusAccessories && _part == _Part.boots && i == 2)))
                         Text(ar ? 'جديد' : 'New'),
                       Text(options[i], style: TextStyle(color: _parts[_part.wireName] == i
                           ? VSPColors.background : VSPColors.textPrimary)),
@@ -250,13 +261,13 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                   ),
               ],
             ),
-            if (_lockedBootPreview != null)
-              Text(ar ? 'المعاينة مش هتغيّر الحذاء اللي لابسه.' : 'Preview does not change your equipped boots.'),
+            if (_lockedPartPreview != null)
+              Text(ar ? 'المعاينة مش هتغيّر اللي لابسه.' : 'Preview does not change what you are wearing.'),
             if (widget.onSave != null) ...[
               const SizedBox(height: VSPSpacing.md),
               SizedBox(width: double.infinity, child: FilledButton.icon(
                 key: const ValueKey('character-save'),
-                onPressed: _saving || !dirty || _lockedBootPreview != null ? null : _save,
+                onPressed: _saving || !dirty || _lockedPartPreview != null ? null : _save,
                 icon: const Icon(Icons.save_outlined),
                 label: Text(_saving
                     ? (ar ? 'جاري الحفظ…' : 'Saving…')
