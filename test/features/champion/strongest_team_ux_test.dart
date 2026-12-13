@@ -91,7 +91,8 @@ void main() {
         teams: [team('Team A')],
       );
       expect(find.byKey(current), findsOneWidget);
-      expect(find.textContaining('Fixture Pitch'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(current),
+        matching: find.textContaining('Fixture Pitch')), findsOneWidget);
       expect(find.text(language == 'ar' ? 'الفرق المؤكدة: 6 من 8' : 'Confirmed teams: 6 of 8'), findsOneWidget);
       expect(find.byKey(register), findsOneWidget);
       expect(tester.getTopLeft(find.byKey(current)).dy, lessThan(tester.getTopLeft(find.byKey(skills)).dy));
@@ -180,6 +181,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('strongest-team-archive-completed')));
     await tester.pumpAndSettle();
     expect(find.text('Final standings'), findsOneWidget);
-    expect(find.text('#1 · Observed team'), findsOneWidget);
+    final standings = find.byKey(const ValueKey('strongest-team-results-completed'));
+    expect(find.descendant(of: standings, matching: find.text('1')), findsOneWidget);
+    expect(find.descendant(of: standings, matching: find.text('Observed team')), findsOneWidget);
   });
 }
