@@ -51,6 +51,11 @@ class BookingCreationCoordinator {
     try {
       // The server calculates payment fees from the authoritative payment transaction.
       const double platformFee = 0.0;
+      // Keep one request identity when the same draft is submitted again.
+      final suppliedKey = draft.idempotencyKey?.trim();
+      final requestKey = suppliedKey == null || suppliedKey.isEmpty
+          ? const Uuid().v4()
+          : suppliedKey;
       final dynamic rpcResult;
       if (draft.bookingType == BookingType.challenge &&
           draft.challengeCode != null &&
@@ -62,12 +67,13 @@ class BookingCreationCoordinator {
           'p_end_time': draft.endTime.toUtc().toIso8601String(),
           'p_payment_method': draft.paymentMethod ?? 'cash',
           'p_rent_ball': draft.rentBall,
-          'p_idempotency_key': draft.idempotencyKey ?? const Uuid().v4(),
+          'p_idempotency_key': requestKey,
         });
       } else {
         rpcResult = await _supabase.rpc('create_booking_atomic', params: {
           'p_stadium_id': draft.stadiumId,
           'p_user_id': userId,
+          'p_idempotency_key': requestKey,
           'p_owner_id': draft.ownerId,
           'p_start_time': draft.startTime.toUtc().toIso8601String(),
           'p_end_time': draft.endTime.toUtc().toIso8601String(),
@@ -143,7 +149,9 @@ class BookingCreationCoordinator {
       // so normal users never need direct INSERT permission on notifications.
       // Online payment notifications remain owned by the Paymob webhook.
 
-      AnalyticsService.logStadiumBooked(draft.stadiumId, draft.totalPrice);
+      if (rpcResult is Map && rpcResult['idempotent'] != true) {
+        AnalyticsService.logStadiumBooked(draft.stadiumId, draft.totalPrice);
+      }
       VSPLogger.i('Atomic booking created: ${created.id}');
       return created;
     } on PostgrestException catch (e) {

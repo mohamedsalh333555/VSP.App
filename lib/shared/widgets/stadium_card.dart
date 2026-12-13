@@ -1,3 +1,4 @@
+import '../../core/utils/device_performance.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +61,7 @@ class StadiumCard extends StatelessWidget {
  child: ShimmerImage(
  imageUrl: stadium.imageUrl,
  fit: BoxFit.cover,
- memCacheWidth: 600,
+ memCacheWidth: DevicePerformance.tier == DeviceTier.low ? 480 : 600,
  errorWidget: _buildVspLogoBackground(),
  ),
  )

@@ -72,9 +72,13 @@ class PaymentCheckoutCoordinator {
     Duration interval = const Duration(seconds: 10),
   }) {
     _fallbackPollingTimer?.cancel();
+    var reading = false;
     _fallbackPollingTimer = Timer.periodic(interval, (timer) async {
+      if (reading) return;
+      reading = true;
       try {
-        final booking = await fetchBooking(bookingId);
+        final booking = await fetchBooking(bookingId).timeout(const Duration(seconds: 30));
+        if (!timer.isActive || !identical(timer, _fallbackPollingTimer)) return;
         if (booking != null &&
             PaymentCheckoutService.isPaymentConfirmed(
               status: booking.status.toDbValue(),
@@ -87,6 +91,8 @@ class PaymentCheckoutCoordinator {
         }
       } catch (e) {
         debugPrint('Fallback polling notice: $e');
+      } finally {
+        reading = false;
       }
     });
   }
@@ -106,9 +112,13 @@ class PaymentCheckoutCoordinator {
     required void Function(Map<String, dynamic>) onPaid,
   }) {
     _fallbackPollingTimer?.cancel();
+    var reading = false;
     _fallbackPollingTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
+      if (reading) return;
+      reading = true;
       try {
-        final status = await fetchStatus(orderReference);
+        final status = await fetchStatus(orderReference).timeout(const Duration(seconds: 30));
+        if (!timer.isActive || !identical(timer, _fallbackPollingTimer)) return;
         if (status['success'] == true && status['payment_status'] == 'paid') {
           timer.cancel();
           _webhookTimeoutTimer?.cancel();
@@ -117,6 +127,8 @@ class PaymentCheckoutCoordinator {
         }
       } catch (e) {
         debugPrint('Tournament payment polling notice: $e');
+      } finally {
+        reading = false;
       }
     });
   }

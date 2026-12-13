@@ -8,7 +8,23 @@ import '../services/fast_cache_service.dart';
 import '../services/stadium/stadium_filter_service.dart';
 
 class StadiumProvider with ChangeNotifier {
- final StadiumRepository _databaseService = StadiumRepository();
+ final StadiumRepository _databaseService;
+ int _pageVersion = 0;
+ bool _pagePending = false;
+
+ void _invalidatePages() {
+   _pageVersion++;
+   if (_pagePending) {
+     _isLoading = false;
+     _isLoadingMore = false;
+     _pagePending = false;
+   }
+ }
+
+ void _appendPage(List<Stadium> target, List<Stadium> incoming) {
+   final ids = target.map((s) => s.id).toSet();
+   target.addAll(incoming.where((s) => ids.add(s.id)));
+ }
  StreamSubscription? _stadiumSubscription;
  
  List<Stadium> _stadiums = [];
@@ -20,7 +36,8 @@ class StadiumProvider with ChangeNotifier {
  bool _hasMore = true;
  int? _lastDocument;
 
- StadiumProvider();
+ StadiumProvider({StadiumRepository? repository})
+     : _databaseService = repository ?? StadiumRepository();
  String? _errorMessage;
  String? _selectedGovernorate;
  bool _isGeographicFallback = false;
@@ -70,7 +87,11 @@ class StadiumProvider with ChangeNotifier {
 
  // Fetch stadiums with pagination
  Future<void> fetchStadiums({bool isRefresh = false}) async {
- if (_isLoading || (_isLoadingMore && !isRefresh)) return;
+ if (_isLoading && !_pagePending) return;
+ if (!isRefresh && (_pagePending || _isLoadingMore || !_hasMore)) return;
+ if (isRefresh) _invalidatePages();
+ final version = ++_pageVersion;
+ _pagePending = true;
 
  if (isRefresh) {
  _lastDocument = null;
@@ -103,6 +124,7 @@ class StadiumProvider with ChangeNotifier {
  debugPrint('Error getting GPS location: $e');
  }
 
+ if (version != _pageVersion) return;
  // Governorate Filter Priority: If a specific governorate is selected by user,
  // strictly honor it. Use GPS nearby pre-sort ONLY when no governorate is selected.
  if ((_selectedGovernorate == null || _selectedGovernorate!.isEmpty) && userPosition != null) {
@@ -113,7 +135,8 @@ class StadiumProvider with ChangeNotifier {
  limit: limit,
  );
 
- _stadiums = nearbyStadiums;
+ if (version != _pageVersion) return;
+ _stadiums = List.of(nearbyStadiums);
  _lastDocument = _stadiums.length;
  _hasMore = nearbyStadiums.length >= limit;
  _isGeographicFallback = false;
@@ -121,8 +144,9 @@ class StadiumProvider with ChangeNotifier {
  final result = await _databaseService.getStadiumsPaginated(
  limit: 10,
  startAfter: _lastDocument,
- governorate: _selectedGovernorate,
+ governorate: !isRefresh && _isGeographicFallback ? 'All' : _selectedGovernorate,
  );
+ if (version != _pageVersion) return;
 
  final List<Stadium> newStadiums = result['items'];
  _lastDocument = result['lastDoc'];
@@ -138,9 +162,11 @@ class StadiumProvider with ChangeNotifier {
             startAfter: null,
             governorate: 'All',
           );
+          if (version != _pageVersion) return;
           final List<Stadium> fallbackStadiums = fallbackResult['items'];
           if (fallbackStadiums.isNotEmpty) {
-            _stadiums = fallbackStadiums;
+            _stadiums = List.of(fallbackStadiums);
+            _hasMore = fallbackStadiums.length >= 10;
             _lastDocument = fallbackResult['lastDoc'];
             _isGeographicFallback = true;
           } else {
@@ -148,14 +174,14 @@ class StadiumProvider with ChangeNotifier {
             _isGeographicFallback = false;
           }
         } else {
-          _stadiums = newStadiums;
+          _stadiums = List.of(newStadiums);
           _isGeographicFallback = false;
         }
       } else {
-        _stadiums.addAll(newStadiums);
+        _appendPage(_stadiums, newStadiums);
       }
 
- if (newStadiums.length < 10) {
+ if ((!isRefresh || !_isGeographicFallback) && newStadiums.length < 10) {
  _hasMore = false;
  }
  }
@@ -166,13 +192,16 @@ class StadiumProvider with ChangeNotifier {
  }
  notifyListeners();
  } catch (e) {
- _setError('Failed to fetch stadiums: ${e.toString()}');
+ if (version == _pageVersion) _setError('Failed to fetch stadiums: ${e.toString()}');
  } finally {
- if (isRefresh) {
- _setLoading(false);
- } else {
- _isLoadingMore = false;
- notifyListeners();
+ if (version == _pageVersion) {
+   _pagePending = false;
+   if (isRefresh) {
+     _setLoading(false);
+   } else {
+     _isLoadingMore = false;
+     notifyListeners();
+   }
  }
  }
  }
@@ -184,6 +213,7 @@ class StadiumProvider with ChangeNotifier {
     if (!forceRefresh && _listeningOwnerId == ownerId && _stadiumSubscription != null && _stadiums.isNotEmpty) {
       return;
     }
+    _invalidatePages();
     _listeningOwnerId = ownerId;
     _stadiumSubscription?.cancel();
     
@@ -339,7 +369,11 @@ class StadiumProvider with ChangeNotifier {
  bool? noDepositOnly,
  List<String>? amenities,
  }) async {
- if (_isLoading || (_isLoadingMore && !isRefresh)) return;
+ if (_isLoading && !_pagePending) return;
+ if (!isRefresh && (_pagePending || _isLoadingMore || !_hasMore)) return;
+ if (isRefresh) _invalidatePages();
+ final version = ++_pageVersion;
+ _pagePending = true;
 
  if (isRefresh) {
  _lastDocument = null;
@@ -364,6 +398,7 @@ class StadiumProvider with ChangeNotifier {
  noDepositOnly: noDepositOnly,
  );
 
+ if (version != _pageVersion) return;
  final List<Stadium> rawItems = result['items'];
  final List<Stadium> newStadiums = (amenities != null && amenities.isNotEmpty)
  ? rawItems.where((s) => amenities.every((a) => _checkAmenity(s, a))).toList()
@@ -371,11 +406,11 @@ class StadiumProvider with ChangeNotifier {
  _lastDocument = result['lastDoc'];
 
  if (isRefresh) {
- _stadiums = newStadiums;
- _filteredStadiums = newStadiums;
+ _stadiums = List.of(newStadiums);
+ _filteredStadiums = List.of(newStadiums);
  } else {
- _stadiums.addAll(newStadiums);
- _filteredStadiums.addAll(newStadiums);
+ _appendPage(_stadiums, newStadiums);
+ _appendPage(_filteredStadiums, newStadiums);
  }
 
  if (rawItems.length < 10) {
@@ -385,13 +420,16 @@ class StadiumProvider with ChangeNotifier {
  _errorMessage = null;
  notifyListeners();
  } catch (e) {
- _setError('Failed to fetch stadiums: ${e.toString()}');
+ if (version == _pageVersion) _setError('Failed to fetch stadiums: ${e.toString()}');
  } finally {
- if (isRefresh) {
- _setLoading(false);
- } else {
- _isLoadingMore = false;
- notifyListeners();
+ if (version == _pageVersion) {
+   _pagePending = false;
+   if (isRefresh) {
+     _setLoading(false);
+   } else {
+     _isLoadingMore = false;
+     notifyListeners();
+   }
  }
  }
  }
@@ -453,6 +491,7 @@ class StadiumProvider with ChangeNotifier {
 
  @override
  void dispose() {
+ _invalidatePages();
  _stadiumSubscription?.cancel();
  super.dispose();
  }

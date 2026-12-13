@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/logger_service.dart';
+import '../utils/bounded_reads.dart';
+import '../utils/profile_metrics.dart';
 import '../../data/models/team_gamification_models.dart';
 
 class GamificationRepository {
@@ -8,22 +10,37 @@ class GamificationRepository {
 
   SupabaseClient get _db => Supabase.instance.client;
 
+  final _reads = BoundedReads<(String?, String, String?, String?, int, int), dynamic>();
+
+  Future<dynamic> _ranking(String rpc, String field, String? period,
+      String? governorate, int limit, int offset) {
+    final db = _db;
+    final key = (db.auth.currentUser?.id, rpc, period, governorate, limit, offset);
+    return _reads.run(key, () => ProfileMetrics.measure<dynamic>(
+      rpc,
+      () async => await db.rpc(rpc, params: {
+        field: period,
+        'p_governorate': governorate,
+        'p_limit': limit,
+        'p_offset': offset,
+      }),
+    ));
+  }
+
   Future<({String monthKey, List<MonthlyRankingEntry> teams})> getMonthlyCompetitiveRanking({
     String? monthKey,
     String? governorate,
     int limit = 50,
     int offset = 0,
+    bool reportFailure = false,
   }) async {
     try {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
           ? null
           : governorate.trim();
-      final res = await _db.rpc('get_monthly_competitive_ranking', params: {
-        'p_month_key': monthKey,
-        'p_governorate': govParam,
-        'p_limit': limit,
-        'p_offset': offset,
-      });
+      final res = await _ranking(
+        'get_monthly_competitive_ranking', 'p_month_key', monthKey, govParam, limit, offset,
+      );
       if (res is Map) {
         final mk = (res['month_key'] ?? '').toString();
         final list = (res['teams'] as List<dynamic>? ?? [])
@@ -31,7 +48,9 @@ class GamificationRepository {
             .toList();
         return (monthKey: mk, teams: list);
       }
+      if (reportFailure) throw const FormatException('Unexpected ranking response');
     } catch (e) {
+      if (reportFailure) rethrow;
       VSPLogger.w('getMonthlyCompetitiveRanking error: $e');
     }
     return (monthKey: '', teams: <MonthlyRankingEntry>[]);
@@ -42,23 +61,23 @@ class GamificationRepository {
     String? governorate,
     int limit = 50,
     int offset = 0,
+    bool reportFailure = false,
   }) async {
     try {
       final govParam = (governorate == null || governorate == 'All' || governorate.trim().isEmpty)
           ? null
           : governorate.trim();
-      final res = await _db.rpc('get_most_active_teams_ranking', params: {
-        'p_season_id': seasonId,
-        'p_governorate': govParam,
-        'p_limit': limit,
-        'p_offset': offset,
-      });
+      final res = await _ranking(
+        'get_most_active_teams_ranking', 'p_season_id', seasonId, govParam, limit, offset,
+      );
       if (res is Map) {
         return (res['teams'] as List<dynamic>? ?? [])
             .map((e) => MostActiveTeamEntry.fromJson(Map<String, dynamic>.from(e as Map)))
             .toList();
       }
+      if (reportFailure) throw const FormatException('Unexpected ranking response');
     } catch (e) {
+      if (reportFailure) rethrow;
       VSPLogger.w('getMostActiveTeamsRanking error: $e');
     }
     return [];

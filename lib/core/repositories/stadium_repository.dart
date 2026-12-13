@@ -248,7 +248,8 @@ class StadiumRepository {
       
       query = query
           .order('is_featured', ascending: false)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .order('id', ascending: true);
 
       final int startIndex = (startAfter is int) ? startAfter : 0;
       final int endIndex = startIndex + limit - 1;

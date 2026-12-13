@@ -8,6 +8,7 @@ import 'firebase_options.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/ui/tokens/vsp_tokens.dart';
 import 'core/utils/device_performance.dart';
+import 'core/utils/profile_metrics.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/language_provider.dart';
 import 'core/providers/auth_provider.dart' as app_auth;
@@ -78,22 +79,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ProfileMetrics.start();
   final deviceReady = DevicePerformance.init();
   usePathUrlStrategy();
  
-  try {
-    await Supabase.initialize(
-      url: AppEnv.supabaseUrl,
-      publishableKey: AppEnv.supabaseAnonKey,
-    ).timeout(const Duration(seconds: 8));
-    VSPLogger.i("Supabase initialized securely");
-    unawaited(VSPTimeService.syncWithServer());
-  } catch (e, stack) {
-    VSPLogger.e("Supabase initialization failed: $e", e, stack);
-    runApp(_StartupFailureApp(message: e.toString()));
-    return;
-  }
-
   Future<void> initializeMessaging() async {
     // Firebase is auxiliary only (FCM, Analytics, Crashlytics).
     try {
@@ -111,6 +100,20 @@ void main() async {
     }
   }
 
+  final messagingReady = initializeMessaging();
+  try {
+    await Supabase.initialize(
+      url: AppEnv.supabaseUrl,
+      publishableKey: AppEnv.supabaseAnonKey,
+    ).timeout(const Duration(seconds: 8));
+    VSPLogger.i("Supabase initialized securely");
+    unawaited(VSPTimeService.syncWithServer());
+  } catch (e, stack) {
+    VSPLogger.e("Supabase initialization failed: $e", e, stack);
+    runApp(_StartupFailureApp(message: e.toString()));
+    return;
+  }
+
   Future<void> initializeConfig() async {
     // Initialize Remote Config & App Feature Engine (non-blocking offline safe)
   
@@ -122,7 +125,7 @@ void main() async {
   }
 
   // Keep the startup checks before routing, but overlap independent work.
-  await Future.wait<void>([deviceReady, initializeMessaging(), initializeConfig()]);
+  await Future.wait<void>([deviceReady, messagingReady, initializeConfig()]);
 
  // System UI Style
  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

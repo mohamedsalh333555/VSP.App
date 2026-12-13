@@ -45,7 +45,7 @@ class ShimmerImage extends StatelessWidget {
 
  @override
  Widget build(BuildContext context) {
- final double devicePixelRatio = MediaQuery.of(context).devicePixelRatio;
+ final double devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
  int? resolvedCacheWidth = memCacheWidth;
  int? resolvedCacheHeight = memCacheHeight;
 
@@ -86,15 +86,15 @@ class ShimmerImage extends StatelessWidget {
  if (!kIsWeb) {
  final filePath = cleanUrl.replaceFirst('file://', '');
  final file = File(filePath);
- if (file.existsSync()) {
  return Image.file(
  file,
+ cacheWidth: resolvedCacheWidth,
+ cacheHeight: resolvedCacheHeight,
  width: width,
  height: height,
  fit: fit,
  errorBuilder: (context, error, stackTrace) => errorWidget ?? _buildErrorWidget(),
  );
- }
  }
  } catch (_) {}
  return errorWidget ?? _buildErrorWidget();
