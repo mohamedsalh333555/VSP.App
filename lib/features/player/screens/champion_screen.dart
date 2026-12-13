@@ -209,7 +209,7 @@ class ChampionScreenState extends State<ChampionScreen>
                       onChanged: (val) => setState(() => _selectedLocation = val!),
                     ),
                   ),
-                  const SizedBox(width: 10), 
+                  const SizedBox(width: VspSpace.compact), 
                   // Dropdown 2: Team Sports
                   Expanded(
                     child: _buildFunctionalDropdown(

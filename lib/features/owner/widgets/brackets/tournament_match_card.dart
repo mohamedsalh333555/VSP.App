@@ -39,7 +39,7 @@ class TournamentMatchCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: VSPColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(VspCorner.panel),
         border: Border.all(color: VSPColors.divider),
       ),
       child: Column(

@@ -203,7 +203,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                     height: 1.1,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Text(
                   l10n.playAndContactInfo,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -286,7 +286,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                 value: _agreedToTerms,
                 onChanged: (val) => setState(() => _agreedToTerms = val),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               SizedBox(
                 width: double.infinity,
                 height: 56,

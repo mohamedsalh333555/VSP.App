@@ -172,7 +172,7 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Iconsax.cup_copy, size: 40, color: VSPColors.textSecondary.withValues(alpha: 0.4)),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: VspSpace.compact),
                               Text(
                                 Localizations.localeOf(context).languageCode == 'ar'
                                     ? 'لا توجد مباريات مفتوحة حالياً'
@@ -279,7 +279,7 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(Iconsax.cup_copy, size: 40, color: VSPColors.textSecondary.withValues(alpha: 0.4)),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: VspSpace.compact),
                               Text(
                                 isArabic
                                     ? 'لا توجد بطولات متاحة حالياً'

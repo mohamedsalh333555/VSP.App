@@ -7,6 +7,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/stadium_provider.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
@@ -98,7 +99,7 @@ class _OwnerCupScreenState extends State<OwnerCupScreen> {
         centerTitle: true,
         title: Text(
           l10n.tournamentsTitle,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
         ),
       ),
       body: Column(
@@ -112,7 +113,7 @@ class _OwnerCupScreenState extends State<OwnerCupScreen> {
             finishedLabel: l10n.finished,
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // 2. Filter Dropdowns (Sport + Format/Category)
           CupsFilterDropdowns(

@@ -124,7 +124,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 size: 62,
                 showGlow: true,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: VspSpace.inset),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +172,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic
                           ? 'خبرة الموسم: ${_fmtNum(p.seasonXp)} XP  •  التراكمية: ${_fmtNum(p.lifetimeXp)} XP'
@@ -188,7 +188,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           if (nextTier != null) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -215,7 +215,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
@@ -269,7 +269,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           ],
           const SizedBox(height: VSPSpacing.md),
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.surfaceAlt,
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -290,7 +290,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                         fontSize: VspTypeSize.caption,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       p.monthlyRank != null
                           ? '#${p.monthlyRank}  •  ${p.monthlyRankingPoints} ${isArabic ? "نقطة" : "pts"}'
@@ -370,7 +370,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'تأهل فريقك في درع Immortal للحصول على جائزة خاصة من VSP. يرجى تحديد المقاس المطلوب لكل لاعب.'
@@ -527,12 +527,12 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...p.freeHourAwards.map((award) {
             final isIssued = award.status == 'issued';
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -554,7 +554,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                             fontSize: VspTypeSize.bodySmall,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: VspSpace.hairline),
                         Text(
                           isIssued
                               ? (isArabic
@@ -726,7 +726,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -735,7 +735,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                   border: Border.all(color: VSPColors.accent.withValues(alpha: 0.4)),
                 ),
                 child: Column(
@@ -792,11 +792,11 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...results.map((r) {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -830,7 +830,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                     ],
                   ),
                   if (r.scores.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
@@ -878,7 +878,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...history.map((h) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: VspShieldBadge(tier: h.finalShield, size: 38),

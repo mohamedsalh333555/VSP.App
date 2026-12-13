@@ -253,7 +253,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                         style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: VspTypeSize.body)),
                     const SizedBox(height: VSPSpacing.sm),
                     Text(team.bio,
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, height: 1.5)),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5)),
                   ],
                 ),
               ),

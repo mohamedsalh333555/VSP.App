@@ -434,7 +434,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                   InputLabel(l10n.timeAndStadium),
                   BookingSheetTimeStadiumCard(formattedTime: formattedSlotTime),
                   if (!widget.isEdit) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: VspSpace.compact),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -445,7 +445,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                           style: const TextStyle(
                             color: VSPColors.warning,
                             fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
+                            fontSize: VspTypeSize.bodySmall,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -457,7 +457,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
                   InputLabel(isArabic ? "مدة الحجز" : "Booking Duration"),
                   BookingSheetDurationSelector(
                     selectedMinutes: _selectedMinutes,
@@ -465,7 +465,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                     isCompletedBooking: flags.isPastCompleted,
                     onDurationChanged: (newMins) => setState(() => _selectedMinutes = newMins),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
                   BookingSheetDetailsForm(
                     nameController: _nameController,
                     phoneController: _phoneController,
@@ -478,7 +478,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                     showCollectedAmount: flags.isOwnerManual,
                   ),
                   if (!flags.isOwnerManual && booking != null && booking.depositPaid > 0 && booking.depositPaid < booking.totalPrice) ...[
-                    const SizedBox(height: 14),
+                    const SizedBox(height: VspSpace.inset),
                     Container(
                       padding: const EdgeInsets.all(VSPSpacing.md),
                       decoration: BoxDecoration(

@@ -57,7 +57,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
           Row(
             children: [
               const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   isArabic ? 'اكتملت مواجهات دور المجموعات!' : 'Group Stage Completed!',
@@ -71,9 +71,9 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
             isArabic
                 ? 'انتهت جميع مباريات المجموعات، يمكنك الآن اعتماد صعود الفرق المتأهلة وبدء شجرة الأدوار الإقصائية.'
                 : 'All group matches are finished. Advance top qualifiers to the knockout rounds now.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, height: 1.3),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.3),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           SizedBox(
             width: double.infinity,
             child: PrimaryButton(
@@ -212,7 +212,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Iconsax.award_copy, size: 16),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Text(isArabic ? 'جدول الترتيب' : 'Standings'),
                         ],
                       ),

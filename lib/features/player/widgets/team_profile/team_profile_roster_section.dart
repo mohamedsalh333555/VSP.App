@@ -72,7 +72,7 @@ class TeamProfileRosterSection extends StatelessWidget {
                 ? const Icon(Iconsax.user_copy, color: VSPColors.textSecondary, size: 10)
                 : null,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Text(
             user.name ?? 'Player',
             style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),

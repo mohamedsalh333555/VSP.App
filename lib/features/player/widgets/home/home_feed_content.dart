@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/banner_slider_widget.dart';
 import 'home_feed_sections.dart';
 import 'home_stadiums_section.dart';
@@ -32,9 +33,9 @@ class HomeFeedContent extends StatelessWidget {
               padding: EdgeInsets.only(bottom: VSPScrollPadding.bottom(context, hasFloatingNavBar: true)),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
+                  const SizedBox(height: VspSpace.compact),
                   const BannerSliderWidget(placement: 'home_slider'),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
                   const HomeStadiumsSection(),
                   const SizedBox(height: VSPSpacing.lg),
                   HomeMatchesSection(onNavigate: onNavigate),

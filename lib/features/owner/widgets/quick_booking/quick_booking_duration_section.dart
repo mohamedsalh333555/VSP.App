@@ -106,7 +106,7 @@ class QuickBookingDurationSection extends StatelessWidget {
       children: [
         Text(
           isAr ? 'مدة الحجز (عدد الساعات)' : 'Booking Duration',
-          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: VSPSpacing.sm),
 
@@ -159,13 +159,13 @@ class QuickBookingDurationSection extends StatelessWidget {
                   color: VSPColors.accent,
                   size: 13,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: VspSpace.tight),
                 Expanded(
                   child: Text(
                     obstacleText,
                     style: const TextStyle(
                       color: Colors.white70,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -118,7 +118,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  child: Row(
  children: [
  Container(
- padding: const EdgeInsets.all(10),
+ padding: const EdgeInsets.all(VspSpace.compact),
  decoration: BoxDecoration(
  color: VSPColors.iconBadgeBg,
  shape: BoxShape.circle,
@@ -133,14 +133,14 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  size: 20,
  ),
  ),
- const SizedBox(width: 14),
+ const SizedBox(width: VspSpace.inset),
  Expanded(
  child: Text(
  isAr ? 'اختر تاريخ الميلاد' : 'Select Date of Birth',
  style: const TextStyle(
  color: Colors.white,
  fontWeight: FontWeight.w900,
- fontSize: 18,
+ fontSize: VspTypeSize.section,
  letterSpacing: 0.2,
  ),
  ),
@@ -151,7 +151,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  Navigator.pop(context);
  },
  icon: Container(
- padding: const EdgeInsets.all(6),
+ padding: const EdgeInsets.all(VspSpace.tight),
  decoration: const BoxDecoration(
  color: VSPColors.surfaceAlt,
  shape: BoxShape.circle,

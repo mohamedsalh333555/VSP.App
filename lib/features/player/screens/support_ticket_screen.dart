@@ -108,7 +108,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                   Expanded(
                     child: Text(
                       '${ar ? 'حالة التذكرة' : 'Ticket status'}: ${statusLabel()}',
-                      style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: VspTypeSize.bodySmall),
                     ),
                   ),
                   Text(
@@ -201,7 +201,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                         ? 'تم إغلاق التذكرة. يمكنك الاحتفاظ بالرسائل السابقة كمراجع.'
                         : 'This ticket is closed. Previous messages remain available.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12.5),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                 ),
               ),

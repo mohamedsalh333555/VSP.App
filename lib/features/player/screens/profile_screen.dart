@@ -106,7 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  children: [
  Container(
  width: 40, height: 4,
- decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+ decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
  ),
  const SizedBox(height: VSPSpacing.lg),
  Text(
@@ -264,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  ],
  ),
- const SizedBox(height: 2),
+ const SizedBox(height: VspSpace.hairline),
  Text(
  userPosition.isNotEmpty ? l10n.positionLabel(userPosition) : (isArabic ? 'المركز غير محدد' : 'Position not set'),
  style: const TextStyle(

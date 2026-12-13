@@ -131,7 +131,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 14.5,
+                      fontSize: VspTypeSize.subtitle,
                       color: VSPColors.textSecondary,
                       height: 1.5,
                       fontWeight: FontWeight.w400,
@@ -228,7 +228,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                           fontSize: VspTypeSize.body,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       GestureDetector(
                         onTap: () {
                           context.push('/login');

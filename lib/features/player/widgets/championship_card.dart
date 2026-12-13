@@ -59,7 +59,7 @@ class ChampionshipCard extends StatelessWidget {
                   children: [
                     _buildTypeBadge(AppLocalizations.of(context)!.tournament),
                     if (championship.governorate.isNotEmpty) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
@@ -131,7 +131,7 @@ class ChampionshipCard extends StatelessWidget {
                     children: [
                       Text(championship.name,
                           style: const TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 0.5),
+                              color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.section, letterSpacing: 0.5),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),
                       Text(championship.type,
@@ -198,7 +198,7 @@ class ChampionshipCard extends StatelessWidget {
                       return Row(
                         children: [
                           const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 16),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Expanded(
                             child: Text(
                               hasWinner
@@ -233,7 +233,7 @@ class ChampionshipCard extends StatelessWidget {
                                 style: const TextStyle(
                                   color: VSPColors.accent,
                                   fontWeight: FontWeight.w900,
-                                  fontSize: 20,
+                                  fontSize: VspTypeSize.headline,
                                 ),
                               ),
                               const SizedBox(width: VSPSpacing.xs),
@@ -289,7 +289,7 @@ class ChampionshipCard extends StatelessWidget {
                               letterSpacing: 0.5,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Icon(
                             isArabic ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_1_copy,
                             size: 16,
@@ -319,7 +319,7 @@ class ChampionshipCard extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.35))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 6),
+        const SizedBox(width: VspSpace.tight),
         Text(text, style: TextStyle(color: color, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold))
       ]));
 
@@ -332,7 +332,7 @@ class ChampionshipCard extends StatelessWidget {
           headerTitle,
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 9.5,
+            fontSize: VspTypeSize.micro,
             fontWeight: FontWeight.w600,
           ),
           maxLines: 1,

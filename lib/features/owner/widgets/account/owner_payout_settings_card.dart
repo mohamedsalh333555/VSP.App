@@ -60,7 +60,7 @@ class _OwnerPayoutSettingsCardState extends State<OwnerPayoutSettingsCard> {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Text(
               isArabic
                   ? 'تستخدم هذه البيانات من قبل إدارة المنصة VSP لتحويل أرباح ومستحقات حجز ملاعبك إليك بشكل دوري.'

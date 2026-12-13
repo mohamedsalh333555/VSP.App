@@ -40,10 +40,10 @@ class TournamentChampionBanner extends StatelessWidget {
                   isArabic ? 'بطل البطولة النهائي' : 'Final Tournament Champion',
                   style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   championName,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
                 ),
               ],
             ),

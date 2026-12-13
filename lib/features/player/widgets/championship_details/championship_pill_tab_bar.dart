@@ -80,7 +80,7 @@ class ChampionshipPillTabBar extends StatelessWidget {
                 size: 14,
                 color: isSelected ? Colors.black : VSPColors.textSecondary,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Flexible(
                 child: Text(
                   title,

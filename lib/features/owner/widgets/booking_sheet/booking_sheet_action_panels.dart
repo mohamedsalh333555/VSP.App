@@ -33,7 +33,7 @@ class BookingSheetManualPanel extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: VspSpace.compact),
         Expanded(child: PrimaryButton(text: isArabic ? 'إغلاق' : 'Close', onPressed: () => Navigator.pop(context))),
       ],
     );
@@ -193,7 +193,7 @@ class BookingSheetDefaultPanel extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
         ],
         Row(
           children: [

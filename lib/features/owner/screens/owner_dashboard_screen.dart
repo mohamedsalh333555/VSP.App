@@ -373,7 +373,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                   isArabic: isArabic,
                   onUpgrade: () => _showProUpgradeSheet(context),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VspSpace.inset),
 
                 // 3. شريط التبديل بين [ التشغيل اليومي ] و [ التحليلات والقرارات ]
                 Container(
@@ -446,7 +446,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: VspSpace.inset),
 
                 // ── TAB 0: التشغيل اليومي الموحد (مفتوح للباقتين لإدارة الملاعب) ──
                 if (_selectedDashboardTab == 0) ...[
@@ -489,7 +489,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     },
                     isArabic: isArabic,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
 
                   // جدول حجوزات اليوم — يأتي مباشرة بعد الكارت المالي.
                   // ب. كارت جدول مواعيد اليوم بالنقط الملونة أو دعوة لإضافة الملعب الأول
@@ -624,7 +624,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                 fontSize: VspTypeSize.body,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: VspSpace.tight),
                             Text(
                               isPending
                                   ? (isArabic
@@ -781,7 +781,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'أضف بيانات الملعب ومواعيد العمل لتتمكن من استقبال الحجوزات وإدارتها بكل سهولة.'

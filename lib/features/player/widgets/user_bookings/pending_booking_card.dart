@@ -23,7 +23,7 @@ class PendingBookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: VSPSpacing.md),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -66,7 +66,7 @@ class PendingBookingCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'الحجز لملعب "${pendingBooking.stadiumName}" مثبت لك مؤقتاً. يمكنك الاستعلام عن الدفع أو استكماله الآن.'
@@ -104,7 +104,7 @@ class PendingBookingCard extends StatelessWidget {
                   icon: const Icon(Iconsax.refresh_copy, size: 14, color: Colors.white),
                   label: Text(
                     isArabic ? 'استعلم ' : 'Check Status ',
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VSPColors.surfaceAlt,
@@ -149,7 +149,7 @@ class PendingBookingCard extends StatelessWidget {
                   icon: const Icon(Iconsax.card_copy, size: 14, color: Colors.black),
                   label: Text(
                     isArabic ? 'استكمل الدفع ' : 'Resume Checkout ',
-                    style: const TextStyle(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VSPColors.accent,

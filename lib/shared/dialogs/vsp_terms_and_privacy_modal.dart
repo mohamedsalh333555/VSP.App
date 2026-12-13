@@ -90,7 +90,7 @@ class VSPTermsAndPrivacyModal {
                             child: Row(
                               children: [
                                 const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 18),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: VspSpace.compact),
                                 Expanded(
                                   child: Text(
                                     isAr
@@ -277,7 +277,7 @@ class VSPTermsAndPrivacyModal {
     required String content,
   }) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -289,14 +289,14 @@ class VSPTermsAndPrivacyModal {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(VspSpace.tight),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(icon, color: VSPColors.accent, size: 16),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   title,
@@ -309,12 +309,12 @@ class VSPTermsAndPrivacyModal {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Text(
             content,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: VSPColors.textSecondary,
-              fontSize: 12.5,
+              fontSize: VspTypeSize.bodySmall,
               height: 1.5,
             ),
           ),

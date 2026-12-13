@@ -144,7 +144,7 @@ class ChallengeTeamCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(VspSpace.compact),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -170,7 +170,7 @@ class ChallengeTeamCard extends StatelessWidget {
                       : 'New opponent this season! Full 100% Monthly Ranking (3/1/0) & Match XP (${fmt(status.winXp)}W / ${fmt(status.drawXp)}D / ${fmt(status.lossXp)}L).'),
               style: TextStyle(
                 color: color,
-                fontSize: 11.5,
+                fontSize: VspTypeSize.label,
                 height: 1.4,
                 fontWeight: FontWeight.w600,
               ),
@@ -253,7 +253,7 @@ class ChallengeTeamCard extends StatelessWidget {
             value.toString(),
             style: TextStyle(
               color: color,
-              fontSize: 24,
+              fontSize: VspTypeSize.pageTitle,
               fontWeight: FontWeight.w900,
             ),
           ),
@@ -261,7 +261,7 @@ class ChallengeTeamCard extends StatelessWidget {
             label,
             style: TextStyle(
               color: VSPColors.textSecondary.withValues(alpha: 0.6),
-              fontSize: 9,
+              fontSize: VspTypeSize.tiny,
               fontWeight: FontWeight.bold,
             ),
           ),

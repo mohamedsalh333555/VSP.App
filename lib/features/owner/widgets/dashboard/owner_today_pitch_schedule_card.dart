@@ -51,7 +51,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                 isArabic ? 'ملعبك النهارده' : "Today's Schedule",
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -160,7 +160,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: VspSpace.compact),
 
                 // الساعة واسم الحاجز
                 Expanded(
@@ -168,7 +168,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                     '$timeStr — $partyName',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: VspTypeSize.body,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
@@ -183,7 +183,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                   statusLabel,
                   style: TextStyle(
                     color: statusColor,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: isPending ? FontWeight.w800 : FontWeight.w600,
                   ),
                 ),
@@ -216,7 +216,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Text(
                 isArabic ? 'لا توجد حجوزات مقررة لباقي اليوم' : 'No bookings scheduled for today',
                 style: const TextStyle(
@@ -229,7 +229,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
               const Text('—', style: TextStyle(color: VSPColors.textSecondary)),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
@@ -248,7 +248,7 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
                 isArabic ? '+ تسجيل حجز يدوي سريع للملعب' : '+ Quick Walk-in Booking',
                 style: const TextStyle(
                   color: VSPColors.accent,
-                  fontSize: 12.5,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.bold,
                 ),
               ),

@@ -69,7 +69,7 @@ class OwnerStadiumsCarousel extends StatelessWidget {
                 size: 28,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Text(
               isArabic ? 'إضافة ملعب آخر' : 'Add Another Stadium',
               style: const TextStyle(
@@ -101,7 +101,7 @@ class OwnerStadiumsCarousel extends StatelessWidget {
                 ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         SizedBox(
           height: 215,
           child: StreamBuilder<List<Stadium>>(

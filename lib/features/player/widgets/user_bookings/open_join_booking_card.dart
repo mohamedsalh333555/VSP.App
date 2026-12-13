@@ -148,7 +148,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Flexible(child: Text(
             text,
             maxLines: 1,
@@ -168,7 +168,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
           Icon(icon, size: 15, color: VSPColors.accent),
           const SizedBox(height: VSPSpacing.xs),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 9, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.tiny, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
               style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w800)),
@@ -378,7 +378,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
               Row(
                 children: [
                   const Icon(Iconsax.arrow_right_3_copy, size: 16, color: VSPColors.textSecondary),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Expanded(child: Text(
                     isArabic ? 'اضغط على الكارت لعرض التفاصيل' : 'Tap the card to view details',
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w600),

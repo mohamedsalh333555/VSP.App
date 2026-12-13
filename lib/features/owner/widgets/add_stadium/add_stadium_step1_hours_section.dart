@@ -83,7 +83,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: GestureDetector(
                 onTap: () => onSelectTime(false),
@@ -101,7 +101,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 14),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Expanded(
                 child: Builder(builder: (context) {
                   final selectedEndStr = _formatTime(endTime, '');
@@ -172,7 +172,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Row(
                   children: [
                     Expanded(
@@ -184,7 +184,7 @@ class AddStadiumStep1HoursSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: VspSpace.compact),
                     Expanded(
                       child: GestureDetector(
                         onTap: () => onSelectBreakTime(index, false),

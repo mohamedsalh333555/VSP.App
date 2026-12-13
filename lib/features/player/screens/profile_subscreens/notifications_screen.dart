@@ -273,12 +273,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: VspSpace.tight),
               Text(
                 subtitle,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: isEnabled ? VSPColors.textSecondary : VSPColors.textSecondary.withValues(alpha: 0.3),
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       height: 1.3,
                     ),
               ),

@@ -44,7 +44,7 @@ class FramedMetricProgressBar extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: VspSpace.tight),
             Text(
               '(${percentage.toStringAsFixed(0)}%)',
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -54,7 +54,7 @@ class FramedMetricProgressBar extends StatelessWidget {
               '${amount.toStringAsFixed(0)} $displayUnit',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 13.5,
+                fontSize: VspTypeSize.body,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -113,7 +113,7 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
                 isArabic ? 'طرق التحصيل والإيراد' : 'COLLECTION & PAYMENT METHODS',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -127,7 +127,7 @@ class InsightsRevenueSourcesCard extends StatelessWidget {
             color: VSPColors.textPrimary,
             isArabic: isArabic,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           FramedMetricProgressBar(
             title: isArabic ? 'تحصيل كاش ونقدي' : 'Cash on Arrival',
             amount: cashRevenue,

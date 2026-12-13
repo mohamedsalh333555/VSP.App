@@ -51,10 +51,10 @@ class SelectRoleScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 28,
+                      fontSize: VspTypeSize.hero,
                     ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               Text(
                 'اختار نوع حسابك عشان نكمّل معاك',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(

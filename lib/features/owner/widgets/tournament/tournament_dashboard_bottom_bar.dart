@@ -94,7 +94,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
             const SizedBox(height: VSPSpacing.md),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(VspSpace.inset),
               decoration: BoxDecoration(
                 color: VSPColors.accent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -104,7 +104,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Text(
                     isAr
                         ? 'بطل البطولة: ${championship.championTeamName ?? ""}'

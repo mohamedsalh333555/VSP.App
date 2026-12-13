@@ -93,7 +93,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
                           size: 32,
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: VspSpace.roomy),
                       Text(
                         isArabic ? 'لم يتم إعداد المباريات بعد' : 'No Matches Scheduled Yet',
                         style: const TextStyle(

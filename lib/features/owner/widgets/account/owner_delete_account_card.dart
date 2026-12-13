@@ -154,14 +154,14 @@ class OwnerDeleteAccountCard extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: BoxDecoration(
                 color: VSPColors.error.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Iconsax.user_remove_copy, color: VSPColors.error, size: 22),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: VspSpace.inset),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +174,7 @@ class OwnerDeleteAccountCard extends StatelessWidget {
                       fontSize: VspTypeSize.subtitle,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     isArabic ? 'حذف كافة البيانات والملاعب السابقة' : 'Permanently remove profile & stadiums',
                     style: TextStyle(

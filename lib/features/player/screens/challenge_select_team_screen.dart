@@ -249,7 +249,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: VSPColors.divider,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(VspCorner.track),
                 ),
               ),
             ),
@@ -267,7 +267,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
               isArabic ? 'كود تحدي فريقك' : 'Team Challenge Code',
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 18,
+                fontSize: VspTypeSize.section,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -295,7 +295,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 code,
                 style: const TextStyle(
                   color: VSPColors.accent,
-                  fontSize: 24,
+                  fontSize: VspTypeSize.pageTitle,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 3,
                 ),
@@ -394,7 +394,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                   // كرت كود فريق الكابتن الحالي للمشاركة
                   if (_userTeam != null) ...[
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(VspSpace.inset),
                       decoration: BoxDecoration(
                         color: VSPColors.accent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -403,7 +403,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: const EdgeInsets.all(VspSpace.compact),
                             decoration: BoxDecoration(
                               color: VSPColors.accent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -423,7 +423,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                     fontSize: VspTypeSize.body,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: VspSpace.hairline),
                                 Text(
                                   isArabic
                                       ? 'شارك الكود مع الخصم ليحجز ضدكم فوراً'
@@ -544,7 +544,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: VspSpace.compact),
                             SizedBox(
                               height: 46,
                               child: ElevatedButton(

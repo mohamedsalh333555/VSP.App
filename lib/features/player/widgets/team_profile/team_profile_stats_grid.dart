@@ -43,7 +43,7 @@ class TeamProfileStatsGrid extends StatelessWidget {
             value,
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 22,
+              fontSize: VspTypeSize.headlineLarge,
               fontWeight: FontWeight.w900,
             ),
           ),

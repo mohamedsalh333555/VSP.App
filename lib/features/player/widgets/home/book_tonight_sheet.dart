@@ -114,7 +114,7 @@ class _BookTonightSheetState extends State<BookTonightSheet> {
             height: 4,
             decoration: BoxDecoration(
               color: Colors.white24,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
           Padding(
@@ -125,7 +125,7 @@ class _BookTonightSheetState extends State<BookTonightSheet> {
                   padding: const EdgeInsets.all(VSPSpacing.sm),
                   decoration: BoxDecoration(
                     color: VSPColors.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(VspCorner.compact),
                   ),
                   child: const Icon(Iconsax.flash_1_copy, color: VSPColors.accent, size: 22),
                 ),
@@ -138,11 +138,11 @@ class _BookTonightSheetState extends State<BookTonightSheet> {
                         isArabic ? 'ساعات الليلة الشاغرة' : 'Open Slots Tonight',
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 18,
+                          fontSize: VspTypeSize.section,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         isArabic
                             ? 'اختر الساعة المناسبة واحجز مباشرة بدون انتظار'
@@ -221,13 +221,13 @@ class _BookTonightSheetState extends State<BookTonightSheet> {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: _offers.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 14),
+      separatorBuilder: (_, __) => const SizedBox(height: VspSpace.inset),
       itemBuilder: (context, index) {
         final offer = _offers[index];
         final std = offer.stadium;
 
         return Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(VspSpace.inset),
           decoration: BoxDecoration(
             color: VSPColors.surfaceAlt,
             borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -287,7 +287,7 @@ class _BookTonightSheetState extends State<BookTonightSheet> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Iconsax.clock_copy, size: 14, color: VSPColors.accent),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Text(
                             slot.displayTime,
                             style: const TextStyle(

@@ -29,7 +29,7 @@ class LoginFooter extends StatelessWidget {
                 fontSize: VspTypeSize.body,
               ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: VspSpace.tight),
         GestureDetector(
           onTap: () => _showRoleSheet(context),
           child: Text(
@@ -79,7 +79,7 @@ class _RoleSelectionSheet extends StatelessWidget {
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 20,
+                  fontSize: VspTypeSize.headline,
                 ),
           ),
           const SizedBox(height: VSPSpacing.sm),

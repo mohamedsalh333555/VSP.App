@@ -48,14 +48,14 @@ Future<void> showIncompleteSquadBridgeSheet({
               height: 4,
               decoration: BoxDecoration(
                 color: VSPColors.divider,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(VspCorner.track),
               ),
             ),
             const SizedBox(height: VSPSpacing.lg),
             Row(
               children: [
                 const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 24),
-                const SizedBox(width: 10),
+                const SizedBox(width: VspSpace.compact),
                 Expanded(
                   child: Text(
                     isArabic ? 'استكمال تشكيلة البطولة' : 'Tournament Squad Builder',
@@ -66,7 +66,7 @@ Future<void> showIncompleteSquadBridgeSheet({
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Container(
               padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
@@ -77,7 +77,7 @@ Future<void> showIncompleteSquadBridgeSheet({
               child: Row(
                 children: [
                   const Icon(Iconsax.info_circle_copy, color: Colors.amber, size: 20),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
                       team == null
@@ -144,7 +144,7 @@ Future<void> showIncompleteSquadBridgeSheet({
                 },
               ),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
           ],
         ),
       );

@@ -35,7 +35,7 @@ void showOwnerCupFormatModal(BuildContext context) {
                 height: 4,
                 decoration: BoxDecoration(
                   color: VSPColors.divider,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(VspCorner.track),
                 ),
               ),
             ),
@@ -45,7 +45,7 @@ void showOwnerCupFormatModal(BuildContext context) {
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
-                fontSize: 18,
+                fontSize: VspTypeSize.section,
               ),
             ),
             const SizedBox(height: VSPSpacing.xs),
@@ -53,7 +53,7 @@ void showOwnerCupFormatModal(BuildContext context) {
               isArabic
                   ? 'اختر النظام التنافسي الأنسب لملعبك وعملائك'
                   : 'Select the best competitive style for your pitch',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
             ),
             const SizedBox(height: VSPSpacing.xl),
             _buildTypeOption(
@@ -137,7 +137,7 @@ Widget _buildTypeOption(
             ),
             child: Icon(icon, color: Colors.white, size: 20),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: VspSpace.inset),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +178,7 @@ Widget _buildTypeOption(
                   subtitle,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     height: 1.3,
                   ),
                 ),

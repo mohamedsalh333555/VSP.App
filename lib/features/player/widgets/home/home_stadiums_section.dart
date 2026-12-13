@@ -64,7 +64,7 @@ class HomeStadiumsSection extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontSize: VspTypeSize.section,
                       ),
                 ),
                 const SizedBox(height: VSPSpacing.sm),
@@ -104,7 +104,7 @@ class HomeStadiumsSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                   border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
                 ),
                 child: Row(

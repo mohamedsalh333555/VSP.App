@@ -51,7 +51,7 @@ class PaymentBreakdownCard extends StatelessWidget {
             children: [
               Icon(isChampionship ? Iconsax.cup_copy : Iconsax.building_copy,
                   color: VSPColors.textSecondary, size: 16),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   displayStadiumName,
@@ -69,9 +69,9 @@ class PaymentBreakdownCard extends StatelessWidget {
                 DateFormat('yyyy/MM/dd').format(bookingDraft.startTime),
                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: VspSpace.inset),
               const Icon(Iconsax.clock_copy, color: VSPColors.textSecondary, size: 14),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Text(
                 DateFormat('hh:mm a').format(bookingDraft.startTime),
                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -88,27 +88,27 @@ class PaymentBreakdownCard extends StatelessWidget {
             value: '${amountToPay.toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
             isBold: false,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           _buildFeeRow(
             label: isArabic ? 'عمولة المنصة (5%)' : 'Platform Fee (5%)',
             value: '${platformFeeAmount.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
             isBold: false,
             onInfoTap: () => showFeeTransparencyModal(context, isArabic),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           _buildFeeRow(
             label: isArabic ? 'رسوم بوابة الدفع البنكية' : 'Payment Gateway Fee',
             value: '${gatewayFeeAmount.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
             isBold: false,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           _buildFeeRow(
             label: isArabic ? 'إجمالي المطلوب دفعه الآن' : 'Total Amount Due Now',
             value: '${totalWithFees.toStringAsFixed(1)} ${isArabic ? 'ج.م' : 'EGP'}',
             isBold: true,
           ),
           if (hasDeposit && (bookingDraft.totalPrice - amountToPay) > 0) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             _buildFeeRow(
               label: isArabic ? 'المتبقي وسداده كاش بالملعب' : 'Remaining Pay at Pitch',
               value: '${(bookingDraft.totalPrice - amountToPay).toInt()} ${isArabic ? 'ج.م' : 'EGP'}',
@@ -141,7 +141,7 @@ class PaymentBreakdownCard extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: VSPColors.divider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(VspCorner.track),
                   ),
                 ),
               ),
@@ -152,7 +152,7 @@ class PaymentBreakdownCard extends StatelessWidget {
                     padding: const EdgeInsets.all(VSPSpacing.sm),
                     decoration: BoxDecoration(
                       color: VSPColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(VspCorner.compact),
                     ),
                     child: const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
                   ),
@@ -168,7 +168,7 @@ class PaymentBreakdownCard extends StatelessWidget {
                 isArabic
                     ? 'تشمل المصاريف الإدارية تأكيد الحجز الفوري، ومصاريف المعاملات البنكية المعتمدة، والدعم الفني المباشر على مدار الساعة.'
                     : 'Administrative fees cover instant booking confirmation, certified banking processing, and 24/7 customer support.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13.5, height: 1.6),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body, height: 1.6),
               ),
               const SizedBox(height: VSPSpacing.xl),
               SizedBox(
@@ -212,7 +212,7 @@ class PaymentBreakdownCard extends StatelessWidget {
               ),
             ),
             if (onInfoTap != null) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               GestureDetector(
                 onTap: onInfoTap,
                 child: const Icon(

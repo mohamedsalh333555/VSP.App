@@ -191,7 +191,7 @@ class _BracketMatchCard extends StatelessWidget {
           Text(
             home,
             style: const TextStyle(
-                fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white),
+                fontSize: VspTypeSize.label, fontWeight: FontWeight.bold, color: Colors.white),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -199,7 +199,7 @@ class _BracketMatchCard extends StatelessWidget {
           Text(
             away,
             style: const TextStyle(
-                fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white),
+                fontSize: VspTypeSize.label, fontWeight: FontWeight.bold, color: Colors.white),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

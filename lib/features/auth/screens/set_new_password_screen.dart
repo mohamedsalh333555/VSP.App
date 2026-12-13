@@ -198,7 +198,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  ),
  ),
  ),
- const SizedBox(width: 10),
+ const SizedBox(width: VspSpace.compact),
  Text(
  _getStrengthLabel(isAr),
  style: TextStyle(

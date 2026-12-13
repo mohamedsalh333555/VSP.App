@@ -111,7 +111,7 @@ class TeamStatsHeader extends StatelessWidget {
         title: Row(
           children: [
             const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: Text(
                 isArabic ? 'الترتيب الشهري بالمحافظة' : 'Monthly Governorate Ranking',

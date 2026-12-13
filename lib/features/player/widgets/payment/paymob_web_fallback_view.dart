@@ -28,7 +28,7 @@ class PaymobWebFallbackView extends StatelessWidget {
             const SizedBox(height: VSPSpacing.lg),
             Text(
               isArabic ? 'جاري فتح بوابة الدفع الآمنة...' : 'Opening secure payment gateway...',
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: VSPSpacing.md),

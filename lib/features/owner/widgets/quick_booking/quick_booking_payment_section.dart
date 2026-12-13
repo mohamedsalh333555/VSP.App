@@ -69,7 +69,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
           children: [
             Text(
               isAr ? 'المبلغ المستلم / المدفوع (ج.م)' : 'Amount Received (EGP)',
-              style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -82,7 +82,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
                 style: const TextStyle(
                   color: VSPColors.accent,
                   fontWeight: FontWeight.w900,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
             ),
@@ -137,7 +137,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
           prefixIcon: Iconsax.wallet_check_copy,
           keyboardType: TextInputType.number,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
 
         // Real-time Status Card
         Container(
@@ -187,7 +187,7 @@ class QuickBookingPaymentSection extends StatelessWidget {
                     color: isFullyPaid
                         ? VSPColors.accent
                         : (isPartiallyPaid ? VSPColors.info : Colors.white70),
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

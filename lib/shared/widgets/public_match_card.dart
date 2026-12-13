@@ -158,7 +158,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  mainAxisSize: MainAxisSize.min,
  children: [
  Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
- const SizedBox(width: 6),
+ const SizedBox(width: VspSpace.tight),
  Text(text, style: TextStyle(color: color, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold)),
  ],
  ),
@@ -174,7 +174,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  headerTitle,
  style: TextStyle(
  color: Colors.white.withValues(alpha: 0.5),
- fontSize: 9.5,
+ fontSize: VspTypeSize.micro,
  fontWeight: FontWeight.w600,
  ),
  maxLines: 1,
@@ -214,7 +214,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  ),
  child: Center(
  child: _isLoading 
- ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
+ ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
  : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: VspTypeSize.bodySmall, letterSpacing: 0.5)),
  ),
  ),
@@ -231,7 +231,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  crossAxisAlignment: CrossAxisAlignment.baseline,
  textBaseline: TextBaseline.alphabetic,
  children: [
- Text("$remaining", style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 20)),
+ Text("$remaining", style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.headline)),
  const SizedBox(width: VSPSpacing.xs),
  Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.micro)),
  ],
@@ -339,7 +339,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 0.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.section, letterSpacing: 0.5), maxLines: 1, overflow: TextOverflow.ellipsis),
  Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label), maxLines: 1, overflow: TextOverflow.ellipsis),
  ],
  ),

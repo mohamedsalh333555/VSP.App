@@ -69,7 +69,7 @@ class MatchupStandingsTable extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
                       item.teamName,

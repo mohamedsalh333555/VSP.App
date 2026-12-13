@@ -87,7 +87,7 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
         if (offlinePlayerNames.isNotEmpty)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.background,
               borderRadius: BorderRadius.circular(VSPRadius.md),

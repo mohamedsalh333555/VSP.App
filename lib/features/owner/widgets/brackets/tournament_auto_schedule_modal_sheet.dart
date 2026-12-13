@@ -99,7 +99,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
             child: Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
             ),
           ),
           const SizedBox(height: VSPSpacing.lg),
@@ -110,7 +110,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                 decoration: const BoxDecoration(color: VSPColors.accent, shape: BoxShape.circle),
                 child: const Icon(Iconsax.magic_star_copy, color: Colors.black, size: 14),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   isArabic ? 'الجدولة التلقائية (${widget.roundName})' : 'Auto Schedule (${widget.roundName})',
@@ -126,7 +126,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
             ],
           ),
           const Divider(color: VSPColors.divider),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           // 1. Days Distribution Options
           Text(
@@ -167,7 +167,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                           color: isSelected ? Colors.black : VSPColors.accent,
                           size: 16,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: VspSpace.tight),
                         Text(
                           title,
                           textAlign: TextAlign.center,
@@ -177,7 +177,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                             fontSize: VspTypeSize.label,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: VspSpace.hairline),
                         Text(
                           subtitle,
                           textAlign: TextAlign.center,
@@ -204,7 +204,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                   children: [
                     Text(isArabic ? 'تاريخ أول مباراة:' : 'Start Date:',
                         style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     InkWell(
                       onTap: () async {
                         final d = await showDatePicker(
@@ -245,7 +245,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                   children: [
                     Text(isArabic ? 'وقت أول مباراة:' : 'Start Time:',
                         style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     InkWell(
                       onTap: () async {
                         final t = await showTimePicker(context: context, initialTime: _selectedTime);
@@ -325,7 +325,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
           // 4. Summary Preview Box
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(VspSpace.inset),
             decoration: BoxDecoration(
               color: VSPColors.surfaceAlt,
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -337,7 +337,7 @@ class _TournamentAutoScheduleModalSheetState extends State<TournamentAutoSchedul
                 Row(
                   children: [
                     const Text('', style: TextStyle(fontSize: VspTypeSize.body)),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: VspSpace.tight),
                     Text(
                       isArabic ? 'ملخص الجدولة التلقائية:' : 'Schedule Summary:',
                       style: const TextStyle(

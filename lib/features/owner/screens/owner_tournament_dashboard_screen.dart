@@ -372,7 +372,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
         leading: const VSPBackButton(),
         title: Text(
           _currentChampionship.name,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: VspTypeSize.headline, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         actions: [

@@ -28,7 +28,7 @@ class PaymentSecurityFooter extends StatelessWidget {
     return Column(
       children: [
         if (isLoading || isAwaitingWebhook) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           const CircularProgressIndicator(
             color: VSPColors.accent,
             strokeWidth: 3,
@@ -42,7 +42,7 @@ class PaymentSecurityFooter extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic ? 'لحظات وننقلك لتفاصيل الحجز' : 'Redirecting in a moment...',
             style: const TextStyle(
@@ -50,10 +50,10 @@ class PaymentSecurityFooter extends StatelessWidget {
               fontSize: VspTypeSize.label,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
         ] else ...[
           const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 16),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'جميع المعاملات تشفير آمن 100% ومحمية بواسطة بوابة الدفع المعتمدة.'

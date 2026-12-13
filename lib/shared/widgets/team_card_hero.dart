@@ -110,7 +110,7 @@ class TeamCardHero extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: VspTypeSize.pageTitle,
                     fontWeight: FontWeight.w900,
                     color: VSPColors.textPrimary,
                     letterSpacing: 2,
@@ -193,7 +193,7 @@ class TeamCardHero extends StatelessWidget {
           value,
           style: TextStyle(
             color: isGold ? VSPColors.warning : VSPColors.white,
-            fontSize: 24,
+            fontSize: VspTypeSize.pageTitle,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -217,7 +217,7 @@ class TeamCardHero extends StatelessWidget {
           value,
           style: const TextStyle(
             color: VSPColors.white,
-            fontSize: 18,
+            fontSize: VspTypeSize.section,
             fontWeight: FontWeight.w900,
           ),
         ),

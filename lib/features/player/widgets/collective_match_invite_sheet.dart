@@ -305,32 +305,32 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .90),
       decoration: const BoxDecoration(color: VSPColors.surfaceAlt, borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl))),
       child: Column(children: [
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(4))),
         Padding(padding: const EdgeInsets.fromLTRB(20, 14, 12, 8), child: Row(children: [
-          const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 22), const SizedBox(width: 10),
+          const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 22), const SizedBox(width: VspSpace.compact),
           Expanded(child: Text(ar ? 'التجميعية الخاصة' : 'Private Collective Match', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
           IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary)),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
           if (booking.stadiumImageUrl.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(VSPRadius.lg), child: CachedNetworkImage(imageUrl: booking.stadiumImageUrl, height: 155, fit: BoxFit.cover)),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           Row(children: [
             CircleAvatar(radius: 23, backgroundColor: VSPColors.surface, backgroundImage: booking.hostAvatarUrl?.isNotEmpty == true ? CachedNetworkImageProvider(booking.hostAvatarUrl!) : null, child: booking.hostAvatarUrl?.isNotEmpty == true ? null : const Icon(Iconsax.user_copy, color: VSPColors.accent)),
             const SizedBox(width: VSPSpacing.md),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(booking.hostName ?? (ar ? 'منشئ الحجز' : 'Host'), style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.w900)), Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w700))])),
             _badge(ar ? 'خاص' : 'PRIVATE'),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           _infoRow(Iconsax.calendar_1_copy, ar ? 'التاريخ' : 'Date', booking.formattedDate),
           _infoRow(Iconsax.clock_copy, ar ? 'الوقت' : 'Time', booking.formattedTimeRange),
           _infoRow(Iconsax.money_copy, ar ? 'إجمالي الحجز' : 'Total booking', booking.totalPrice.toInt().toString() + (ar ? ' ج.م' : ' EGP')),
           _infoRow(Iconsax.card_copy, ar ? 'الدفع' : 'Payment', booking.paymentMethod.toLowerCase() == 'cash' ? (ar ? 'كاش — على المنظم' : 'Cash — host pays') : (ar ? 'أونلاين — على المنظم' : 'Online — host pays')),
           _infoRow(Iconsax.location_copy, ar ? 'موقع الملعب' : 'Stadium location', _stadium?.location ?? booking.stadiumName),
           if (_stadium?.googleMapsUrl?.isNotEmpty == true) OutlinedButton.icon(onPressed: _openLocation, icon: const Icon(Iconsax.routing_2_copy, size: 18), label: Text(ar ? 'فتح موقع الملعب' : 'Open stadium location'), style: OutlinedButton.styleFrom(foregroundColor: VSPColors.accent, side: BorderSide(color: VSPColors.accent.withValues(alpha: .45)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)))),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           _sectionHeader(ar ? 'اللاعبون في الحجز' : 'Players in booking', booking.currentPlayers.toString() + ' / ' + booking.totalFieldCapacity.toString()),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           ...booking.joinedUserIds.map((id) {
             final user = _users[id];
             final name = user?.name?.trim().isNotEmpty == true ? user!.name! : (id == booking.createdByUserId ? (ar ? 'المنشئ' : 'Host') : (ar ? 'لاعب' : 'Player'));
@@ -342,13 +342,13 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
               trailing: isHost && !hostRow ? IconButton(onPressed: () => _remove(id), icon: const Icon(Icons.remove_circle_outline, color: VSPColors.error)) : null,
             );
           }),
-          if (booking.manualPlayerCount > 0) Container(margin: const EdgeInsets.only(top: 4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.md), border: Border.all(color: VSPColors.divider)), child: Row(children: [const Icon(Iconsax.user_octagon_copy, color: VSPColors.textSecondary, size: 19), const SizedBox(width: 10), Expanded(child: Text(ar ? booking.manualPlayerCount.toString() + ' لاعب مضاف بدون تطبيق' : booking.manualPlayerCount.toString() + ' players added without the app', style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label)))])),
+          if (booking.manualPlayerCount > 0) Container(margin: const EdgeInsets.only(top: 4), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.md), border: Border.all(color: VSPColors.divider)), child: Row(children: [const Icon(Iconsax.user_octagon_copy, color: VSPColors.textSecondary, size: 19), const SizedBox(width: VspSpace.compact), Expanded(child: Text(ar ? booking.manualPlayerCount.toString() + ' لاعب مضاف بدون تطبيق' : booking.manualPlayerCount.toString() + ' players added without the app', style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label)))])),
           if (isHost) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             _manualCounter(ar, booking.manualPlayerCount, maxManual),
-            if (_inviteCode?.isNotEmpty == true) ...[const SizedBox(height: 14), _codeCard(ar)],
+            if (_inviteCode?.isNotEmpty == true) ...[const SizedBox(height: VspSpace.inset), _codeCard(ar)],
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Container(padding: const EdgeInsets.all(VSPSpacing.md), decoration: BoxDecoration(color: VSPColors.accent.withValues(alpha: .08), borderRadius: BorderRadius.circular(VSPRadius.md), border: Border.all(color: VSPColors.accent.withValues(alpha: .18))), child: Text(ar ? 'لا يوجد دفع منفصل عند الانضمام. تكلفة الحجز كاملة على منشئ التجميعية.' : 'There is no separate payment when joining. The host is responsible for the full booking cost.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, height: 1.45))),
         ])),
         Padding(padding: EdgeInsets.fromLTRB(20, 10, 20, MediaQuery.paddingOf(context).bottom + 12), child: _bottomActions(ar, isHost, joined, full, ended)),
@@ -356,24 +356,24 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     );
   }
 
-  Widget _manualCounter(bool ar, int value, int max) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.lg), border: Border.all(color: VSPColors.divider)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _manualCounter(bool ar, int value, int max) => Container(padding: const EdgeInsets.all(VspSpace.inset), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.lg), border: Border.all(color: VSPColors.divider)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text(ar ? 'إضافة لاعبين بدون تطبيق' : 'Add players without the app', style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body, fontWeight: FontWeight.w900)),
     const SizedBox(height: VSPSpacing.xs),
     Text(ar ? 'للأشخاص الذين أكدوا حضورهم خارج VSP.' : 'For people who confirmed outside VSP.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
     const SizedBox(height: VSPSpacing.md),
-    Row(children: [_counter(Iconsax.minus_copy, value > 0 && !_updatingManual, () => _setManual(value - 1)), Expanded(child: Center(child: _updatingManual ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent)) : Text(value.toString(), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)))), _counter(Iconsax.add_copy, value < max && !_updatingManual, () => _setManual(value + 1))]),
+    Row(children: [_counter(Iconsax.minus_copy, value > 0 && !_updatingManual, () => _setManual(value - 1)), Expanded(child: Center(child: _updatingManual ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent)) : Text(value.toString(), style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.headlineLarge, fontWeight: FontWeight.w900)))), _counter(Iconsax.add_copy, value < max && !_updatingManual, () => _setManual(value + 1))]),
     const SizedBox(height: VSPSpacing.sm),
     Center(child: Text(ar ? 'الإجمالي: ' + (_booking?.currentPlayers.toString() ?? '0') + ' من ' + (_booking?.totalFieldCapacity.toString() ?? '0') : 'Total: ' + (_booking?.currentPlayers.toString() ?? '0') + ' of ' + (_booking?.totalFieldCapacity.toString() ?? '0'), style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.w800))),
   ]));
 
   Widget _codeCard(bool ar) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.lg), border: Border.all(color: VSPColors.divider)), child: Row(children: [
-    const Icon(Iconsax.key_copy, color: VSPColors.accent), const SizedBox(width: 10),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ar ? 'كود الدعوة' : 'Invite code', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)), const SizedBox(height: 2), Text(_inviteCode ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2))])),
+    const Icon(Iconsax.key_copy, color: VSPColors.accent), const SizedBox(width: VspSpace.compact),
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ar ? 'كود الدعوة' : 'Invite code', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)), const SizedBox(height: VspSpace.hairline), Text(_inviteCode ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2))])),
     IconButton(onPressed: () { Clipboard.setData(ClipboardData(text: _inviteCode ?? '')); VSPFeedback.showSuccess(context, ar ? 'تم نسخ الكود.' : 'Code copied.'); }, icon: const Icon(Iconsax.copy_copy, color: VSPColors.accent)),
   ]));
 
   Widget _bottomActions(bool ar, bool isHost, bool joined, bool full, bool ended) {
-    if (isHost) return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _share, icon: const Icon(Iconsax.share_copy, size: 18), label: Text(ar ? 'مشاركة الدعوة' : 'Share invite'), style: _outline(VSPColors.accent))), const SizedBox(width: 10), Expanded(child: OutlinedButton(onPressed: _cancelling ? null : _cancel, style: _outline(VSPColors.error), child: _cancelling ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'إلغاء الحجز' : 'Cancel booking')))]);
+    if (isHost) return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _share, icon: const Icon(Iconsax.share_copy, size: 18), label: Text(ar ? 'مشاركة الدعوة' : 'Share invite'), style: _outline(VSPColors.accent))), const SizedBox(width: VspSpace.compact), Expanded(child: OutlinedButton(onPressed: _cancelling ? null : _cancel, style: _outline(VSPColors.error), child: _cancelling ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'إلغاء الحجز' : 'Cancel booking')))]);
     if (joined) return OutlinedButton(onPressed: _leaving ? null : _leave, style: _outline(VSPColors.error), child: _leaving ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'مغادرة' : 'Leave'));
     if (ended || full) return OutlinedButton(onPressed: null, style: _outline(VSPColors.textSecondary), child: Text(ended ? (ar ? 'انتهت' : 'Ended') : (ar ? 'اكتملت' : 'Full')));
     return ElevatedButton(onPressed: _inviteToken == null || _joining ? null : _join, style: ElevatedButton.styleFrom(backgroundColor: VSPColors.accent, foregroundColor: VSPColors.background, minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.button))), child: _joining ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'انضمام' : 'Join', style: const TextStyle(fontWeight: FontWeight.w900)));
@@ -383,6 +383,6 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
   Widget _counter(IconData icon, bool enabled, VoidCallback onTap) => SizedBox(width: 44, height: 44, child: IconButton(onPressed: enabled ? onTap : null, style: IconButton.styleFrom(backgroundColor: VSPColors.surfaceAlt, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md))), icon: Icon(icon, size: 18)));
   Widget _sectionHeader(String title, String count) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(title, style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.subtitle, fontWeight: FontWeight.w900)), Text(count, style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900))]);
   Widget _badge(String text) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: VSPColors.accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(VSPRadius.full), border: Border.all(color: VSPColors.accent.withValues(alpha: .35))), child: Text(text, style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w800)));
-  Widget _infoRow(IconData icon, String label, String value) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: VSPColors.accent, size: 18), const SizedBox(width: 10), Text(label, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)), const SizedBox(width: VSPSpacing.sm), Expanded(child: Text(value, textAlign: TextAlign.end, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label)))]));
-  Widget _empty(bool ar) => SizedBox(height: 320, child: Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [Container(width: 76, height: 76, decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: VSPColors.divider)), child: const Icon(Iconsax.link_2_copy, color: VSPColors.textSecondary, size: 38)), const SizedBox(height: 18), Text(ar ? 'الدعوة غير متاحة' : 'Invitation unavailable', style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.w800)), const SizedBox(height: VSPSpacing.sm), Text(ar ? 'قد يكون الحجز أُلغي أو انتهى أو لم يعد الرابط صالحاً.' : 'The booking may be cancelled, ended, or the invitation is no longer valid.', textAlign: TextAlign.center, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.55))]))));
+  Widget _infoRow(IconData icon, String label, String value) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: VSPColors.accent, size: 18), const SizedBox(width: VspSpace.compact), Text(label, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)), const SizedBox(width: VSPSpacing.sm), Expanded(child: Text(value, textAlign: TextAlign.end, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label)))]));
+  Widget _empty(bool ar) => SizedBox(height: 320, child: Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [Container(width: 76, height: 76, decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: VSPColors.divider)), child: const Icon(Iconsax.link_2_copy, color: VSPColors.textSecondary, size: 38)), const SizedBox(height: VspSpace.roomy), Text(ar ? 'الدعوة غير متاحة' : 'Invitation unavailable', style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.w800)), const SizedBox(height: VSPSpacing.sm), Text(ar ? 'قد يكون الحجز أُلغي أو انتهى أو لم يعد الرابط صالحاً.' : 'The booking may be cancelled, ended, or the invitation is no longer valid.', textAlign: TextAlign.center, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.55))]))));
 }

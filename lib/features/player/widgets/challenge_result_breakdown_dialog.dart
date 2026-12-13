@@ -76,7 +76,7 @@ Future<void> showChallengeResultBreakdownDialog(
           children: [
             if (isPreLaunch)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.14),
@@ -103,7 +103,7 @@ Future<void> showChallengeResultBreakdownDialog(
                     : null,
                 accentColor: VSPColors.accent,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               // Season XP row
               _BreakdownMetricTile(
                 icon: Iconsax.flash_1_copy,
@@ -121,7 +121,7 @@ Future<void> showChallengeResultBreakdownDialog(
               if (isRepeat) ...[
                 const SizedBox(height: VSPSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.warning.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -133,16 +133,16 @@ Future<void> showChallengeResultBreakdownDialog(
                         : 'Note: Repeat opponent in this season — match XP is 50% while monthly ranking points remain 100%.',
                     style: const TextStyle(
                       color: VSPColors.warning,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       height: 1.4,
                     ),
                   ),
                 ),
               ],
               if (missions.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: VspSpace.compact),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -164,7 +164,7 @@ Future<void> showChallengeResultBreakdownDialog(
                         missions.map((m) => _localizeMissionCode(m, isArabic)).join(' • '),
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 11.5,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                     ],
@@ -185,7 +185,7 @@ Future<void> showChallengeResultBreakdownDialog(
                   child: Row(
                     children: [
                       VspShieldBadge(tier: currentShield, size: 46),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +207,7 @@ Future<void> showChallengeResultBreakdownDialog(
                                     : 'Your team qualified for a Special VSP Reward!',
                                 style: const TextStyle(
                                   color: VSPColors.accent,
-                                  fontSize: 11.5,
+                                  fontSize: VspTypeSize.label,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -312,7 +312,7 @@ class _BreakdownMetricTile extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, color: accentColor, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +324,7 @@ class _BreakdownMetricTile extends StatelessWidget {
                     fontSize: VspTypeSize.caption,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   value,
                   style: TextStyle(
@@ -334,12 +334,12 @@ class _BreakdownMetricTile extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     subtitle!,
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                     ),
                   ),
                 ],

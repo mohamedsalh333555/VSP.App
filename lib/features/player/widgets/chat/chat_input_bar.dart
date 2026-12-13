@@ -81,7 +81,7 @@ class ChatInputBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           GestureDetector(
             onTap: isSending ? null : onSendMessage,
             child: Container(

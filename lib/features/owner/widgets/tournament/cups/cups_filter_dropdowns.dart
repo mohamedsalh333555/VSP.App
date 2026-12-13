@@ -37,7 +37,7 @@ class CupsFilterDropdowns extends StatelessWidget {
               isSport: true,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: _buildFilterDropdown(
               context,

@@ -77,7 +77,7 @@ class BookingBottomBar extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.lock_copy, color: VSPColors.accent, size: 20),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,7 +127,7 @@ class BookingBottomBar extends StatelessWidget {
                         letterSpacing: -0.3,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic ? 'يشمل أنت وأي لاعبين ستضيفهم قبل إرسال الدعوة' : 'Includes you and any players you add before sharing the invite',
                       style: const TextStyle(
@@ -212,7 +212,7 @@ class BookingBottomBar extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ).merge(VSPTypography.numericStyle),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             isArabic ? 'دفع رسوم إيجار الكرة في هذا الملعب' : 'Pay Per Ball At This Pitch',
                             style: const TextStyle(
@@ -224,7 +224,7 @@ class BookingBottomBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: VspSpace.compact),
                     Container(
                       width: 24,
                       height: 24,
@@ -244,7 +244,7 @@ class BookingBottomBar extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
           ],
 
           // ── السعر الإجمالي وزر تأكيد الحجز ──
@@ -265,14 +265,14 @@ class BookingBottomBar extends StatelessWidget {
                       letterSpacing: 0.2,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Row(
                     children: [
                       Text(
                         '${totalPrice.toInt()} ${isArabic ? "ج.م" : "eg"}',
                         style: TextStyle(
                           color: isSlotSelected ? VSPColors.accent : VSPColors.textPrimary,
-                          fontSize: 22,
+                          fontSize: VspTypeSize.headlineLarge,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.5,
                         ).merge(VSPTypography.numericStyle),

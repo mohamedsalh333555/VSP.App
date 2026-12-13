@@ -21,7 +21,7 @@ class FilterSpecsPanel extends StatelessWidget {
       children: [
         Text(
           isArabic ? 'سعة الملعب' : 'Pitch Capacity',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
         ),
         const SizedBox(height: VSPSpacing.sm),
         Wrap(
@@ -48,7 +48,7 @@ class FilterSpecsPanel extends StatelessWidget {
                 fontSize: VspTypeSize.label,
               ),
               backgroundColor: VSPColors.surfaceAlt,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VspCorner.compact)),
             );
           }).toList(),
         ),

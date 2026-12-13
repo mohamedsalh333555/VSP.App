@@ -65,7 +65,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: VSPColors.divider,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
           const SizedBox(height: VSPSpacing.xl),
@@ -121,7 +121,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
           // ─── What you get ───
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(VspSpace.inset),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -210,7 +210,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
           ),
         ),
         if (daysText.isNotEmpty) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: VspSpace.hairline),
           Text(
             daysText,
             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -231,7 +231,7 @@ class _FeatureRow extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, color: VSPColors.proAccent, size: 16),
-        const SizedBox(width: 10),
+        const SizedBox(width: VspSpace.compact),
         Expanded(
           child: Text(text, style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label)),
         ),

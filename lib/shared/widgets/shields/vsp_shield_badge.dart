@@ -1,3 +1,4 @@
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../data/models/team_gamification_models.dart';
@@ -123,13 +124,13 @@ class _VspShieldBadgeState extends State<VspShieldBadge>
       mainAxisSize: MainAxisSize.min,
       children: [
         crest,
-        const SizedBox(height: 6),
+        const SizedBox(height: VspSpace.tight),
         Text(
           widget.tier.label(widget.isArabic),
           style: TextStyle(
             color: color,
             fontWeight: FontWeight.w800,
-            fontSize: 12,
+            fontSize: VspTypeSize.label,
           ),
         ),
       ],

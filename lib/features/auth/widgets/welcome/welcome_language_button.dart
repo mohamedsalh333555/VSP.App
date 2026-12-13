@@ -35,7 +35,7 @@ class WelcomeLanguageButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Iconsax.global_copy, size: 14, color: Colors.white),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: VspSpace.tight),
                     Text(
                       langProvider.isArabic
                           ? AppLocalizations.of(context)!.english

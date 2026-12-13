@@ -21,7 +21,7 @@ class GoalScorersList extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(VspSpace.compact),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -33,7 +33,7 @@ class GoalScorersList extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.element_4_copy, color: VSPColors.accent, size: 12),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Expanded(
                 child: Text(
                   isArabic ? 'هدافو $teamName' : '$teamName Scorers',
@@ -131,7 +131,7 @@ void openAddGoalModal(
                       isArabic ? 'اختر اسم الهداف من كشف اللاعبين:' : 'Select scorer from roster:',
                       style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -164,7 +164,7 @@ void openAddGoalModal(
                         },
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: VspSpace.compact),
                     Center(
                       child: Text(
                         isArabic ? 'أو' : 'OR',
@@ -175,13 +175,13 @@ void openAddGoalModal(
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: VspSpace.compact),
                   ],
                   Text(
                     isArabic ? 'ادخل اسم الهداف يدوياً (للقوائم اليدوية):' : 'Enter scorer name manually:',
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: VspSpace.tight),
                   TextField(
                     controller: customNameController,
                     style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall),

@@ -35,7 +35,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: VSPColors.divider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(VspCorner.track),
                   ),
                 ),
               ),
@@ -46,7 +46,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                     padding: const EdgeInsets.all(VSPSpacing.sm),
                     decoration: BoxDecoration(
                       color: VSPColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(VspCorner.compact),
                     ),
                     child: const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
                   ),
@@ -62,7 +62,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                 isArabic
                     ? 'رسوم خدمات المنصة تغطي تكاليف المعاملات البنكية المشفرة، وتأمين الجوائز، وتنظيم الجداول والقرعة إلكترونياً، والدعم الفني المباشر للبطولات.'
                     : 'The platform service fee covers encrypted payment processing, prize pool escrow, automated bracket generation, and dedicated tournament management support.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13.5, height: 1.6),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body, height: 1.6),
               ),
               const SizedBox(height: VSPSpacing.xl),
               SizedBox(
@@ -121,7 +121,7 @@ class CheckoutFinancialCard extends StatelessWidget {
                     isArabic ? 'رسوم خدمات المنصة:' : 'Platform Service Fee:',
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   GestureDetector(
                     onTap: () => _showFeeTransparencyModal(context, isArabic),
                     child: const Icon(
@@ -142,7 +142,7 @@ class CheckoutFinancialCard extends StatelessWidget {
               const Text('المبلغ الإجمالي المطلـوب:', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle)),
               Text(
                 '${totalCheckoutPrice.toStringAsFixed(1)} ج.م',
-                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 18),
+                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.section),
               ),
             ],
           ),

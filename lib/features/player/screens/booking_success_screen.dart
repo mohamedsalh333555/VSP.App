@@ -151,7 +151,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  Text(
  l10n.bookingSuccess,
  textAlign: TextAlign.center,
- style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 22),
+ style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VspTypeSize.headlineLarge),
  ),
  
  const SizedBox(height: VSPSpacing.md),
@@ -167,7 +167,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
      mainAxisSize: MainAxisSize.min,
      children: [
        const Icon(Iconsax.verify_copy, color: VSPColors.accent, size: 15),
-       const SizedBox(width: 6),
+       const SizedBox(width: VspSpace.tight),
        Text(
          isArabic ? 'الحجز مؤكد' : 'Booking confirmed',
          style: const TextStyle(
@@ -250,7 +250,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  isArabic
  ? 'تنبيه: تم سداد العربون فقط. يرجى سداد المبلغ المتبقي (${(widget.booking.totalPrice - widget.booking.depositPaid).toInt()} ج.م) نقداً عند شباك الملعب.'
  : 'Notice: Deposit only paid. Please pay the remaining balance (${(widget.booking.totalPrice - widget.booking.depositPaid).toInt()} EGP) in cash at the pitch.',
- style: const TextStyle(color: VSPColors.accent, fontSize: 11.5, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
  ),
  ),
  ],
@@ -276,7 +276,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  isArabic
  ? 'تنبيه: يلزم سداد كامل المبلغ (${widget.booking.totalPrice.toInt()} ج.م) نقداً عند شباك الملعب قبل النزول.'
  : 'Notice: Full payment (${widget.booking.totalPrice.toInt()} EGP) must be paid in cash at the pitch before the match.',
- style: const TextStyle(color: VSPColors.warning, fontSize: 11.5, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
  ),
  ),
  ],
@@ -311,7 +311,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  Row(
  children: [
  const Icon(Iconsax.tag_copy, color: VSPColors.accent, size: 16),
- const SizedBox(width: 6),
+ const SizedBox(width: VspSpace.tight),
  Text(
  isArabic ? 'مرجع الحجز: ' : 'Ref #: ',
  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -467,7 +467,7 @@ class _BookingSuccessScreenState extends State<BookingSuccessScreen>
  return Row(
  children: [
  Icon(icon, color: VSPColors.accent, size: 18),
- const SizedBox(width: 10),
+ const SizedBox(width: VspSpace.compact),
  Text(
  '$label: ',
  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),

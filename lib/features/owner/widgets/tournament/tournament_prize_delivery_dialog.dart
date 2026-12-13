@@ -58,7 +58,7 @@ Future<void> showTournamentPrizeDeliveryDialog(
                           championship.name,
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: VspSpace.tight),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

@@ -101,7 +101,7 @@ class OwnerProfileScreen extends StatelessWidget {
                   : _buildAvatarFallback(name),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: VspSpace.inset),
 
           // Owner Details & Badges
           Expanded(
@@ -119,7 +119,7 @@ class OwnerProfileScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (phone.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     phone,
                     style: const TextStyle(
@@ -222,7 +222,7 @@ class OwnerProfileScreen extends StatelessWidget {
       child: Text(
         initial,
         style: const TextStyle(
-          fontSize: 24,
+          fontSize: VspTypeSize.pageTitle,
           fontWeight: FontWeight.bold,
           color: VSPColors.accent,
         ),
@@ -246,7 +246,7 @@ class OwnerProfileScreen extends StatelessWidget {
         centerTitle: true,
         title: Text(
           isArabic ? 'ملفي' : 'Profile',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: VspTypeSize.headline, fontWeight: FontWeight.bold),
         ),
       ),
       body: SingleChildScrollView(

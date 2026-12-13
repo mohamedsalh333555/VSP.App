@@ -81,7 +81,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
             }).toList(),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -128,7 +128,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
           ],
         ),
         if (maxMins < 720) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? ' الحد الأقصى المتاح حتى الموعد القادم/الإغلاق: ${formatDurationLabel(maxMins, isArabic)}'

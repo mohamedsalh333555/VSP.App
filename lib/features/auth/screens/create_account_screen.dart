@@ -214,7 +214,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                   fontSize: VspTypeSize.body,
                                 ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           GestureDetector(
                             onTap: () {
                               context.push('/login');

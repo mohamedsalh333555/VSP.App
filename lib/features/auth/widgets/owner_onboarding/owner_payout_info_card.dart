@@ -51,7 +51,7 @@ class OwnerPayoutInfoCard extends StatelessWidget {
               ),
             ),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             l10n.payoutInfoSubtitle,
             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),

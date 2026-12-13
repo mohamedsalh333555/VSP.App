@@ -113,7 +113,7 @@ class OwnerCupCard extends StatelessWidget {
                   icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary, size: 20),
                   style: IconButton.styleFrom(
                     backgroundColor: VSPColors.surfaceAlt,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(VspSpace.compact),
                     minimumSize: const Size(48, 48),
                     shape: const CircleBorder(side: BorderSide(color: VSPColors.divider, width: 0.5)),
                   ),
@@ -139,7 +139,7 @@ class OwnerCupCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -154,12 +154,12 @@ class OwnerCupCard extends StatelessWidget {
                     : 'Season XP: 1st (800) • 2nd (600) • Qualified (200)',
                 style: const TextStyle(
                   color: VSPColors.accent,
-                  fontSize: 10.5,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Row(
               children: [
                 if (tournament.joinedTeams.isNotEmpty)

@@ -54,9 +54,9 @@ class RosterCapacityCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(VspCorner.compact),
             child: LinearProgressIndicator(
               value: progressRatio,
               minHeight: 8,
@@ -66,7 +66,7 @@ class RosterCapacityCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

@@ -76,7 +76,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic ? 'جنيه $periodLabel' : 'EGP $periodLabel',
                       style: const TextStyle(
@@ -144,7 +144,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 10.5,
+                                fontSize: VspTypeSize.caption,
                               ),
                             ),
                           ],
@@ -154,7 +154,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
 
               // 2. Maximum capacity for the period
               Expanded(
@@ -198,7 +198,7 @@ class InsightsRadialHeroCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 10.5,
+                                fontSize: VspTypeSize.caption,
                               ),
                             ),
                           ],

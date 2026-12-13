@@ -64,7 +64,7 @@ class OwnerProInsightsView extends StatelessWidget {
     if (analytics == null) {
       return Column(
         children: [
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           InsightsTopFiltersRow(
             selectedStadiumFilter: selectedStadiumFilter,
             selectedTimePeriod: selectedTimePeriod,
@@ -74,7 +74,7 @@ class OwnerProInsightsView extends StatelessWidget {
             onCustomRangeSelected: onCustomRangeSelected,
             isArabic: isArabic,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           Padding(
             padding: const EdgeInsets.all(VSPSpacing.xxl),
             child: Text(
@@ -92,7 +92,7 @@ class OwnerProInsightsView extends StatelessWidget {
     if (validBookings.isEmpty && !hasServerData) {
       return Column(
         children: [
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           InsightsTopFiltersRow(
             selectedStadiumFilter: selectedStadiumFilter,
             selectedTimePeriod: selectedTimePeriod,
@@ -102,7 +102,7 @@ class OwnerProInsightsView extends StatelessWidget {
             onCustomRangeSelected: onCustomRangeSelected,
             isArabic: isArabic,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           InsightsEmptyState(
             onNavigateTab: onNavigateTab,
             isArabic: isArabic,
@@ -348,7 +348,7 @@ class OwnerProInsightsView extends StatelessWidget {
           onCustomRangeSelected: onCustomRangeSelected,
           isArabic: isArabic,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
 
         // 1. HERO CARD (مقياس المؤشرات الشعاعية)
         InsightsRadialHeroCard(
@@ -361,7 +361,7 @@ class OwnerProInsightsView extends StatelessWidget {
           comparisonLabel: comparisonLabel,
           isArabic: isArabic,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
 
         // 2. REVENUE SOURCES CARD (طرق التحصيل: رقمي وكاش)
         InsightsRevenueSourcesCard(
@@ -371,7 +371,7 @@ class OwnerProInsightsView extends StatelessWidget {
           cashPct: cashPct,
           isArabic: isArabic,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
 
         // 3. 2x2 STRATEGIC KPI SQUARES (4 مربعات قابلة للنقر لشرح المؤشرات)
         InsightsStrategicKpisGrid(
@@ -387,7 +387,7 @@ class OwnerProInsightsView extends StatelessWidget {
           occupancyDisplay: analytics?.capacity.occupancyDisplay,
           isArabic: isArabic,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: VspSpace.inset),
 
         // 4. BOOKING TYPES CARD (أنواع الحجوزات من إجمالي حجوزات الفترة المحددة)
         InsightsBookingTypesCard(

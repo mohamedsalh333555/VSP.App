@@ -72,7 +72,7 @@ class VspDatePickerYearStep extends StatelessWidget {
                   '$year',
                   style: TextStyle(
                     color: isSelected ? Colors.black : Colors.white,
-                    fontSize: 20,
+                    fontSize: VspTypeSize.headline,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.5,
                   ),
@@ -160,13 +160,13 @@ class VspDatePickerMonthStep extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: VspSpace.inset),
                 Expanded(
                   child: Text(
                     monthName,
                     style: TextStyle(
                       color: isSelected ? Colors.black : Colors.white,
-                      fontSize: 18,
+                      fontSize: VspTypeSize.section,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -247,7 +247,7 @@ class VspDatePickerDayStep extends StatelessWidget {
                   day.toString().padLeft(2, '0'),
                   style: TextStyle(
                     color: isSelected ? Colors.black : Colors.white,
-                    fontSize: 20,
+                    fontSize: VspTypeSize.headline,
                     fontWeight: FontWeight.w900,
                   ),
                 ),

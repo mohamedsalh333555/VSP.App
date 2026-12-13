@@ -20,14 +20,22 @@
     "lg": 16,
     "xl": 20,
     "xxl": 24,
-    "xxxl": 32
+    "xxxl": 32,
+    "hairline": 2,
+    "tight": 6,
+    "compact": 10,
+    "inset": 14,
+    "roomy": 18
   },
   "radius": {
     "sm": 8,
     "md": 16,
     "lg": 24,
     "xl": 32,
-    "full": 999
+    "full": 999,
+    "track": 2,
+    "compact": 10,
+    "panel": 12
   },
   "type": {
     "micro": 10,
@@ -38,6 +46,12 @@
     "subtitle": 15,
     "title": 16,
     "heading": 17,
-    "display": 48
+    "display": 48,
+    "tiny": 9,
+    "section": 18,
+    "headline": 20,
+    "headlineLarge": 22,
+    "pageTitle": 24,
+    "hero": 28
   }
 }

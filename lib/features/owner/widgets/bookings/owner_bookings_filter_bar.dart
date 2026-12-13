@@ -139,11 +139,11 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         '${date.day}',
                         style: TextStyle(
                           color: isSelected ? VSPColors.background : VSPColors.textPrimary,
-                          fontSize: 20,
+                          fontSize: VspTypeSize.headline,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         dayName,
                         style: TextStyle(
@@ -160,7 +160,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         const Divider(color: VSPColors.divider, thickness: 1),
       ],
     );

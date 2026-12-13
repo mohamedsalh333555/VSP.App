@@ -239,7 +239,7 @@ class TermsAndPrivacyScreen extends StatelessWidget {
             title,
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Text(
             content,
             style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.6),

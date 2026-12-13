@@ -142,7 +142,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
               height: 4,
               decoration: BoxDecoration(
                 color: VSPColors.divider,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(VspCorner.track),
               ),
             ),
           ),
@@ -153,7 +153,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
             children: [
               Text(
                 isArabic ? 'خيارات المباراة الأخرى' : 'Other match options',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 18, fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
@@ -233,7 +233,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                     ),
                     child: Icon(iconData, color: VSPColors.accent, size: 22),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: VspSpace.inset),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +251,7 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                           subtitle,
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: VspTypeSize.label,
                             height: 1.4,
                           ),
                         ),

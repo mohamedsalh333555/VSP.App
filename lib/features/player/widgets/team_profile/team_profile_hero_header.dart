@@ -66,7 +66,7 @@ class TeamProfileHeroHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 VspShieldBadge(tier: effectiveShield, size: 22),
-                const SizedBox(width: 6),
+                const SizedBox(width: VspSpace.tight),
                 Text(
                   effectiveShield.label(isArabic),
                   style: TextStyle(
@@ -81,7 +81,7 @@ class TeamProfileHeroHeader extends StatelessWidget {
                     isArabic ? '• الترتيب الشهري #$monthlyRank' : '• Monthly #$monthlyRank',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

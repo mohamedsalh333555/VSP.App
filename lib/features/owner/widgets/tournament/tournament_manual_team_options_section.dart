@@ -73,7 +73,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                         color: isPaidOnCreation ? Colors.black : VSPColors.accent,
                         size: 16,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       Text(
                         isArabic ? 'تم الدفع ' : 'Paid ',
                         style: TextStyle(
@@ -87,7 +87,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: GestureDetector(
                 onTap: () => onPaymentStatusChanged(false),
@@ -111,7 +111,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                         color: !isPaidOnCreation ? VSPColors.warning : VSPColors.textSecondary,
                         size: 16,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       Text(
                         isArabic ? 'معلق / غير مدفوع ' : 'Pending ',
                         style: TextStyle(

@@ -72,7 +72,7 @@ class BookTonightCard extends StatelessWidget {
                     child: Icon(Iconsax.flash_1_copy, color: VSPColors.accent, size: 24),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: VspSpace.inset),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

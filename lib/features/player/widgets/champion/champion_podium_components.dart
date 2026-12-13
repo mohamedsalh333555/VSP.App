@@ -41,7 +41,7 @@ class ChampionInitialBadge extends StatelessWidget {
         style: TextStyle(
           color: accentColor,
           fontWeight: FontWeight.w900,
-          fontSize: 18,
+          fontSize: VspTypeSize.section,
         ),
       ),
     );
@@ -117,7 +117,7 @@ class ChampionPodiumItem extends StatelessWidget {
             children: [
               Icon(badgeIcon, color: isMyTeam ? VSPColors.accent : borderColor, size: isCenter ? 24 : 18),
               if (isMyTeam) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                   decoration: BoxDecoration(
@@ -126,7 +126,7 @@ class ChampionPodiumItem extends StatelessWidget {
                   ),
                   child: Text(
                     isArabic ? 'فريقك' : 'Your Team',
-                    style: const TextStyle(color: Colors.black, fontSize: 8.5, fontWeight: FontWeight.w900),
+                    style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.tiny, fontWeight: FontWeight.w900),
                   ),
                 ),
               ],

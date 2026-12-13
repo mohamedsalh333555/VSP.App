@@ -110,7 +110,7 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: VspSpace.inset),
                   Column(
                     children: [
                       SizedBox(
@@ -131,7 +131,7 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: VspSpace.compact),
                       Row(
                         children: [
                           Expanded(
@@ -146,7 +146,7 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: VspSpace.compact),
                           Expanded(
                             child: OutlinedButton(
                               onPressed: _launchPhoneCall,

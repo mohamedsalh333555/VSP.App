@@ -64,7 +64,7 @@ class AddStadiumStepIndicator extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: VSPColors.accent,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(VspCorner.compact),
                     ),
                     child: Text(
                       '$percent%',
@@ -143,7 +143,7 @@ class AddStadiumStepIndicator extends StatelessWidget {
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: isCurrent ? VSPColors.accent : VSPColors.textSecondary,
                           fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 9,
+                          fontSize: VspTypeSize.tiny,
                         ),
                       ),
                     ],

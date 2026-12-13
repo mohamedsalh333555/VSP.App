@@ -35,14 +35,14 @@ class DocExplanationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.md),
             ),
             child: Icon(icon, color: VSPColors.accent, size: 24),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: VspSpace.inset),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +55,7 @@ class DocExplanationCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Text(
                   description,
                   style: const TextStyle(

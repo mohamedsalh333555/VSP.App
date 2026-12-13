@@ -103,7 +103,7 @@ class TournamentSystemStep extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Iconsax.lock_1_copy, color: Colors.amber, size: 20),
-                const SizedBox(width: 10),
+                const SizedBox(width: VspSpace.compact),
                 Expanded(
                   child: Text(
                     isArabic

@@ -34,7 +34,7 @@ class FilterPricePanel extends StatelessWidget {
           children: [
             Text(
               isArabic ? 'السعر بالساعة' : 'Price / Hour',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13.5),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
             ),
             Text(
               '${priceRange.start.round()} - ${priceRange.end.round()} $currency',
@@ -47,7 +47,7 @@ class FilterPricePanel extends StatelessWidget {
           isArabic
               ? 'الحد الأقصى يعتمد على أعلى سعر مسجل (${effectiveMax.round()} ج.م)'
               : 'Max based on registered stadiums (${effectiveMax.round()} EGP)',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10.5),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
         ),
         const SizedBox(height: VSPSpacing.sm),
         SliderTheme(

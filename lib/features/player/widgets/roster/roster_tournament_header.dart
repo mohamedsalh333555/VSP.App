@@ -40,7 +40,7 @@ class RosterTournamentHeader extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.15),
                   shape: BoxShape.circle,

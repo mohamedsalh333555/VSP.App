@@ -104,7 +104,7 @@ class AddStadiumStep1LocationField extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Iconsax.edit_2_copy, size: 14, color: VSPColors.accent),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: VspSpace.tight),
                     Text(
                       isArabic ? 'أو كتابة العنوان يدوياً (بدون خريطة)' : 'Or enter address manually (without map)',
                       style: const TextStyle(

@@ -51,7 +51,7 @@ class PaymentMethodSelector extends StatelessWidget {
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.w800,
-                      fontSize: 13.5,
+                      fontSize: VspTypeSize.body,
                     ),
                   ),
                 ],
@@ -79,7 +79,7 @@ class PaymentMethodSelector extends StatelessWidget {
                       isArabic ? 'دفع آمن 100%' : '100% Secure',
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 10.5,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -89,7 +89,7 @@ class PaymentMethodSelector extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           // ── 1. البطاقات البنكية وكروت ميزة ──
           _buildMethodItem(
@@ -189,7 +189,7 @@ class PaymentMethodSelector extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 subtitle,
                 style: const TextStyle(

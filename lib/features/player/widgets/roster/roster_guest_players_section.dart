@@ -118,7 +118,7 @@ class RosterGuestPlayersSection extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(Iconsax.user_copy, color: VSPColors.accent, size: 18),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: VspSpace.compact),
                         Text(
                           name,
                           style: const TextStyle(

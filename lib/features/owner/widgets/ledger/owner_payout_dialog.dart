@@ -225,7 +225,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
               widget.isAr ? 'المبلغ المطلوب سحبه:' : 'Payout Amount:',
               style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             TextField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -243,7 +243,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(VSPRadius.sm), borderSide: BorderSide.none),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Align(
               alignment: widget.isAr ? Alignment.centerLeft : Alignment.centerRight,
               child: GestureDetector(
@@ -257,12 +257,12 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Text(
               widget.isAr ? 'جهة التحويل المطلوبة:' : 'Transfer Destination:',
               style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             ...widget.destinations.map((dest) {
               final isSelected = dest['id'] == _selectedMethodId;
               return GestureDetector(
@@ -285,7 +285,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
                         color: isSelected ? VSPColors.accent : VSPColors.textSecondary,
                         size: 18,
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

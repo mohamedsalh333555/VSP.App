@@ -56,10 +56,10 @@ void showQuickBookingReceiptSheet({
               height: 4,
               decoration: BoxDecoration(
                 color: VSPColors.divider,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(VspCorner.track),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: VspSpace.roomy),
             Container(
               width: 56,
               height: 56,
@@ -72,9 +72,9 @@ void showQuickBookingReceiptSheet({
             const SizedBox(height: VSPSpacing.md),
             Text(
               isAr ? 'تم تأكيد الحجز بنجاح!' : 'Booking Confirmed!',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Text(
               isAr
                   ? 'هل تود إرسال إيصال وتفاصيل الحجز للكابتن $customerName عبر واتساب؟'
@@ -96,7 +96,7 @@ void showQuickBookingReceiptSheet({
                 );
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
             PrimaryButton(
               text: isAr ? 'تم، إغلاق' : 'Done / Close',
               height: 48,

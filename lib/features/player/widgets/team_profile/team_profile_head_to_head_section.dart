@@ -69,7 +69,7 @@ class TeamProfileHeadToHeadSection extends StatelessWidget {
                       child: Icon(Iconsax.people_copy, size: 18, color: VSPColors.textSecondary),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +78,7 @@ class TeamProfileHeadToHeadSection extends StatelessWidget {
                           'ضد $opponentName',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: VspSpace.hairline),
                         Text(
                           'فوز: $teamWins | تعادل: $draws | خسارة: $opponentWins',
                           style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
