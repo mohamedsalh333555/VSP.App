@@ -42,6 +42,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
   @override
   bool get wantKeepAlive => true;
 
+  int _request = 0;
   bool _isLoading = true;
   String? _error;
   String _monthKey = '';
@@ -64,6 +65,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
   }
 
   Future<void> _loadRanking() async {
+    final request = ++_request;
     if (mounted) {
       setState(() {
         _isLoading = true;
@@ -73,17 +75,26 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
-      final res = await GamificationRepository.instance.getMonthlyCompetitiveRanking(
-        governorate: widget.selectedLocation,
-      );
+      final teamRepository = widget.teamRepository;
+      final (res, myIds) = await (
+        GamificationRepository.instance.getMonthlyCompetitiveRanking(
+          governorate: widget.selectedLocation,
+          reportFailure: true,
+        ),
+        () async {
+          if (uid == null || uid.isEmpty) return <String>{};
+          final teams = await (teamRepository ?? TeamRepository())
+              .getTeamsForUser(uid)
+              .timeout(const Duration(seconds: 12));
+          return teams.map((team) => team.id).toSet();
+        }(),
+      ).wait;
 
-      final Set<String> myIds = {};
-      if (uid != null && uid.isNotEmpty) {
-        final myTeams = await (widget.teamRepository ?? TeamRepository()).getTeamsForUser(uid);
-        myIds.addAll(myTeams.map((t) => t.id));
+      if (!mounted || request != _request) return;
+      if (auth.currentUser?.uid != uid) {
+        _loadRanking();
+        return;
       }
-
-      if (!mounted) return;
       final filtered = widget.selectedSport == 'All'
           ? res.teams
           : res.teams
@@ -96,16 +107,22 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         _myTeamIds = myIds;
         _isLoading = false;
       });
-    } catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!mounted || request != _request) return;
+      final ar = Localizations.localeOf(context).languageCode == 'ar';
       setState(() {
-        _error = e.toString();
+        _error = ar ? 'تعذّر تحميل الترتيب. حاول مرة أخرى.' : 'Could not load rankings. Please retry.';
         _isLoading = false;
       });
     }
   }
 
   void _showMostActiveModal(BuildContext context, bool isArabic) {
+    final location = widget.selectedLocation;
+    final active = GamificationRepository.instance.getMostActiveTeamsRanking(
+      governorate: location,
+      reportFailure: true,
+    );
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -119,9 +136,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
         minChildSize: 0.45,
         expand: false,
         builder: (_, ctrl) => FutureBuilder<List<MostActiveTeamEntry>>(
-          future: GamificationRepository.instance.getMostActiveTeamsRanking(
-            governorate: widget.selectedLocation,
-          ),
+          future: active,
           builder: (ctx, snap) {
             final rows = snap.data ?? const [];
             return Padding(
@@ -154,6 +169,18 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
                   const SizedBox(height: VSPSpacing.md),
                   if (snap.connectionState == ConnectionState.waiting)
                     const Expanded(child: Center(child: CircularProgressIndicator(color: VSPColors.accent)))
+                  else if (snap.hasError)
+                    Expanded(
+                      child: Center(
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            if (mounted) _showMostActiveModal(context, isArabic);
+                          },
+                          child: Text(isArabic ? 'تعذّر التحميل. أعد المحاولة' : 'Loading failed. Retry'),
+                        ),
+                      ),
+                    )
                   else if (rows.isEmpty)
                     Expanded(
                       child: Center(

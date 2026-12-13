@@ -160,7 +160,20 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     });
   }
 
+  bool _confirming = false;
+
   Future<void> _handleBookingConfirmation() async {
+    if (_confirming || _isLoading || !mounted) return;
+    _confirming = true;
+    try {
+      await _confirmSelection();
+    } finally {
+      _confirming = false;
+      if (mounted && _isLoading) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _confirmSelection() async {
     if (_useFreeHourAward && _eligibleFreeHourAward != null) {
       final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       if (_selectedTimeSlots.length != 2) {
@@ -261,8 +274,12 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
       currentPlayers: _currentPlayers,
       userTeamId: _userTeamId,
       userTeamName: _userTeamName,
-      onLoadingChanged: (loading) => setState(() => _isLoading = loading),
-      onSlotsCleared: () => setState(() => _selectedTimeSlots.clear()),
+      onLoadingChanged: (loading) {
+        if (mounted) setState(() => _isLoading = loading);
+      },
+      onSlotsCleared: () {
+        if (mounted) setState(() => _selectedTimeSlots.clear());
+      },
     );
   }
 

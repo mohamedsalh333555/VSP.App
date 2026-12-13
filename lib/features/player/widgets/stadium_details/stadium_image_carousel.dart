@@ -1,3 +1,4 @@
+import '../../../../core/utils/device_performance.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -152,9 +153,10 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final compact = DevicePerformance.tier == DeviceTier.low;
 
     return SizedBox(
-      height: (MediaQuery.of(context).size.height * 0.35).clamp(250.0, 450.0),
+      height: (MediaQuery.sizeOf(context).height * 0.35).clamp(250.0, 450.0),
       child: Stack(
         children: [
           // 1. Full Bleed Image Carousel with Touch Swipe
@@ -167,8 +169,8 @@ class _StadiumImageCarouselState extends State<StadiumImageCarousel> {
                     itemBuilder: (context, index) {
                       final imageWidget = CachedNetworkImage(
                         imageUrl: widget.displayImages[index],
-                        memCacheWidth: 800,
-                        memCacheHeight: 600,
+                        memCacheWidth: compact ? 600 : 800,
+                        memCacheHeight: compact ? 450 : 600,
                         fit: BoxFit.cover,
                         placeholder: (ctx, url) => Container(color: VSPColors.surface),
                         errorWidget: (ctx, url, _) => _buildVspLogoBackground(),
