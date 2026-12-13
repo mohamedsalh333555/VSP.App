@@ -81,6 +81,15 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                       width: width,
                       child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [VSPColors.surface, VSPColors.accent.withAlpha(22)]), borderRadius: BorderRadius.circular(VSPRadius.lg)),child: Stack(
                         children: [
+                          Positioned.fill(child: IgnorePointer(child: Padding(
+                            padding: const EdgeInsets.all(VSPSpacing.sm),
+                            child: DecoratedBox(decoration: BoxDecoration(
+                              border: Border.all(color: VSPColors.borderLight)),
+                              child: Center(child: Container(width: width * .34, height: width * .34,
+                                decoration: BoxDecoration(shape: BoxShape.circle,
+                                  border: Border.all(color: VSPColors.borderLight)))),
+                            ),
+                          ))),
                           for (var index = memberCount - 2; index >= 0; index--)
                             Positioned(
                               left: width * slots[index].$1 -

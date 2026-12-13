@@ -178,6 +178,26 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
           TextButton(onPressed: _kitLoading ? null : _loadKit,
               child: Text(ar ? 'تعذّر تحميل طقم الفريق. حاول تاني'
                   : 'Could not load team kit. Retry')),
+        if (widget.memberCount >= 5 && widget.memberCount <= 12) ...[
+          const SizedBox(height: VSPSpacing.md),
+          StagingTeamCharacterShowcase(
+            memberCount: widget.memberCount,
+            currentParts: _current,
+            teamKit: _teamKit,
+            goalkeeper: widget.goalkeeper,
+          ),
+        ],
+        const SizedBox(height: VSPSpacing.sm),
+        ExpansionTile(
+          maintainState: true,
+          shape: const Border(),
+          collapsedShape: const Border(),
+          leading: const Icon(Icons.tune_rounded, color: VSPColors.accent),
+          title: Text(ar ? 'تخصيص الشخصية والطقم' : 'Customize player and kit',
+              style: Theme.of(context).textTheme.titleMedium),
+          expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+          expandedAlignment: Alignment.center,
+          children: [
         if (widget.isCaptain && _savedKit != null) ...[
           Text(ar ? 'طقم الفريق' : 'Team kit'),
           Wrap(
@@ -219,15 +239,8 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
           onChanged: (value) => setState(() => _current = value),
           onSave: _loadFailed ? null : _save,
         ),
-        if (widget.memberCount >= 5 && widget.memberCount <= 12) ...[
-          const SizedBox(height: VSPSpacing.md),
-          StagingTeamCharacterShowcase(
-            memberCount: widget.memberCount,
-            currentParts: _current,
-            teamKit: _teamKit,
-            goalkeeper: widget.goalkeeper,
-          ),
-        ],
+          ],
+        ),
       ],
     );
   }
