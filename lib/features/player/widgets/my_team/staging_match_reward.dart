@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import '../../../../core/ui/tokens/vsp_tokens.dart';
+
+/// Demonstrates one known, deterministic post-match unlock in staging only.
+Future<bool?> showStagingMatchReward(BuildContext context) => showDialog<bool>(
+      context: context,
+      builder: (_) => const StagingMatchReward(),
+    );
+
+class StagingMatchReward extends StatelessWidget {
+  const StagingMatchReward({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(width: 120, height: 76, child: CustomPaint(painter: _RewardBootPainter())),
+        const SizedBox(height: VSPSpacing.md),
+        Text(ar ? 'أحمر للحذاء' : 'Red boots color',
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: VSPSpacing.xs),
+        Text(ar ? 'اتضاف لدولابك التجريبي' : 'Added to your demo wardrobe'),
+      ],
+    );
+    return AlertDialog(
+      backgroundColor: VSPColors.surface,
+      title: Text(ar ? 'مكافأة الماتش التجريبية' : 'Demo match reward'),
+      content: TweenAnimationBuilder<double>(
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 850),
+        tween: Tween<double>(begin: reduceMotion ? 1 : 0, end: 1),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) => Stack(
+          alignment: Alignment.center,
+          children: [
+            ExcludeSemantics(child: Opacity(
+              opacity: (1 - value * 2).clamp(0.0, 1.0).toDouble(),
+              child: const Icon(Icons.inventory_2_outlined, color: VSPColors.accent, size: 84),
+            )),
+            Opacity(
+              opacity: ((value - .25) / .75).clamp(0.0, 1.0).toDouble(),
+              child: Transform.translate(offset: Offset(0, 20 * (1 - value)), child: child),
+            ),
+          ],
+        ),
+        child: content,
+      ),
+      actions: [
+        FilledButton(
+          key: const ValueKey('staging-reward-wardrobe'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(ar ? 'موافق' : 'OK'),
+        ),
+      ],
+    );
+  }
+}
+
+class StagingDemoMatchResult extends StatefulWidget {
+  const StagingDemoMatchResult({super.key});
+
+  @override
+  State<StagingDemoMatchResult> createState() => _StagingDemoMatchResultState();
+}
+
+class _StagingDemoMatchResultState extends State<StagingDemoMatchResult> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+  }
+
+  Future<void> _reveal() async {
+    if (!mounted) return;
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      await Future<void>.delayed(const Duration(milliseconds: 650));
+    }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    final next = await showStagingMatchReward(context);
+    if (next == true && mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Scaffold(
+      backgroundColor: VSPColors.background,
+      appBar: AppBar(title: Text(ar ? 'نتيجة مباراة تجريبية' : 'Demo match result')),
+      body: SafeArea(
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(ar ? 'مشاركة مؤكدة · بيانات تجريبية' : 'Participation confirmed · demo data'),
+            Text('2 – 1', style: Theme.of(context).textTheme.headlineLarge),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _RewardBootPainter extends CustomPainter {
+  const _RewardBootPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * .11, size.height * .59)
+      ..quadraticBezierTo(size.width * .28, size.height * .58, size.width * .39, size.height * .39)
+      ..lineTo(size.width * .58, size.height * .49)
+      ..lineTo(size.width * .68, size.height * .19)
+      ..lineTo(size.width * .89, size.height * .27)
+      ..lineTo(size.width * .95, size.height * .72)
+      ..quadraticBezierTo(size.width * .93, size.height * .84, size.width * .79, size.height * .82)
+      ..lineTo(size.width * .12, size.height * .82)
+      ..quadraticBezierTo(size.width * .02, size.height * .82, size.width * .05, size.height * .71)
+      ..close();
+    canvas.drawPath(path, Paint()..color = const Color(0xffcf3c46));
+    final paint = Paint()..color = VSPColors.accent;
+    canvas.drawRRect(RRect.fromLTRBR(size.width * .07, size.height * .76,
+      size.width * .94, size.height * .83, const Radius.circular(3)), paint);
+    for (final position in [.17, .31, .49, .75, .87]) {
+      canvas.drawRRect(RRect.fromLTRBR(size.width * position, size.height * .81,
+        size.width * (position + .05), size.height * .91, const Radius.circular(2)), paint);
+    }
+    paint.color = VSPColors.textPrimary;
+    paint.strokeWidth = 2;
+    paint.strokeCap = StrokeCap.round;
+    for (var i = 0; i < 4; i++) {
+      canvas.drawLine(Offset(size.width * (.4 + i * .048), size.height * .52),
+        Offset(size.width * (.43 + i * .048), size.height * .61), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RewardBootPainter oldDelegate) => false;
+}

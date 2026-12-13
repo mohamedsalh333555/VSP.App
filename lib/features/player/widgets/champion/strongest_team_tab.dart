@@ -537,11 +537,29 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       margin: const EdgeInsets.only(top: VSPSpacing.md),
       decoration: BoxDecoration(color: VSPColors.background,
           borderRadius: BorderRadius.circular(VSPRadius.lg)),
-      child: ExpansionTile(
+      child: ListTile(
         key: ValueKey('strongest-team-archive-${event.id}'),
-        shape: const Border(), collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.sm),
-        iconColor: VSPColors.accent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.sm),
+        trailing: const Icon(Icons.chevron_right_rounded, color: VSPColors.accent),
+        onTap: () => Navigator.of(context).push<void>(MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            backgroundColor: VSPColors.background,
+            appBar: AppBar(title: Text(_eventTitle(event, ar))),
+            body: SafeArea(
+              top: false,
+              child: ListView(
+                padding: const EdgeInsets.all(VSPSpacing.md),
+                children: [
+                  _detail(_whenAndWhere(context, event, ar)),
+                  const SizedBox(height: VSPSpacing.md),
+                  if (event.status == 'completed') _results(event, ar)
+                  else _detail(ar ? 'النتائج لم تُنشر' : 'Results not published'),
+                ],
+              ),
+            ),
+          ),
+        )),
         title: _title(_eventTitle(event, ar)),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const SizedBox(height: VSPSpacing.xs),
@@ -558,11 +576,6 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             ]),
           ),
         ]),
-        children: [
-          if (event.status == 'completed') _results(event, ar)
-          else Padding(padding: const EdgeInsets.all(VSPSpacing.md),
-            child: _detail(ar ? 'النتائج لم تُنشر' : 'Results not published')),
-        ],
       ),
     );
   }

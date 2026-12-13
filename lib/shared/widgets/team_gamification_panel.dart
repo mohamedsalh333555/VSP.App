@@ -171,6 +171,8 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             backgroundColor: VSPColors.surfaceAlt,
           ),
         ],
+        if (next == null)
+          Text(isArabic ? 'وصلت لأعلى درع في الموسم' : 'Highest season shield reached'),
         if (next != null && remaining > 0)
           Text(isArabic ? 'باقي ${_fmtNum(remaining)} نقطة خبرة لدرع ${next.label(true)}' : '${_fmtNum(remaining)} XP to ${next.label(false)}'),
         if (next == TeamShieldTier.immortal) ...[
@@ -185,7 +187,6 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
         ],
         const SizedBox(height: VSPSpacing.md),
         VspCompactSection(
-          initiallyExpanded: true,
           title: Text(isArabic ? 'دروع الموسم' : 'Season shields'),
           children: [
             Text(isArabic ? 'خبرة الموسم ${_fmtNum(p.seasonXp)} · التراكمية ${_fmtNum(p.lifetimeXp)}' : 'Season XP ${_fmtNum(p.seasonXp)} · Lifetime XP ${_fmtNum(p.lifetimeXp)}'),
@@ -543,7 +544,6 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
     ];
     final completed = goals.where((g) => g.$3 == null).length;
     return VspCompactSection(
-      initiallyExpanded: true,
       title: Text(isArabic ? 'مهام الشهر' : 'Monthly missions'),
       subtitle: Text(isArabic ? '$completed من ${goals.length} مكتملة' : '$completed of ${goals.length} complete'),
       children: [

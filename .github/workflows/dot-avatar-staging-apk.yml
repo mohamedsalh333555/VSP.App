@@ -57,7 +57,7 @@ jobs:
       - name: Analyze staging demo
         run: flutter analyze
       - name: Character preview interaction test
-        run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart
+        run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart test/features/player/staging_match_reward_test.dart test/features/champion/strongest_team_ux_test.dart
       - name: Build isolated Android demo
         run: flutter build apk --debug --flavor staging
       - name: Verify and name demo APK

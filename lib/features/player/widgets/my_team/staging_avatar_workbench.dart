@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/repositories/player_avatar_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import 'staging_character_preview.dart';
+import 'staging_match_reward.dart';
 import 'staging_team_character_showcase.dart';
 
 /// A demo-only surface for the signed-in team member on My Team.
@@ -40,6 +42,10 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   bool _kitLoading = true;
   bool _kitSaving = false;
   bool _kitFailed = false;
+  bool _demoRewardUnlocked = false;
+  bool _demoRewardBusy = false;
+
+  String get _rewardKey => 'vsp_staging_wardrobe_demo_reward_${widget.ownerId}';
 
   @override
   void initState() {
@@ -47,6 +53,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     WidgetsBinding.instance.addObserver(this);
     _load();
     _loadKit();
+    _loadDemoReward();
   }
   @override
   void dispose() {
@@ -150,7 +157,42 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     setState(() => _initial = Map.unmodifiable(parts));
   }
 
-  void _openCharacter(bool ar) {
+  Future<void> _loadDemoReward() async {
+    try {
+      _checkOwner();
+      final unlocked = await SharedPreferencesAsync().getBool(_rewardKey) ?? false;
+      if (!mounted) return;
+      _checkOwner();
+      if (unlocked) setState(() => _demoRewardUnlocked = true);
+    } catch (_) {
+      // A missing local demo receipt must not hide the personal wardrobe.
+    }
+  }
+
+  Future<void> _showDemoResult(bool ar) async {
+    if (_demoRewardBusy) return;
+    setState(() => _demoRewardBusy = true);
+    try {
+      _checkOwner();
+      await SharedPreferencesAsync().setBool(_rewardKey, true);
+      if (!mounted) return;
+      _checkOwner();
+      setState(() => _demoRewardUnlocked = true);
+      final open = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+        builder: (_) => const StagingDemoMatchResult(),
+      ));
+      if (open == true && mounted) _openCharacter(ar, showNewReward: true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ar ? 'تعذّر حفظ معاينة المكافأة.' : 'Could not save the demo reward.'),
+      ));
+    } finally {
+      if (mounted) setState(() => _demoRewardBusy = false);
+    }
+  }
+
+  void _openCharacter(bool ar, {bool showNewReward = false}) {
     Navigator.of(context).push<void>(MaterialPageRoute<void>(
       builder: (context) => Scaffold(
         backgroundColor: VSPColors.background,
@@ -172,6 +214,9 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
                 number: 8,
                 onSave: _loadFailed ? null : _save,
                 showTitle: false,
+                showcaseLockedBoot: true,
+                newBootUnlocked: _demoRewardUnlocked,
+                showNewReward: showNewReward,
               ),
             ],
           ),
@@ -251,6 +296,10 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
           onPressed: _loading ? null : () => _openCharacter(ar),
           icon: const Icon(Icons.checkroom_outlined),
           label: Text(ar ? 'شخصيتي' : 'My character'),
+        ),
+        TextButton(
+          onPressed: _loading || _demoRewardBusy ? null : () => _showDemoResult(ar),
+          child: Text(ar ? 'جرّب مكافأة مباراة' : 'Try a demo match reward'),
         ),
       ],
     );

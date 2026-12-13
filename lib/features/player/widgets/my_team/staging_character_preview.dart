@@ -42,6 +42,9 @@ class StagingCharacterPreview extends StatefulWidget {
     this.firstName = '',
     this.number,
     this.showTitle = true,
+    this.showcaseLockedBoot = false,
+    this.newBootUnlocked = false,
+    this.showNewReward = false,
   });
   static const canvasKey = ValueKey('staging-character-canvas');
   final Map<String, int> initialParts;
@@ -50,6 +53,9 @@ class StagingCharacterPreview extends StatefulWidget {
   final String firstName;
   final int? number;
   final bool showTitle;
+  final bool showcaseLockedBoot;
+  final bool newBootUnlocked;
+  final bool showNewReward;
   final PlayerCharacterSave? onSave;
   final ValueChanged<Map<String, int>>? onChanged;
 
@@ -63,6 +69,10 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   late Map<String, int> _saved;
   late Map<String, int> _parts;
   bool _saving = false;
+  int? _lockedBootPreview;
+
+  bool get _redBootLocked => widget.showcaseLockedBoot &&
+      !widget.newBootUnlocked && _saved['boots'] != 2;
   bool? _saveSucceeded;
 
   @override
@@ -85,6 +95,11 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
       setState(() => _yaw = (_yaw + radians) % (math.pi * 2));
 
   void _select(int choice) {
+    if (_part == _Part.boots && choice == 2 && _redBootLocked) {
+      setState(() => _lockedBootPreview = choice);
+      return;
+    }
+    if (_lockedBootPreview != null) setState(() => _lockedBootPreview = null);
     if (_parts[_part.wireName] == choice) return;
     final next = normalizePlayerCharacterParts({..._parts, _part.wireName: choice});
     setState(() {
@@ -132,6 +147,9 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
           children: [
             if (widget.showTitle) Text(ar ? 'شخصيتي' : 'My character',
                 style: Theme.of(context).textTheme.titleMedium),
+            if (widget.showNewReward)
+              Text(ar ? 'جديد من آخر ماتش تجريبي' : 'New from the demo match',
+                  style: Theme.of(context).textTheme.titleMedium),
             if (widget.number != null)
               Text(ar ? 'الاسم والرقم في المعاينة أمثلة تجريبية.'
                   : 'Name and number are demo examples.'),
@@ -149,7 +167,8 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                   image: true,
                   label: ar ? 'شخصية لاعب ثلاثية الأبعاد' : '3D player character',
                   child: RepaintBoundary(
-                    child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(_yaw, _parts, art: art,
+                    child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(_yaw, _lockedBootPreview == null ? _parts :
+                      {..._parts, 'boots': _lockedBootPreview!}, art: art,
                       teamKit: widget.teamKit, goalkeeper: widget.goalkeeper,
                       firstName: widget.firstName, number: widget.number, textDirection: Directionality.of(context)))),
                   ),
@@ -186,7 +205,10 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                     key: ValueKey('character-part-${part.wireName}'),
                     label: Text(ar ? part.ar : part.en, style: TextStyle(color: _part == part ? VSPColors.background : VSPColors.textPrimary)),
                     selected: _part == part,
-                    onSelected: (_) => setState(() => _part = part),
+                    onSelected: (_) => setState(() {
+                      _part = part;
+                      _lockedBootPreview = null;
+                    }),
                   ),
               ],
             ),
@@ -216,6 +238,10 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                               ? Icon(Icons.check, size: 16, color: i == 1 ? Colors.black : Colors.white)
                               : null,
                         ),
+                      if (_part == _Part.boots && i == 2 && _redBootLocked)
+                        Text(ar ? 'مقفول · معاينة' : 'Locked · preview'),
+                      if (_part == _Part.boots && i == 2 && widget.showNewReward)
+                        Text(ar ? 'جديد' : 'New'),
                       Text(options[i], style: TextStyle(color: _parts[_part.wireName] == i
                           ? VSPColors.background : VSPColors.textPrimary)),
                     ]),
@@ -224,11 +250,13 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                   ),
               ],
             ),
+            if (_lockedBootPreview != null)
+              Text(ar ? 'المعاينة مش هتغيّر الحذاء اللي لابسه.' : 'Preview does not change your equipped boots.'),
             if (widget.onSave != null) ...[
               const SizedBox(height: VSPSpacing.md),
               SizedBox(width: double.infinity, child: FilledButton.icon(
                 key: const ValueKey('character-save'),
-                onPressed: _saving || !dirty ? null : _save,
+                onPressed: _saving || !dirty || _lockedBootPreview != null ? null : _save,
                 icon: const Icon(Icons.save_outlined),
                 label: Text(_saving
                     ? (ar ? 'جاري الحفظ…' : 'Saving…')
@@ -375,6 +403,45 @@ class PlayerCharacterPainter extends CustomPainter {
       }
     }
 
+    // Cross-sections of clothing and limbs. Unlike a stack of balls, each
+    // section shares edges with the next one and rotates in the same scene.
+    void tailored(
+      double x,
+      double z,
+      List<({double y, double w, double d})> rings,
+      Color baseColor,
+    ) {
+      final slices = math.max(8, (20 * detail).round());
+      for (var i = 0; i < rings.length - 1; i++) {
+        final bottom = rings[i];
+        final top = rings[i + 1];
+        for (var j = 0; j < slices; j++) {
+          final a = math.pi * 2 * j / slices;
+          final b = math.pi * 2 * (j + 1) / slices;
+          final m = (a + b) / 2;
+          final points = [
+            rotate(x + bottom.w * math.cos(a), bottom.y, z + bottom.d * math.sin(a)),
+            rotate(x + bottom.w * math.cos(b), bottom.y, z + bottom.d * math.sin(b)),
+            rotate(x + top.w * math.cos(b), top.y, z + top.d * math.sin(b)),
+            rotate(x + top.w * math.cos(a), top.y, z + top.d * math.sin(a)),
+          ];
+          final center = rotate(x + (bottom.w + top.w) * .5 * math.cos(m),
+              (bottom.y + top.y) * .5, z + (bottom.d + top.d) * .5 * math.sin(m));
+          final slope = ((bottom.w + bottom.d) - (top.w + top.d)) /
+              (2 * (top.y - bottom.y));
+          final n = rotate(math.cos(m), slope.clamp(-1, 1).toDouble(), math.sin(m));
+          if (n.x * -center.x + n.y * (1.75 - center.y) + n.z * (6 - center.z) <= 0) {
+            continue;
+          }
+          final light = (.52 * n.y + .57 * n.z - .42 * n.x).clamp(-.7, .85).toDouble();
+          faces.add((points: points.map(screen).toList(growable: false),
+            depth: center.z,
+            paint: Color.lerp(baseColor, light >= 0 ? Colors.white : Colors.black,
+              light.abs() * .34)!));
+        }
+      }
+    }
+
     int choice(String key) => parts[key]!;
     final bodyWidth = [1.0, 1.15, .88][choice('body')];
     final headWidth = [1.0, .91, 1.14][choice('face')];
@@ -394,112 +461,87 @@ class PlayerCharacterPainter extends CustomPainter {
     const eye = Color(0xffe9eff5);
     final accessory = choice('accessory');
 
-    final sheet = art;
-    if (sheet != null) {
-      final back = cs < 0;
-      final x = [287.0, 766.0, 1255.0][choice('hair')];
-      final y = back ? 512.0 : 0.0;
-      final unit = math.min(size.height / 512, size.width / 250);
-      final width = [1.0, 1.10, .91][choice('body')];
-      final face = [1.0, .92, 1.08][choice('face')];
-      canvas.save();
-      canvas.clipRect(Offset.zero & size);
-      canvas.translate(size.width / 2, (size.height - 512 * unit) / 2);
-      canvas.scale(unit * (.76 + .24 * cs.abs()), unit);
-      canvas.drawOval(const Rect.fromLTWH(-102, 488, 204, 20),
-          Paint()..color = const Color(0x55000000));
-      void slice(double top, double bottom, double stretch) {
-        canvas.drawImageRect(sheet, Rect.fromLTRB(x-120,y+top,x+120,y+bottom),
-          Rect.fromLTRB(-120*stretch,top,120*stretch,bottom),
-          Paint()..filterQuality = FilterQuality.medium);
-      }
-      canvas.saveLayer(const Rect.fromLTWH(-140,0,280,512), Paint());
-      slice(0, 150, face);
-      slice(150, 512, width);
-      void tint(Path path, Color color, {BlendMode mode = BlendMode.modulate}) {
-        canvas.save();
-        canvas.clipPath(path);
-        canvas.drawColor(color, mode);
-        canvas.restore();
-      }
-      final tone = choice('skin');
-      if (tone != 0) {
-        final skinArea = Path()
-          ..addRect(const Rect.fromLTRB(-95,0,95,169))
-          ..addRect(const Rect.fromLTRB(-90,376,90,398));
-        for (final side in [-1,1]) {
-          skinArea.addPolygon([for (final p in const [Offset(50,254),Offset(95,236),
-            Offset(120,370),Offset(67,370),Offset(46,289)]) Offset(side*p.dx*width,p.dy)],true);
-        }
-        if (tone == 2) {
-          tint(skinArea, const Color(0xff936f61));
-        } else {
-          tint(skinArea, const Color(0x30ffe6c5),mode: BlendMode.srcATop);
-        }
-      }
-      canvas.scale(width,1);
-      final shirt = Path()..addPolygon(const [
-        Offset(-86,224),Offset(-68,177),Offset(-23,155),Offset(0,187),
-        Offset(23,155),Offset(68,177),Offset(86,224),Offset(49,244),
-        Offset(46,311),Offset(-46,311),Offset(-49,244)],true);
-      if (goalkeeper || (teamKit ?? choice('jersey')) != 2) {
-        tint(shirt,kit.withAlpha(222),mode: BlendMode.srcATop);
-      }
-      tint(Path()..addRect(const Rect.fromLTRB(-62,313,62,375)),shorts);
-      if (goalkeeper || (teamKit ?? choice('socks')) != 2) {
-        tint(Path()..addRect(const Rect.fromLTRB(-70,399,70,458)),socks.withAlpha(223),mode: BlendMode.srcATop);
-      }
-      tint(Path()..addRect(const Rect.fromLTRB(-110,459,110,511)),boot);
-      if (accessory == 1) {
-        tint(Path()..addRect(const Rect.fromLTRB(-65,48,65,62)),kit,mode: BlendMode.srcATop);
-      } else if (accessory == 2) {
-        tint(Path()..addRect(const Rect.fromLTRB(-115,304,-65,318)),
-          VSPColors.textPrimary,mode: BlendMode.srcATop);
-      }
-      canvas.restore();
-      void printKit(String label,double dx,double dy,double font) {
-        final text = TextPainter(text: TextSpan(text: label,style: TextStyle(
-            color: back || goalkeeper || (teamKit ?? choice('shorts')) != 2
-              ? VSPColors.textPrimary : VSPColors.background,
-            fontSize: font,fontWeight: FontWeight.w900,
-            shadows: const [Shadow(blurRadius: 3)])),
-            textDirection: textDirection,maxLines: 1,ellipsis: '…')..layout(maxWidth: 82);
-        text.paint(canvas,Offset(dx-text.width/2,dy));
-        text.dispose();
-      }
-      if (back) printKit(firstName,0,193,18);
-      if (number != null) printKit('$number',back ? 0 : 30,back ? 216 : 338,back ? 47 : 19);
-      canvas.restore();
-      return;
-    }
-
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     final ground = screen((x: 0, y: 0.05, z: 0));
-    canvas.drawOval(Rect.fromCenter(center: ground, width: scale * 1.6,
-        height: scale * 0.23), Paint()..color = const Color(0x66000000));
+    canvas.drawOval(Rect.fromCenter(center: ground, width: scale * 1.78,
+        height: scale * 0.22), Paint()..color = const Color(0x66000000));
+
+    final fabricEdge = Color.lerp(kit, const Color(0xff16191e), .37)!;
+    final socksEdge = Color.lerp(socks, kit, .6)!;
+    final sole = choice('boots') == 0 ? const Color(0xff505866) : const Color(0xff282d34);
+    const glove = Color(0xffdce6f1);
+    const kitMark = Color(0xffd1daea);
 
     for (final side in [-1.0, 1.0]) {
-      solid(side * 0.23 * bodyWidth, 0.12, 0.15, 0.19, 0.12, 0.30, boot);
-      solid(side * 0.23 * bodyWidth, 0.40, 0, 0.125, 0.30, 0.13, socks);
-      solid(side * 0.23 * bodyWidth, 0.75, 0, 0.14, 0.22, 0.14, skin);
-      solid(side * 0.22 * bodyWidth, 0.99, 0, 0.21, 0.25, 0.23, shorts);
-      solid(side * 0.61 * bodyWidth, 1.80, 0, 0.18, 0.24, 0.19, kit);
-      solid(side * 0.70 * bodyWidth, 1.47, 0.035, 0.12, 0.25, 0.13, goalkeeper ? kit : skin);
-      solid(side * 0.72 * bodyWidth, 1.19, 0.065, goalkeeper ? .15 : .13, 0.15, 0.14,
-          goalkeeper ? const Color(0xffe4f4ed) : skin);
-      if (accessory == 2) {
-        solid(side * .72 * bodyWidth, 1.28, .05, .14, .055, .15, eye);
+      final footX = side * .235 * bodyWidth;
+      solid(footX, .086, .137, .174, .065, .278, sole, lat: 6, lon: 16);
+      solid(footX, .17, .143, .173, .117, .273, boot, lat: 8, lon: 18);
+      for (var i = 0; i < 3; i++) {
+        solid(footX, .247 + .011 * i, .218 + .048 * i, .097, .014, .020,
+            choice('boots') == 1 ? sole : kitMark, lat: 4, lon: 8);
+      }
+      tailored(footX, 0, [
+        (y: .20, w: .094, d: .108),
+        (y: .40, w: .111, d: .112),
+        (y: .62, w: .132, d: .126),
+        (y: .67, w: .131, d: .124),
+      ], socks);
+      tailored(footX, 0, [
+        (y: .59, w: .133, d: .127),
+        (y: .63, w: .134, d: .127),
+      ], socksEdge);
+      solid(footX, .77, .01, .133, .190, .136, skin, lat: 7, lon: 13);
+      tailored(side * .212 * bodyWidth, 0, [
+        (y: .85, w: .151, d: .157),
+        (y: .91, w: .164, d: .18),
+        (y: 1.10, w: .183, d: .208),
+        (y: 1.23, w: .172, d: .181),
+      ], shorts);
+      tailored(side * .212 * bodyWidth, 0, [
+        (y: .857, w: .156, d: .162),
+        (y: .884, w: .159, d: .172),
+      ], fabricEdge);
+      final sleeveX = side * .50 * bodyWidth;
+      final armX = side * .602 * bodyWidth;
+      solid(sleeveX, 1.855, 0, .19, .228, .176, kit, lat: 7, lon: 13);
+      solid(armX, 1.695, .012, .135, .075, .139, fabricEdge, lat: 6, lon: 12);
+      solid(armX, 1.557, .015, .111, .206, .115, goalkeeper ? kit : skin, lat: 8, lon: 14);
+      solid(side * .633 * bodyWidth, 1.359, .045, .108, .166, .107,
+          goalkeeper ? fabricEdge : skin, lat: 8, lon: 14);
+      final handX = side * .648 * bodyWidth;
+      solid(handX, 1.194, .078, goalkeeper ? .119 : .09, .137, .086,
+          goalkeeper ? glove : skin, lat: 8, lon: 14);
+      solid(handX - side * .068, 1.231, .129, .049, .087, .054,
+          goalkeeper ? glove : skin, lat: 6, lon: 11);
+      if (goalkeeper || accessory == 2) {
+        solid(handX, 1.31, .052, .111, .049, .11,
+            goalkeeper ? kitMark : eye, lat: 5, lon: 12);
       }
     }
-    solid(0, 1.12, 0, 0.43 * bodyWidth, 0.23, 0.25, shorts);
-    solid(0, 1.65, 0, 0.53 * bodyWidth, 0.55, 0.28, kit, lat: 7, lon: 14);
-    solid(0.21, 1.82, 0.255, 0.08, 0.09, 0.03, eye);
-    solid(0, 2.13, 0, 0.17, 0.20, 0.17, skin);
-    solid(0, 2.71, 0, .53 * headWidth, .59 * headHeight, .46, skin, lat: 9, lon: 16);
-    final hairTop = 2.71 + .39 * headHeight;
+    solid(0, 1.20, -.004, .375 * bodyWidth, .14, .220, shorts, lat: 7, lon: 16);
+    tailored(0, 0, [
+      (y: 1.19, w: .368 * bodyWidth, d: .218),
+      (y: 1.26, w: .373 * bodyWidth, d: .236),
+      (y: 1.47, w: .402 * bodyWidth, d: .250),
+      (y: 1.76, w: .485 * bodyWidth, d: .278),
+      (y: 1.95, w: .459 * bodyWidth, d: .241),
+      (y: 2.08, w: .275 * bodyWidth, d: .185),
+      (y: 2.10, w: .164 * bodyWidth, d: .133),
+    ], kit);
+    tailored(0, 0, [
+      (y: 2.05, w: .229 * bodyWidth, d: .176),
+      (y: 2.10, w: .169 * bodyWidth, d: .140),
+      (y: 2.12, w: .163 * bodyWidth, d: .133),
+    ], fabricEdge);
+    solid(-.193 * bodyWidth, 1.813, .253, .056, .068, .025, fabricEdge, lat: 5, lon: 10);
+    solid(-.193 * bodyWidth, 1.816, .276, .032, .043, .012, kitMark, lat: 5, lon: 10);
+    solid(0, 2.185, 0, .157, .174, .143, skin, lat: 8, lon: 15);
+    solid(0, 2.685, .013, .49 * headWidth, .57 * headHeight, .433, skin, lat: 15, lon: 24);
+    solid(0, 2.453, .118, .348 * headWidth, .303 * headHeight, .304, skin, lat: 12, lon: 20);
+    final hairTop = 2.685 + .435 * headHeight;
     final hairStyle = choice('hair');
-    solid(0, hairTop, -.11, .51 * headWidth, hairStyle == 0 ? .28 : .20, .40, hair, lat: 7, lon: 14);
+    solid(0, hairTop, -.11, .51 * headWidth, hairStyle == 0 ? .28 : .20, .40, hair, lat: 13, lon: 22);
     if (hairStyle == 1) {
       for (var i = -2; i <= 2; i++) {
         solid(i * .17 * headWidth, hairTop + .18 - i.abs() * .025,
@@ -514,14 +556,30 @@ class PlayerCharacterPainter extends CustomPainter {
     if (accessory == 1) {
       solid(0, hairTop - .02, .052, .49 * headWidth, .071, .388, kit, lat: 5, lon: 14);
     }
+    final brow = Color.lerp(hair, skin, .20)!;
+    const iris = Color(0xff5b382a);
+    const pupil = Color(0xff18171b);
+    final lip = Color.lerp(skin, const Color(0xff582621), .55)!;
     for (final side in [-1.0, 1.0]) {
-      solid(side * 0.48 * headWidth, 2.71, 0.01, 0.12, 0.17, 0.12, skin);
-      solid(side * 0.18 * headWidth, 2.78, 0.414, 0.091, 0.071, 0.046, eye);
-      solid(side * 0.18 * headWidth, 2.78, 0.455, 0.040, 0.051, 0.026, hair);
+      solid(side * .459 * headWidth, 2.63, .008, .095, .131, .100, skin, lat: 8, lon: 13);
+      solid(side * .509 * headWidth, 2.63, .057, .040, .075, .039,
+          Color.lerp(skin, lip, .37)!, lat: 6, lon: 11);
+      solid(side * .166 * headWidth, 2.735, .401, .092, .051, .052, eye, lat: 7, lon: 14);
+      solid(side * .164 * headWidth, 2.730, .446, .040, .043, .021, iris, lat: 7, lon: 14);
+      solid(side * .163 * headWidth, 2.730, .463, .021, .029, .012, pupil, lat: 7, lon: 12);
+      if (detail >= .7) {
+        solid(side * .163 * headWidth - .011, 2.746, .473,
+            .010, .011, .005, Colors.white, lat: 5, lon: 8);
+      }
+      solid(side * .172 * headWidth, 2.835, .405, .101, .023, .028, brow, lat: 6, lon: 12);
     }
-    solid(0, 2.66, 0.45, 0.095, 0.14, 0.09, skin);
-    solid(0, 2.53, 0.412, 0.122, 0.031, 0.037, const Color(0xff8c4d42));
+    solid(0, 2.651, .422, .056, .103, .065, skin, lat: 8, lon: 14);
+    solid(0, 2.597, .459, .074, .047, .049, skin, lat: 8, lon: 14);
+    solid(0, 2.502, .424, .087, .017, .018, lip, lat: 6, lon: 12);
+    solid(0, 2.486, .423, .058, .015, .017,
+        Color.lerp(skin, lip, .26)!, lat: 6, lon: 12);
 
+    // Back-to-front depth order keeps limbs and accessories attached when the player turns.
     faces.sort((a, b) => a.depth.compareTo(b.depth));
     final fill = Paint();
     for (final face in faces) {
