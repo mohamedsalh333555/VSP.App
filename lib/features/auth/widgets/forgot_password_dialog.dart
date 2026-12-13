@@ -38,7 +38,7 @@ class ForgotPasswordDialog {
                           height: 1.5,
                         ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   CustomTextField(
                     controller: resetEmailController,
                     keyboardType: TextInputType.emailAddress,
@@ -60,7 +60,7 @@ class ForgotPasswordDialog {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: isLoading

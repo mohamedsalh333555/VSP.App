@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Form section managing payment status (paid/pending) and shirt color selection.
 class TournamentManualTeamOptionsSection extends StatelessWidget {
@@ -33,7 +34,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
         label,
         style: const TextStyle(
           color: VSPColors.textSecondary,
-          fontSize: 12,
+          fontSize: VspTypeSize.label,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -72,13 +73,13 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                         color: isPaidOnCreation ? Colors.black : VSPColors.accent,
                         size: 16,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       Text(
                         isArabic ? 'تم الدفع ' : 'Paid ',
                         style: TextStyle(
                           color: isPaidOnCreation ? Colors.black : Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                     ],
@@ -86,7 +87,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: GestureDetector(
                 onTap: () => onPaymentStatusChanged(false),
@@ -110,13 +111,13 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
                         color: !isPaidOnCreation ? VSPColors.warning : VSPColors.textSecondary,
                         size: 16,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       Text(
                         isArabic ? 'معلق / غير مدفوع ' : 'Pending ',
                         style: TextStyle(
                           color: !isPaidOnCreation ? VSPColors.warning : Colors.white70,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                     ],
@@ -126,7 +127,7 @@ class TournamentManualTeamOptionsSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
 
         // Shirt Color
         _buildSectionLabel(isArabic ? 'لون قميص الفريق:' : 'Shirt Color:'),

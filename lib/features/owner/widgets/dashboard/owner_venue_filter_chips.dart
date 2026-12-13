@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// شريط كبسولات الملاعب الأفقي (يظهر عندما يمتلك المالك أكثر من ملعب)
@@ -33,7 +34,7 @@ class OwnerVenueFilterChips extends StatelessWidget {
             label: isArabic ? 'كافة الملاعب' : 'All Pitches',
             icon: Iconsax.buildings_copy,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           ...stadiums.map((s) => Padding(
             padding: const EdgeInsets.only(left: 8),
             child: _buildVenueChip(
@@ -78,7 +79,7 @@ class OwnerVenueFilterChips extends StatelessWidget {
               label,
               style: TextStyle(
                 color: isSelected ? Colors.black : Colors.white70,
-                fontSize: 11.5,
+                fontSize: VspTypeSize.label,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
             ),

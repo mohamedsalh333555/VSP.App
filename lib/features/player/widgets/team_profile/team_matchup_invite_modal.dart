@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -29,7 +30,7 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
             height: 4,
             decoration: BoxDecoration(
               color: VSPColors.borderLight,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
           const SizedBox(height: VSPSpacing.lg),
@@ -37,12 +38,12 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
           const SizedBox(height: VSPSpacing.md),
           const Text(
             'كود دعوة المواجهة الجديد',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           const Text(
             'شارك هذا الكود مع كابتن الفريق المنافس لإضافتكم في مواجهة (صالح لمدة ساعة واحدة)',
-            style: TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+            style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: VSPSpacing.xl),
@@ -60,12 +61,12 @@ Future<void> showTeamMatchupInviteModal(BuildContext context, String code) async
                   code,
                   style: const TextStyle(
                     color: VSPColors.accent,
-                    fontSize: 28,
+                    fontSize: VspTypeSize.hero,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 6,
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: VSPSpacing.lg),
                 IconButton(
                   icon: const Icon(Iconsax.copy_copy, color: Colors.white),
                   onPressed: () {

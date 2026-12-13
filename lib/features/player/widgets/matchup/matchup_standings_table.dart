@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// Card widget displaying the live standings table for matchup teams.
@@ -27,17 +28,17 @@ class MatchupStandingsTable extends StatelessWidget {
           const Row(
             children: [
               Icon(Iconsax.ranking_copy, color: VSPColors.accent, size: 20),
-              SizedBox(width: 8),
+              SizedBox(width: VSPSpacing.sm),
               Text(
                 'جدول ترتيب المواجهة الحية',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           const Text(
             'حساب النقاط: (فوز = 3 نقاط | تعادل = 1 نقطة)',
-            style: TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
           ),
           const Divider(color: VSPColors.divider, height: 24),
           ListView.separated(
@@ -64,32 +65,32 @@ class MatchupStandingsTable extends StatelessWidget {
                       style: TextStyle(
                         color: isLeader ? Colors.black : Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
                       item.teamName,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Text(
                     'لعب: ${item.matchesPlayed} | ف: ${item.wins} | ت: ${item.draws} | خ: ${item.losses}',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: VSPSpacing.md),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: VSPColors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(VSPRadius.sm),
                     ),
                     child: Text(
                       '${item.points} نقطة',
-                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                     ),
                   ),
                 ],

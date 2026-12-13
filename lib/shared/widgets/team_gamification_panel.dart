@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../data/models.dart';
 import '../../data/models/team_gamification_models.dart';
 import 'shields/vsp_shield_badge.dart';
@@ -123,7 +124,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 size: 62,
                 showGlow: true,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: VspSpace.inset),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +138,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           isArabic ? p.seasonNameAr : p.seasonNameEn,
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: VspTypeSize.caption,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -155,30 +156,30 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                               isArabic ? 'قبل الإطلاق' : 'Pre-launch',
                               style: const TextStyle(
                                 color: VSPColors.warning,
-                                fontSize: 10,
+                                fontSize: VspTypeSize.micro,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: VSPSpacing.xs),
                     Text(
                       p.currentShield.label(isArabic),
                       style: TextStyle(
                         color: p.currentShield.primaryColor,
-                        fontSize: 17,
+                        fontSize: VspTypeSize.heading,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic
                           ? 'خبرة الموسم: ${_fmtNum(p.seasonXp)} XP  •  التراكمية: ${_fmtNum(p.lifetimeXp)} XP'
                           : 'Season XP: ${_fmtNum(p.seasonXp)}  •  Lifetime: ${_fmtNum(p.lifetimeXp)} XP',
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -187,7 +188,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           if (nextTier != null) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -198,7 +199,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : 'Next Shield: ${nextTier.label(false)}',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -208,13 +209,13 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : '${_fmtNum(remainingXp)} XP left',
                   style: TextStyle(
                     color: nextTier.primaryColor,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
@@ -228,7 +229,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           if (p.currentShield == TeamShieldTier.legendary ||
               p.currentShield == TeamShieldTier.immortal ||
               p.weightedChallenges > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -238,7 +239,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : 'Immortal Weighted Challenges: ${_fmtNum(p.weightedChallenges)} / 60',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                   ),
                 ),
                 Text(
@@ -247,7 +248,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : 'Total: ${p.approvedChallenges}',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -266,9 +267,9 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.surfaceAlt,
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -286,17 +287,17 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           : 'Monthly Rank (${p.monthKey.isEmpty ? "Current" : p.monthKey})',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       p.monthlyRank != null
                           ? '#${p.monthlyRank}  •  ${p.monthlyRankingPoints} ${isArabic ? "نقطة" : "pts"}'
                           : (isArabic ? 'غير مصنف بعد هذا الشهر' : 'Unranked this month'),
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -306,7 +307,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                   '${p.monthlyWins}W-${p.monthlyDraws}D-${p.monthlyLosses}L',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -340,13 +341,13 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           Row(
             children: [
               const Icon(Iconsax.crown_1_copy, color: VSPColors.accent, size: 22),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
                   isArabic ? 'جائزة خاصة من VSP' : 'Special VSP Reward',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -356,32 +357,32 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: VSPColors.surface,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(VSPRadius.sm),
                   ),
                   child: Text(
                     reward.deliveryStatus,
                     style: const TextStyle(
                       color: VSPColors.accent,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: VspSpace.tight),
           Text(
             isArabic
                 ? 'تأهل فريقك في درع Immortal للحصول على جائزة خاصة من VSP. يرجى تحديد المقاس المطلوب لكل لاعب.'
                 : 'Your team qualified at Immortal Shield for a Special VSP Reward. Please select a size for each roster member.',
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 12,
+              fontSize: VspTypeSize.label,
               height: 1.4,
             ),
           ),
           if (reward != null && reward.players.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             ...reward.players.map((snap) {
               final canEdit = !reward.sizesLocked &&
                   !snap.duplicateSeasonBlocked &&
@@ -407,7 +408,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
-                              fontSize: 13,
+                              fontSize: VspTypeSize.bodySmall,
                             ),
                           ),
                           if (snap.duplicateSeasonBlocked)
@@ -417,7 +418,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                                   : 'Already claimed personal reward this season with another team',
                               style: const TextStyle(
                                 color: VSPColors.warning,
-                                fontSize: 10.5,
+                                fontSize: VspTypeSize.caption,
                               ),
                             ),
                         ],
@@ -443,7 +444,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           isArabic ? 'المقاس' : 'Size',
                           style: const TextStyle(
                             color: VSPColors.textSecondary,
-                            fontSize: 12,
+                            fontSize: VspTypeSize.label,
                           ),
                         ),
                         items: _jerseySizes
@@ -454,7 +455,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 12,
+                                      fontSize: VspTypeSize.label,
                                     ),
                                   ),
                                 ))
@@ -481,7 +482,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                         style: const TextStyle(
                           color: VSPColors.accent,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                   ],
@@ -513,7 +514,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
           Row(
             children: [
               const Icon(Iconsax.gift_copy, color: VSPColors.accent, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 isArabic
                     ? 'جوائز بطل الشهر (ساعات مجانية)'
@@ -521,17 +522,17 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...p.freeHourAwards.map((award) {
             final isIssued = award.status == 'issued';
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -550,10 +551,10 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
-                            fontSize: 12.5,
+                            fontSize: VspTypeSize.bodySmall,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: VspSpace.hairline),
                         Text(
                           isIssued
                               ? (isArabic
@@ -562,7 +563,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                               : (isArabic ? 'تم الاستبدال' : 'Redeemed'),
                           style: TextStyle(
                             color: isIssued ? VSPColors.accent : VSPColors.textSecondary,
-                            fontSize: 11,
+                            fontSize: VspTypeSize.caption,
                           ),
                         ),
                       ],
@@ -608,7 +609,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                     title,
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 12.5,
+                      fontSize: VspTypeSize.bodySmall,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -619,13 +620,13 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : (isArabic ? 'مكتمل ✓' : 'Done ✓'),
                   style: TextStyle(
                     color: next != null ? VSPColors.accent : VSPColors.success,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: VSPSpacing.xs),
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
               child: LinearProgressIndicator(
@@ -661,19 +662,19 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
               Text(
                 widget.profile.monthKey,
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           row(
             isArabic ? 'التحديات المكتملة' : 'Completed Challenges',
             m.challengesCompleted,
@@ -722,10 +723,10 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -734,7 +735,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                   border: Border.all(color: VSPColors.accent.withValues(alpha: 0.4)),
                 ),
                 child: Column(
@@ -746,7 +747,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       style: const TextStyle(
                         color: VSPColors.accent,
                         fontWeight: FontWeight.w800,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                       ),
                     ),
                     if ((isArabic ? a.descriptionAr : a.descriptionEn).isNotEmpty)
@@ -754,7 +755,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                         isArabic ? a.descriptionAr : a.descriptionEn,
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 10.5,
+                          fontSize: VspTypeSize.caption,
                         ),
                       ),
                   ],
@@ -788,14 +789,14 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...results.map((r) {
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(VspSpace.compact),
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -813,7 +814,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w800,
-                            fontSize: 13,
+                            fontSize: VspTypeSize.bodySmall,
                           ),
                         ),
                       ),
@@ -823,13 +824,13 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                           style: const TextStyle(
                             color: VSPColors.accent,
                             fontWeight: FontWeight.w900,
-                            fontSize: 12,
+                            fontSize: VspTypeSize.label,
                           ),
                         ),
                     ],
                   ),
                   if (r.scores.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
@@ -838,7 +839,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                                 '${isArabic ? s.titleAr : s.titleEn}: ${_fmtNum(s.weightedPoints)}',
                                 style: const TextStyle(
                                   color: VSPColors.textSecondary,
-                                  fontSize: 11,
+                                  fontSize: VspTypeSize.caption,
                                 ),
                               ))
                           .toList(),
@@ -874,10 +875,10 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ...history.map((h) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: VspShieldBadge(tier: h.finalShield, size: 38),
@@ -888,7 +889,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: VspTypeSize.bodySmall,
                   ),
                 ),
                 subtitle: Text(
@@ -897,7 +898,7 @@ class _TeamGamificationPanelState extends State<TeamGamificationPanel> {
                       : '${_fmtNum(h.finalXp)} XP  •  ${h.wins}W / ${h.draws}D / ${h.losses}L',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                   ),
                 ),
               )),

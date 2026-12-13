@@ -10,6 +10,7 @@ import '../../core/providers/auth_provider.dart' as app_auth;
 import '../../core/repositories/match_repository.dart';
 import '../../core/services/sharing_service.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../core/utils/vsp_feedback.dart';
 import '../../data/models.dart';
 import 'match_card/manage_participants_modal.dart';
@@ -139,7 +140,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  text,
  style: const TextStyle(
  color: Colors.white,
- fontSize: 13,
+ fontSize: VspTypeSize.bodySmall,
  fontWeight: FontWeight.bold,
  ),
  );
@@ -157,8 +158,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  mainAxisSize: MainAxisSize.min,
  children: [
  Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
- const SizedBox(width: 6),
- Text(text, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+ const SizedBox(width: VspSpace.tight),
+ Text(text, style: TextStyle(color: color, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold)),
  ],
  ),
  );
@@ -173,7 +174,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  headerTitle,
  style: TextStyle(
  color: Colors.white.withValues(alpha: 0.5),
- fontSize: 9.5,
+ fontSize: VspTypeSize.micro,
  fontWeight: FontWeight.w600,
  ),
  maxLines: 1,
@@ -187,7 +188,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  value,
  maxLines: 1,
  overflow: TextOverflow.ellipsis,
- style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+ style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
  ),
  ),
  ),
@@ -213,8 +214,8 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  ),
  child: Center(
  child: _isLoading 
- ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
- : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.5)),
+ ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2)) 
+ : Text(label, style: TextStyle(color: isOutlined ? color : Colors.black, fontWeight: FontWeight.w900, fontSize: VspTypeSize.bodySmall, letterSpacing: 0.5)),
  ),
  ),
  ),
@@ -230,12 +231,12 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  crossAxisAlignment: CrossAxisAlignment.baseline,
  textBaseline: TextBaseline.alphabetic,
  children: [
- Text("$remaining", style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 20)),
- const SizedBox(width: 4),
- Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 10)),
+ Text("$remaining", style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.headline)),
+ const SizedBox(width: VSPSpacing.xs),
+ Text(AppLocalizations.of(context)!.spotsLeft.toUpperCase(), style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.micro)),
  ],
  ),
- Text(AppLocalizations.of(context)!.playersJoined(current, total), style: TextStyle(color: VSPColors.textSecondary.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.w500)),
+ Text(AppLocalizations.of(context)!.playersJoined(current, total), style: TextStyle(color: VSPColors.textSecondary.withValues(alpha: 0.6), fontSize: VspTypeSize.micro, fontWeight: FontWeight.w500)),
  ],
  );
  }
@@ -282,7 +283,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
           );
         },
         child: Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface, 
         borderRadius: BorderRadius.circular(VSPRadius.xl),
@@ -319,7 +320,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   _buildStatusBadge(AppLocalizations.of(context)!.open, VSPColors.success),
  ],
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Row(
  children: [
  Container(
@@ -333,13 +334,13 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  : const Icon(Iconsax.user_copy, color: VSPColors.accent, size: 20),
  ),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Expanded(
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 0.5), maxLines: 1, overflow: TextOverflow.ellipsis),
- Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.hostName ?? booking.playerTeamName ?? AppLocalizations.of(context)!.host, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.section, letterSpacing: 0.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+ Text(booking.stadiumName, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label), maxLines: 1, overflow: TextOverflow.ellipsis),
  ],
  ),
  ),
@@ -347,7 +348,7 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
   IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary, size: 18), onPressed: () => _handleShare(booking)),
  ],
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Container(
  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(VSPRadius.md)),
@@ -368,14 +369,14 @@ class _PublicMatchCardState extends State<PublicMatchCard> {
  ],
  ),
  ),
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  Row(
  mainAxisAlignment: MainAxisAlignment.spaceBetween,
  children: [
  Expanded(
  child: _buildSpotsIndicator(remainingPlayers, booking.currentPlayers, totalFieldCapacity),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Builder(builder: (context) {
  if (_isLoading) return const SizedBox(width: 100, height: 44, child: Center(child: CircularProgressIndicator(color: VSPColors.accent, strokeWidth: 2)));
  if (isEnded || isCancelled) {

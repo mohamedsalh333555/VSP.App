@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 
 class SelectRoleScreen extends StatelessWidget {
   const SelectRoleScreen({super.key});
@@ -42,7 +43,7 @@ class SelectRoleScreen extends StatelessWidget {
                   size: 24,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: VSPSpacing.xxxl),
 
               // العنوان
               Text(
@@ -50,15 +51,15 @@ class SelectRoleScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: VSPColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 28,
+                      fontSize: VspTypeSize.hero,
                     ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               Text(
                 'اختار نوع حسابك عشان نكمّل معاك',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: VSPColors.textSecondary,
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                     ),
               ),
               const SizedBox(height: 48),
@@ -70,7 +71,7 @@ class SelectRoleScreen extends StatelessWidget {
                 subtitle: 'احجز ملاعب، انضم لمباريات، وتابع إحصائياتك',
                 onTap: () => _selectRole(context, 'player'),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
 
               // بطاقة صاحب ملعب
               _RoleCard(
@@ -93,7 +94,7 @@ class SelectRoleScreen extends StatelessWidget {
                     text: TextSpan(
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: VSPColors.textSecondary,
-                            fontSize: 14,
+                            fontSize: VspTypeSize.body,
                           ),
                       children: const [
                         TextSpan(text: 'عندك حساب تاني؟ '),
@@ -109,7 +110,7 @@ class SelectRoleScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: VSPSpacing.xxxl),
             ],
           ),
         ),
@@ -156,7 +157,7 @@ class _RoleCard extends StatelessWidget {
               ),
               child: Icon(icon, color: VSPColors.accent, size: 22),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: VSPSpacing.lg),
 
             // نص
             Expanded(
@@ -168,15 +169,15 @@ class _RoleCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: VSPColors.textPrimary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: VspTypeSize.title,
                         ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: VSPColors.textSecondary,
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                         ),
                   ),
                 ],

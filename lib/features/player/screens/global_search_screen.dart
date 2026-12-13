@@ -5,6 +5,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'dart:async';
 import '../../../core/repositories/search_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import 'stadium_details_screen.dart';
@@ -177,7 +178,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   if (_searchController.text.isEmpty) ...[
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(VspSpace.inset),
                       margin: const EdgeInsets.only(bottom: VSPSpacing.lg),
                       decoration: BoxDecoration(
                         color: VSPColors.surface,
@@ -195,14 +196,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             ),
                             child: const Icon(Iconsax.key_copy, color: VSPColors.accent),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: VSPSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(ar ? 'لديك كود تجميعية؟' : 'Have a collective code?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 3),
-                                Text(ar ? 'افتح الدعوة مباشرة بالكود.' : 'Open a private invitation by code.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+                                Text(ar ? 'افتح الدعوة مباشرة بالكود.' : 'Open a private invitation by code.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
                               ],
                             ),
                           ),
@@ -249,7 +250,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text(title, style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 16)),
+          child: Text(title, style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title)),
         ),
         ListView.builder(
           shrinkWrap: true,
@@ -282,12 +283,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             return ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.all(VSPSpacing.sm),
+                decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.sm)),
                 child: Icon(icon, color: VSPColors.textSecondary, size: 20),
               ),
               title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-              subtitle: Text(sub, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+              subtitle: Text(sub, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
               onTap: onTap,
             );
           },

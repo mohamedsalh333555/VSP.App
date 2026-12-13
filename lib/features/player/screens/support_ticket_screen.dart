@@ -6,6 +6,7 @@ import '../../../core/repositories/chat_repository.dart';
 import '../../../core/repositories/app_settings_repository.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_launcher_utils.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 
@@ -107,12 +108,12 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                   Expanded(
                     child: Text(
                       '${ar ? 'حالة التذكرة' : 'Ticket status'}: ${statusLabel()}',
-                      style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 12.5),
+                      style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w700, fontSize: VspTypeSize.bodySmall),
                     ),
                   ),
                   Text(
                     widget.ticketId.length >= 8 ? '#${widget.ticketId.substring(0, 8)}' : '#${widget.ticketId}',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                   ),
                 ],
               ),
@@ -179,7 +180,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                     IconButton(
                       onPressed: _sending ? null : _send,
                       icon: _sending
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Iconsax.send_2_copy, color: VSPColors.accent),
                     ),
                   ]),
@@ -200,7 +201,7 @@ class _SupportTicketScreenState extends State<SupportTicketScreen> {
                         ? 'تم إغلاق التذكرة. يمكنك الاحتفاظ بالرسائل السابقة كمراجع.'
                         : 'This ticket is closed. Previous messages remain available.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12.5),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                 ),
               ),

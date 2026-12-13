@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_upload_widgets.dart';
@@ -47,14 +48,14 @@ class AddStadiumStep3Images extends StatelessWidget {
             AppLocalizations.of(context)!.stadiumPhotosHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: VSPSpacing.xxl),
           VspUploadMainCard(
             title: isArabic ? 'إضافة صورة جديدة' : 'Add New Photo',
             helper: isArabic ? 'صور JPG, JPEG, PNG أقل من 10 ميجابايت' : 'JPG, JPEG, PNG less than 10MB',
             isLoading: isUploading,
             onTap: onPickImage,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           if (images.isNotEmpty)
             Column(
               children: images.asMap().entries.map((entry) {
@@ -150,7 +151,7 @@ class AddStadiumStep3Images extends StatelessWidget {
                 color: fileUrl != null ? VSPColors.success : VSPColors.accent,
                 size: 32,
               ),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +160,7 @@ class AddStadiumStep3Images extends StatelessWidget {
                     title,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: VSPSpacing.xs),
                   if (isUploading)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,14 +172,14 @@ class AddStadiumStep3Images extends StatelessWidget {
                               height: 12,
                               child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.warning),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: VspSpace.tight),
                             Text(
                               isArabic ? "جاري الرفع... $progress%" : "Uploading... $progress%",
-                              style: const TextStyle(color: VSPColors.warning, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: VspSpace.tight),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(VSPRadius.xs),
                           child: LinearProgressIndicator(
@@ -195,24 +196,24 @@ class AddStadiumStep3Images extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Iconsax.tick_circle_copy, color: VSPColors.success, size: 14),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: VSPSpacing.xs),
                         Text(
                           isArabic ? "تم الرفع بنجاح" : "Uploaded successfully",
-                          style: const TextStyle(color: VSPColors.success, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: VSPColors.success, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                         ),
                       ],
                     )
                   else
                     Text(
                       isArabic ? "اضغط للرفع" : "Tap to upload (JPG, PNG <10MB)",
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     ),
                 ],
               ),
             ),
             if (fileUrl != null) ...[
               const Icon(Iconsax.tick_circle_copy, color: VSPColors.success, size: 22),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
             ],
             IconButton(
               icon: const Icon(Iconsax.trash_copy, color: VSPColors.error),

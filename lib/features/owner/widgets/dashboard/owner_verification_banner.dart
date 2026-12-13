@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// كارت التوثيق التفاعلي بحالاته الثلاث (معتمد رسمي / قيد المراجعة / غير موثق أو مرفوض)
 class OwnerVerificationBanner extends StatelessWidget {
@@ -61,7 +62,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                 size: 20,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +72,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                     isArabic ? 'المستندات قيد المراجعة' : 'Documents Under Review',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: VspTypeSize.body,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -82,14 +83,14 @@ class OwnerVerificationBanner extends StatelessWidget {
                         : 'Your docs are being audited by administration. You can configure your pitches & prices.',
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       height: 1.35,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             GestureDetector(
               onTap: () {
                 HapticFeedback.lightImpact();
@@ -106,7 +107,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                   isArabic ? 'عرض' : 'View',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 11.5,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -158,7 +159,7 @@ class OwnerVerificationBanner extends StatelessWidget {
               size: 20,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +169,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: isRejected ? VSPColors.error : VSPColors.warning,
-                    fontSize: 13.5,
+                    fontSize: VspTypeSize.body,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -177,14 +178,14 @@ class OwnerVerificationBanner extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     color: isRejected ? VSPColors.textSecondary : VSPColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                     height: 1.35,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
@@ -206,7 +207,7 @@ class OwnerVerificationBanner extends StatelessWidget {
                 isArabic ? 'توثيق الآن' : 'Verify Now',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -248,13 +249,13 @@ class OwnerSubscriptionExpiredAlert extends StatelessWidget {
             color: VSPColors.error,
             size: 18,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Text(
               isArabic
                   ? 'انتهت صلاحية الاشتراك ومهلة السماح. تم إيقاف استقبال الحجوزات مؤقتاً لحين التجديد.'
                   : 'Subscription and grace period expired. Bookings paused until renewal.',
-              style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w500),
+              style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w500),
             ),
           ),
           GestureDetector(
@@ -267,7 +268,7 @@ class OwnerSubscriptionExpiredAlert extends StatelessWidget {
               ),
               child: Text(
                 isArabic ? 'تجديد' : 'Renew',
-                style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -315,7 +316,7 @@ class OwnerGracePeriodAlert extends StatelessWidget {
             color: VSPColors.warning,
             size: 20,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,24 +328,24 @@ class OwnerGracePeriodAlert extends StatelessWidget {
                       : 'Grace Period: $timeText left',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 13,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   isArabic
                       ? 'يرجى تجديد الاشتراك لضمان استمرار ظهور ملعبك للاعبين.'
                       : 'Renew subscription to keep your stadium visible to players.',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           GestureDetector(
             onTap: onRenew,
             child: Container(
@@ -357,7 +358,7 @@ class OwnerGracePeriodAlert extends StatelessWidget {
                 isArabic ? 'تجديد' : 'Renew',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -412,7 +413,7 @@ class OwnerTrialEndingSoonAlert extends StatelessWidget {
             color: VSPColors.warning,
             size: 20,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,24 +425,24 @@ class OwnerTrialEndingSoonAlert extends StatelessWidget {
                       : '$daysText left in your free trial',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 13,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   isArabic
                       ? 'قم بالترقية الآن لضمان استمرار استقبال الحجوزات دون انقطاع.'
                       : 'Upgrade now to ensure uninterrupted booking reception.',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           GestureDetector(
             onTap: onUpgrade,
             child: Container(
@@ -454,7 +455,7 @@ class OwnerTrialEndingSoonAlert extends StatelessWidget {
                 isArabic ? 'ترقية' : 'Upgrade',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.bold,
                 ),
               ),

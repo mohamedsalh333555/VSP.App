@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Styled text label for form sections in the owner booking sheet.
 class InputLabel extends StatelessWidget {
@@ -61,12 +62,12 @@ class PillTextField extends StatelessWidget {
         inputFormatters: inputFormatters,
         style: TextStyle(
           color: enabled ? Colors.white : VSPColors.textSecondary,
-          fontSize: 14,
+          fontSize: VspTypeSize.body,
           fontWeight: FontWeight.w500,
         ),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
@@ -112,10 +113,10 @@ class PlayerCounterField extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.user_tag_copy, color: VSPColors.accent, size: 18),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 isArabic ? "إجمالي اللاعبين:" : "Total Players:",
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
             ],
           ),
@@ -132,7 +133,7 @@ class PlayerCounterField extends StatelessWidget {
                   style: const TextStyle(
                     color: VSPColors.accent,
                     fontWeight: FontWeight.w900,
-                    fontSize: 16,
+                    fontSize: VspTypeSize.title,
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models/team_gamification_models.dart';
 import '../../../shared/widgets/shields/vsp_shield_badge.dart';
 import '../screens/player_home_screen.dart';
@@ -55,14 +56,14 @@ Future<void> showChallengeResultBreakdownDialog(
       title: Row(
         children: [
           const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
           Expanded(
             child: Text(
               isArabic ? 'تم اعتماد نتيجة التحدي' : 'Challenge Confirmed',
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
-                fontSize: 16,
+                fontSize: VspTypeSize.title,
               ),
             ),
           ),
@@ -75,7 +76,7 @@ Future<void> showChallengeResultBreakdownDialog(
           children: [
             if (isPreLaunch)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.14),
@@ -86,7 +87,7 @@ Future<void> showChallengeResultBreakdownDialog(
                   isArabic
                       ? 'فترة تجريبية قبل انطلاق الموسم الرسمي — لا تُحتسب نقاط أو جوائز رسمية بعد.'
                       : 'Pre-launch test period — no official XP or rewards are granted yet.',
-                  style: const TextStyle(color: VSPColors.warning, fontSize: 12),
+                  style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.label),
                 ),
               )
             else ...[
@@ -102,7 +103,7 @@ Future<void> showChallengeResultBreakdownDialog(
                     : null,
                 accentColor: VSPColors.accent,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               // Season XP row
               _BreakdownMetricTile(
                 icon: Iconsax.flash_1_copy,
@@ -118,9 +119,9 @@ Future<void> showChallengeResultBreakdownDialog(
                 accentColor: VSPColors.info,
               ),
               if (isRepeat) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.warning.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -132,16 +133,16 @@ Future<void> showChallengeResultBreakdownDialog(
                         : 'Note: Repeat opponent in this season — match XP is 50% while monthly ranking points remain 100%.',
                     style: const TextStyle(
                       color: VSPColors.warning,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       height: 1.4,
                     ),
                   ),
                 ),
               ],
               if (missions.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: VspSpace.compact),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(VspSpace.compact),
                   decoration: BoxDecoration(
                     color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -154,16 +155,16 @@ Future<void> showChallengeResultBreakdownDialog(
                         isArabic ? 'مهام شهرية مكتملة' : 'Monthly Missions Completed',
                         style: const TextStyle(
                           color: VSPColors.accent,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         missions.map((m) => _localizeMissionCode(m, isArabic)).join(' • '),
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 11.5,
+                          fontSize: VspTypeSize.label,
                         ),
                       ),
                     ],
@@ -171,9 +172,9 @@ Future<void> showChallengeResultBreakdownDialog(
                 ),
               ],
               if (shieldUpgraded && currentShield != TeamShieldTier.none) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(VSPSpacing.md),
                   decoration: BoxDecoration(
                     color: currentShield.primaryColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -184,7 +185,7 @@ Future<void> showChallengeResultBreakdownDialog(
                   child: Row(
                     children: [
                       VspShieldBadge(tier: currentShield, size: 46),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +197,7 @@ Future<void> showChallengeResultBreakdownDialog(
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w900,
-                                fontSize: 13,
+                                fontSize: VspTypeSize.bodySmall,
                               ),
                             ),
                             if (currentShield == TeamShieldTier.immortal)
@@ -206,7 +207,7 @@ Future<void> showChallengeResultBreakdownDialog(
                                     : 'Your team qualified for a Special VSP Reward!',
                                 style: const TextStyle(
                                   color: VSPColors.accent,
-                                  fontSize: 11.5,
+                                  fontSize: VspTypeSize.label,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -302,7 +303,7 @@ class _BreakdownMetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
         color: VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -311,7 +312,7 @@ class _BreakdownMetricTile extends StatelessWidget {
       child: Row(
         children: [
           Icon(icon, color: accentColor, size: 22),
-          const SizedBox(width: 10),
+          const SizedBox(width: VspSpace.compact),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,25 +321,25 @@ class _BreakdownMetricTile extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Text(
                   value,
                   style: TextStyle(
                     color: accentColor,
                     fontWeight: FontWeight.w900,
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     subtitle!,
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                     ),
                   ),
                 ],

@@ -7,6 +7,7 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/repositories/app_settings_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/utils/vsp_launcher_utils.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
@@ -56,26 +57,26 @@ class HomeStadiumsSection extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Iconsax.location_copy, color: VSPColors.accent.withValues(alpha: 0.3), size: 64),
-                const SizedBox(height: 16),
+                const SizedBox(height: VSPSpacing.lg),
                 Text(
                   isAr ? 'لم نصل إلى $cityName بعد! ' : 'We haven\'t reached $cityName yet! ',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                        fontSize: VspTypeSize.section,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Text(
                   isAr ? 'ولكننا نتوسع بسرعة في جميع المحافظات.' : 'But we are expanding rapidly to all governorates.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: VSPColors.textSecondary,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                       ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: VSPSpacing.xxl),
                 PrimaryButton(
                   text: isAr ? 'اقترح ملعباً في منطقتك ' : 'Suggest a stadium in your area ',
                   onPressed: () async {
@@ -103,24 +104,24 @@ class HomeStadiumsSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                   border: Border.all(color: VSPColors.accent.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
                     const Icon(Iconsax.info_circle_copy, color: VSPColors.accent, size: 20),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Expanded(
                       child: Text(
                         AppLocalizations.of(context)!.geographicFallbackBanner,
                         style: const TextStyle(
                           color: VSPColors.accent,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     InkWell(
                       onTap: () {
                         HapticFeedback.lightImpact();
@@ -136,7 +137,7 @@ class HomeStadiumsSection extends StatelessWidget {
                           AppLocalizations.of(context)!.localeName == 'ar' ? 'تغيير' : 'Change',
                           style: const TextStyle(
                             color: Colors.black,
-                            fontSize: 11,
+                            fontSize: VspTypeSize.caption,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -145,7 +146,7 @@ class HomeStadiumsSection extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: VSPSpacing.sm),
             ],
             HomeSectionHeader(
               title: AppLocalizations.of(context)!.nearbyStadiums,
@@ -159,7 +160,7 @@ class HomeStadiumsSection extends StatelessWidget {
                 );
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             SizedBox(
               height: 240,
               child: provider.isLoading && provider.stadiums.isEmpty

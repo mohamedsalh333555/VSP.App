@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class DocExplanationCard extends StatelessWidget {
   final String title;
@@ -17,7 +18,7 @@ class DocExplanationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surfaceAlt.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -34,14 +35,14 @@ class DocExplanationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.md),
             ),
             child: Icon(icon, color: VSPColors.accent, size: 24),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: VspSpace.inset),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,16 +51,16 @@ class DocExplanationCard extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 16,
+                    fontSize: VspTypeSize.title,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Text(
                   description,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     height: 1.5,
                   ),
                 ),

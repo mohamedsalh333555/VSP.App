@@ -8,6 +8,7 @@ import '../../../core/repositories/matchup_repository.dart';
 import '../../../core/repositories/team_repository.dart';
 import '../../../core/repositories/user_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/utils/vsp_launcher_utils.dart';
 import '../../../data/models.dart';
@@ -236,10 +237,10 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
             ),
 
             if (team.bio.trim().isNotEmpty) ...[
-              const SizedBox(height: 20),
+              const SizedBox(height: VSPSpacing.xl),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(VSPSpacing.lg),
                 decoration: BoxDecoration(
                   color: VSPColors.surface,
                   borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -249,16 +250,16 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(isArabic ? 'نبذة عن الفريق' : 'About the team',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 14)),
-                    const SizedBox(height: 8),
+                        style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: VspTypeSize.body)),
+                    const SizedBox(height: VSPSpacing.sm),
                     Text(team.bio,
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, height: 1.5)),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5)),
                   ],
                 ),
               ),
             ],
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 2. Stats Grid
             TeamProfileStatsGrid(
@@ -266,7 +267,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               totalMembersCount: 1 + _teamMembers.length,
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 3. Captain Info
             TeamProfileCaptainCard(
@@ -274,7 +275,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               onContactCaptain: _contactCaptain,
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 4. Team Roster
             TeamProfileRosterSection(
@@ -282,7 +283,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               isLoading: _isLoadingMembers,
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 5. Public Gamification, Shield, Achievements & Season History
             if (_gamificationProfile != null) ...[
@@ -291,20 +292,20 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
                 team: team,
                 isPrivateView: false,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: VSPSpacing.xxl),
             ] else
               TeamProfileAchievementsSection(team: team),
 
             // 6. Head to Head History
             if (_headToHeadRecords.isNotEmpty) ...[
-              const SizedBox(height: 32),
+              const SizedBox(height: VSPSpacing.xxxl),
               TeamProfileHeadToHeadSection(
                 team: team,
                 headToHeadRecords: _headToHeadRecords,
               ),
             ],
 
-            const SizedBox(height: 32),
+            const SizedBox(height: VSPSpacing.xxxl),
 
             // 7. Action Button (Generate Matchup Code for Captain OR Challenge)
             TeamProfileActionBar(
@@ -314,7 +315,7 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
               onGenerateCode: _generateMatchupInviteCode,
               onChallengeTeam: _contactCaptain,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPSpacing.xxl),
           ],
         ),
       ),

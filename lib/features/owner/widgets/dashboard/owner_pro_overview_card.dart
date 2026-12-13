@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/owner_financial_calculator.dart';
 import 'owner_time_period_dropdown.dart';
 
@@ -30,7 +31,7 @@ class OwnerProOverviewCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,7 +42,7 @@ class OwnerProOverviewCard extends StatelessWidget {
                 isArabic ? 'الإيرادات' : 'Revenue',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: VspTypeSize.title,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -52,7 +53,7 @@ class OwnerProOverviewCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -67,17 +68,17 @@ class OwnerProOverviewCard extends StatelessWidget {
                   height: 1,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   isArabic ? 'ج.م إجمالي الإيرادات' : 'EGP Total Revenue',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           Row(
             children: [
@@ -94,18 +95,18 @@ class OwnerProOverviewCard extends StatelessWidget {
                     children: [
                       Text(
                         isArabic ? 'كاش الملعب' : 'Pitch Cash',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         '${metrics.pitchCashRevenue.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.subtitle, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -119,12 +120,12 @@ class OwnerProOverviewCard extends StatelessWidget {
                     children: [
                       Text(
                         isArabic ? 'إيرادات أونلاين (الفترة)' : 'Period Online Revenue',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w500),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w500),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         '${metrics.digitalVspBalance.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.subtitle, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -132,7 +133,7 @@ class OwnerProOverviewCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -141,14 +142,14 @@ class OwnerProOverviewCard extends StatelessWidget {
                 children: [
                   Text(
                     '${metrics.activeBookingsCount} ${isArabic ? "حجوزات" : "Bookings"}',
-                    style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text('•', style: TextStyle(color: Colors.white.withValues(alpha: 0.2))),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text(
                     '${metrics.totalHours.toStringAsFixed(1)} ${isArabic ? "ساعات لعب" : "Hours"}',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                 ],
               ),
@@ -170,7 +171,7 @@ class OwnerProOverviewCard extends StatelessWidget {
                       const SizedBox(width: 5),
                       Text(
                         isArabic ? 'كشف الحساب' : 'Export Ledger',
-                        style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),

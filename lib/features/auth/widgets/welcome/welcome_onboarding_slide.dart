@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import 'scale_animated_button.dart';
 
 /// Full-screen onboarding slide presenting hero visual, copy, and auth actions.
@@ -106,7 +107,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                       fit: BoxFit.contain,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                 ],
 
                 // Title
@@ -122,7 +123,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
 
                 // Subtitle
                 Padding(
@@ -130,7 +131,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   child: Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 14.5,
+                      fontSize: VspTypeSize.subtitle,
                       color: VSPColors.textSecondary,
                       height: 1.5,
                       fontWeight: FontWeight.w400,
@@ -140,7 +141,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                 ),
 
                 if (index == 2) ...[
-                  const SizedBox(height: 24),
+                  const SizedBox(height: VSPSpacing.xxl),
                   // Dual CTA Action Buttons for Player / Owner
                   Row(
                     children: [
@@ -168,14 +169,14 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  fontSize: VspTypeSize.subtitle,
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: VSPSpacing.md),
                       // Player button
                       Expanded(
                         child: ScaleAnimatedButton(
@@ -204,7 +205,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                                 style: const TextStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.w900,
-                                  fontSize: 15,
+                                  fontSize: VspTypeSize.subtitle,
                                 ),
                               ),
                             ),
@@ -214,7 +215,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                     ],
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
 
                   // Login Link
                   Row(
@@ -224,10 +225,10 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                         l10n.alreadyHaveAccount,
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 14,
+                          fontSize: VspTypeSize.body,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: VspSpace.tight),
                       GestureDetector(
                         onTap: () {
                           context.push('/login');
@@ -237,7 +238,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                           style: const TextStyle(
                             color: VSPColors.accent,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: VspTypeSize.body,
                           ),
                         ),
                       ),

@@ -8,6 +8,7 @@ import '../../../core/repositories/user_repository.dart';
 import '../../../core/services/logger_service.dart';
 import '../../../core/services/notification_handler.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import '../../../l10n/app_localizations.dart';
@@ -176,13 +177,13 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
       ),
       child: Column(
         children: [
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Container(
             width: 40,
             height: 4,
-            decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -205,7 +206,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                       children: [
                         if (_pending.isNotEmpty) ...[
                           Padding(
-                            padding: const EdgeInsets.all(20),
+                            padding: const EdgeInsets.all(VSPSpacing.xl),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
@@ -216,7 +217,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                           ),
                           ..._pending.map((u) => Container(
                                 margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                                padding: const EdgeInsets.all(12),
+                                padding: const EdgeInsets.all(VSPSpacing.md),
                                 decoration: BoxDecoration(
                                   color: VSPColors.surface,
                                   borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -229,7 +230,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                                       radius: 16,
                                       badgeColor: VSPColors.warning,
                                     ),
-                                    const SizedBox(width: 12),
+                                    const SizedBox(width: VSPSpacing.md),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +243,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                                           ),
                                           Text(
                                             u.position ?? (isArabic ? 'المركز غير متاح' : 'Position unavailable'),
-                                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -277,7 +278,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                               )),
                         ],
                         Padding(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(VSPSpacing.xl),
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
@@ -298,7 +299,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                             final isHost = u.uid == widget.booking.createdByUserId;
                             return Container(
                               margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(VSPSpacing.md),
                               decoration: BoxDecoration(
                                 color: VSPColors.surface,
                                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -311,7 +312,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                                     radius: 20,
                                     badgeColor: VSPColors.accent,
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: VSPSpacing.md),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +331,7 @@ class _ManageParticipantsModalState extends State<ManageParticipantsModal> {
                                               ),
                                             ),
                                             if (isHost) ...[
-                                              const SizedBox(width: 8),
+                                              const SizedBox(width: VSPSpacing.sm),
                                               Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                 decoration: BoxDecoration(

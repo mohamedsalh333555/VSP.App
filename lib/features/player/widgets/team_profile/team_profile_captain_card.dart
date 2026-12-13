@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/copyable_phone_text.dart';
@@ -48,20 +49,20 @@ class TeamProfileCaptainCard extends StatelessWidget {
                   children: [
                     Text(
                       team.captainName,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: VspSpace.hairline),
                     Text(
                       isArabic ? 'المدير الفني / كابتن' : 'Manager / Captain',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                     ),
                     if (team.captainPhone != null && team.captainPhone!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       CopyablePhoneText(
                         phone: team.captainPhone!,
                         style: const TextStyle(
                           color: VSPColors.accent,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           decoration: TextDecoration.underline,
                         ),
                       ),

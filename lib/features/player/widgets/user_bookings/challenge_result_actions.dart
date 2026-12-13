@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -80,7 +81,7 @@ class ChallengeResultActions extends StatelessWidget {
         text,
         style: TextStyle(
           color: color,
-          fontSize: 12,
+          fontSize: VspTypeSize.label,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -212,7 +213,7 @@ class ChallengeResultActions extends StatelessWidget {
                             : 'Opponent recorded: ${outcomeText(pending)}'),
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 12.5,
+                      fontSize: VspTypeSize.bodySmall,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -227,7 +228,7 @@ class ChallengeResultActions extends StatelessWidget {
                     : 'Record your actual result. No points are added until both results match.',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
               const SizedBox(height: VSPSpacing.sm),
@@ -268,7 +269,7 @@ class ChallengeResultActions extends StatelessWidget {
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.w700,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                 ),
               ),
             ),

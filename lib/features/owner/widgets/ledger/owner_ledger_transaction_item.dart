@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Single transaction item row in owner financial ledger.
 class OwnerLedgerTransactionItem extends StatelessWidget {
@@ -69,12 +70,12 @@ class OwnerLedgerTransactionItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   formattedDate,
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                 ),
               ],
             ),
@@ -84,7 +85,7 @@ class OwnerLedgerTransactionItem extends StatelessWidget {
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
             ).merge(VSPTypography.numericStyle),
           ),
         ],

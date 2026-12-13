@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/widgets/shimmer_image.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -58,7 +59,7 @@ class CreateTeamMembersSection extends StatelessWidget {
                     style: const TextStyle(
                       color: VSPColors.accent,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                     ),
                   ),
                 ),
@@ -94,7 +95,7 @@ class CreateTeamMembersSection extends StatelessWidget {
                   color: VSPColors.textSecondary.withValues(alpha: 0.1),
                   size: 40,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 Text(
                   l10n.noMembersAddedYet,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -130,16 +131,16 @@ class CreateTeamMembersSection extends StatelessWidget {
                         height: 28,
                         borderRadius: VSPRadius.full,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       Text(
                         member.name ?? 'Player',
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: VSPSpacing.xs),
                       GestureDetector(
                         onTap: () => onRemoveMember(member),
                         child: const Padding(
-                          padding: EdgeInsets.all(4.0),
+                          padding: EdgeInsets.all(VSPSpacing.xs),
                           child: Icon(
                             Iconsax.close_circle_copy,
                             size: 14,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'booking_calendar_modal.dart';
 
@@ -63,7 +64,7 @@ class BookingDateSelector extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.selectDate, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
+                Text(l10n.selectDate, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
                 const SizedBox(height: VSPSpacing.sm),
                 SizedBox(
                   height: 70,
@@ -92,7 +93,7 @@ class BookingDateSelector extends StatelessWidget {
                                 '${date.day}',
                                 style: TextStyle(
                                   color: isSelected ? VSPColors.background : VSPColors.textPrimary,
-                                  fontSize: 20,
+                                  fontSize: VspTypeSize.headline,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -100,7 +101,7 @@ class BookingDateSelector extends StatelessWidget {
                                 DateFormat('E', Localizations.localeOf(context).toString()).format(date).toUpperCase(),
                                 style: TextStyle(
                                   color: isSelected ? VSPColors.background : VSPColors.textSecondary,
-                                  fontSize: 12,
+                                  fontSize: VspTypeSize.label,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

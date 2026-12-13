@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../services/facility_onboarding_service.dart';
 
@@ -64,10 +65,10 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: VSPColors.divider,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // ─── Icon ───
           Container(
@@ -80,7 +81,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
             ),
             child: const Icon(Iconsax.crown_copy, color: VSPColors.accent, size: 32),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           // ─── Title ───
           Text(
@@ -92,11 +93,11 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // ─── Current Plan Badge ───
           _buildCurrentPlanBadge(isAr, user),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // ─── Description ───
           Builder(
@@ -109,18 +110,18 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   height: 1.5,
                 ),
               );
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           // ─── What you get ───
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(VspSpace.inset),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -132,14 +133,14 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
                   icon: Iconsax.buildings_copy,
                   text: isAr ? 'إضافة وتشغيل حتى 3 ملاعب كاملة' : 'Operate up to 3 full stadiums',
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 _FeatureRow(
                   icon: Iconsax.chart_1_copy,
                   text: isAr
                       ? 'أولوية الظهور في نتائج البحث للاعبين'
                       : 'Priority search boost in governorate results',
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 _FeatureRow(
                   icon: Iconsax.headphones_copy,
                   text: isAr
@@ -149,7 +150,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: VSPSpacing.xxl),
 
           // ─── Continue Button (Subscriptions removed) ───
           PrimaryButton(
@@ -160,7 +161,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
               Navigator.of(context).pop();
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // ─── Cancel ───
           SizedBox(
@@ -169,7 +170,7 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
               child: Text(
                 isAr ? 'ليس الآن' : 'Not now',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
               ),
             ),
           ),
@@ -197,22 +198,22 @@ class FacilityUpgradeBottomSheet extends StatelessWidget {
       children: [
         Text(
           isAr ? 'باقتك الحالية' : 'Current Plan',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         Text(
           planLabel,
           style: const TextStyle(
             color: VSPColors.accent,
-            fontSize: 14,
+            fontSize: VspTypeSize.body,
             fontWeight: FontWeight.bold,
           ),
         ),
         if (daysText.isNotEmpty) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: VspSpace.hairline),
           Text(
             daysText,
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
           ),
         ],
       ],
@@ -230,9 +231,9 @@ class _FeatureRow extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, color: VSPColors.proAccent, size: 16),
-        const SizedBox(width: 10),
+        const SizedBox(width: VspSpace.compact),
         Expanded(
-          child: Text(text, style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12)),
+          child: Text(text, style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label)),
         ),
       ],
     );

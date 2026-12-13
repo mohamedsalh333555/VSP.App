@@ -14,13 +14,13 @@ import 'vsp_design_tokens.dart';
 /// الأخضر الوحيد المعتمد هو accent (#9FDF02) أو accentSoft.
 /// أي خلفية دائرية محايدة لازم تستخدم iconBadgeBg.
 class VSPColors {
-  static const background = Color(0xFF09090B); // Deep matte Zinc 950 (100% Solid)
-  static const surface = Color(0xFF18181B); // Zinc 900 (100% Solid Opaque)
+  static const background = VSPDSSemanticColors.background;
+  static const surface = VSPDSSemanticColors.surface;
   static const surfaceAlt = Color(0xFF27272A); // Zinc 800 (100% Solid Opaque)
   static const surfaceLight = surfaceAlt; 
-  static const accent = Color(0xFF9FDF02); 
+  static const accent = VSPDSSemanticColors.accent;
   static const primary = accent;
-  static const accentSoft = Color(0x1F9FDF02);
+  static const accentSoft = VSPDSSemanticColors.accentSoft;
   static const accentMuted = Color(0x339FDF02);
   static const accentGlow = Color(0x1F9FDF02);
 
@@ -28,9 +28,9 @@ class VSPColors {
   static const iconBadgeBg = surfaceAlt; // #27272A الفحمي
   static const iconBadgeBgElevated = Color(0xFF323238); // درجة أفتح شوية لو محتاج تباين أعلى فوق surface
 
-  static const textPrimary = Color(0xFFE4E4E7);
-  static const textSecondary = Color(0xFFA1A1AA);
-  static const textMuted = Color(0xFF6B7280);
+  static const textPrimary = VSPDSSemanticColors.textPrimary;
+  static const textSecondary = VSPDSSemanticColors.textSecondary;
+  static const textMuted = VSPDSSemanticColors.textMuted;
   static const divider = Color(0xFF262626);
   static const inputFill = Color(0xFF1E1E22);
   static const error = Color(0xFFEF4444);
@@ -70,13 +70,13 @@ class VSPColors {
     radius: 1.2,
     colors: [
       Color(0x1F9FDF02), // subtle accent glow instead of murky olive
-      Color(0xFF09090B),
+      VSPDSSemanticColors.background,
     ],
     stops: [0.0, 0.7],
   );
 
   static const surfaceGradient = LinearGradient(
-    colors: [Color(0xFF18181B), Color(0xFF27272A)],
+    colors: [VSPDSSemanticColors.surface, Color(0xFF27272A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

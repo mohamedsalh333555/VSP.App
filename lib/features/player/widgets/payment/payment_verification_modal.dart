@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_launcher_utils.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -129,7 +130,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // 2. Title & Subtitle
                 Text(
@@ -139,13 +140,13 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 18,
+                    fontSize: VspTypeSize.section,
                     fontWeight: FontWeight.bold,
                     decoration: TextDecoration.none,
                     letterSpacing: -0.2,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Text(
                   _isProlongedWait
                       ? (widget.isArabic
@@ -157,12 +158,12 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: VspTypeSize.bodySmall,
                     height: 1.5,
                     decoration: TextDecoration.none,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
 
                 // 3. Elegant Inner Steps Container (VSP SurfaceAlt)
                 Container(
@@ -209,7 +210,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                     height: 50,
                     onPressed: widget.onGoToBookings,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -225,7 +226,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                         style: const TextStyle(
                           color: VSPColors.whatsApp,
                           fontWeight: FontWeight.bold,
-                          fontSize: 13.5,
+                          fontSize: VspTypeSize.body,
                           decoration: TextDecoration.none,
                         ),
                       ),
@@ -244,11 +245,11 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                           valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: VspSpace.compact),
                       Text(
                         widget.isArabic ? 'جاري التحقق الفوري مع البنك...' : 'Verifying transaction...',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                           color: VSPColors.textSecondary,
                           fontWeight: FontWeight.w500,
                           decoration: TextDecoration.none,
@@ -299,12 +300,12 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
                     : const SizedBox.shrink()),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: VSPSpacing.md),
         Expanded(
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: VspTypeSize.bodySmall,
               fontWeight: (isDone || isActive) ? FontWeight.w600 : FontWeight.normal,
               color: isDone
                   ? VSPColors.textPrimary

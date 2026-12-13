@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../screens/player_home_screen.dart';
@@ -39,15 +40,15 @@ class TeamStatsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: _buildStatCard(context, membersCount.toString(), l10n.members),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: _buildStatCard(context, team.championshipsWon.toString(), l10n.trophies),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Expanded(
               child: _buildStatCard(context, team.wins.toString(), l10n.wins),
             ),
@@ -84,7 +85,7 @@ class TeamStatsHeader extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: VSPColors.textSecondary.withValues(alpha: 0.8),
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -110,11 +111,11 @@ class TeamStatsHeader extends StatelessWidget {
         title: Row(
           children: [
             const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: Text(
                 isArabic ? 'الترتيب الشهري بالمحافظة' : 'Monthly Governorate Ranking',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               ),
             ),
           ],
@@ -123,7 +124,7 @@ class TeamStatsHeader extends StatelessWidget {
           isArabic
               ? 'يعتمد الترتيب الشهري على نظام نقاط كرة القدم داخل محافظتك فقط: الفوز 3 نقاط، التعادل نقطة واحدة، والخسارة 0 — ويتصفر أول كل شهر مع حفظ التاريخ، والمركز الأول يحصل على ساعة ملعب مجانية من VSP.'
               : 'Monthly ranking uses classic football points inside your governorate: Win = 3 pts, Draw = 1 pt, Loss = 0. Resets monthly with history saved; #1 wins 1 free pitch hour funded by VSP.',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
         ),
         actions: [
           TextButton(

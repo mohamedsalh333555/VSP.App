@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Translates filter items (governorates and sports) according to current locale.
@@ -40,7 +41,7 @@ class ChampionInitialBadge extends StatelessWidget {
         style: TextStyle(
           color: accentColor,
           fontWeight: FontWeight.w900,
-          fontSize: 18,
+          fontSize: VspTypeSize.section,
         ),
       ),
     );
@@ -116,7 +117,7 @@ class ChampionPodiumItem extends StatelessWidget {
             children: [
               Icon(badgeIcon, color: isMyTeam ? VSPColors.accent : borderColor, size: isCenter ? 24 : 18),
               if (isMyTeam) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: VspSpace.hairline),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                   decoration: BoxDecoration(
@@ -125,7 +126,7 @@ class ChampionPodiumItem extends StatelessWidget {
                   ),
                   child: Text(
                     isArabic ? 'فريقك' : 'Your Team',
-                    style: const TextStyle(color: Colors.black, fontSize: 8.5, fontWeight: FontWeight.w900),
+                    style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.tiny, fontWeight: FontWeight.w900),
                   ),
                 ),
               ],
@@ -180,7 +181,7 @@ class ChampionPodiumItem extends StatelessWidget {
               '$points $ptsText',
               style: VSPTypography.numericStyle.copyWith(
                 color: isCenter ? VSPColors.accent : Colors.white70,
-                fontSize: 10,
+                fontSize: VspTypeSize.micro,
                 fontWeight: FontWeight.bold,
               ),
             ),

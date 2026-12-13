@@ -6,6 +6,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/vsp_feedback.dart';
@@ -305,48 +306,48 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: VSPColors.divider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(VspCorner.track),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               Text(
                 isAr ? 'حجز يدوي' : 'Manual Booking',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
-                  fontSize: 18,
+                  fontSize: VspTypeSize.section,
                   letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: VspSpace.tight),
 
               // Unified Subtitle Line
               Row(
                 children: [
                   const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 13),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: VSPSpacing.xs),
                   Text(
                     widget.stadium.name,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(width: 6),
-                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
+                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
+                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dateStr,
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(width: 6),
-                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: 12)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
+                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
+                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dynamicSlotWindow,
-                    style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w700, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: VspSpace.roomy),
 
               // Duration Selector
               QuickBookingDurationSection(
@@ -357,14 +358,14 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                 nextObstacleType: widget.nextObstacleType,
                 nextObstacleTime: widget.nextObstacleTime,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
 
               // Customer Inputs
               QuickBookingCustomerFields(
                 customerNameController: _customerNameController,
                 phoneController: _phoneController,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
 
               // Payment Section
               QuickBookingPaymentSection(
@@ -377,7 +378,7 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                 minDepositAmount: widget.stadium.depositAmount > 0 ? widget.stadium.depositAmount : null,
                 onSelectQuickAmount: _setPaidAmount,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: VSPSpacing.xl),
 
               // Submit Button
               PrimaryButton(
@@ -386,7 +387,7 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                 isLoading: _isSaving,
                 onPressed: _handleQuickBooking,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: VSPSpacing.sm),
             ],
           ),
         ),

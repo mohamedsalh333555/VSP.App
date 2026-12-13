@@ -195,11 +195,11 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
             OwnerStadiumsCarousel(
               stadiumsStream: _getOwnerStadiumsStream(currentUid),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
 
             // 2. Personal Info Form & Avatar
             OwnerAvatarHeader(auth: authProvider),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             OwnerProfileForm(
               nameController: _nameController,
               phoneController: _phoneController,
@@ -209,7 +209,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
               isLocating: _isLocating,
               onUpdateLocation: _updateLocation,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: VSPSpacing.xxl),
 
             // 3. Owner Payout & Settlement Information Card
             OwnerPayoutSettingsCard(
@@ -217,7 +217,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
               vodafoneController: _vodafoneController,
               bankController: _bankController,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
 
             // 4. Delete Account Danger Zone Card
             const OwnerDeleteAccountCard(),

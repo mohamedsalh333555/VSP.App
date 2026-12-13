@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
 /// Form section managing offline tournament roster entries (5 to 12 players).
@@ -37,7 +38,7 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
               ),
             ),
             Directionality(
@@ -47,13 +48,13 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
                 style: TextStyle(
                   color: isValidRoster ? VSPColors.accent : VSPColors.error,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         Row(
           children: [
             Expanded(
@@ -65,7 +66,7 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
                 onChanged: (_) => onChanged(),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             SizedBox(
               height: 50,
               child: ElevatedButton(
@@ -82,11 +83,11 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         if (offlinePlayerNames.isNotEmpty)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(VspSpace.compact),
             decoration: BoxDecoration(
               color: VSPColors.background,
               borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -100,7 +101,7 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
                   backgroundColor: VSPColors.surfaceAlt,
                   label: Text(
                     name,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label),
                   ),
                   deleteIcon: const Icon(Iconsax.close_circle_copy, size: 14, color: VSPColors.error),
                   onDeleted: () => onRemovePlayer(name),
@@ -113,14 +114,14 @@ class TournamentManualTeamRosterSection extends StatelessWidget {
             ),
           ),
         if (totalPlayers < 5) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isArabic
                 ? ' يجب إضافة ${5 - totalPlayers} لاعبين إضافيين لتشغيل كشف الفريق'
                 : ' Add ${5 - totalPlayers} more players',
             style: const TextStyle(
               color: VSPColors.error,
-              fontSize: 11,
+              fontSize: VspTypeSize.caption,
               fontWeight: FontWeight.bold,
             ),
           ),

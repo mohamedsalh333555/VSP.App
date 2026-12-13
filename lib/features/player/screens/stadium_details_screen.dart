@@ -3,6 +3,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/stadium_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models.dart';
 import '../widgets/stadium_details/stadium_bottom_booking_bar.dart';
 import '../widgets/stadium_details/stadium_image_carousel.dart';
@@ -66,7 +67,7 @@ class _StadiumDetailsScreenState extends State<StadiumDetailsScreen> with Single
         onTap: () => _tabController.animateTo(index),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.all(4),
+          margin: const EdgeInsets.all(VSPSpacing.xs),
           decoration: BoxDecoration(
             color: isSelected ? VSPColors.accent : Colors.transparent,
             borderRadius: BorderRadius.circular(VSPRadius.xl),
@@ -78,7 +79,7 @@ class _StadiumDetailsScreenState extends State<StadiumDetailsScreen> with Single
             style: TextStyle(
               color: isSelected ? VSPColors.background : VSPColors.textSecondary,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: VspTypeSize.bodySmall,
             ),
           ),
         ),

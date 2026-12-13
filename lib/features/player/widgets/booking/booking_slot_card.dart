@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import 'booking_slot_models.dart';
 
 /// بطاقة تمثيل شريحة زمنية مفردة مع كافة حالاتها البصرية والتفاعلية
@@ -62,7 +63,7 @@ class BookingSlotCard extends StatelessWidget {
           children: [
             if (isSelected) ...[
               const Icon(Iconsax.tick_circle_copy, size: 18, color: VSPColors.accent),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
             ],
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -75,7 +76,7 @@ class BookingSlotCard extends StatelessWidget {
                         : (isPast
                             ? VSPColors.textSecondary.withValues(alpha: 0.4)
                             : (isSelected ? VSPColors.textPrimary : VSPColors.textPrimary)),
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     decoration: (isBooked || isPast) ? TextDecoration.lineThrough : TextDecoration.none,
                   ),
@@ -88,7 +89,7 @@ class BookingSlotCard extends StatelessWidget {
                       color: isBooked
                           ? VSPColors.error.withValues(alpha: 0.7)
                           : (isSelected ? VSPColors.accent : VSPColors.textSecondary),
-                      fontSize: 15,
+                      fontSize: VspTypeSize.subtitle,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -101,7 +102,7 @@ class BookingSlotCard extends StatelessWidget {
                         : (isPast
                             ? VSPColors.textSecondary.withValues(alpha: 0.4)
                             : (isSelected ? VSPColors.textPrimary : VSPColors.textPrimary)),
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     decoration: (isBooked || isPast) ? TextDecoration.lineThrough : TextDecoration.none,
                   ),
@@ -109,7 +110,7 @@ class BookingSlotCard extends StatelessWidget {
               ],
             ),
             if (isBooked) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -121,16 +122,16 @@ class BookingSlotCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Iconsax.lock_copy, size: 12, color: VSPColors.error),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       isArabic ? ' محجوز' : ' Booked',
-                      style: const TextStyle(color: VSPColors.error, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: VSPColors.error, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
               ),
             ] else if (isCurrentOngoing) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -140,11 +141,11 @@ class BookingSlotCard extends StatelessWidget {
                 ),
                 child: Text(
                   isArabic ? ' الآن' : ' NOW',
-                  style: const TextStyle(color: VSPColors.warning, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                 ),
               ),
             ] else if (isNextAvailable) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
@@ -154,16 +155,16 @@ class BookingSlotCard extends StatelessWidget {
                 ),
                 child: Text(
                   isArabic ? ' الأقرب' : ' Next Available',
-                  style: const TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                 ),
               ),
             ] else if (isPast) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Text(
                 isArabic ? 'منقضي' : 'Past',
                 style: TextStyle(
                   color: VSPColors.textSecondary.withValues(alpha: 0.4),
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -183,7 +184,7 @@ class BookingSlotCard extends StatelessWidget {
               isArabic ? 'بعد منتصف الليل ($nextDayName)' : 'After Midnight ($nextDayName)',
               style: const TextStyle(
                 color: VSPColors.textPrimary,
-                fontSize: 14,
+                fontSize: VspTypeSize.body,
                 fontWeight: FontWeight.bold,
               ),
             ),

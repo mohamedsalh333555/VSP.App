@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import 'stadium_location_geocoder.dart';
 
@@ -134,18 +135,18 @@ class AddStadiumLocationPickerSheet {
                             child: Row(
                               children: [
                                 const Icon(Iconsax.search_normal_copy, color: VSPColors.accent, size: 22),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: VSPSpacing.sm),
                                 Expanded(
                                   child: TextField(
                                     controller: searchController,
                                     textInputAction: TextInputAction.search,
-                                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                                     decoration: InputDecoration(
                                       border: InputBorder.none,
                                       hintText: isArabic
                                           ? 'ابحث عن منطقة، شارع أو مدينة في مصر...'
                                           : 'Search area, street or city in Egypt...',
-                                      hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                                      hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                                     ),
                                     onSubmitted: (val) => performSearch(val, setSheetState),
                                   ),
@@ -170,7 +171,7 @@ class AddStadiumLocationPickerSheet {
                             ),
                           ),
                           if (searchResults.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: VspSpace.tight),
                             Container(
                               constraints: const BoxConstraints(maxHeight: 200),
                               decoration: BoxDecoration(
@@ -192,7 +193,7 @@ class AddStadiumLocationPickerSheet {
                                       result['display_name'],
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                                      style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall),
                                     ),
                                     onTap: () {
                                       final target = LatLng(result['lat'], result['lon']);
@@ -300,12 +301,12 @@ class AddStadiumLocationPickerSheet {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Icon(Iconsax.edit_copy, size: 14, color: VSPColors.accent),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: VspSpace.tight),
                                 Text(
                                   isArabic ? 'تعذر تحميل الخريطة؟ اضغط للإدخال اليدوي' : 'Map not loading? Tap for manual entry',
                                   style: const TextStyle(
                                     color: VSPColors.accent,
-                                    fontSize: 12,
+                                    fontSize: VspTypeSize.label,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -370,7 +371,7 @@ class AddStadiumLocationPickerSheet {
                               )
                             : Text(
                                 isArabic ? 'تأكيد الموقع' : 'Confirm Location',
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                style: const TextStyle(fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
                               ),
                       ),
                     ),
@@ -426,28 +427,28 @@ class AddStadiumLocationPickerSheet {
                         height: 4,
                         decoration: BoxDecoration(
                           color: VSPColors.divider,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(VspCorner.track),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(VSPSpacing.sm),
                           decoration: BoxDecoration(
                             color: VSPColors.accent.withValues(alpha: 0.15),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 20),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: VspSpace.compact),
                         Expanded(
                           child: Text(
                             isArabic ? 'إدخال موقع الملعب يدوياً' : 'Enter Stadium Location Manually',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 16,
+                              fontSize: VspTypeSize.title,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -458,10 +459,10 @@ class AddStadiumLocationPickerSheet {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: VSPSpacing.md),
                     // Information Notice
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(VSPSpacing.md),
                       decoration: BoxDecoration(
                         color: VSPColors.surface,
                         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -470,7 +471,7 @@ class AddStadiumLocationPickerSheet {
                       child: Row(
                         children: [
                           const Icon(Iconsax.info_circle_copy, color: VSPColors.textSecondary, size: 18),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Expanded(
                             child: Text(
                               isArabic
@@ -478,7 +479,7 @@ class AddStadiumLocationPickerSheet {
                                   : 'You can type your address now and proceed. Precise GPS coordinates can be updated anytime later in stadium settings.',
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
-                                fontSize: 11.5,
+                                fontSize: VspTypeSize.label,
                                 height: 1.4,
                               ),
                             ),
@@ -486,13 +487,13 @@ class AddStadiumLocationPickerSheet {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     // Governorate Dropdown
                     Text(
                       isArabic ? 'المحافظة' : 'Governorate',
                       style: Theme.of(ctx).textTheme.labelMedium?.copyWith(color: VSPColors.textSecondary),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
@@ -505,7 +506,7 @@ class AddStadiumLocationPickerSheet {
                           value: selectedGovernorate,
                           isExpanded: true,
                           dropdownColor: VSPColors.surface,
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                          style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                           icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.textSecondary, size: 18),
                           items: EgyptGovernorates.allGovernorates.map((gov) {
                             final arName = EgyptGovernorates.governorateToArabic[gov] ?? gov;
@@ -522,22 +523,22 @@ class AddStadiumLocationPickerSheet {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: VSPSpacing.lg),
                     // Detailed Address Text Field
                     Text(
                       isArabic ? 'العنوان بالتفصيل' : 'Detailed Address',
                       style: Theme.of(ctx).textTheme.labelMedium?.copyWith(color: VSPColors.textSecondary),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: VspSpace.tight),
                     TextField(
                       controller: addressController,
                       maxLines: 2,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                       decoration: InputDecoration(
                         hintText: isArabic
                             ? 'اسم الشارع، المنطقة، أو أقرب علامة مميزة...'
                             : 'Street name, district, or nearest landmark...',
-                        hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                        hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                         filled: true,
                         fillColor: VSPColors.surface,
                         errorText: addressError,
@@ -555,7 +556,7 @@ class AddStadiumLocationPickerSheet {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: VSPSpacing.xl),
                     // Confirm Button
                     ElevatedButton(
                       onPressed: () {
@@ -588,7 +589,7 @@ class AddStadiumLocationPickerSheet {
                       ),
                       child: Text(
                         isArabic ? 'تأكيد العنوان والمتابعة' : 'Confirm Address & Proceed',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: VspTypeSize.subtitle, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],

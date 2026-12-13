@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -42,17 +43,17 @@ class TeamProfileStatsGrid extends StatelessWidget {
             value,
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 22,
+              fontSize: VspTypeSize.headlineLarge,
               fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(
             label,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: VSPColors.textSecondary,
-              fontSize: 11,
+              fontSize: VspTypeSize.caption,
               fontWeight: FontWeight.w600,
             ),
           ),

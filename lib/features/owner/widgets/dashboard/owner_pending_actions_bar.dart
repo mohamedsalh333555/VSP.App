@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/arabic_plural_utils.dart';
 import '../../../../data/models.dart';
 
@@ -72,7 +73,7 @@ class OwnerPendingActionsBar extends StatelessWidget {
                   size: 20,
                   color: VSPColors.accent, // #9FDF02 الأخضر نيون
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
 
                 // نص الإجراء
                 Expanded(
@@ -80,7 +81,7 @@ class OwnerPendingActionsBar extends StatelessWidget {
                     countText,
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: VspTypeSize.body,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

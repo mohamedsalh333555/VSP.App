@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Card displaying withdrawable digital balance and payout action.
 class OwnerDigitalBalanceCard extends StatelessWidget {
@@ -30,7 +31,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -46,12 +47,12 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                 children: [
                   Text(
                     isAr ? 'الرصيد الإلكتروني المتاح' : 'Available Digital Balance',
-                    style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13.5),
+                    style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: VspSpace.hairline),
                   Text(
                     isAr ? 'رصيد إلكتروني متاح للسحب' : 'Available online balance',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                   ),
                 ],
               ),
@@ -60,18 +61,18 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
                   fontWeight: FontWeight.w900,
-                  fontSize: 20,
+                  fontSize: VspTypeSize.headline,
                 ),
               ),
             ],
           ),
           // ✅ سطر توضيحي يشرح مصدر الرصيد لتجنب قلق المالك
           if (hasDetails) ...{
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             _buildSourceHint(),
           },
           if (upcomingOnlineRevenue != null && upcomingOnlineRevenue! > 0) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -82,13 +83,13 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Icons.access_time_rounded, size: 14, color: VSPColors.textSecondary),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Expanded(
                     child: Text(
                       isAr
                           ? 'مباريات قادمة مؤكدة: ${upcomingOnlineRevenue!.toStringAsFixed(0)} ج.م (تتاح للسحب بعد انتهاء موعد اللعب)'
                           : 'Upcoming confirmed: ${upcomingOnlineRevenue!.toStringAsFixed(0)} EGP (available after match)',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                     ),
                   ),
                 ],
@@ -96,7 +97,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
             ),
           ],
           if (digitalBalance > 0) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             GestureDetector(
               onTap: onRequestPayout,
               child: Container(
@@ -109,7 +110,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     isAr ? 'طلب تسوية وسحب الرصيد' : 'Request Payout Settlement',
-                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12.5),
+                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                   ),
                 ),
               ),
@@ -137,7 +138,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Text(
         hint,
-        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
       ),
     );
   }
@@ -158,7 +159,7 @@ class OwnerPitchCashCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -172,12 +173,12 @@ class OwnerPitchCashCard extends StatelessWidget {
             children: [
               Text(
                 isAr ? 'إجمالي التحصيل النقدي' : 'Pitch Cash Collected',
-                style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 13.5),
+                style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 isAr ? 'تم استلامها كاش بالملعب' : 'Received in cash at pitch',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
               ),
             ],
           ),
@@ -186,7 +187,7 @@ class OwnerPitchCashCard extends StatelessWidget {
             style: const TextStyle(
               color: VSPColors.textPrimary,
               fontWeight: FontWeight.w900,
-              fontSize: 18,
+              fontSize: VspTypeSize.section,
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Modal dialog prompting the user when payment verification takes longer than expected.
 class PaymobStillWaitingDialog {
@@ -18,11 +19,11 @@ class PaymobStillWaitingDialog {
         title: Row(
           children: [
             const Icon(Iconsax.timer_1_copy, color: VSPColors.accent, size: 22),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: Text(
                 isArabic ? 'الدفع يستغرق وقتاً أطول من المتوقع ' : 'Payment Taking Longer ',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
               ),
             ),
           ],
@@ -31,7 +32,7 @@ class PaymobStillWaitingDialog {
           isArabic
               ? 'عملية التأكيد مع بوابة الدفع تستغرق وقتاً إضافياً. يمكنك مواصلة الانتظار (سنتحقق تلقائياً كل 10 ثوانٍ) أو الإلغاء ورجوع لشاشة الحجز.'
               : 'Payment confirmation is taking longer than expected. You can keep waiting (we will auto-check every 10s) or cancel.',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
         ),
         actions: [
           TextButton(

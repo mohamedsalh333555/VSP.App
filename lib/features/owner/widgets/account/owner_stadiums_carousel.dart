@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/stadium_card.dart';
 import '../../screens/add_stadium_wizard.dart';
@@ -68,13 +69,13 @@ class OwnerStadiumsCarousel extends StatelessWidget {
                 size: 28,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Text(
               isArabic ? 'إضافة ملعب آخر' : 'Add Another Stadium',
               style: const TextStyle(
                 color: VSPColors.textPrimary,
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: VspTypeSize.title,
               ),
             ),
           ],
@@ -100,7 +101,7 @@ class OwnerStadiumsCarousel extends StatelessWidget {
                 ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         SizedBox(
           height: 215,
           child: StreamBuilder<List<Stadium>>(

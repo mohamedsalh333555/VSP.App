@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
@@ -45,14 +46,14 @@ class OwnerProfileForm extends StatelessWidget {
         children: [
           _buildInputLabel(context, isArabic ? 'اسم المالك' : 'Owner Name'),
           CustomTextField(controller: nameController, hintText: isArabic ? 'أدخل اسمك' : 'Enter your name'),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInputLabel(context, isArabic ? 'رقم الهاتف' : 'Phone Number'),
           CustomTextField(
             controller: phoneController,
             hintText: isArabic ? 'أدخل رقم هاتفك' : 'Enter your phone',
             keyboardType: TextInputType.phone,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInputLabel(context, isArabic ? 'البريد الإلكتروني' : 'Email Address'),
           CustomTextField(
             controller: emailController,
@@ -61,17 +62,17 @@ class OwnerProfileForm extends StatelessWidget {
             keyboardType: TextInputType.emailAddress,
             suffixIcon: const Icon(Iconsax.lock_copy, size: 18, color: VSPColors.textSecondary),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               isArabic
                   ? 'البريد الإلكتروني مرتبط بالحساب ولا يمكن تغييره من هذه الشاشة.'
                   : 'This email is linked to your account and cannot be changed here.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10.5),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInputLabel(context, isArabic ? 'الموقع' : 'Location'),
           Container(
             padding: const EdgeInsets.all(VSPSpacing.md),
@@ -83,7 +84,7 @@ class OwnerProfileForm extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 28),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +115,7 @@ class OwnerProfileForm extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildInputLabel(context, isArabic ? 'روابط التواصل الاجتماعي' : 'Social media'),
           CustomTextField(
             controller: socialController,

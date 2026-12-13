@@ -10,6 +10,7 @@ import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
@@ -173,7 +174,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  ),
  ),
  Container(
- padding: const EdgeInsets.all(8),
+ padding: const EdgeInsets.all(VSPSpacing.sm),
  decoration: BoxDecoration(
  color: VSPColors.accent,
  shape: BoxShape.circle,
@@ -265,7 +266,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  ),
  ],
 
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
 
  // --- Save Button ---
  PrimaryButton(
@@ -292,14 +293,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  child: Row(
  children: [
  Container(
- padding: const EdgeInsets.all(10),
+ padding: const EdgeInsets.all(VspSpace.compact),
  decoration: BoxDecoration(
  color: VSPColors.error.withValues(alpha: 0.15),
  shape: BoxShape.circle,
  ),
  child: const Icon(Iconsax.user_remove_copy, color: VSPColors.error, size: 22),
  ),
- const SizedBox(width: 14),
+ const SizedBox(width: VspSpace.inset),
  Expanded(
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,15 +310,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  style: const TextStyle(
  color: VSPColors.error,
  fontWeight: FontWeight.bold,
- fontSize: 15,
+ fontSize: VspTypeSize.subtitle,
  ),
  ),
- const SizedBox(height: 2),
+ const SizedBox(height: VspSpace.hairline),
  Text(
  isArabic ? 'حذف كافة البيانات والحجوزات نهائياً' : 'Permanently remove your account & data',
  style: TextStyle(
  color: VSPColors.textSecondary.withValues(alpha: 0.8),
- fontSize: 11,
+ fontSize: VspTypeSize.caption,
  ),
  ),
  ],
@@ -333,7 +334,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  ),
  child: Text(
  isArabic ? 'حذف' : 'Delete',
- style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+ style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
  ),
  ),
  ],
@@ -378,7 +379,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  const SizedBox(height: VSPSpacing.md),
  Text(
  isArabic ? 'اكتب كلمة "$requiredWord" للتأكيد:' : 'Type "$requiredWord" to confirm:',
- style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 12),
+ style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
  ),
  const SizedBox(height: VSPSpacing.xs),
  TextField(

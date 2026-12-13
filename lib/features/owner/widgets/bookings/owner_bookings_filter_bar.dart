@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// Top bar with Stadium selector dropdown, Month/Year date picker button, and 14-day horizontal strip.
@@ -58,7 +59,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: VSPColors.textPrimary,
-                                      fontSize: 13,
+                                      fontSize: VspTypeSize.bodySmall,
                                     ),
                               ),
                             )).toList(),
@@ -69,7 +70,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         ),
                       ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
 
               // 2. Month / Year Calendar Button
               InkWell(
@@ -91,10 +92,10 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: VSPColors.textPrimary,
-                              fontSize: 13,
+                              fontSize: VspTypeSize.bodySmall,
                             ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: VSPSpacing.sm),
                       const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 16),
                     ],
                   ),
@@ -138,16 +139,16 @@ class OwnerBookingsFilterBar extends StatelessWidget {
                         '${date.day}',
                         style: TextStyle(
                           color: isSelected ? VSPColors.background : VSPColors.textPrimary,
-                          fontSize: 20,
+                          fontSize: VspTypeSize.headline,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         dayName,
                         style: TextStyle(
                           color: isSelected ? VSPColors.background : VSPColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: VspTypeSize.caption,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -159,7 +160,7 @@ class OwnerBookingsFilterBar extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: VspSpace.compact),
         const Divider(color: VSPColors.divider, thickness: 1),
       ],
     );

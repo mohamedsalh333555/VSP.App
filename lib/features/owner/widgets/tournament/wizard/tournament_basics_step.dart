@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 
 class TournamentBasicsStep extends StatefulWidget {
   final TextEditingController nameController;
@@ -89,7 +90,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
       borderRadius: BorderRadius.circular(VSPRadius.lg),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(VspSpace.inset),
         decoration: BoxDecoration(
           color: isSelected ? VSPColors.accent.withValues(alpha: 0.12) : VSPColors.surface,
           borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -101,7 +102,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
         child: Row(
           children: [
             Icon(icon, color: isSelected ? VSPColors.accent : VSPColors.textSecondary, size: 24),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,11 +112,11 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
                     style: TextStyle(
                       color: isSelected ? VSPColors.accent : Colors.white,
                       fontWeight: FontWeight.bold,
-                      fontSize: 14,
+                      fontSize: VspTypeSize.body,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+                  const SizedBox(height: VspSpace.hairline),
+                  Text(subtitle, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
                 ],
               ),
             ),
@@ -130,12 +131,12 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Iconsax.tick_circle_copy, color: VSPColors.accent, size: 14),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       isAr ? 'مُحدد' : 'Selected',
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -190,7 +191,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
           counterText: '',
           isDense: true,
           hintText: hint,
-          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
           prefixIcon: !enabled
               ? const Icon(Icons.lock_outline_rounded, color: VSPColors.warning, size: 16)
               : null,
@@ -215,7 +216,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
                       style: TextStyle(
                         color: enabled ? VSPColors.accent : VSPColors.textSecondary,
                         fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                       ),
                     ),
                   ),
@@ -293,7 +294,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
         // 1. نظام البطولة (مختصر وأنيق إذا كان محدداً مسبقاً)
         if (!_showAllFormats) ...[
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(VspSpace.inset),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -302,22 +303,22 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             child: Row(
               children: [
                 Icon(_getFormatIcon(widget.selectedType), color: VSPColors.accent, size: 24),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         isAr ? 'نظام البطولة المختار' : 'Selected Format',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         _getFormatTitle(widget.selectedType, isAr),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: VspTypeSize.body,
                         ),
                       ),
                     ],
@@ -349,19 +350,19 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             children: [
               Text(
                 isAr ? 'اختر نظام البطولة' : 'Choose Tournament Format',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               ),
               if (widget.preselectedType != null || widget.isEditing)
                 GestureDetector(
                   onTap: () => setState(() => _showAllFormats = false),
                   child: Text(
                     isAr ? 'إخفاء' : 'Hide',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
 
           // خروج المغلوب (Cup)
           _buildFormatOptionCard(
@@ -371,7 +372,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             icon: Iconsax.cup_copy,
             isAr: isAr,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // دوري كامل (League)
           _buildFormatOptionCard(
@@ -381,7 +382,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             icon: Iconsax.award_copy,
             isAr: isAr,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
 
           // مجموعات وتصفيات (Groups + Knockout)
           _buildFormatOptionCard(
@@ -393,9 +394,9 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
           ),
         ],
 
-        const SizedBox(height: 24),
+        const SizedBox(height: VSPSpacing.xxl),
         const Divider(color: VSPColors.divider, height: 1),
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
 
         // 2. البيانات الأساسية للبطولة
         _buildLabel(context, isAr ? 'اسم البطولة' : 'Tournament Name'),
@@ -435,7 +436,7 @@ class _TournamentBasicsStepState extends State<TournamentBasicsStep> {
             padding: const EdgeInsets.only(top: 4, right: 4, left: 4),
             child: Text(
               isAr ? 'الرسوم مقفولة بعد بدء تسجيل الفرق' : 'Entry fee is locked after registration starts',
-              style: const TextStyle(color: VSPColors.warning, fontSize: 11),
+              style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.caption),
             ),
           ),
         const SizedBox(height: 40),

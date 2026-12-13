@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -91,7 +92,7 @@ class AddStadiumStep2Features extends StatelessWidget {
         Row(
           children: [
             _optionBtn(isArabic ? 'نعم' : 'Yes', value == true, () => onChanged(true)),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             _optionBtn(isArabic ? 'لا' : 'No', value != null && value == false, () => onChanged(false)),
           ],
         )
@@ -113,13 +114,13 @@ class AddStadiumStep2Features extends StatelessWidget {
       child: Column(
         children: [
           _buildYesNoSection(context, AppLocalizations.of(context)!.bathrooms, selectedBathOption == null ? null : selectedBathOption == 'Yes', onUpdateBathOption),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           _buildYesNoSection(context, AppLocalizations.of(context)!.cafeteria, cafeteria, onUpdateCafeteria),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           _buildYesNoSection(context, AppLocalizations.of(context)!.garage, garage, onUpdateGarage),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           _buildYesNoSection(context, AppLocalizations.of(context)!.changingRoom, changingRoom, onUpdateChangingRoom),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
           _buildTextField(
             context,
             AppLocalizations.of(context)!.seatCount,
@@ -132,17 +133,17 @@ class AddStadiumStep2Features extends StatelessWidget {
 
           const SizedBox(height: 30),
           const Divider(color: VSPColors.divider),
-          const SizedBox(height: 20),
+          const SizedBox(height: VSPSpacing.xl),
 
           Align(
             alignment: isArabic ? Alignment.centerRight : Alignment.centerLeft,
             child: Text(AppLocalizations.of(context)!.amenities, style: Theme.of(context).textTheme.titleMedium),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           _buildYesNoSection(context, AppLocalizations.of(context)!.ballAvailableLabel, hasBall, onUpdateHasBall),
 
           if (hasBall == true) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             _buildTextField(
               context,
               isArabic ? 'سعر تأجير الكرة (ج.م)' : 'Ball Rental Price (EGP)',

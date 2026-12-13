@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/providers/stadium_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../screens/global_search_screen.dart';
 import '../filter_bottom_sheet.dart';
@@ -71,7 +72,7 @@ class HomeTopBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +85,7 @@ class HomeTopBar extends StatelessWidget {
                         auth.userModel?.position ?? "ST",
                         style: const TextStyle(
                           color: Colors.white70,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.5,
                         ),
@@ -96,7 +97,7 @@ class HomeTopBar extends StatelessWidget {
                 HomeNotificationBadge(userId: auth.currentUser?.uid ?? ''),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             _buildSearchBar(context),
           ],
         ),
@@ -134,13 +135,13 @@ class HomeTopBar extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.search_normal_copy, color: VSPColors.accent, size: 20),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: VSPSpacing.md),
                   Expanded(
                     child: Text(
                       AppLocalizations.of(context)!.searchStadiums,
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 14,
+                        fontSize: VspTypeSize.body,
                         fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
@@ -152,7 +153,7 @@ class HomeTopBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: VSPSpacing.md),
         Material(
           color: Colors.transparent,
           child: InkWell(

@@ -20,7 +20,7 @@ class StadiumPitchConditionsTab extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         Text(
           content,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.5),

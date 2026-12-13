@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../../data/models.dart';
 import 'score_counter_column.dart';
 
@@ -48,7 +49,7 @@ class PenaltyShootoutSection extends StatelessWidget {
           style: TextStyle(
             color: isSelected ? Colors.black : Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 12,
+            fontSize: VspTypeSize.label,
           ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -62,7 +63,7 @@ class PenaltyShootoutSection extends StatelessWidget {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(VspSpace.inset),
       decoration: BoxDecoration(
         color: VSPColors.warning.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -73,16 +74,16 @@ class PenaltyShootoutSection extends StatelessWidget {
         children: [
           Text(
             isArabic ? 'ركلات الترجيح / Penalties Shootout' : 'Penalty Shootout (Knockout Draw)',
-            style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: 13),
+            style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(
             isArabic
                 ? 'أدخل أهداف ركلات الترجيح وحدد الفريق المتأهل:'
                 : 'Enter penalty goals & select advancing team:',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Row(
             children: [
               Expanded(
@@ -93,7 +94,7 @@ class PenaltyShootoutSection extends StatelessWidget {
                   onDecrement: onDecrementHome,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: ScoreCounterColumn(
                   teamName: '${match.awayTeamName ?? "Away"} (ركلات)',
@@ -104,7 +105,7 @@ class PenaltyShootoutSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Row(
             children: [
               Expanded(
@@ -116,7 +117,7 @@ class PenaltyShootoutSection extends StatelessWidget {
                   },
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: _buildPenaltyWinnerButton(
                   label: match.awayTeamName ?? 'Away',

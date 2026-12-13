@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/services/support_service.dart';
@@ -57,7 +58,7 @@ class PlayerBookingCard extends StatelessWidget {
       text,
       style: TextStyle(
         color: color ?? Colors.white.withValues(alpha: 0.9),
-        fontSize: 11,
+        fontSize: VspTypeSize.caption,
         fontWeight: FontWeight.bold,
         letterSpacing: 0.5,
       ),
@@ -72,7 +73,7 @@ class PlayerBookingCard extends StatelessWidget {
           label.toUpperCase(),
           style: TextStyle(
             color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 10,
+            fontSize: VspTypeSize.micro,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
           ),
@@ -244,12 +245,12 @@ class PlayerBookingCard extends StatelessWidget {
                         if (booking.isChallenge &&
                             ((booking.playerTeamName != null && booking.playerTeamName!.isNotEmpty) ||
                              (booking.opponentTeamName != null && booking.opponentTeamName!.isNotEmpty))) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: VspSpace.tight),
                           Text(
                             '${booking.playerTeamName ?? (isArabic ? "فريقنا" : "Our Team")} VS ${booking.opponentTeamName ?? (isArabic ? "الخصم" : "Opponent")}',
                             style: const TextStyle(
                               color: VSPColors.accent,
-                              fontSize: 12,
+                              fontSize: VspTypeSize.label,
                               fontWeight: FontWeight.bold,
                             ),
                             maxLines: 1,
@@ -289,7 +290,7 @@ class PlayerBookingCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm, horizontal: VSPSpacing.md),
                 decoration: BoxDecoration(
                   color: VSPColors.background.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(VspCorner.panel),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -515,7 +516,7 @@ class PlayerBookingCard extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               isArabic ? 'فتح تذكرة لاسترداد المبلغ' : 'Open refund support ticket',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: VSPColors.warning),
+              style: const TextStyle(fontSize: VspTypeSize.caption, fontWeight: FontWeight.w700, color: VSPColors.warning),
             ),
           ],
         ),
@@ -544,11 +545,11 @@ class PlayerBookingCard extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(VSPColors.info),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Text(
             isArabic ? 'جاري الاسترداد البنكي...' : 'Bank refund processing...',
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: VspTypeSize.caption,
               fontWeight: FontWeight.w700,
               color: VSPColors.info,
             ),

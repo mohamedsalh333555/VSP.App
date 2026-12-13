@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class FilterCategorySidebar extends StatelessWidget {
   final String selectedCategory;
@@ -63,21 +64,21 @@ class FilterCategorySidebar extends StatelessWidget {
                       color: isSelected ? VSPColors.accent : VSPColors.textSecondary,
                       size: 18,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Expanded(
                       child: Text(
                         title,
                         style: TextStyle(
                           color: isSelected ? VSPColors.accent : VSPColors.textSecondary,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 12,
+                          fontSize: VspTypeSize.label,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (badgeCount > 0) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(width: VSPSpacing.xs),
                       Container(
                         width: 7,
                         height: 7,

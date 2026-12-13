@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import 'insights_revenue_sources_card.dart';
 
 /// Card showing distribution of bookings across categories: Direct/Personal, Challenges, and Open-Join.
@@ -30,7 +31,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -42,12 +43,12 @@ class InsightsBookingTypesCard extends StatelessWidget {
           Row(
             children: [
               const Icon(Iconsax.category_copy, size: 15, color: VSPColors.textSecondary),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Text(
                 isArabic ? 'أنواع الحجوزات' : 'BOOKING TYPES',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -56,20 +57,20 @@ class InsightsBookingTypesCard extends StatelessWidget {
                 isArabic ? 'إجمالي $totalBookings حجز' : '$totalBookings total',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
 
           if (totalBookings == 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 isArabic ? 'لا توجد حجوزات مسجلة بعد.' : 'No bookings registered yet.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
               ),
             )
           else ...[
@@ -81,7 +82,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
               isArabic: isArabic,
               unit: isArabic ? 'حجز' : 'bookings',
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             FramedMetricProgressBar(
               title: isArabic ? 'تحديات ومباريات فرق' : 'Team Challenges',
               amount: challengeCount.toDouble(),
@@ -91,7 +92,7 @@ class InsightsBookingTypesCard extends StatelessWidget {
               unit: isArabic ? 'حجز' : 'bookings',
             ),
             if (openJoinCount > 0) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: VspSpace.inset),
               FramedMetricProgressBar(
                 title: isArabic ? 'مباريات انضمام وتجميع' : 'Open-Join Matches',
                 amount: openJoinCount.toDouble(),

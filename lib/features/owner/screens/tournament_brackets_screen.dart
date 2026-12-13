@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -44,7 +45,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
   Widget _buildAdvanceGroupsBanner(BuildContext context, bool isArabic) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       decoration: BoxDecoration(
         color: VSPColors.accent.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -56,23 +57,23 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
           Row(
             children: [
               const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Text(
                   isArabic ? 'اكتملت مواجهات دور المجموعات!' : 'Group Stage Completed!',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isArabic
                 ? 'انتهت جميع مباريات المجموعات، يمكنك الآن اعتماد صعود الفرق المتأهلة وبدء شجرة الأدوار الإقصائية.'
                 : 'All group matches are finished. Advance top qualifiers to the knockout rounds now.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12.5, height: 1.3),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.3),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           SizedBox(
             width: double.infinity,
             child: PrimaryButton(
@@ -126,12 +127,12 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Iconsax.refresh_copy, color: VSPColors.warning, size: 36),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: VSPSpacing.md),
                   const Text(
                     'تعذر التحديث اللحظي، اسحب للأسفل للتحديث',
-                    style: TextStyle(color: VSPColors.textSecondary, fontSize: 14),
+                    style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   ElevatedButton.icon(
                     onPressed: () => setState(() => _refreshKey++),
                     icon: const Icon(Iconsax.refresh_copy, size: 18),
@@ -211,7 +212,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Iconsax.award_copy, size: 16),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Text(isArabic ? 'جدول الترتيب' : 'Standings'),
                         ],
                       ),

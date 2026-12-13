@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// بطاقة الترقية الذكية للباقة الأساسية
 class OwnerProUpgradeTeaser extends StatelessWidget {
@@ -28,7 +29,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(VspSpace.tight),
                 decoration: BoxDecoration(
                   color: VSPColors.proAccentSoft,
                   borderRadius: BorderRadius.circular(VSPRadius.sm),
@@ -39,7 +40,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
               Expanded(
                 child: Text(
                   isArabic ? 'ضاعف أرباحك مع الباقة الاحترافية (PRO)' : 'Maximize Growth with PRO Plan',
-                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -49,7 +50,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
             isArabic
                 ? 'أدر حتى 3 ملاعب كاملة، واحصل على مركز التحليلات العميقة، وتقارير نسبة الإشغال، ورسوم بيانية لأفضل أيام الأسبوع وساعات الذروة.'
                 : 'Operate up to 3 pitches, get Deep Insights Center, Occupancy rate analytics, and weekly revenue & peak hour charts.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.45),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.45),
           ),
           const SizedBox(height: VSPSpacing.md),
           GestureDetector(
@@ -67,7 +68,7 @@ class OwnerProUpgradeTeaser extends StatelessWidget {
                   isArabic ? 'ترقية الآن (1000 ج.م / شهر)' : 'Upgrade to PRO (1000 EGP / mo)',
                   style: const TextStyle(
                     color: VSPColors.proAccent,
-                    fontSize: 12.5,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

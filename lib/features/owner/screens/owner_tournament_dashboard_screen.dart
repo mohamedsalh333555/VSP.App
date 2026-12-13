@@ -10,6 +10,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/services/sharing_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/app_date_formatter.dart';
 import '../../../core/utils/app_error_handler.dart';
 import '../../../core/utils/vsp_feedback.dart';
@@ -186,10 +187,10 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
         title: Row(
           children: [
             const Icon(Iconsax.play_circle_copy, color: VSPColors.accent, size: 22),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isAr ? 'بدء المنافسة رسميًا' : 'Kickoff Competition',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
             ),
           ],
         ),
@@ -197,7 +198,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
           isAr
               ? 'ستبدأ البطولة رسميًا الآن ولن يمكن تعديل الفرق أو القوائم بعد هذه الخطوة. هل تريد المتابعة؟'
               : 'The tournament will officially begin now and rosters will be locked. Do you want to proceed?',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.4),
+          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.4),
         ),
         actions: [
           TextButton(
@@ -371,7 +372,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
         leading: const VSPBackButton(),
         title: Text(
           _currentChampionship.name,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20, fontWeight: FontWeight.bold),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: VspTypeSize.headline, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         actions: [
@@ -426,7 +427,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
                       child: Row(
                         children: [
                           const Icon(Iconsax.edit_2_copy, color: VSPColors.accent, size: 18),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Text(isAr ? 'تعديل البطولة' : 'Edit Tournament', style: const TextStyle(color: VSPColors.textPrimary)),
                         ],
                       ),
@@ -437,7 +438,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
                       child: Row(
                         children: [
                           const Icon(Iconsax.close_circle_copy, color: VSPColors.warning, size: 18),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Text(isAr ? 'إلغاء البطولة' : 'Cancel Tournament', style: const TextStyle(color: VSPColors.warning)),
                         ],
                       ),
@@ -448,7 +449,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
                       child: Row(
                         children: [
                           const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 18),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: VSPSpacing.sm),
                           Text(isAr ? 'حذف البطولة' : 'Delete Tournament', style: const TextStyle(color: VSPColors.error)),
                         ],
                       ),
@@ -476,7 +477,7 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
             child: Row(
               children: [
                 const Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 18),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Text(
                   AppLocalizations.of(context)!.joinedTeamsLabel,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -513,13 +514,13 @@ class _OwnerTournamentDashboardScreenState extends State<OwnerTournamentDashboar
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Iconsax.user_add_copy, color: VSPColors.accent, size: 14),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: VSPSpacing.xs),
                           Text(
                             AppLocalizations.of(context)!.addTeam,
                             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                   color: VSPColors.accent,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 10,
+                                  fontSize: VspTypeSize.micro,
                                 ),
                           ),
                         ],

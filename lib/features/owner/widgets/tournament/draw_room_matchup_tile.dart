@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// One animated matchup row in the live draw room dialog.
 ///
@@ -47,7 +48,7 @@ class DrawRoomMatchupTile extends StatelessWidget {
                 style: TextStyle(
                   color: isRevealed ? Colors.white : VSPColors.textSecondary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                 ),
               ),
             ),
@@ -56,7 +57,7 @@ class DrawRoomMatchupTile extends StatelessWidget {
               child: Text(
                 'VS',
                 style: TextStyle(
-                    color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: 12),
+                    color: VSPColors.accent, fontWeight: FontWeight.w900, fontSize: VspTypeSize.label),
               ),
             ),
             Expanded(
@@ -66,7 +67,7 @@ class DrawRoomMatchupTile extends StatelessWidget {
                 style: TextStyle(
                   color: isRevealed ? Colors.white : VSPColors.textSecondary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                 ),
               ),
             ),

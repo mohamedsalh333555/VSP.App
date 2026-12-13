@@ -75,7 +75,7 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
             icon: const Icon(Iconsax.headphones_copy, color: VSPColors.textSecondary),
             onPressed: () => SupportService().openSupport(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: VSPSpacing.sm),
         ],
       ),
       body: SafeArea(
@@ -126,7 +126,7 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
                   AppLocalizations.of(context)!.noMatchesAvailable,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 GestureDetector(
                   onTap: () {
                     playerHomeScreenKey.currentState?.switchToTab(0);

@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/services/sharing_service.dart';
 import '../../../../../core/ui/components/vsp_card.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../../core/utils/app_date_formatter.dart';
 import '../../../../../data/models.dart';
 import '../../../screens/owner_tournament_dashboard_screen.dart';
@@ -68,7 +69,7 @@ class OwnerCupCard extends StatelessWidget {
                       ? const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22)
                       : null,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: VSPSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +78,7 @@ class OwnerCupCard extends StatelessWidget {
                         tournament.name,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
@@ -112,14 +113,14 @@ class OwnerCupCard extends StatelessWidget {
                   icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary, size: 20),
                   style: IconButton.styleFrom(
                     backgroundColor: VSPColors.surfaceAlt,
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(VspSpace.compact),
                     minimumSize: const Size(48, 48),
                     shape: const CircleBorder(side: BorderSide(color: VSPColors.divider, width: 0.5)),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: VSPSpacing.xl),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -138,7 +139,7 @@ class OwnerCupCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -153,12 +154,12 @@ class OwnerCupCard extends StatelessWidget {
                     : 'Season XP: 1st (800) • 2nd (600) • Qualified (200)',
                 style: const TextStyle(
                   color: VSPColors.accent,
-                  fontSize: 10.5,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: VspSpace.inset),
             Row(
               children: [
                 if (tournament.joinedTeams.isNotEmpty)
@@ -183,7 +184,7 @@ class OwnerCupCard extends StatelessWidget {
                       }),
                     ),
                   ),
-                if (tournament.joinedTeams.isNotEmpty) const SizedBox(width: 8),
+                if (tournament.joinedTeams.isNotEmpty) const SizedBox(width: VSPSpacing.sm),
                 Text(
                   isArabic
                       ? '${tournament.joinedTeams.length} / ${tournament.maxTeams} فريق'
@@ -207,9 +208,9 @@ class OwnerCupCard extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary, fontSize: 10),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary, fontSize: VspTypeSize.micro),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         Text(
           value,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
@@ -229,7 +230,7 @@ class OwnerCupCard extends StatelessWidget {
         ),
         child: Text(
           isArabic ? 'قيد المراجعة' : 'Pending',
-          style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -258,7 +259,7 @@ class OwnerCupCard extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: badgeColor, fontSize: 10, fontWeight: FontWeight.bold),
+        style: TextStyle(color: badgeColor, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
       ),
     );
   }

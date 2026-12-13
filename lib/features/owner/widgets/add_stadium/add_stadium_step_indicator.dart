@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// مؤشر خطوات معالج إضافة/تعديل الملعب وشريط التقدم التفاعلي
 class AddStadiumStepIndicator extends StatelessWidget {
@@ -54,7 +55,7 @@ class AddStadiumStepIndicator extends StatelessWidget {
                       progressText,
                       style: const TextStyle(
                         color: VSPColors.accent,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -63,13 +64,13 @@ class AddStadiumStepIndicator extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: VSPColors.accent,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(VspCorner.compact),
                     ),
                     child: Text(
                       '$percent%',
                       style: const TextStyle(
                         color: Colors.black,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -130,19 +131,19 @@ class AddStadiumStepIndicator extends StatelessWidget {
                                   '${i + 1}',
                                   style: TextStyle(
                                     color: isActive ? Colors.black : VSPColors.textSecondary,
-                                    fontSize: 12,
+                                    fontSize: VspTypeSize.label,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         labels[i],
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: isCurrent ? VSPColors.accent : VSPColors.textSecondary,
                           fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 9,
+                          fontSize: VspTypeSize.tiny,
                         ),
                       ),
                     ],

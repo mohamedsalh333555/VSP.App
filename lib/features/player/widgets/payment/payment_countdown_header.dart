@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Renders the 5-minute atomic hold countdown banner and the large checkout amount header card.
 class PaymentCountdownHeader extends StatelessWidget {
@@ -53,10 +54,10 @@ class PaymentCountdownHeader extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(Iconsax.timer_1_copy, color: VSPColors.accent, size: 18),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: VSPSpacing.sm),
                     Text(
                       isArabic ? 'تم تثبيت الوقت لك مؤقتاً لمدة:' : 'Slot temporarily held for:',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -73,16 +74,16 @@ class PaymentCountdownHeader extends StatelessWidget {
                         formatCountdown(remainingSeconds),
                         style: VSPTypography.numericStyle.copyWith(
                           color: Colors.black,
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: VSPSpacing.xs),
                       const Text(
                         'دقيقة',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 10,
+                          fontSize: VspTypeSize.micro,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -110,7 +111,7 @@ class PaymentCountdownHeader extends StatelessWidget {
                 isChampionship
                     ? (isArabic ? 'إجمالي الاشتراك المطلوب الآن' : 'Total Entry Fee Due Now')
                     : (isArabic ? 'المبلغ المطلوب دفعه الآن' : 'Total Amount Due Now'),
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w500),
               ),
               const SizedBox(height: VSPSpacing.xs),
               Text(

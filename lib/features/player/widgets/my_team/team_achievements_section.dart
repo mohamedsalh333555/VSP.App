@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -83,10 +84,10 @@ class TeamAchievementsSection extends StatelessWidget {
                 child: Row(
                   children: [
                     const Icon(Iconsax.flash_1_copy, color: VSPColors.warning, size: 14),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       isArabic ? 'سلسلة فوز: ${team.currentWinningStreak}' : 'Win Streak: ${team.currentWinningStreak}',
-                      style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -100,7 +101,7 @@ class TeamAchievementsSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             itemCount: badges.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 14),
+            separatorBuilder: (_, __) => const SizedBox(width: VspSpace.inset),
             itemBuilder: (context, index) {
               final badge = badges[index];
               final bool isUnlocked = badge['isUnlocked'] as bool;
@@ -149,7 +150,7 @@ class TeamAchievementsSection extends StatelessWidget {
                             top: 0,
                             right: 0,
                             child: Container(
-                              padding: const EdgeInsets.all(2),
+                              padding: const EdgeInsets.all(VspSpace.hairline),
                               decoration: BoxDecoration(
                                 color: isUnlocked ? VSPColors.accent : VSPColors.surfaceAlt,
                                 shape: BoxShape.circle,
@@ -164,7 +165,7 @@ class TeamAchievementsSection extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: VspSpace.tight),
                       Text(
                         name,
                         textAlign: TextAlign.center,
@@ -172,16 +173,16 @@ class TeamAchievementsSection extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: isUnlocked ? Colors.white : VSPColors.textSecondary,
-                          fontSize: 10.5,
+                          fontSize: VspTypeSize.caption,
                           fontWeight: isUnlocked ? FontWeight.bold : FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         isUnlocked ? (isArabic ? 'مكتمل' : 'Unlocked') : progress,
                         style: TextStyle(
                           color: isUnlocked ? VSPColors.accent : VSPColors.textMuted,
-                          fontSize: 9,
+                          fontSize: VspTypeSize.tiny,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -209,14 +210,14 @@ class TeamAchievementsSection extends StatelessWidget {
               color: isUnlocked ? VSPColors.accent : VSPColors.textSecondary,
               size: 22,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: VspSpace.compact),
             Expanded(
               child: Text(
                 name,
                 style: TextStyle(
                   color: isUnlocked ? Colors.white : VSPColors.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                  fontSize: VspTypeSize.title,
                 ),
               ),
             ),
@@ -226,7 +227,7 @@ class TeamAchievementsSection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(desc, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5)),
+            Text(desc, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5)),
             const SizedBox(height: VSPSpacing.md),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -240,7 +241,7 @@ class TeamAchievementsSection extends StatelessWidget {
                 children: [
                   Text(
                     isArabic ? 'حالة الإنجاز:' : 'Status:',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                   Text(
                     isUnlocked
@@ -248,7 +249,7 @@ class TeamAchievementsSection extends StatelessWidget {
                         : (isArabic ? 'قيد التقدم ($progress)' : 'In Progress ($progress)'),
                     style: TextStyle(
                       color: isUnlocked ? VSPColors.accent : VSPColors.warning,
-                      fontSize: 12,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

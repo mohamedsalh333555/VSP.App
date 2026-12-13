@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 
 /// Section managing offline guest players without registered VSP accounts,
@@ -45,7 +46,7 @@ class RosterGuestPlayersSection extends StatelessWidget {
               icon: const Icon(Iconsax.copy_copy, size: 16, color: VSPColors.accent),
               label: Text(
                 isArabic ? 'لصق من واتساب ' : 'Paste from WhatsApp ',
-                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
               ),
             ),
           ],
@@ -62,7 +63,7 @@ class RosterGuestPlayersSection extends StatelessWidget {
                   maxLength: 30,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               ElevatedButton(
                 onPressed: onAddGuest,
                 style: ElevatedButton.styleFrom(
@@ -80,7 +81,7 @@ class RosterGuestPlayersSection extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
         ],
 
         if (guestNames.isEmpty)
@@ -117,16 +118,16 @@ class RosterGuestPlayersSection extends StatelessWidget {
                     Row(
                       children: [
                         const Icon(Iconsax.user_copy, color: VSPColors.accent, size: 18),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: VspSpace.compact),
                         Text(
                           name,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: VspTypeSize.body,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
@@ -137,7 +138,7 @@ class RosterGuestPlayersSection extends StatelessWidget {
                             isArabic ? 'ضيف' : 'Guest',
                             style: const TextStyle(
                               color: VSPColors.textSecondary,
-                              fontSize: 10,
+                              fontSize: VspTypeSize.micro,
                             ),
                           ),
                         ),

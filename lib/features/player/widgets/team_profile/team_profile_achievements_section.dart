@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -39,10 +40,10 @@ class TeamProfileAchievementsSection extends StatelessWidget {
                 child: Row(
                   children: [
                     const Icon(Iconsax.flash_1_copy, color: VSPColors.warning, size: 14),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Text(
                       l10n.winStreak(team.currentWinningStreak),
-                      style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -56,7 +57,7 @@ class TeamProfileAchievementsSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             itemCount: badges.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 20),
+            separatorBuilder: (_, __) => const SizedBox(width: VSPSpacing.xl),
             itemBuilder: (context, index) {
               final badge = badges[index];
               final isUnlocked = team.unlockedBadges.contains(badge['id']);
@@ -86,7 +87,7 @@ class TeamProfileAchievementsSection extends StatelessWidget {
                     badge['name'] as String,
                     style: TextStyle(
                       color: isUnlocked ? VSPColors.textPrimary : VSPColors.textSecondary.withValues(alpha: 0.4),
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

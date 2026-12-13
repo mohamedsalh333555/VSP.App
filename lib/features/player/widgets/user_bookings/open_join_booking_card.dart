@@ -11,6 +11,7 @@ import '../../../../core/repositories/match_repository.dart';
 import '../../../../core/repositories/chat_repository.dart';
 import '../../../../core/services/sharing_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
@@ -147,12 +148,12 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Flexible(child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800),
+            style: TextStyle(color: color, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w800),
           )),
         ],
       ),
@@ -165,12 +166,12 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 15, color: VSPColors.accent),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 9, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.tiny, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: const TextStyle(color: VSPColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w800)),
+              style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w800)),
         ],
       ),
     );
@@ -246,7 +247,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                     ),
                     child: Text(
                       isArabic ? 'تجميعية خاصة' : 'PRIVATE COLLECTIVE',
-                      style: const TextStyle(color: VSPColors.textPrimary, fontSize: 10, fontWeight: FontWeight.w900),
+                      style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w900),
                     ),
                   ),
                   const SizedBox(width: VSPSpacing.sm),
@@ -259,7 +260,7 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                         border: Border.all(color: VSPColors.warning.withValues(alpha: 0.28)),
                       ),
                       child: Text(l10n.private,
-                          style: const TextStyle(color: VSPColors.warning, fontSize: 10, fontWeight: FontWeight.w800)),
+                          style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w800)),
                     ),
                   const Spacer(),
                   _statusPill(statusText, statusColor),
@@ -296,14 +297,14 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                                 color: VSPColors.textPrimary,
                               ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: VSPSpacing.xs),
                         Text(
                           isArabic
                               ? 'مباراة تجميعية • ${booking.hostName ?? 'المنظّم'}'
                               : 'Open Join • ${booking.hostName ?? 'Host'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -352,11 +353,11 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
                       isArabic
                           ? '${currentPlayers} من ${totalCapacity} لاعب • ${remaining > 0 ? 'متبقي ${remaining} أماكن' : 'اكتمل العدد'}'
                           : '${currentPlayers} of ${totalCapacity} players • ${remaining} spots left',
-                      style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
+                      style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w800),
                     ),
                   ),
                   Text('${(progress * 100).round()}%',
-                      style: const TextStyle(color: VSPColors.accent, fontSize: 11, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.caption, fontWeight: FontWeight.w900)),
                 ],
               ),
               const SizedBox(height: VSPSpacing.sm),
@@ -377,10 +378,10 @@ class _OpenJoinBookingCardState extends State<OpenJoinBookingCard> {
               Row(
                 children: [
                   const Icon(Iconsax.arrow_right_3_copy, size: 16, color: VSPColors.textSecondary),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: VspSpace.tight),
                   Expanded(child: Text(
                     isArabic ? 'اضغط على الكارت لعرض التفاصيل' : 'Tap the card to view details',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.micro, fontWeight: FontWeight.w600),
                   )),
                 ],
               ),

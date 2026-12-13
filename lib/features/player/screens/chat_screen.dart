@@ -6,6 +6,7 @@ import '../../../core/repositories/chat_repository.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/services/analytics_service.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../data/models.dart';
@@ -195,16 +196,16 @@ class _ChatScreenState extends State<ChatScreen> {
                   value: 'report',
                   child: Row(children: [
                     const Icon(Iconsax.flag_copy, color: VSPColors.warning, size: 18),
-                    const SizedBox(width: 8),
-                    Text(ar ? 'إبلاغ عن المستخدم' : 'Report User', style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    const SizedBox(width: VSPSpacing.sm),
+                    Text(ar ? 'إبلاغ عن المستخدم' : 'Report User', style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall)),
                   ]),
                 ),
                 PopupMenuItem(
                   value: 'delete',
                   child: Row(children: [
                     const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 18),
-                    const SizedBox(width: 8),
-                    Text(ar ? 'حذف المحادثة' : 'Delete Conversation', style: const TextStyle(color: VSPColors.error, fontSize: 13)),
+                    const SizedBox(width: VSPSpacing.sm),
+                    Text(ar ? 'حذف المحادثة' : 'Delete Conversation', style: const TextStyle(color: VSPColors.error, fontSize: VspTypeSize.bodySmall)),
                   ]),
                 ),
               ],

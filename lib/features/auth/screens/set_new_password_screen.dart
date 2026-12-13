@@ -4,6 +4,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -197,12 +198,12 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  ),
  ),
  ),
- const SizedBox(width: 10),
+ const SizedBox(width: VspSpace.compact),
  Text(
  _getStrengthLabel(isAr),
  style: TextStyle(
  color: _strengthColor,
- fontSize: 11,
+ fontSize: VspTypeSize.caption,
  fontWeight: FontWeight.bold,
  ),
  ),
@@ -248,7 +249,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  child: Text(
  _errorMessage!,
  style: const TextStyle(
- color: VSPColors.error, fontSize: 13),
+ color: VSPColors.error, fontSize: VspTypeSize.bodySmall),
  ),
  ),
  if (_successMessage != null)
@@ -264,7 +265,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
  child: Text(
  _successMessage!,
  style: const TextStyle(
- color: VSPColors.accent, fontSize: 13),
+ color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
  ),
  ),
 

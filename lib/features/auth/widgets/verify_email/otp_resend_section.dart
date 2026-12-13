@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Section providing OTP resend countdown button and option to change email/sign out.
 class OtpResendSection extends StatelessWidget {
@@ -40,7 +41,7 @@ class OtpResendSection extends StatelessWidget {
                 style: TextStyle(
                   color: canResend ? VSPColors.accent : VSPColors.textSecondary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                 ),
                 child: isResending
                     ? Row(
@@ -54,7 +55,7 @@ class OtpResendSection extends StatelessWidget {
                               color: VSPColors.accent,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: VspSpace.tight),
                           Text(isAr ? 'جاري الإرسال...' : 'Sending...'),
                         ],
                       )
@@ -67,7 +68,7 @@ class OtpResendSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: VSPSpacing.xxl),
         TextButton(
           onPressed: onChangeEmail,
           child: Text(
@@ -77,7 +78,7 @@ class OtpResendSection extends StatelessWidget {
             style: const TextStyle(
               color: VSPColors.error,
               decoration: TextDecoration.underline,
-              fontSize: 13,
+              fontSize: VspTypeSize.bodySmall,
               fontWeight: FontWeight.bold,
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 
 class QuickBookingDurationSection extends StatelessWidget {
@@ -59,7 +60,7 @@ class QuickBookingDurationSection extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: isSelected ? Colors.black : Colors.white,
-            fontSize: 12,
+            fontSize: VspTypeSize.label,
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
           ),
         ),
@@ -105,9 +106,9 @@ class QuickBookingDurationSection extends StatelessWidget {
       children: [
         Text(
           isAr ? 'مدة الحجز (عدد الساعات)' : 'Booking Duration',
-          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
 
         // Evenly spaced chips if <= 3, otherwise horizontally scrollable
         if (availableDurations.length <= 3)
@@ -141,12 +142,12 @@ class QuickBookingDurationSection extends StatelessWidget {
 
         // Obstacle warning note if any
         if (obstacleText.isNotEmpty && maxAvailableMinutes <= 360) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(VSPRadius.sm),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.1),
               ),
@@ -158,13 +159,13 @@ class QuickBookingDurationSection extends StatelessWidget {
                   color: VSPColors.accent,
                   size: 13,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: VspSpace.tight),
                 Expanded(
                   child: Text(
                     obstacleText,
                     style: const TextStyle(
                       color: Colors.white70,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/owner_financial_calculator.dart';
 import 'owner_time_period_dropdown.dart';
 
@@ -26,7 +27,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(VSPSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,7 +38,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                 isArabic ? 'الإيرادات' : 'Revenue',
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: VspTypeSize.title,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -48,7 +49,7 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -56,17 +57,17 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                 metrics.totalPipeline.toStringAsFixed(0),
                 style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: VSPColors.textPrimary, height: 1),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(
                   isArabic ? 'ج.م إجمالي' : 'EGP Total',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Row(
             children: [
               Expanded(
@@ -81,18 +82,18 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                     children: [
                       Text(
                         isArabic ? 'كاش الملعب' : 'Pitch Cash',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         '${metrics.pitchCashRevenue.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -105,12 +106,12 @@ class OwnerBasicFinancialGlance extends StatelessWidget {
                     children: [
                       Text(
                         isArabic ? 'رصيد أونلاين' : 'Online Balance',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: VSPSpacing.xs),
                       Text(
                         '${metrics.digitalVspBalance.toStringAsFixed(0)} ${isArabic ? "ج.م" : "EGP"}',
-                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: 14, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),

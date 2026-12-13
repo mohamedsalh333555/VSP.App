@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class CheckoutGuestPlayersSection extends StatelessWidget {
   final TextEditingController guestController;
@@ -41,7 +42,7 @@ class CheckoutGuestPlayersSection extends StatelessWidget {
               icon: const Icon(Iconsax.copy_copy, size: 16, color: VSPColors.accent),
               label: Text(
                 isArabic ? 'لصق من واتساب ' : 'Paste from WhatsApp ',
-                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
               ),
             ),
           ],
@@ -59,13 +60,13 @@ class CheckoutGuestPlayersSection extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(Iconsax.info_circle_copy, color: VSPColors.warning, size: 18),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: Text(
                     isArabic
                         ? 'متبقي [${minPlayers - totalCount}] لاعبين لاكتمال نصاب الفريق '
                         : '[${minPlayers - totalCount}] more players needed to complete squad ',
-                    style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                   ),
                 ),
               ],
@@ -79,10 +80,10 @@ class CheckoutGuestPlayersSection extends StatelessWidget {
                 controller: guestController,
                 textInputAction: TextInputAction.next,
                 onSubmitted: (_) => onAddGuest(),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                 decoration: InputDecoration(
                   hintText: isArabic ? 'اسم الصديق (اضغط التالي للإضافة السريعة)' : 'Guest name (press Next to add)',
-                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   filled: true,
                   fillColor: VSPColors.surface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -93,7 +94,7 @@ class CheckoutGuestPlayersSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             ElevatedButton(
               onPressed: onAddGuest,
               style: ElevatedButton.styleFrom(
@@ -109,14 +110,14 @@ class CheckoutGuestPlayersSection extends StatelessWidget {
           ],
         ),
         if (offlineGuestNames.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: offlineGuestNames.map((name) {
               return Chip(
                 backgroundColor: VSPColors.surface,
-                label: Text(name, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                label: Text(name, style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label)),
                 deleteIcon: const Icon(Iconsax.close_circle_copy, size: 14, color: VSPColors.error),
                 onDeleted: () => onRemoveGuest(name),
                 shape: RoundedRectangleBorder(

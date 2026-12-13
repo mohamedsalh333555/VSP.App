@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../screens/player_home_screen.dart';
@@ -32,10 +33,10 @@ void showPostMatchAddResultDialog(
         title: Column(
           children: [
             const Icon(Iconsax.cup_copy, color: VSPColors.warning, size: 36),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               isArabic ? 'انتهت مباراتك' : 'Match Completed',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
               textAlign: TextAlign.center,
             ),
           ],
@@ -47,10 +48,10 @@ void showPostMatchAddResultDialog(
               isArabic
                   ? 'انتهت مباراتك في ملعب "${booking.stadiumName}". اختر نتيجة المباراة لتحديث ترتيب فريقك بالدوري:'
                   : 'Your match at "${booking.stadiumName}" has ended. Select outcome to update your team league rank:',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.4),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.4),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: VSPColors.accent,
@@ -104,7 +105,7 @@ void showPostMatchAddResultDialog(
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
@@ -164,10 +165,10 @@ void showPostMatchConfirmResultDialog(
         title: Column(
           children: [
             const Icon(Iconsax.notification_copy, color: VSPColors.accent, size: 36),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               isArabic ? 'تأكيد نتيجة مباراة التحدي ' : 'Confirm Challenge Match Result ',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
               textAlign: TextAlign.center,
             ),
           ],
@@ -177,15 +178,15 @@ void showPostMatchConfirmResultDialog(
           children: [
             Text(
               claimText,
-              style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             Text(
               isArabic ? 'ملعب: ${booking.stadiumName}' : 'Pitch: ${booking.stadiumName}',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             Row(
               children: [
                 Expanded(
@@ -232,11 +233,11 @@ void showPostMatchConfirmResultDialog(
                     },
                     child: Text(
                       isArabic ? ' تأكيد النتيجة' : ' Confirm',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
@@ -262,13 +263,13 @@ void showPostMatchConfirmResultDialog(
                     },
                     child: Text(
                       isArabic ? ' اعتراض' : ' Dispute',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: VspSpace.tight),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(isArabic ? 'تأجيل' : 'Later', style: const TextStyle(color: VSPColors.textSecondary)),

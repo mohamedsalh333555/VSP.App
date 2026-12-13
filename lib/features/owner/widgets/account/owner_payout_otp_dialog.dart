@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
 /// Modal dialog/sheet to re-authenticate sensitive payout changes with the real account password.
@@ -79,10 +80,10 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(height: 20),
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track))),
+          const SizedBox(height: VSPSpacing.xl),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(VSPSpacing.lg),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -90,25 +91,25 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
             ),
             child: const Icon(Iconsax.lock_copy, color: VSPColors.accent, size: 32),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           Text(
             isArabic ? 'تأكيد أمان البيانات المالية' : 'Verify Financial Security',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: VSPColors.textPrimary),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Text(
             isArabic
                 ? 'لتغيير وسيلة استلام المستحقات، أدخل كلمة مرور حسابك. هذا يمنع أي تعديل مالي من جهاز غير مصرح به.'
                 : 'To change payout details, enter your account password. This prevents unauthorized financial changes.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13, height: 1.5),
+            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.5),
             textAlign: TextAlign.center,
           ),
           if (email.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(email, style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11)),
+            const SizedBox(height: VSPSpacing.sm),
+            Text(email, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: VspSpace.roomy),
           TextField(
             controller: _passwordController,
             obscureText: true,
@@ -125,13 +126,13 @@ class _OwnerPayoutOtpDialogState extends State<OwnerPayoutOtpDialog> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(VSPRadius.md), borderSide: const BorderSide(color: VSPColors.divider)),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: VspSpace.roomy),
           PrimaryButton(
             text: isArabic ? 'تحقق واحفظ' : 'Verify & Save',
             isLoading: _isVerifying,
             onPressed: _isVerifying ? null : _verifyPassword,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           TextButton(
             onPressed: _isVerifying ? null : () => Navigator.of(context).pop(false),
             child: Text(isArabic ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),

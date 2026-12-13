@@ -218,12 +218,12 @@ class _SignupScreenState extends State<SignupScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  
  // Header Nav
               const VSPAuthHeader(showLogo: true),
 
- const SizedBox(height: 32),
+ const SizedBox(height: VSPSpacing.xxxl),
 
  Text(
  AppLocalizations.of(context)!.createNewAccount,
@@ -232,7 +232,7 @@ class _SignupScreenState extends State<SignupScreen> {
  height: 1.1,
  ),
  ),
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
  Text(
  widget.isOwner 
  ? AppLocalizations.of(context)!.registerOwnerSubtitle
@@ -256,7 +256,7 @@ class _SignupScreenState extends State<SignupScreen> {
  borderRadius: BorderRadius.circular(VSPRadius.xs),
  ),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Text(
  AppLocalizations.of(context)!.personalInformation,
  style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -267,7 +267,7 @@ class _SignupScreenState extends State<SignupScreen> {
  ],
  ),
 
- const SizedBox(height: 24),
+ const SizedBox(height: VSPSpacing.xxl),
  
  // Fields — First & Last Name
               SignupNameFields(
@@ -276,13 +276,13 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
 
               // Date of Birth
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               SignupDateOfBirthField(
                 dateOfBirth: _dateOfBirth,
                 onTap: _pickDateOfBirth,
               ),
  
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  _buildLabel(widget.isOwner ? AppLocalizations.of(context)!.addPersonalPhoneNumber : AppLocalizations.of(context)!.phoneNumber),
  CustomTextField(
  controller: _phoneController,
@@ -294,7 +294,7 @@ class _SignupScreenState extends State<SignupScreen> {
  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
  ),
 
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  Row(
  children: [
  Text(
@@ -315,21 +315,21 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
  ],
  ),
-  const SizedBox(height: 8),
+  const SizedBox(height: VSPSpacing.sm),
   const SignupGovernorateDropdown(),
 
   // Position Selector (Players Only)
   if (!widget.isOwner) ...[
-    const SizedBox(height: 16),
+    const SizedBox(height: VSPSpacing.lg),
     _buildLabel(AppLocalizations.of(context)!.preferredPosition),
-    const SizedBox(height: 4),
+    const SizedBox(height: VSPSpacing.xs),
     VSPPositionSelector(
       selectedPosition: _selectedPosition,
       onPositionSelected: (code) => setState(() => _selectedPosition = code),
     ),
   ],
  
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  _buildLabel(AppLocalizations.of(context)!.emailAddress),
  CustomTextField(
  controller: _emailController,
@@ -339,7 +339,7 @@ class _SignupScreenState extends State<SignupScreen> {
  prefixIcon: Iconsax.sms_copy,
  ),
  
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  _buildLabel(AppLocalizations.of(context)!.password),
  CustomTextField(
  controller: _passwordController,
@@ -355,11 +355,11 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
  
  if (_passwordController.text.isNotEmpty) ...[
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
               SignupPasswordStrengthBar(password: _passwordController.text),
  ],
  
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  _buildLabel(AppLocalizations.of(context)!.confirmPassword),
  CustomTextField(
  controller: _confirmPasswordController,
@@ -376,7 +376,7 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
  ),
  
- const SizedBox(height: 20),
+ const SizedBox(height: VSPSpacing.xl),
 
  
  VSPTermsCheckbox(
@@ -391,7 +391,7 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
 
  
- const SizedBox(height: 20),
+ const SizedBox(height: VSPSpacing.xl),
 
  
  PrimaryButton(

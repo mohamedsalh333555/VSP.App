@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/arabic_plural_utils.dart';
 
 /// Card showing current team lineup capacity progress vs tournament min and max constraints.
@@ -40,7 +41,7 @@ class RosterCapacityCard extends StatelessWidget {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
               Text(
@@ -48,14 +49,14 @@ class RosterCapacityCard extends StatelessWidget {
                 style: TextStyle(
                   color: isValid ? VSPColors.accent : VSPColors.error,
                   fontWeight: FontWeight.w900,
-                  fontSize: 16,
+                  fontSize: VspTypeSize.title,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(VspCorner.compact),
             child: LinearProgressIndicator(
               value: progressRatio,
               minHeight: 8,
@@ -65,7 +66,7 @@ class RosterCapacityCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -75,7 +76,7 @@ class RosterCapacityCard extends StatelessWidget {
                     : 'Min: ${ArabicPluralUtils.formatPlayerCount(minPlayers, isArabic: false)}',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
               Text(
@@ -84,7 +85,7 @@ class RosterCapacityCard extends StatelessWidget {
                     : 'Max: ${ArabicPluralUtils.formatPlayerCount(maxPlayers, isArabic: false)}',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                 ),
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Pill-segmented switcher tabs for Championship Details (Matches, Scorers, Rules).
 class ChampionshipPillTabBar extends StatelessWidget {
@@ -14,7 +15,7 @@ class ChampionshipPillTabBar extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(VSPSpacing.xs),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.full),
@@ -79,7 +80,7 @@ class ChampionshipPillTabBar extends StatelessWidget {
                 size: 14,
                 color: isSelected ? Colors.black : VSPColors.textSecondary,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Flexible(
                 child: Text(
                   title,
@@ -88,7 +89,7 @@ class ChampionshipPillTabBar extends StatelessWidget {
                   style: TextStyle(
                     color: isSelected ? Colors.black : VSPColors.textSecondary,
                     fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                   ),
                 ),
               ),

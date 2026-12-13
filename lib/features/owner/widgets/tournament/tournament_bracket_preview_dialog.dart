@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -37,7 +38,7 @@ void showTournamentBracketPreviewDialog(
         backgroundColor: VSPColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
-        insetPadding: const EdgeInsets.all(16),
+        insetPadding: const EdgeInsets.all(VSPSpacing.lg),
         title: Text(
           l10n.tournamentBrackets,
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -76,7 +77,7 @@ void showTournamentBracketPreviewDialog(
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
                 child: PrimaryButton(
                   text: l10n.generateDrawStart.split(' ').first,
@@ -131,11 +132,11 @@ Future<void> showInteractiveDrawRoomDialog(
           title: Row(
             children: [
               const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
-              const SizedBox(width: 10),
+              const SizedBox(width: VspSpace.compact),
               Text(
                 isAr ? 'غرفة سحب القرعة المباشر' : 'Live Draw Room',
                 style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                    color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               ),
             ],
           ),
@@ -149,9 +150,9 @@ Future<void> showInteractiveDrawRoomDialog(
                       ? 'سحب موجه ومؤمن عشوائياً بدون أي تدخل بشري لضمان النزاهة التامة'
                       : 'Fair automated live draw for all participating teams',
                   style:
-                      const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                      const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 Expanded(
                   child: ListView.builder(
                     itemCount: matchups.length,

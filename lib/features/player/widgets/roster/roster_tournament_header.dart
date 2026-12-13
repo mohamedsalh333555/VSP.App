@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/vsp_countdown_timer.dart';
 
 /// Header card displaying team & championship names, editing permission status, and countdown to kick-off.
@@ -39,7 +40,7 @@ class RosterTournamentHeader extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 decoration: BoxDecoration(
                   color: VSPColors.accent.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
@@ -50,7 +51,7 @@ class RosterTournamentHeader extends StatelessWidget {
                   size: 24,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: VSPSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,14 +61,14 @@ class RosterTournamentHeader extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: VspTypeSize.title,
                       ),
                     ),
                     Text(
                       championshipName,
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                       ),
                     ),
                   ],
@@ -88,19 +89,19 @@ class RosterTournamentHeader extends StatelessWidget {
                   style: TextStyle(
                     color: canEdit ? VSPColors.success : VSPColors.error,
                     fontWeight: FontWeight.bold,
-                    fontSize: 11,
+                    fontSize: VspTypeSize.caption,
                   ),
                 ),
               ),
             ],
           ),
           if (canEdit) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             VSPCountdownTimer(targetDate: startDate),
           ] else ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(VSPSpacing.sm),
               decoration: BoxDecoration(
                 color: VSPColors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -108,7 +109,7 @@ class RosterTournamentHeader extends StatelessWidget {
               child: Row(
                 children: [
                   const Icon(Iconsax.info_circle_copy, color: VSPColors.error, size: 16),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Expanded(
                     child: Text(
                       isArabic
@@ -116,7 +117,7 @@ class RosterTournamentHeader extends StatelessWidget {
                           : 'Roster editing is locked as tournament started.',
                       style: const TextStyle(
                         color: VSPColors.error,
-                        fontSize: 11,
+                        fontSize: VspTypeSize.caption,
                       ),
                     ),
                   ),

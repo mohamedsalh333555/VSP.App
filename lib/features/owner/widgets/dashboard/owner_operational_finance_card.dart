@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 
 /// Owner home finance panel.
@@ -49,7 +50,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(VspSpace.roomy),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -65,7 +66,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   isArabic ? 'المتحصل اليوم' : 'Collected today',
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 13,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -83,11 +84,11 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                       isArabic ? 'كشف الحساب' : 'Statement',
                       style: const TextStyle(
                         color: VSPColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     Icon(
                       isArabic ? Icons.arrow_back : Icons.arrow_forward,
                       size: 14,
@@ -98,7 +99,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -113,18 +114,18 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   height: 1,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: VspSpace.tight),
               Text(
                 currency,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w800,
                   color: VSPColors.accent,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           // Only online collected — no cash column
           _MoneySplit(
             icon: Iconsax.card_copy,
@@ -132,7 +133,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             value: collectedOnline,
             currency: currency,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           _buildProCollectionIntelligence(
             currency: currency,
             cashDue: 0.0, // always 0 — no cash
@@ -141,7 +142,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
             dueTotal: dueTotal,
             hasDueMoney: hasDueMoney,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: VspSpace.inset),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
@@ -167,16 +168,16 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                             : 'Available for withdrawal',
                         style: const TextStyle(
                           color: VSPColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: VspTypeSize.caption,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: VspSpace.hairline),
                       Text(
                         '${availableBalance.toStringAsFixed(0)} $currency',
                         style: const TextStyle(
                           color: VSPColors.textPrimary,
-                          fontSize: 17,
+                          fontSize: VspTypeSize.heading,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -215,7 +216,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                         color: hasBalance
                             ? Colors.black
                             : VSPColors.textSecondary,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -236,21 +237,21 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                 isArabic ? 'عرض سجل السحوبات' : 'View withdrawal history',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ],
           if (upcomingValue > 0.009) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: VspSpace.compact),
             Text(
               isArabic
                   ? 'الحجوزات القادمة المؤكدة: ${upcomingValue.toStringAsFixed(0)} $currency'
                   : 'Upcoming confirmed bookings: ${upcomingValue.toStringAsFixed(0)} $currency',
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 10.5,
+                fontSize: VspTypeSize.caption,
               ),
             ),
           ],
@@ -268,7 +269,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
     required bool hasDueMoney,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
         color: VSPColors.inputFill,
         borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -294,7 +295,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   isArabic ? 'فلوس لسه ما اتحصلتش' : 'Money still to collect',
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: VspTypeSize.bodySmall,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -305,13 +306,13 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   color: hasDueMoney
                       ? VSPColors.warning
                       : VSPColors.textSecondary,
-                  fontSize: 13,
+                  fontSize: VspTypeSize.bodySmall,
                   fontWeight: FontWeight.w900,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: VspSpace.compact),
           // Only online pending — no cash column
           _MoneySplit(
             icon: Iconsax.card_copy,
@@ -328,7 +329,7 @@ class OwnerOperationalFinanceCard extends StatelessWidget {
                   : 'Online collected but not withdrawable yet: ${onlineHeld.toStringAsFixed(0)} $currency',
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 10.5,
+                fontSize: VspTypeSize.caption,
                 height: 1.35,
               ),
             ),
@@ -385,21 +386,21 @@ class _MoneySplit extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: VSPColors.textSecondary,
-                    fontSize: 10.5,
+                    fontSize: VspTypeSize.caption,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: VSPSpacing.xs),
           Text(
             '${value.toStringAsFixed(0)} $currency',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 16,
+              fontSize: VspTypeSize.title,
               fontWeight: FontWeight.w900,
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -127,7 +128,7 @@ class TournamentDashboardDialogs {
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: VSPColors.warning),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isAr ? 'إلغاء البطولة' : 'Cancel Tournament',
               style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold),
@@ -144,10 +145,10 @@ class TournamentDashboardDialogs {
                   : 'Are you sure you want to cancel "$tournamentName"?',
               style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             if (paidTeamsCount > 0)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(VspSpace.compact),
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -157,7 +158,7 @@ class TournamentDashboardDialogs {
                   isAr
                       ? 'تنبيه مالي: يوجد $paidTeamsCount فرق مسددة للرسوم، وسيتم تحويل المبالغ لحالة الاسترداد المالي (Refund) تلقائياً.'
                       : 'Financial Notice: $paidTeamsCount teams paid the entry fee. Funds will be queued for automatic refund.',
-                  style: const TextStyle(color: VSPColors.warning, fontSize: 13),
+                  style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.bodySmall),
                 ),
               )
             else if (teamsCount > 0)
@@ -165,14 +166,14 @@ class TournamentDashboardDialogs {
                 isAr
                     ? 'يوجد $teamsCount فرق منضمة وسيتم إشعارهم بإلغاء البطولة.'
                     : '$teamsCount registered teams will be notified of cancellation.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               isAr
                   ? 'لا يمكن التراجع عن إلغاء البطولة بمجرد تأكيد الإجراء.'
                   : 'This action cannot be undone once confirmed.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
           ],
         ),
@@ -223,7 +224,7 @@ class TournamentDashboardDialogs {
         title: Row(
           children: [
             const Icon(Icons.delete_forever_rounded, color: VSPColors.error),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isAr ? 'حذف البطولة نهائياً' : 'Delete Tournament',
               style: const TextStyle(color: VSPColors.error, fontWeight: FontWeight.bold),
@@ -240,12 +241,12 @@ class TournamentDashboardDialogs {
                   : 'Are you sure you want to permanently delete "$tournamentName"?',
               style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               isAr
                   ? 'سيتم مسح بيانات البطولة بالكامل من النظام ولن يمكن استرجاعها.'
                   : 'All championship data will be permanently wiped and cannot be recovered.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
             ),
           ],
         ),

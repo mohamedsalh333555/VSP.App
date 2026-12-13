@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Fallback view for Web or browsers opening Paymob in external window.
 class PaymobWebFallbackView extends StatelessWidget {
@@ -27,7 +28,7 @@ class PaymobWebFallbackView extends StatelessWidget {
             const SizedBox(height: VSPSpacing.lg),
             Text(
               isArabic ? 'جاري فتح بوابة الدفع الآمنة...' : 'Opening secure payment gateway...',
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: VSPSpacing.md),
@@ -35,7 +36,7 @@ class PaymobWebFallbackView extends StatelessWidget {
               isArabic
                   ? 'يرجى إتمام عملية الدفع في النافذة الجديدة، ثم العودة للتطبيق.'
                   : 'Please complete the payment in the new browser tab, then return here.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: VSPSpacing.xl),
@@ -50,7 +51,7 @@ class PaymobWebFallbackView extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: VSPSpacing.lg),
             TextButton.icon(
               onPressed: onManualVerify,
               icon: const Icon(Iconsax.refresh_copy, size: 16, color: VSPColors.accent),

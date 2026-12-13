@@ -1,3 +1,4 @@
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -97,7 +98,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                           widget.text,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: widget.textColor ?? VSPDSSemanticColors.background,
-                            fontSize: 16,
+                            fontSize: VspTypeSize.title,
                           ),
                         ),
                       ),

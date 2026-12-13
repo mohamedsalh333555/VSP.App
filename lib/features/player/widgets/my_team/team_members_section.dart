@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -49,7 +50,7 @@ class TeamMembersSection extends StatelessWidget {
                 icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.accent),
                 label: Text(
                   l10n.addMember,
-                  style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                 ),
               ),
           ],
@@ -108,9 +109,9 @@ class TeamMembersSection extends StatelessWidget {
           const SizedBox(width: VSPSpacing.sm),
           Text(
             name,
-            style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: VSPSpacing.xs),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
             decoration: BoxDecoration(
@@ -119,7 +120,7 @@ class TeamMembersSection extends StatelessWidget {
             ),
             child: Text(
               isArabic ? 'كابتن' : 'C',
-              style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.bold),
+              style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.tiny, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -149,7 +150,7 @@ class TeamMembersSection extends StatelessWidget {
           const SizedBox(width: VSPSpacing.sm),
           Text(
             user.name ?? 'Player',
-            style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
           ),
           if (isCaptain && (1 + teamMembers.length) <= 8)
             GestureDetector(

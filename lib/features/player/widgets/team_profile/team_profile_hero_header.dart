@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/widgets/shimmer_image.dart';
 import '../../../../data/models.dart';
 import '../../../../data/models/team_gamification_models.dart';
@@ -46,10 +47,10 @@ class TeamProfileHeroHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 14),
-              const SizedBox(width: 4),
+              const SizedBox(width: VSPSpacing.xs),
               Text(
                 '${team.governorate} • ${team.sportType}',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
               ),
             ],
           ),
@@ -65,22 +66,22 @@ class TeamProfileHeroHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 VspShieldBadge(tier: effectiveShield, size: 22),
-                const SizedBox(width: 6),
+                const SizedBox(width: VspSpace.tight),
                 Text(
                   effectiveShield.label(isArabic),
                   style: TextStyle(
                     color: effectiveShield.primaryColor,
-                    fontSize: 12,
+                    fontSize: VspTypeSize.label,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 if (monthlyRank != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: VSPSpacing.sm),
                   Text(
                     isArabic ? '• الترتيب الشهري #$monthlyRank' : '• Monthly #$monthlyRank',
                     style: const TextStyle(
                       color: VSPColors.textPrimary,
-                      fontSize: 11.5,
+                      fontSize: VspTypeSize.label,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

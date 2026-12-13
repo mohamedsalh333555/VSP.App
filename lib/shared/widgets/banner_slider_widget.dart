@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/banner_model.dart';
 import '../../core/services/banner_service.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../features/player/screens/player_home_screen.dart';
 
 /// An interactive, auto-rotating promotional banner carousel linked directly to Supabase.
@@ -260,7 +261,7 @@ class _BannerSliderWidgetState extends State<BannerSliderWidget> {
 
           // Page Indicators
           if (widget.showIndicators && _banners.length > 1) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             _buildDotsIndicator(),
           ],
         ],
@@ -313,10 +314,10 @@ class _BannerSliderWidgetState extends State<BannerSliderWidget> {
                       children: [
                         const Icon(Iconsax.gallery_slash_copy, color: VSPColors.textSecondary, size: 28),
                         if (banner.title.isNotEmpty) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: VspSpace.tight),
                           Text(
                             banner.title,
-                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                             maxLines: 1,
                           ),
                         ],
@@ -350,7 +351,7 @@ class _BannerSliderWidgetState extends State<BannerSliderWidget> {
                       banner.title,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: VspTypeSize.bodySmall,
                         fontWeight: FontWeight.bold,
                         shadows: [
                           Shadow(

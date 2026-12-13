@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 enum StadiumImagePickType { multiple, single16x9 }
 
@@ -31,14 +32,14 @@ class StadiumWizardImageService {
               Container(
                 width: 40,
                 height: 4,
-                decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               Text(
                 isArabic ? 'إضافة صور للملعب' : 'Add Stadium Photos',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: VSPSpacing.lg),
               ListTile(
                 leading: const Icon(Iconsax.gallery_copy, color: VSPColors.accent),
                 title: Text(isArabic ? 'اختيار عدة صور من المعرض' : 'Pick multiple photos'),

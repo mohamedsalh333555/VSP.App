@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class ChampionEmptyState extends StatelessWidget {
   final IconData icon;
@@ -39,24 +40,24 @@ class ChampionEmptyState extends StatelessWidget {
               ),
               child: Icon(icon, size: 38, color: VSPColors.textSecondary),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: VspSpace.roomy),
             Text(
               isArabic ? titleArabic : titleEnglish,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 16,
+                fontSize: VspTypeSize.title,
                 fontWeight: FontWeight.w800,
                 height: 1.3,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: VSPSpacing.sm),
             Text(
               isArabic ? descriptionArabic : descriptionEnglish,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: VSPColors.textSecondary,
-                fontSize: 12,
+                fontSize: VspTypeSize.label,
                 height: 1.55,
               ),
             ),

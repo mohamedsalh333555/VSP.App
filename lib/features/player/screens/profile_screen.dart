@@ -7,6 +7,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:vsp_application/core/ui/tokens/vsp_tokens.dart';
+import 'package:vsp_application/core/ui/tokens/vsp_type_size.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/core/ui/components/vsp_section_title.dart';
 import 'profile_subscreens/my_team_screen.dart';
@@ -99,25 +100,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  builder: (sheetContext) {
  return Container(
- padding: const EdgeInsets.all(16),
+ padding: const EdgeInsets.all(VSPSpacing.lg),
  child: Column(
  mainAxisSize: MainAxisSize.min,
  children: [
  Container(
  width: 40, height: 4,
- decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+ decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  Text(
  isArabic ? 'تحديد المحافظة والموقع ' : 'Select Location / Governorate ',
  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
  ),
- const SizedBox(height: 8),
+ const SizedBox(height: VSPSpacing.sm),
  Text(
  isArabic ? 'اختر محافظتك لعرض الملاعب والبطولات المتاحة:' : 'Choose your governorate to display available stadiums & tournaments:',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
  ),
- const SizedBox(height: 16),
+ const SizedBox(height: VSPSpacing.lg),
  Expanded(
  child: ListView.builder(
  physics: const BouncingScrollPhysics(),
@@ -243,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ? const Icon(Iconsax.user_copy, color: VSPColors.textSecondary, size: 20)
  : null,
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Expanded(
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,7 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  child: Text(
  userName,
  style: const TextStyle(
- fontSize: 16,
+ fontSize: VspTypeSize.title,
  fontWeight: FontWeight.bold,
  color: VSPColors.textPrimary,
  ),
@@ -263,11 +264,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
  ),
  ],
  ),
- const SizedBox(height: 2),
+ const SizedBox(height: VspSpace.hairline),
  Text(
  userPosition.isNotEmpty ? l10n.positionLabel(userPosition) : (isArabic ? 'المركز غير محدد' : 'Position not set'),
  style: const TextStyle(
- fontSize: 12,
+ fontSize: VspTypeSize.label,
  color: VSPColors.accent,
  fontWeight: FontWeight.w600,
  ),
@@ -322,7 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
  color: VSPColors.textSecondary,
  fontWeight: FontWeight.w900,
  letterSpacing: 2,
- fontSize: 12,
+ fontSize: VspTypeSize.label,
  ),
  ),
  ),
@@ -515,16 +516,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
  title: Row(
  children: [
  const Icon(Iconsax.logout_copy, color: VSPColors.error, size: 22),
- const SizedBox(width: 8),
+ const SizedBox(width: VSPSpacing.sm),
  Text(
  isAr ? 'تسجيل الخروج' : 'Sign Out',
- style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+ style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
  ),
  ],
  ),
  content: Text(
  isAr ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟' : 'Are you sure you want to sign out?',
- style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+ style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
  ),
  actions: [
  TextButton(

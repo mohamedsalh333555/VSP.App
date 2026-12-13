@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../../core/utils/arabic_plural_utils.dart';
 
 /// 2x2 grid of strategic KPI metric cards (Bookings, Lost Revenue, Occupancy, Ticket Price).
@@ -69,7 +70,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // Icon + Title + Value
                 Row(
@@ -93,16 +94,16 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                             title,
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
-                              fontSize: 16,
+                              fontSize: VspTypeSize.title,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             value,
                             style: const TextStyle(
                               color: VSPColors.textPrimary,
-                              fontSize: 12.5,
+                              fontSize: VspTypeSize.bodySmall,
                               fontWeight: FontWeight.w600,
                             ).merge(VSPTypography.numericStyle),
                           ),
@@ -116,7 +117,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                 // Explanation Box
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(VspSpace.inset),
                   decoration: BoxDecoration(
                     color: VSPColors.surface,
                     borderRadius: BorderRadius.circular(VSPRadius.input),
@@ -126,12 +127,12 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                     explanation,
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 13,
+                      fontSize: VspTypeSize.bodySmall,
                       height: 1.5,
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: VspSpace.roomy),
 
                 // Close Button
                 SizedBox(
@@ -150,13 +151,13 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                       isArabic ? 'إغلاق' : 'Close',
                       style: const TextStyle(
                         color: VSPColors.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: VspTypeSize.body,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
               ],
             ),
           ),
@@ -213,7 +214,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
@@ -234,28 +235,28 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                     ),
                   ),
                   if (extraBadge != null) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: VSPSpacing.xs),
                     extraBadge,
                   ],
                 ],
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 label,
                 style: const TextStyle(
                   color: VSPColors.textPrimary,
-                  fontSize: 12,
+                  fontSize: VspTypeSize.label,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: VspSpace.hairline),
               Text(
                 subtext,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: VSPColors.textMuted,
-                  fontSize: 10.5,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -337,7 +338,7 @@ class InsightsStrategicKpisGrid extends StatelessWidget {
                 extraBadge: (occupancyRate > 0 && occupancyRate < 1)
                     ? Text(
                         isArabic ? '(أقل من 1%)' : '(<1%)',
-                        style: const TextStyle(fontSize: 10, color: VSPColors.textMuted, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: VspTypeSize.micro, color: VSPColors.textMuted, fontWeight: FontWeight.bold),
                       )
                     : null,
                 label: isArabic ? 'نسبة الإشغال الفعلية' : 'Actual Occupancy',

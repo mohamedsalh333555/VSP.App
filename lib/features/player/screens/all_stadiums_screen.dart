@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/stadium_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/stadium_card.dart';
@@ -112,7 +113,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
           // 1. Search Bar & Quick Filters
           _buildSearchHeader(context, isArabic),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: VSPSpacing.sm),
 
           // 2. Stadiums List
           Expanded(
@@ -136,7 +137,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: Padding(
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(VSPSpacing.xxl),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -147,7 +148,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                                   ? 'لا توجد ملاعب تطابق معايير البحث أو الفلترة المحددة.'
                                   : 'No stadiums match your current search and filter criteria.',
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: VSPSpacing.lg),
                             ElevatedButton.icon(
                               onPressed: _resetFilters,
                               icon: const Icon(Iconsax.refresh_copy, size: 18),
@@ -182,17 +183,17 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                               isArabic
                                   ? 'تم العثور على ${filteredStadiums.length} ملعب'
                                   : '${filteredStadiums.length} stadiums found',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
                             ),
                             GestureDetector(
                               onTap: () => _showFilterBottomSheet(context, isArabic),
                               child: Row(
                                 children: [
                                   const Icon(Iconsax.sort_copy, color: VSPColors.accent, size: 14),
-                                  const SizedBox(width: 4),
+                                  const SizedBox(width: VSPSpacing.xs),
                                   Text(
                                     _getSortLabel(isArabic),
-                                    style: const TextStyle(color: VSPColors.accent, fontSize: 12, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
                                   ),
                                 ],
                               ),
@@ -256,10 +257,10 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
             Expanded(
               child: TextField(
                 controller: _searchController,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                 decoration: InputDecoration(
                   hintText: isArabic ? 'ابحث باسم الملعب، المدينة أو المحافظة...' : 'Search stadium name or city...',
-                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                  hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                   border: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),

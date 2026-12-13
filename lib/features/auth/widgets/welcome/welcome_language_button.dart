@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import 'scale_animated_button.dart';
 
 /// Glassmorphic language toggle button with backdrop blur.
@@ -34,7 +35,7 @@ class WelcomeLanguageButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Iconsax.global_copy, size: 14, color: Colors.white),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: VspSpace.tight),
                     Text(
                       langProvider.isArabic
                           ? AppLocalizations.of(context)!.english
@@ -42,7 +43,7 @@ class WelcomeLanguageButton extends StatelessWidget {
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontSize: VspTypeSize.label,
                       ),
                     ),
                   ],

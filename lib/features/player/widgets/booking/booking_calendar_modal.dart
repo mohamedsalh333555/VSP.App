@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -83,10 +84,10 @@ void showBookingCalendarModal({
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Iconsax.calendar_1_copy, color: VSPColors.accent, size: 18),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Text(
                           '${Localizations.localeOf(context).languageCode == 'ar' ? 'تاريخ الحجز: ' : 'Booking Date: '}${DateFormat('EEEE, d MMMM yyyy', Localizations.localeOf(context).toString()).format(tempSelectedDate)}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                         ),
                       ],
                     ),
@@ -148,7 +149,7 @@ void showBookingCalendarModal({
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: VSPSpacing.xxl),
                   Row(
                     children: [
                       Expanded(

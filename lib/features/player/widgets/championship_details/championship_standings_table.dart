@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 
 /// قسم جدول الترتيب الحي للبطولة (يدعم نظام الدوري ونظام المجموعات)
@@ -26,30 +27,30 @@ class ChampionshipStandingsSection extends StatelessWidget {
         Row(
           children: [
             const Icon(Iconsax.award_copy, color: VSPColors.accent, size: 20),
-            const SizedBox(width: 8),
+            const SizedBox(width: VSPSpacing.sm),
             Text(
               isArabic ? 'جدول الترتيب الحي' : 'Live Standings Table',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.title),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: VSPSpacing.md),
         if (isGroups) ...[
           for (int g = 0; g < numGroups; g++) ...[
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 6),
               child: Text(
                 isArabic ? 'المجموعة ${groupNames[g]}' : 'Group ${groupNames[g]}',
-                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 14),
+                style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
               ),
             ),
             _buildStandingsTableWidget(context, championship.id, groupName: groupNames[g]),
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
           ],
         ] else ...[
           _buildStandingsTableWidget(context, championship.id),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: VSPSpacing.xl),
       ],
     );
   }
@@ -63,7 +64,7 @@ class ChampionshipStandingsSection extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(VSPSpacing.xl),
               child: CircularProgressIndicator(color: VSPColors.accent),
             ),
           );
@@ -72,12 +73,12 @@ class ChampionshipStandingsSection extends StatelessWidget {
         final rows = snapshot.data ?? [];
         if (rows.isEmpty) {
           return Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(VSPSpacing.lg),
             decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.md)),
             child: Center(
               child: Text(
                 isArabic ? 'لا توجد مباريات مسجلة بعد' : 'No recorded matches yet',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
               ),
             ),
           );
@@ -153,7 +154,7 @@ class ChampionshipStandingsSection extends StatelessWidget {
                     DataCell(Text('${r['goal_difference'] ?? 0}', style: const TextStyle(color: Colors.white70))),
                     DataCell(Text(
                       '${r['points'] ?? 0}',
-                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
                     )),
                   ],
                 );

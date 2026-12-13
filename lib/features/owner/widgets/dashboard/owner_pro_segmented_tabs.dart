@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Pill segmented switcher for Pro Owners: Overview vs Insights
 class OwnerProSegmentedTabs extends StatelessWidget {
@@ -77,7 +78,7 @@ class OwnerProSegmentedTabs extends StatelessWidget {
             style: TextStyle(
               color: isSelected ? Colors.black : VSPColors.textSecondary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-              fontSize: 14,
+              fontSize: VspTypeSize.body,
             ),
           ),
         ),

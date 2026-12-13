@@ -5,6 +5,7 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/stadium_repository.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
@@ -73,14 +74,14 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                       Container(
                         width: 40,
                         height: 4,
-                        decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(2)),
+                        decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(VspCorner.track)),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: VSPSpacing.lg),
                       Text(
                         isArabic ? 'تقييم وإبداء رأيك في الملعب' : 'Rate & Review Stadium',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: VSPSpacing.lg),
                       // Star Picker
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -102,16 +103,16 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                           );
                         }),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: VSPSpacing.lg),
                       TextField(
                         controller: commentController,
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body),
                         maxLines: 3,
                         decoration: InputDecoration(
                           hintText: isArabic
                               ? 'اكتب انطباعك عن جودة الملعب والإضاءة والمعاملة...'
                               : 'Write your feedback...',
-                          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                          hintStyle: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                           filled: true,
                           fillColor: VSPColors.surface,
                           border: OutlineInputBorder(
@@ -120,7 +121,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: VSPSpacing.xl),
                       PrimaryButton(
                         text: isArabic ? 'إرسال التقييم ' : 'Submit Review',
                         isLoading: isSubmitting,
@@ -220,7 +221,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
             backgroundImage: imageUrl.isNotEmpty ? NetworkImage(imageUrl) : null,
             child: imageUrl.isEmpty ? const Icon(Iconsax.user_copy, color: VSPColors.textSecondary) : null,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: VSPSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +243,7 @@ class _StadiumRatingsTabState extends State<StadiumRatingsTab> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Text(comment, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary, height: 1.4)),
                 const Padding(padding: EdgeInsets.symmetric(vertical: VSPSpacing.md), child: Divider(color: VSPColors.divider)),
               ],

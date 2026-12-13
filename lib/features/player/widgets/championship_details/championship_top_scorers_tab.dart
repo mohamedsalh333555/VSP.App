@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/tournament_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// تبويب ترتيب هدافي البطولة مع تكريم المراتب الثلاث الأولى
 class ChampionshipTopScorersTab extends StatelessWidget {
@@ -27,10 +28,10 @@ class ChampionshipTopScorersTab extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Iconsax.award_copy, color: VSPColors.textSecondary, size: 40),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 Text(
                   isArabic ? 'لم يتم تسجيل أهداف بعد في هذه البطولة' : 'No goals recorded yet in this tournament',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: 13),
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
                 ),
               ],
             ),
@@ -62,7 +63,7 @@ class ChampionshipTopScorersTab extends StatelessWidget {
 
             return Container(
               margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(VSPSpacing.md),
               decoration: BoxDecoration(
                 color: VSPColors.surface,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -88,7 +89,7 @@ class ChampionshipTopScorersTab extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: VSPSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,14 +99,14 @@ class ChampionshipTopScorersTab extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: VspTypeSize.body,
                           ),
                         ),
                         if (team.isNotEmpty && team != 'فريق غير محدد') ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: VspSpace.hairline),
                           Text(
                             team,
-                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: 11),
+                            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
                           ),
                         ],
                       ],
@@ -121,10 +122,10 @@ class ChampionshipTopScorersTab extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 12),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: VSPSpacing.xs),
                         Text(
                           '$goals ${isArabic ? "أهداف" : "goals"}',
-                          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: 12),
+                          style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                         ),
                       ],
                     ),

@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
+import '../../core/ui/tokens/vsp_type_size.dart';
 import '../../core/utils/vsp_feedback.dart';
 import '../../shared/widgets/primary_button.dart';
 import 'date_picker/vsp_date_picker_calculator.dart';
@@ -117,7 +118,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  child: Row(
  children: [
  Container(
- padding: const EdgeInsets.all(10),
+ padding: const EdgeInsets.all(VspSpace.compact),
  decoration: BoxDecoration(
  color: VSPColors.iconBadgeBg,
  shape: BoxShape.circle,
@@ -132,14 +133,14 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  size: 20,
  ),
  ),
- const SizedBox(width: 14),
+ const SizedBox(width: VspSpace.inset),
  Expanded(
  child: Text(
  isAr ? 'اختر تاريخ الميلاد' : 'Select Date of Birth',
  style: const TextStyle(
  color: Colors.white,
  fontWeight: FontWeight.w900,
- fontSize: 18,
+ fontSize: VspTypeSize.section,
  letterSpacing: 0.2,
  ),
  ),
@@ -150,7 +151,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  Navigator.pop(context);
  },
  icon: Container(
- padding: const EdgeInsets.all(6),
+ padding: const EdgeInsets.all(VspSpace.tight),
  decoration: const BoxDecoration(
  color: VSPColors.surfaceAlt,
  shape: BoxShape.circle,
@@ -247,7 +248,7 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
 
  // 4. VSP Actions Footer
  Padding(
- padding: const EdgeInsets.all(16),
+ padding: const EdgeInsets.all(VSPSpacing.lg),
  child: Row(
  children: [
  if (_currentStep > 0)
@@ -269,12 +270,12 @@ class _VSPDatePickerDialogState extends State<VSPDatePickerDialog> {
  style: const TextStyle(
  color: VSPColors.textSecondary,
  fontWeight: FontWeight.bold,
- fontSize: 15,
+ fontSize: VspTypeSize.subtitle,
  ),
  ),
  ),
  ),
- if (_currentStep > 0) const SizedBox(width: 12),
+ if (_currentStep > 0) const SizedBox(width: VSPSpacing.md),
  Expanded(
  flex: 2,
  child: PrimaryButton(

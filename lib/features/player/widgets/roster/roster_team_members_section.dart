@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Section rendering active team members registered on VSP with selection checkboxes.
 class RosterTeamMembersSection extends StatelessWidget {
@@ -39,13 +40,13 @@ class RosterTeamMembersSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: VSPColors.accent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(VspCorner.panel),
               ),
               child: Text(
                 '${selectedPlayerIds.length} ${isArabic ? "محدد" : "selected"}',
                 style: const TextStyle(
                   color: VSPColors.accent,
-                  fontSize: 11,
+                  fontSize: VspTypeSize.caption,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -104,11 +105,11 @@ class RosterTeamMembersSection extends StatelessWidget {
                         style: TextStyle(
                           color: isSelected ? Colors.white : VSPColors.textPrimary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: VspTypeSize.body,
                         ),
                       ),
                       if (isCaptain) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: VspSpace.tight),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
@@ -120,7 +121,7 @@ class RosterTeamMembersSection extends StatelessWidget {
                             isArabic ? 'كابتن ' : 'Captain ',
                             style: const TextStyle(
                               color: VSPColors.proAccent,
-                              fontSize: 10,
+                              fontSize: VspTypeSize.micro,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -132,7 +133,7 @@ class RosterTeamMembersSection extends StatelessWidget {
                     position.isNotEmpty ? position : (isArabic ? 'لاعب كرة قدم' : 'Footballer'),
                     style: const TextStyle(
                       color: VSPColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: VspTypeSize.caption,
                     ),
                   ),
                   secondary: CircleAvatar(

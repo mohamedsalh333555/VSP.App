@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// Top grab handle and header row with dynamic title and optional delete button for owner booking sheet.
 class BookingSheetHeader extends StatelessWidget {
@@ -29,11 +30,11 @@ class BookingSheetHeader extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: VSPColors.textSecondary.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(VspCorner.track),
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: VSPSpacing.lg),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

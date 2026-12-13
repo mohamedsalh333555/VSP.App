@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 class TeamProfileRosterSection extends StatelessWidget {
   final List<UserModel> members;
@@ -37,7 +38,7 @@ class TeamProfileRosterSection extends StatelessWidget {
                   ? Center(
                       child: Text(
                         isArabic ? 'لا يوجد أعضاء مضافين حالياً' : 'No team members added yet',
-                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12),
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                       ),
                     )
                   : Wrap(
@@ -71,10 +72,10 @@ class TeamProfileRosterSection extends StatelessWidget {
                 ? const Icon(Iconsax.user_copy, color: VSPColors.textSecondary, size: 10)
                 : null,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: VspSpace.tight),
           Text(
             user.name ?? 'Player',
-            style: const TextStyle(color: VSPColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'dart:ui';
@@ -194,7 +195,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                     if (shouldSignOut == true) await auth.abortRegistration();
                   },
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: VSPSpacing.xxl),
                 Text(
                   l10n.completeYourPlayerProfile,
                   style: Theme.of(context).textTheme.displayLarge?.copyWith(
@@ -202,12 +203,12 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                     height: 1.1,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: VspSpace.tight),
                 Text(
                   l10n.playAndContactInfo,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: VSPColors.textSecondary,
-                    fontSize: 15,
+                    fontSize: VspTypeSize.subtitle,
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -227,7 +228,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: VSPSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,10 +245,10 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildLabel(l10n.dateOfBirth),
                 _buildDatePicker(l10n),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildLabel(l10n.phoneNumber),
                 CustomTextField(
                   controller: _phoneController,
@@ -256,14 +257,14 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                   textInputAction: TextInputAction.next,
                   prefixIcon: Iconsax.call_copy,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildGovernorateHeader(l10n),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 if (_isLocationFallbackActive) _buildLocationWarning(l10n),
                 _buildGovernorateDropdown(),
-                const SizedBox(height: 20),
+                const SizedBox(height: VSPSpacing.xl),
                 _buildLabel(l10n.preferredPosition),
-                const SizedBox(height: 4),
+                const SizedBox(height: VSPSpacing.xs),
                 VSPPositionSelector(
                   selectedPosition: _selectedPosition,
                   onPositionSelected: (code) => setState(() => _selectedPosition = code),
@@ -285,7 +286,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
                 value: _agreedToTerms,
                 onChanged: (val) => setState(() => _agreedToTerms = val),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: VspSpace.compact),
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -316,7 +317,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
         child: Row(
           children: [
             const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 18),
-            const SizedBox(width: 12),
+            const SizedBox(width: VSPSpacing.md),
             Text(
               _dateOfBirth != null
                   ? '${_dateOfBirth!.year}-${_dateOfBirth!.month.toString().padLeft(2, '0')}-${_dateOfBirth!.day.toString().padLeft(2, '0')}'
@@ -339,7 +340,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
         Text(l10n.governorate, style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500)),
         const Spacer(),
         if (_isFetchingLocation)
-          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))
+          const SizedBox(width: VSPSpacing.lg, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent))
         else
           GestureDetector(
             onTap: _fetchAutoLocation,
@@ -352,7 +353,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
   Widget _buildLocationWarning(AppLocalizations l10n) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(VSPSpacing.md),
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: VSPColors.error.withValues(alpha: 0.1),
@@ -361,7 +362,7 @@ class _PlayerOnboardingScreenState extends State<PlayerOnboardingScreen> {
       ),
       child: Text(
         l10n.locationAutoDetectFailed,
-        style: const TextStyle(color: VSPColors.error, fontSize: 12, fontWeight: FontWeight.bold, height: 1.5),
+        style: const TextStyle(color: VSPColors.error, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold, height: 1.5),
       ),
     );
   }
