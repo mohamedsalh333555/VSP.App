@@ -5,6 +5,7 @@ import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/repositories/user_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models/team_gamification_models.dart';
 import '../../../../data/models/team_models.dart';
@@ -137,9 +138,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               children: [
                 Text(
                   isArabic ? 'تسجيل فريق ${selectedTeam.name}' : 'Register ${selectedTeam.name}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: VspTypeSize.title),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: VSPSpacing.sm),
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -151,10 +152,10 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                     isArabic
                         ? 'اختر خمسة لاعبين من فريقك للمشاركة في البطولة، على أن يكون من بينهم حارس مرمى. توجد جائزة خاصة لأفضل حارس مرمى.'
                         : 'Select exactly 5 players from your team, including a goalkeeper. There is a special award for Best Goalkeeper.',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: 12, height: 1.4),
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 280),
                   child: ListView.builder(
@@ -168,7 +169,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                         value: isSelected,
                         activeColor: VSPColors.accent,
                         checkColor: Colors.black,
-                        title: Text(u.name ?? u.email, style: const TextStyle(color: Colors.white, fontSize: 13.5)),
+                        title: Text(u.name ?? u.email, style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.body)),
                         subtitle: isSelected
                             ? GestureDetector(
                                 onTap: () => setModalState(() => gkId = u.uid),
@@ -178,7 +179,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                                       : (isArabic ? 'اضغط لتعيينه حارس مرمى' : 'Tap to set as Goalkeeper'),
                                   style: TextStyle(
                                     color: isGk ? VSPColors.warning : VSPColors.textSecondary,
-                                    fontSize: 11.5,
+                                    fontSize: VspTypeSize.label,
                                     fontWeight: isGk ? FontWeight.bold : FontWeight.normal,
                                   ),
                                 ),
@@ -200,7 +201,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
                     },
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: VSPSpacing.md),
                 PrimaryButton(
                   text: isArabic ? 'تأكيد التسجيل مجانًا' : 'Confirm free registration',
                   isLoading: isSubmitting,
@@ -313,10 +314,10 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             )
           else
             _eventCard(context, event, ar),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           _skillsCard(event, ar),
           if (team != null && event != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             PrimaryButton(
               key: const ValueKey('strongest-team-register'),
               text: ar ? 'سجّل فريقك مجانًا' : 'Register your team for free',
@@ -327,23 +328,23 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             _detail(access.explanation!),
           ],
           if (event != null && event.status == 'ongoing') ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             _results(event, ar),
           ],
           if (active.length > 1) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             _section(
               children: [
                 _title(ar ? 'مواعيد أخرى' : 'Other dates'),
                 for (final next in active.skip(1)) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: VSPSpacing.sm),
                   _detail(_eventTitle(next, ar)),
                   _detail(_whenAndWhere(context, next, ar)),
                 ],
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           _section(
             children: [
               ExpansionTile(
@@ -360,7 +361,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             ],
           ),
           if (archive.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: VSPSpacing.md),
             _section(
               key: const ValueKey('strongest-team-archive'),
               children: [
@@ -484,9 +485,9 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       key: const ValueKey('current-strongest-team-event'),
       children: [
         _detail(_status(event, ar)),
-        const SizedBox(height: 4),
+        const SizedBox(height: VSPSpacing.xs),
         _title(_eventTitle(event, ar)),
-        const SizedBox(height: 8),
+        const SizedBox(height: VSPSpacing.sm),
         _detail(_whenAndWhere(context, event, ar)),
         const SizedBox(height: 6),
         _detail(hasCounts
@@ -571,7 +572,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
     return SizedBox(width: 30, child: Center(child: rank >= 1 && rank <= 3
       ? CircleAvatar(radius: 13, backgroundColor: medals[rank - 1],
           child: Text('$rank', style: const TextStyle(color: VSPColors.background,
-            fontSize: 14, fontWeight: FontWeight.w800)))
+            fontSize: VspTypeSize.body, fontWeight: FontWeight.w800)))
       : Text('$rank')));
   }
 
@@ -627,7 +628,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
               Expanded(flex: 2, child: Text(
                 ((team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')).toString(),
                 style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold))),
-              const SizedBox(width: 8),
+              const SizedBox(width: VSPSpacing.sm),
               Flexible(
                 child: _detail(_scoreLabel(
                   team, assessment[team['team_id']], finalResults, ar,
@@ -664,7 +665,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   Widget _title(String text) => Text(
     text,
     style: const TextStyle(
-      color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 15,
+      color: VSPColors.textPrimary, fontWeight: FontWeight.w800, fontSize: VspTypeSize.subtitle,
     ),
   );
 

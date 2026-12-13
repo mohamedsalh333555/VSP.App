@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/vsp_segmented_tabs.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/champion/champion_podium_components.dart';
@@ -227,7 +228,7 @@ class ChampionScreenState extends State<ChampionScreen>
           isExpanded: true,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
+                fontSize: VspTypeSize.bodySmall,
               ),
           onChanged: onChanged,
           selectedItemBuilder: (BuildContext context) {
@@ -240,7 +241,7 @@ class ChampionScreenState extends State<ChampionScreen>
                     labelFor(item),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: VspTypeSize.bodySmall,
                         ),
                   ),
                 ),
@@ -253,7 +254,7 @@ class ChampionScreenState extends State<ChampionScreen>
               child: Text(
                 labelFor(item),
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: 13),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: VspTypeSize.bodySmall),
               ),
             );
           }).toList(),

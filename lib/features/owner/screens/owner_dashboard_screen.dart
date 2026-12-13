@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/stadium_provider.dart';
@@ -365,7 +366,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     backgroundColor: Colors.transparent,
                     valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: VSPSpacing.sm),
                 ],
                 if (_selectedDashboardTab == 1 && _analyticsError != null) ...[
                   Container(
@@ -388,13 +389,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                           size: 14,
                           color: VSPColors.error,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: VSPSpacing.sm),
                         Expanded(
                           child: Text(
                             isArabic ? 'تعذر تحميل التحليلات' : 'Unable to load analytics',
                             style: const TextStyle(
                               color: VSPColors.error,
-                              fontSize: 11.5,
+                              fontSize: VspTypeSize.label,
                             ),
                           ),
                         ),
@@ -462,10 +463,10 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                     },
                     isArabic: isArabic,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   if (_dailyAnalytics != null)
                     OwnerDailySummary(analytics: _dailyAnalytics!, isArabic: isArabic),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
                   // ب. كارت جدول مواعيد اليوم بالنقط الملونة أو دعوة لإضافة الملعب الأول
                   if (stadiums.isEmpty)
                     _buildNoStadiumsPrompt(context, isArabic)
@@ -536,7 +537,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                 : 'Tournament approved');
                       return Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(VSPSpacing.lg),
                         decoration: BoxDecoration(
                           color: VSPColors.surface,
                           borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -558,20 +559,20 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                                       : VSPColors.info,
                                   size: 20,
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: VSPSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     title,
                                     style: const TextStyle(
                                       color: VSPColors.textPrimary,
                                       fontWeight: FontWeight.w800,
-                                      fontSize: 15,
+                                      fontSize: VspTypeSize.subtitle,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: VSPSpacing.md),
                             Text(
                               championship.name,
                               maxLines: 1,
@@ -579,7 +580,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                               style: const TextStyle(
                                 color: VSPColors.textPrimary,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 14,
+                                fontSize: VspTypeSize.body,
                               ),
                             ),
                           ],
@@ -587,7 +588,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                       );
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: VSPSpacing.lg),
 
                   const SizedBox(height: 14),
 
@@ -681,7 +682,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   Widget _buildNoStadiumsPrompt(BuildContext context, bool isArabic) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(VSPSpacing.xl),
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.card),
@@ -690,7 +691,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -701,16 +702,16 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
               color: VSPColors.accent,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: VSPSpacing.md),
           Text(
             isArabic ? 'ابدأ بتسجيل ملعبك الأول' : 'Add Your First Stadium',
             style: const TextStyle(
               color: VSPColors.textPrimary,
-              fontSize: 16,
+              fontSize: VspTypeSize.title,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: VSPSpacing.lg),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -726,7 +727,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
                 isArabic ? 'إضافة ملعب' : 'Add stadium',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 13.5,
+                  fontSize: VspTypeSize.body,
                 ),
               ),
               style: ElevatedButton.styleFrom(

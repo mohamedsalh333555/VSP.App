@@ -43,7 +43,7 @@
   "lib/shared/widgets/social_auth_button.dart": "e104883a3b9f260aaa83d1cdd1ac4bc96e675982c4dbd557c458bd80e02b338f",
   "lib/shared/widgets/stadium_card.dart": "9308169d2ade03953a29b680c77dc7243f70285e3440f6168a188f521aea242f",
   "lib/shared/widgets/team_card_hero.dart": "89393c1d2169eed768ce1c0a20a94012459b175ee8f6ab6af2e49269ec29487d",
-  "lib/shared/widgets/team_gamification_panel.dart": "66af8d839021134d16a69d9459e65612fbee4115e025ccf2d48bb08d9899134e",
+  "lib/shared/widgets/team_gamification_panel.dart": "6eb6d3edc8b0b0d91f4597cc3ef2edd3e94444eeda8831929934dac687f1de07",
   "lib/shared/widgets/vsp_ambient_background.dart": "ca7d12dcf105c21252ccaa4a52e8a3c9f2dee5d4af0608e5d528758fcdd1b330",
   "lib/shared/widgets/vsp_animated_button.dart": "6626a197ac62618bf7dc54932521baf05f14efb069770468b185f7710fc04cfb",
   "lib/shared/widgets/vsp_auth_header.dart": "3c4a89962cc70be08d7af972976aca22d02a15011b0f6717f621cae41163da55",

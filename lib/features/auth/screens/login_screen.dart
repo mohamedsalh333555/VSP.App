@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- const SizedBox(height: 12),
+ const SizedBox(height: VSPSpacing.md),
  
  // Header Nav
               const VSPAuthHeader(showLogo: true),
@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
  borderRadius: BorderRadius.circular(VSPRadius.xs),
  ),
  ),
- const SizedBox(width: 12),
+ const SizedBox(width: VSPSpacing.md),
  Text(
  AppLocalizations.of(context)!.credentialAccess,
  style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -194,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
  ),
 
  
-  const SizedBox(height: 12),
+  const SizedBox(height: VSPSpacing.md),
   Align(
   alignment: AlignmentDirectional.centerEnd,
   child: TextButton(
