@@ -5,10 +5,11 @@ import 'package:vsp_application/features/player/widgets/champion/champion_podium
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/data/models/team_gamification_models.dart';
 import 'package:vsp_application/shared/widgets/shields/vsp_shield_badge.dart';
+import 'package:vsp_application/shared/widgets/vsp_team_monogram.dart';
 
 void main() {
   for (final locale in [const Locale('ar'), const Locale('en')]) {
-    testWidgets('monthly podium shows three bare crests in ${locale.languageCode}',
+    testWidgets('monthly podium shares team crest and fallback in ${locale.languageCode}',
         (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(320, 740);
@@ -65,8 +66,8 @@ void main() {
         expect(find.text('${rank * 10} pts'), findsOneWidget);
         expect(find.descendant(of: card, matching: find.byType(ClipOval)),
             findsNothing);
-        expect(find.descendant(of: crest, matching: find.byType(DecoratedBox)),
-            findsNothing);
+        expect(find.descendant(of: crest, matching: find.byType(VspTeamMonogram)),
+            findsOneWidget);
         final shield = find.descendant(of: card, matching: find.byType(VspShieldBadge));
         expect(shield, findsOneWidget);
         expect(tester.getCenter(shield).dy, greaterThan(tester.getCenter(crest).dy));
@@ -82,10 +83,16 @@ void main() {
         initials: visibleCrest.initials,
         size: visibleCrest.size,
         color: visibleCrest.color,
-      ).build(tester.element(first)) as SizedBox;
-      final image = directLogo.child! as CachedNetworkImage;
+      ).build(tester.element(first)) as VspTeamMonogram;
+      final sized = directLogo.build(tester.element(first)) as SizedBox;
+      final image = sized.child! as CachedNetworkImage;
       expect(image.fit, BoxFit.contain);
       expect(image.imageUrl, 'https://example.invalid/team-logo.png');
+      final sameFallback = const VspTeamMonogram(
+        teamName: '[DEMO] Aswan Stars',
+        logoUrl: 'invalid-logo',
+      ).build(tester.element(first)) as SizedBox;
+      expect(((sameFallback.child! as Container).child! as Text).data, 'AS');
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/egypt_governorates.dart';
 import '../../../../core/ui/tokens/vsp_design_tokens.dart';
@@ -81,38 +80,12 @@ class ChampionPodiumCrest extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final cleanLogo = logo.trim();
-    final fallback = Center(
-      child: Text(
-        initials,
-        maxLines: 1,
-        overflow: TextOverflow.clip,
-        style: TextStyle(
-          color: color,
-          fontSize: size * 0.38,
-          fontWeight: FontWeight.w900,
-          height: 1,
-        ),
-      ),
-    );
-
-    return SizedBox.square(
-      dimension: size,
-      child: cleanLogo.isEmpty || cleanLogo.toLowerCase() == 'null'
-          ? fallback
-          : CachedNetworkImage(
-              imageUrl: cleanLogo,
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-              memCacheWidth: (size * 2.5).round(),
-              memCacheHeight: (size * 2.5).round(),
-              placeholder: (_, __) => fallback,
-              errorWidget: (_, __, ___) => fallback,
-            ),
-    );
-  }
+  Widget build(BuildContext context) => VspTeamMonogram(
+        teamName: '',
+        initialsOverride: initials,
+        logoUrl: logo,
+        size: size,
+      );
 }
 
 /// Arena podium item for the top three teams.

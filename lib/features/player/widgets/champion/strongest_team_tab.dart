@@ -11,6 +11,7 @@ import '../../../../data/models/team_gamification_models.dart';
 import '../../../../data/models/team_models.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_error_state.dart';
+import '../../../../shared/widgets/vsp_team_monogram.dart';
 
 typedef StrongestTeamData = ({
   List<StrongestTeamEvent> events,
@@ -589,13 +590,6 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
       : Text('$rank')));
   }
 
-  Widget _crest(Object? url) {
-    const fallback = Icon(Icons.shield_outlined, size: 25, color: VSPColors.textSecondary);
-    if (url is! String || !url.startsWith('https://')) return fallback;
-    return Image.network(url, width: 28, height: 28, cacheWidth: 96,
-      errorBuilder: (_, error, stack) => fallback);
-  }
-
   Widget _results(StrongestTeamEvent event, bool ar) {
     final finished = event.status == 'completed';
     final confirmed = event.participants.where((row) =>
@@ -636,7 +630,11 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
             children: [
               if (finalResults) _place((team['final_rank'] as num).toInt()),
               const SizedBox(width: VspSpace.tight),
-              _crest((team['teams'] as Map?)?['logo_url']),
+              VspTeamMonogram(
+                teamName: ((team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')).toString(),
+                logoUrl: (team['teams'] as Map?)?['logo_url']?.toString(),
+                size: 28,
+              ),
               const SizedBox(width: VspSpace.tight),
               Expanded(flex: 2, child: Text(
                 ((team['teams'] as Map?)?['name'] ?? (ar ? 'فريق' : 'Team')).toString(),

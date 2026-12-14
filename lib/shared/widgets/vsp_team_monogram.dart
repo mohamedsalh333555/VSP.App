@@ -10,6 +10,7 @@ class VspTeamMonogram extends StatelessWidget {
   final double size;
   final Color accentColor;
   final double borderWidth;
+  final String? initialsOverride;
 
   const VspTeamMonogram({
     super.key,
@@ -18,6 +19,7 @@ class VspTeamMonogram extends StatelessWidget {
     this.size = 44,
     this.accentColor = VSPDSSemanticColors.border,
     this.borderWidth = 1.5,
+    this.initialsOverride,
   });
 
   static String extractInitial(String rawName) {
@@ -46,11 +48,15 @@ class VspTeamMonogram extends StatelessWidget {
     final hasValidLogo = uri != null &&
         (uri.scheme == 'https' || uri.scheme == 'http') &&
         uri.host.isNotEmpty;
-    final letter = extractMonogram(teamName);
+    final letter = initialsOverride ?? extractMonogram(teamName);
 
     Widget fallback() => Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        border: Border.all(
+          color: accentColor.withValues(alpha: accentColor == VSPDSSemanticColors.border ? 0.6 : 0.85),
+          width: borderWidth,
+        ),
         gradient: LinearGradient(
           colors: [
             Color.alphaBlend(accentColor.withValues(alpha: 0.18), VSPDSGamification.arenaElevated),
@@ -76,29 +82,17 @@ class VspTeamMonogram extends StatelessWidget {
       ),
     );
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: VSPDSGamification.arenaElevated,
-        border: Border.all(
-          color: accentColor.withValues(alpha: accentColor == VSPDSSemanticColors.border ? 0.6 : 0.85),
-          width: borderWidth,
-        ),
-      ),
-      child: ClipOval(
-        child: hasValidLogo
-            ? CachedNetworkImage(
-                imageUrl: cleanLogo,
-                fit: BoxFit.cover,
-                memCacheWidth: (size * 2.5).round(),
-                memCacheHeight: (size * 2.5).round(),
-                placeholder: (_, __) => fallback(),
-                errorWidget: (_, __, ___) => fallback(),
-              )
-            : fallback(),
-      ),
+    return SizedBox.square(
+      dimension: size,
+      child: hasValidLogo
+          ? CachedNetworkImage(
+              imageUrl: cleanLogo,
+              fit: BoxFit.contain,
+              memCacheWidth: (size * 3).round(),
+              placeholder: (_, __) => fallback(),
+              errorWidget: (_, __, ___) => fallback(),
+            )
+          : fallback(),
     );
   }
 }
