@@ -62,10 +62,7 @@ class OwnerMainScreenState extends State<OwnerMainScreen> {
  context: context,
  barrierDismissible: false,
  builder: (ctx) => AlertDialog(
- backgroundColor: VSPColors.surface,
- shape: RoundedRectangleBorder(
- borderRadius: BorderRadius.circular(VSPRadius.lg),
- ),
+ scrollable: true,
  title: Row(
  children: [
  const Icon(Iconsax.verify_copy, color: VSPColors.info, size: 28),
@@ -73,17 +70,14 @@ class OwnerMainScreenState extends State<OwnerMainScreen> {
  Expanded(
  child: Text(
  isAr ? "تم توثيق الحساب! " : "Account Verified! ",
- style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
  ),
  ),
  ],
  ),
- titlePadding: const EdgeInsets.all(VSPSpacing.md),
  content: Text(
  isAr 
  ? "تهانينا! تم توثيق حسابك بنجاح، وملاعبك أصبحت الآن معروضة ومتاحة لجميع اللاعبين!" 
  : "Your account has been verified! Your stadiums are now live and visible to all players!",
- style: const TextStyle(color: VSPColors.textSecondary),
  ),
  actions: [
  TextButton(

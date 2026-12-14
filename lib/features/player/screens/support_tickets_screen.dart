@@ -36,10 +36,6 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: VSPColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(
@@ -70,6 +66,7 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
               const SizedBox(height: VSPSpacing.md),
               DropdownButtonFormField<String>(
                 value: category,
+                isExpanded: true,
                 decoration: InputDecoration(labelText: isArabic ? 'التصنيف' : 'Category'),
                 items: [
                   DropdownMenuItem(value: 'account', child: Text(isArabic ? 'الحساب' : 'Account')),

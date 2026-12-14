@@ -321,10 +321,7 @@ class _NotificationCard extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(VSPRadius.card),
-        ),
+        scrollable: true,
         title: Row(
           children: [
             Icon(
@@ -336,22 +333,12 @@ class _NotificationCard extends StatelessWidget {
             Expanded(
               child: Text(
                 _localizeText(context, notification.title),
-                style: const TextStyle(
-                  color: VSPColors.textPrimary,
-                  fontSize: VspTypeSize.title,
-                  fontWeight: FontWeight.bold,
-                ),
               ),
             ),
           ],
         ),
         content: Text(
           _localizeText(context, notification.body),
-          style: const TextStyle(
-            color: VSPColors.textSecondary,
-            fontSize: VspTypeSize.body,
-            height: 1.5,
-          ),
         ),
         actions: [
           TextButton(

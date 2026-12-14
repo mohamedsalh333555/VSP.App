@@ -77,19 +77,17 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
 
   Future<void> _openCollectiveInviteCode() async {
-    final controller = TextEditingController();
+    var enteredCode = '';
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final code = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        scrollable: true,
         title: Text(
           ar ? 'كود التجميعية' : 'Collective match code',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
         ),
         content: TextField(
-          controller: controller,
+          onChanged: (value) => enteredCode = value,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.2),
@@ -107,13 +105,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ar ? 'إلغاء' : 'Cancel')),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim().toUpperCase()),
+            onPressed: () => Navigator.pop(ctx, enteredCode.trim().toUpperCase()),
             child: Text(ar ? 'فتح' : 'Open'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (code == null || code.isEmpty || !mounted) return;
 
     final data = await MatchRepository().getPrivateCollectiveInviteByCode(code);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/dialogs/vsp_sign_out_dialog.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
@@ -23,44 +24,7 @@ class OwnerProfileScreen extends StatelessWidget {
   const OwnerProfileScreen({super.key});
 
   Future<void> _confirmSignOut(BuildContext context) async {
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
-        title: Row(
-          children: [
-            const Icon(Iconsax.logout_copy, color: VSPColors.error, size: 22),
-            const SizedBox(width: VSPSpacing.sm),
-            Text(
-              isAr ? 'تسجيل الخروج' : 'Log Out',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
-            ),
-          ],
-        ),
-        content: Text(
-          isAr
-              ? 'هل أنت متأكد من رغبتك في تسجيل الخروج من حساب المالك؟'
-              : 'Are you sure you want to sign out of your owner account?',
-          style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(isAr ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: VSPColors.error,
-              foregroundColor: Colors.white,
-            ),
-            child: Text(isAr ? 'تسجيل الخروج' : 'Log Out'),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await showVspSignOutDialog(context, isOwner: true);
 
     if (confirmed == true && context.mounted) {
       await Provider.of<AuthProvider>(context, listen: false).signOut();

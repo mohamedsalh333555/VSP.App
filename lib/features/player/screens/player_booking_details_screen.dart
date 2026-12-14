@@ -33,12 +33,12 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
 
   Future<void> _reportOwnerIssue(BuildContext context) async {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final reasonController = TextEditingController();
-    final detailsController = TextEditingController();
-    final submitted = await showDialog<bool>(
+    var enteredReason = '';
+    var enteredDetails = '';
+    final submitted = await showDialog<({String reason, String details})>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
+        scrollable: true,
         title: Text(ar ? 'إبلاغ عن مشكلة بالملعب/المالك' : 'Report Stadium/Owner Issue'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -48,26 +48,29 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
             ),
             const SizedBox(height: VSPSpacing.md),
-            TextField(controller: reasonController, decoration: InputDecoration(hintText: ar ? 'سبب البلاغ' : 'Reason')),
+            TextField(onChanged: (value) => enteredReason = value, decoration: InputDecoration(hintText: ar ? 'سبب البلاغ' : 'Reason')),
             const SizedBox(height: VSPSpacing.sm),
-            TextField(controller: detailsController, maxLines: 3, decoration: InputDecoration(hintText: ar ? 'تفاصيل إضافية (اختياري)' : 'Additional details (optional)')),
+            TextField(onChanged: (value) => enteredDetails = value, maxLines: 3, decoration: InputDecoration(hintText: ar ? 'تفاصيل إضافية (اختياري)' : 'Additional details (optional)')),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ar ? 'إلغاء' : 'Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ar ? 'إلغاء' : 'Cancel')),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, reasonController.text.trim().isNotEmpty),
+            onPressed: () {
+              final reason = enteredReason.trim();
+              if (reason.isEmpty) {
+                Navigator.pop(ctx);
+              } else {
+                Navigator.pop(ctx, (reason: reason, details: enteredDetails.trim()));
+              }
+            },
             style: ElevatedButton.styleFrom(backgroundColor: VSPColors.error, foregroundColor: Colors.white),
             child: Text(ar ? 'إرسال البلاغ' : 'Submit Report'),
           ),
         ],
       ),
     );
-    final reason = reasonController.text.trim();
-    final details = detailsController.text.trim();
-    reasonController.dispose();
-    detailsController.dispose();
-    if (submitted != true || reason.isEmpty || !context.mounted) return;
+    if (submitted == null || !context.mounted) return;
 
     final uid = context.read<AuthProvider>().currentUser?.id;
     if (uid == null || booking.ownerId.isEmpty) return;
@@ -75,8 +78,8 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
       reporterId: uid,
       targetId: booking.ownerId,
       targetType: 'user',
-      reason: reason,
-      details: details.isEmpty ? null : details,
+      reason: submitted.reason,
+      details: submitted.details.isEmpty ? null : submitted.details,
       contextType: 'booking',
       contextId: booking.id,
       bookingId: booking.id,

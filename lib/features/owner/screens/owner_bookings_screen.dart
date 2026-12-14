@@ -84,7 +84,8 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
         centerTitle: true,
         title: Text(
           isArabic ? 'جدول الحجوزات' : 'Pitch Schedule',
-          style: Theme.of(context).textTheme.displayMedium,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
       body: Consumer2<BookingProvider, StadiumProvider>(

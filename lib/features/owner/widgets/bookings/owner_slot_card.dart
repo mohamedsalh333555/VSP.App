@@ -10,10 +10,7 @@ import '../../../../l10n/app_localizations.dart';
 class OwnerSlotCard extends StatelessWidget {
   final Map<String, dynamic> slot;
 
-  const OwnerSlotCard({
-    super.key,
-    required this.slot,
-  });
+  const OwnerSlotCard({super.key, required this.slot});
 
   @override
   Widget build(BuildContext context) {
@@ -23,17 +20,20 @@ class OwnerSlotCard extends StatelessWidget {
     final DateTime? slotTime = slot['slotTime'] as DateTime?;
 
     // Slot is past if more than 15 minutes have passed since its start time
-    final bool isPast = slotTime != null && now.isAfter(slotTime.add(const Duration(minutes: 15)));
+    final bool isPast =
+        slotTime != null &&
+        now.isAfter(slotTime.add(const Duration(minutes: 15)));
     // Slot is "NOW" if current time is within 15 minutes before or after its start time
-    final bool isNowSlot = !isPast &&
+    final bool isNowSlot =
+        !isPast &&
         slotTime != null &&
         now.isAfter(slotTime.subtract(const Duration(minutes: 15))) &&
         now.isBefore(slotTime.add(const Duration(minutes: 15)));
 
     if (slot['type'] == 'maintenance') {
       return Container(
-        height: 70,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        constraints: const BoxConstraints(minHeight: 70),
+        padding: const EdgeInsets.all(VSPSpacing.sm),
         decoration: BoxDecoration(
           color: VSPColors.warning.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -44,23 +44,26 @@ class OwnerSlotCard extends StatelessWidget {
             const Icon(Iconsax.slash_copy, color: VSPColors.warning, size: 21),
             const SizedBox(width: VSPSpacing.md),
             Expanded(
-              child: Text(
-                isAr ? 'مغلق للصيانة' : 'Closed for maintenance',
-                style: const TextStyle(
-                  color: VSPColors.warning,
-                  fontSize: VspTypeSize.bodySmall,
-                  fontWeight: FontWeight.w800,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(
-              isAr ? 'غير متاح للحجز' : 'Not bookable',
-              style: const TextStyle(
-                color: VSPColors.textSecondary,
-                fontSize: VspTypeSize.micro,
-                fontWeight: FontWeight.w700,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isAr ? 'مغلق للصيانة' : 'Closed for maintenance',
+                    style: const TextStyle(
+                      color: VSPColors.warning,
+                      fontSize: VspTypeSize.bodySmall,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    isAr ? 'غير متاح للحجز' : 'Not bookable',
+                    style: const TextStyle(
+                      color: VSPColors.textSecondary,
+                      fontSize: VspTypeSize.micro,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -72,40 +75,59 @@ class OwnerSlotCard extends StatelessWidget {
       final bool isBreak = slot['type'] == 'break';
 
       return Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        constraints: const BoxConstraints(minHeight: 54),
+        padding: const EdgeInsets.all(VSPSpacing.sm),
         decoration: BoxDecoration(
-          color: isNowSlot ? VSPColors.info.withValues(alpha: 0.08) : Colors.transparent,
+          color: isNowSlot
+              ? VSPColors.info.withValues(alpha: 0.08)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(VSPRadius.md),
           border: Border.all(
             color: isNowSlot
                 ? VSPColors.info.withValues(alpha: 0.5)
-                : (isPast ? VSPColors.divider.withValues(alpha: 0.2) : VSPColors.divider),
+                : (isPast
+                      ? VSPColors.divider.withValues(alpha: 0.2)
+                      : VSPColors.divider),
             width: isNowSlot ? 1.5 : 1,
           ),
         ),
         child: Row(
           children: [
             Icon(
-              isBreak ? Iconsax.close_circle_copy : (isPast ? Iconsax.clock_copy : Iconsax.add_circle_copy),
+              isBreak
+                  ? Iconsax.close_circle_copy
+                  : (isPast ? Iconsax.clock_copy : Iconsax.add_circle_copy),
               color: isPast
                   ? VSPColors.textMuted
                   : (isNowSlot ? VSPColors.info : VSPColors.textSecondary),
               size: 22,
             ),
             const SizedBox(width: VSPSpacing.md),
-            Text(
-              isBreak
-                  ? l10n.breakTime
-                  : (isPast ? (isAr ? 'موعد منقضي' : 'Expired Slot') : (isAr ? 'متاح للحجز' : 'Available')),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isPast ? VSPColors.textMuted : VSPColors.textSecondary,
-                    fontWeight: isNowSlot ? FontWeight.bold : FontWeight.w600,
-                  ),
+            Expanded(
+              child: Text(
+                isBreak
+                    ? l10n.breakTime
+                    : (isPast
+                          ? (isAr ? 'موعد منقضي' : 'Expired Slot')
+                          : (isAr ? 'متاح للحجز' : 'Available')),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isPast ? VSPColors.textMuted : VSPColors.textSecondary,
+                  fontWeight: isNowSlot ? FontWeight.bold : FontWeight.w600,
+                ),
+              ),
             ),
-            const Spacer(),
-            if (isNowSlot && !isBreak)
-              Text(isAr ? 'الآن' : 'Now', style: const TextStyle(color: VSPColors.info, fontSize: VspTypeSize.caption)),
+            if (isNowSlot && !isBreak) ...[
+              const SizedBox(width: VSPSpacing.xs),
+              Flexible(
+                child: Text(
+                  isAr ? 'الآن' : 'Now',
+                  style: const TextStyle(
+                    color: VSPColors.info,
+                    fontSize: VspTypeSize.caption,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       );
@@ -118,13 +140,18 @@ class OwnerSlotCard extends StatelessWidget {
     final String? durationLabel = slot['durationLabel'] as String?;
 
     return Container(
-      height: isMerged ? null : 70,
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: isMerged ? 14 : 0),
+      constraints: const BoxConstraints(minHeight: 70),
+      padding: EdgeInsets.symmetric(
+        horizontal: VSPSpacing.sm,
+        vertical: isMerged ? VSPSpacing.md : VSPSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: isManual ? VSPColors.surface : VSPColors.surfaceAlt,
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(
-          color: isManual ? VSPColors.info.withValues(alpha: 0.25) : VSPColors.divider,
+          color: isManual
+              ? VSPColors.info.withValues(alpha: 0.25)
+              : VSPColors.divider,
           width: 1,
         ),
       ),
@@ -134,23 +161,29 @@ class OwnerSlotCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   slot['name'] ?? '',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: VspTypeSize.subtitle,
-                        color: VSPColors.textPrimary,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.subtitle,
+                    color: VSPColors.textPrimary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: VSPSpacing.xs),
-                Row(
+                Wrap(
+                  spacing: VspSpace.tight,
+                  runSpacing: VSPSpacing.xs,
                   children: [
                     if (durationLabel != null) ...[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: VSPColors.info.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(VSPRadius.xs),
@@ -164,90 +197,99 @@ class OwnerSlotCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: VspSpace.tight),
                     ],
                     if ((slot['subtitle'] as String?)?.isNotEmpty ?? false) ...[
-                      Flexible(
-                        child: Text(
-                          slot['subtitle'] ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: VSPColors.textSecondary,
-                                fontSize: VspTypeSize.caption,
-                              ),
+                      Text(
+                        slot['subtitle'] ?? '',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: VSPColors.textSecondary,
+                          fontSize: VspTypeSize.caption,
                         ),
                       ),
-                      const SizedBox(width: VspSpace.tight),
                     ],
-                    Builder(builder: (context) {
-                      final String paymentStatus = booking?.paymentStatus ?? 'pending';
-                      final double depositPaid = booking?.depositPaid ?? 0.0;
-                      final double totalPrice = booking?.totalPrice ?? 0.0;
-                      final bool isPaidInFull = (booking?.isPaid ?? false) ||
-                          paymentStatus == 'paid' ||
-                          (totalPrice > 0 && depositPaid >= totalPrice);
-                      final bool isPartiallyPaid = !isPaidInFull &&
-                          (paymentStatus == 'partially_paid' ||
-                              (booking?.isDepositPaid ?? false) ||
-                              depositPaid > 0);
+                    Builder(
+                      builder: (context) {
+                        final String paymentStatus =
+                            booking?.paymentStatus ?? 'pending';
+                        final double depositPaid = booking?.depositPaid ?? 0.0;
+                        final double totalPrice = booking?.totalPrice ?? 0.0;
+                        final bool isPaidInFull =
+                            (booking?.isPaid ?? false) ||
+                            paymentStatus == 'paid' ||
+                            (totalPrice > 0 && depositPaid >= totalPrice);
+                        final bool isPartiallyPaid =
+                            !isPaidInFull &&
+                            (paymentStatus == 'partially_paid' ||
+                                (booking?.isDepositPaid ?? false) ||
+                                depositPaid > 0);
 
-                      final double remaining = totalPrice - depositPaid;
-                      final String badgeLabel;
-                      final Color badgeColor;
-                      if (isPaidInFull) {
-                        badgeLabel = isAr ? 'مدفوع بالكامل' : 'Paid in Full';
-                        badgeColor = VSPColors.success;
-                      } else if (isPartiallyPaid) {
-                        badgeLabel = isCompleted
-                            ? (isAr
-                                ? 'متبقي للتحصيل ${remaining.toStringAsFixed(0)} ج.م'
-                                : 'Past due ${remaining.toStringAsFixed(0)} EGP')
-                            : (isAr
-                                ? 'متبقي ${remaining.toStringAsFixed(0)} ج.م'
-                                : 'Rem. ${remaining.toStringAsFixed(0)} EGP');
-                        badgeColor = isCompleted ? VSPColors.warning : VSPColors.info;
-                      } else if (isCompleted) {
-                        badgeLabel = isAr ? 'مكتمل (قيد المراجعة)' : 'Completed (Pending)';
-                        badgeColor = VSPColors.warning;
-                      } else {
-                        badgeLabel = isAr ? 'بانتظار الدفع الإلكتروني' : 'Awaiting Payment';
-                        badgeColor = VSPColors.warning;
-                      }
+                        final double remaining = totalPrice - depositPaid;
+                        final String badgeLabel;
+                        final Color badgeColor;
+                        if (isPaidInFull) {
+                          badgeLabel = isAr ? 'مدفوع بالكامل' : 'Paid in Full';
+                          badgeColor = VSPColors.success;
+                        } else if (isPartiallyPaid) {
+                          badgeLabel = isCompleted
+                              ? (isAr
+                                    ? 'متبقي للتحصيل ${remaining.toStringAsFixed(0)} ج.م'
+                                    : 'Past due ${remaining.toStringAsFixed(0)} EGP')
+                              : (isAr
+                                    ? 'متبقي ${remaining.toStringAsFixed(0)} ج.م'
+                                    : 'Rem. ${remaining.toStringAsFixed(0)} EGP');
+                          badgeColor = isCompleted
+                              ? VSPColors.warning
+                              : VSPColors.info;
+                        } else if (isCompleted) {
+                          badgeLabel = isAr
+                              ? 'مكتمل (قيد المراجعة)'
+                              : 'Completed (Pending)';
+                          badgeColor = VSPColors.warning;
+                        } else {
+                          badgeLabel = isAr
+                              ? 'بانتظار الدفع الإلكتروني'
+                              : 'Awaiting Payment';
+                          badgeColor = VSPColors.warning;
+                        }
 
-                      return Text(
+                        return Text(
                           badgeLabel,
                           style: TextStyle(
                             color: badgeColor,
                             fontSize: VspTypeSize.micro,
                             fontWeight: FontWeight.bold,
                           ),
-                      );
-                    }),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-          Builder(builder: (context) {
-            final double rawPrice = booking?.totalPrice ?? 0.0;
-            final double rawDeposit = booking?.depositPaid ?? 0.0;
-            final double cardPrice = rawPrice > 0 ? rawPrice : (rawDeposit > 0 ? rawDeposit : 0.0);
+          Builder(
+            builder: (context) {
+              final double rawPrice = booking?.totalPrice ?? 0.0;
+              final double rawDeposit = booking?.depositPaid ?? 0.0;
+              final double cardPrice = rawPrice > 0
+                  ? rawPrice
+                  : (rawDeposit > 0 ? rawDeposit : 0.0);
 
-            if (cardPrice <= 0) return const SizedBox.shrink();
+              if (cardPrice <= 0) return const SizedBox.shrink();
 
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                '${cardPrice.toInt()} ${isAr ? "ج.م" : "EGP"}',
-                style: const TextStyle(
-                  color: VSPColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: VspTypeSize.bodySmall,
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  '${cardPrice.toInt()} ${isAr ? "ج.م" : "EGP"}',
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.bodySmall,
+                  ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
           Icon(
             isAr ? Iconsax.arrow_left_2_copy : Iconsax.arrow_right_1_copy,
             color: VSPColors.textSecondary,

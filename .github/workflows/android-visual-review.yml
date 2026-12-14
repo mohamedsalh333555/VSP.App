@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: android-visual-review-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   emulator-visual:
