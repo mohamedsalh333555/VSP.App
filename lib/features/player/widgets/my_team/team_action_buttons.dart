@@ -2,7 +2,6 @@ import '../../../../core/utils/vsp_launcher_utils.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/primary_button.dart';
@@ -47,48 +46,49 @@ class TeamActionButtons extends StatelessWidget {
       );
     }
 
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isCaptain && team!.rosterCount < team!.maxPlayers) ...[
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton.icon(
-              onPressed: () async {
-                final message = 'انضم لتشكيلة فريقي (${team!.name}) على تطبيق VSP عشان نلعب دوريات ومباريات مع بعض! حمل التطبيق من هنا: https://vsp.app';
-                await VSPLauncherUtils.openWhatsApp(context, phone: '', message: message);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: VSPColors.accent,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
-                elevation: 0,
-              ),
-              icon: const Icon(Iconsax.messages_3_copy, color: Colors.black, size: 20),
-              label: Text(
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? 'دعوة لاعبين للفريق عبر واتساب'
-                    : 'Invite Players via WhatsApp',
-                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: VspTypeSize.body),
-              ),
-            ),
+        if (isCaptain && hasEdits) ...[
+          PrimaryButton(
+            text: l10n.saveChanges,
+            isLoading: isSaving,
+            onPressed: isSaving ? null : onUpdateTeam,
           ),
-          const SizedBox(height: VSPSpacing.md),
+          const SizedBox(height: VSPSpacing.sm),
         ],
-        if (isCaptain) ...[
-          if (hasEdits) PrimaryButton(text: l10n.saveChanges, isLoading: isSaving, onPressed: isSaving ? null : onUpdateTeam),
-          TextButton(onPressed: isSaving ? null : onDeleteTeam, child: Text(l10n.deleteTeam, style: const TextStyle(color: VSPColors.error))),
-        ],
-        if (!isCaptain || hasOtherMembers)
-          SizedBox(
-            width: double.infinity,
-            child: PrimaryButton(
-              text: Localizations.localeOf(context).languageCode == "ar" ? (isCaptain ? "تسليم الكابتنة ومغادرة الفريق" : "مغادرة الفريق") : (isCaptain ? "Transfer captaincy and leave" : "Leave team"),
-              color: VSPColors.error.withValues(alpha: 0.15),
-              textColor: VSPColors.error,
-              onPressed: onLeaveTeam,
-            ),
+        if (isCaptain && team!.rosterCount < team!.maxPlayers)
+          OutlinedButton.icon(
+            onPressed: () async {
+              final message = 'انضم لتشكيلة فريقي (${team!.name}) على تطبيق VSP عشان نلعب دوريات ومباريات مع بعض! حمل التطبيق من هنا: https://vsp.app';
+              await VSPLauncherUtils.openWhatsApp(context, phone: '', message: message);
+            },
+            icon: const Icon(Iconsax.messages_3_copy, size: 18),
+            label: Text(ar ? 'دعوة عبر واتساب' : 'Invite via WhatsApp'),
           ),
+        ExpansionTile(
+          key: const ValueKey('manage-team-sensitive-actions'),
+          tilePadding: EdgeInsets.zero,
+          leading: const Icon(Icons.settings_outlined),
+          title: Text(ar ? 'الحذف والمغادرة' : 'Delete and leave'),
+          children: [
+            if (isCaptain)
+              TextButton(
+                onPressed: isSaving ? null : onDeleteTeam,
+                child: Text(l10n.deleteTeam,
+                    style: const TextStyle(color: VSPColors.error)),
+              ),
+            if (!isCaptain || hasOtherMembers)
+              TextButton(
+                onPressed: isSaving ? null : onLeaveTeam,
+                child: Text(ar
+                    ? (isCaptain ? 'تسليم الكابتنة ومغادرة الفريق' : 'مغادرة الفريق')
+                    : (isCaptain ? 'Transfer captaincy and leave' : 'Leave team'),
+                    style: const TextStyle(color: VSPColors.error)),
+              ),
+          ],
+        ),
       ],
     );
   }

@@ -275,7 +275,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
 
     return VSPScaffold(
       backgroundColor: VSPColors.background,
-      appBar: _buildAppBar(context, l10n, team),
+      appBar: _buildAppBar(context, l10n, team, isCaptain, isArabic),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const BouncingScrollPhysics(),
@@ -290,14 +290,23 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     );
   }
 
-  AppBar _buildAppBar(BuildContext context, AppLocalizations l10n, Team? team) {
+  AppBar _buildAppBar(BuildContext context, AppLocalizations l10n, Team? team,
+      bool isCaptain, bool ar) {
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      leading: const VSPBackButton(),
-      title: Text(l10n.myTeam, style: Theme.of(context).textTheme.displaySmall),
+      leading: _editing
+          ? IconButton(
+              icon: const BackButtonIcon(),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => setState(() => _editing = false),
+            )
+          : const VSPBackButton(),
+      title: Text(_editing
+          ? (isCaptain ? (ar ? 'إدارة الفريق' : 'Manage team') : (ar ? 'العضوية' : 'Membership'))
+          : l10n.myTeam, style: Theme.of(context).textTheme.displaySmall),
       actions: [
-        if (team != null)
+        if (team != null && !_editing)
           IconButton(
             icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary),
             onPressed: () => SharingService.shareTeam(
@@ -324,7 +333,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_userTeams.length > 1) ...[
+        if (!_editing && _userTeams.length > 1) ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -350,7 +359,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             ),
           ),
         ],
-        if (team != null) ...[
+        if (team != null && !_editing) ...[
           TeamOverviewCard(
             name: team.name,
             logoUrl: team.logoUrl,
@@ -368,7 +377,6 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               ownerId: uid,
               teamId: team.id,
               isCaptain: isCaptain,
-              showTeamManagement: _editing,
               openWardrobeRewardRound: widget.openWardrobeRewardRound,
               goalkeeper: auth.userModel?.position?.trim().toUpperCase() == 'GK',
             ),
@@ -379,17 +387,22 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ],
           const SizedBox(height: VSPSpacing.md),
         ],
-        if (team != null)
+        if (team != null && !_editing)
           OutlinedButton.icon(
             onPressed: () => setState(() {
-              _editing = !_editing;
+              _editing = true;
               _selectedLogo = null;
               _teamNameController.text = team.name;
               _selectedSport = team.sportType;
             }),
-            icon: Icon(_editing ? Icons.close : Icons.settings_outlined),
-            label: Text(_editing ? (isArabic ? 'رجوع لعرض الفريق' : 'Back to team') : (isCaptain ? (isArabic ? 'إدارة الفريق' : 'Manage team') : (isArabic ? 'خيارات العضوية' : 'Membership options'))),
+            icon: const Icon(Icons.settings_outlined),
+            label: Text(isCaptain ? (isArabic ? 'إدارة الفريق' : 'Manage team') : (isArabic ? 'خيارات العضوية' : 'Membership options')),
           ),
+        if (_editing && team != null && isCaptain) ...[
+          Text(isArabic ? 'هوية الفريق' : 'Team identity',
+              style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: VSPSpacing.sm),
+        ],
         if (team == null || (_editing && isCaptain))
         TeamProfileForm(
           teamNameController: _teamNameController,
@@ -405,6 +418,24 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             if (image != null && mounted) setState(() => _selectedLogo = image);
           },
         ),
+        if (_editing && team != null && isCaptain && AppEnv.isDemo) ...[
+          const SizedBox(height: VSPSpacing.md),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(VSPSpacing.md),
+              child: StagingAvatarWorkbench(
+                key: ValueKey('manage-team-kit-$uid-${team.id}'),
+                memberCount: team.rosterCount,
+                ownerId: uid,
+                teamId: team.id,
+                isCaptain: true,
+                showTeamManagement: true,
+              ),
+            ),
+          ),
+        ],
+        if (_editing) const SizedBox(height: VSPSpacing.md),
         if (!_editing) ...[
         const SizedBox(height: VSPSpacing.md),
         if (team != null && isCaptain && team.rosterCount < team.maxPlayers)

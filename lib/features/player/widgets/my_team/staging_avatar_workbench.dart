@@ -55,9 +55,9 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _load();
     _loadKit();
     if (!widget.showTeamManagement) {
+      _load();
       WidgetsBinding.instance.addPostFrameCallback((_) => _syncRewards());
     }
   }
