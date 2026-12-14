@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/config/app_env.dart';
 import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
@@ -9,6 +11,9 @@ import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vsp_animated_button.dart';
 import '../../screens/player_home_screen.dart';
+import '../../screens/profile_subscreens/my_team_screen.dart';
+import '../my_team/staging_match_reward.dart';
+import '../my_team/staging_match_reward_receipts.dart';
 import '../challenge_result_breakdown_dialog.dart';
 import '../match_result_modal.dart';
 
@@ -70,6 +75,33 @@ class ChallengeResultActions extends StatelessWidget {
     return Text(text, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.w600));
   }
 
+  Future<bool> _showNewWardrobeReward(BuildContext context) async {
+    if (!AppEnv.isDemo) return false;
+    try {
+      final client = Supabase.instance.client;
+      final uid = client.auth.currentUser?.id;
+      if (uid == null) return false;
+      final receipts = StagingMatchRewardReceipts(client, uid);
+      final round = await receipts.nextRoundForBooking(booking.id);
+      if (round == null || !context.mounted) return false;
+      final accepted = await receipts.present(round, () async {
+        if (!context.mounted) return false;
+        return showStagingMatchReward(
+          context, round: round, confirmedMatch: true,
+        );
+      });
+      if (accepted && context.mounted) {
+        await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+          builder: (_) => MyTeamScreen(openWardrobeRewardRound: round),
+        ));
+      }
+      return accepted;
+    } catch (_) {
+      // The confirmed result stays visible if the optional reward UI is offline.
+      return false;
+    }
+  }
+
   Widget _openResultModal(BuildContext context, String teamId) {
     final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -99,6 +131,7 @@ class ChallengeResultActions extends StatelessWidget {
               Navigator.of(dialogContext).pop();
 
               if (success) {
+                if (await _showNewWardrobeReward(context) || !context.mounted) return;
                 final summary = provider.lastGamificationSummary;
                 if (summary != null) {
                   await showChallengeResultBreakdownDialog(

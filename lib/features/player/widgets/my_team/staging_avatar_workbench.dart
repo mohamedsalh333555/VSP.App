@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/repositories/player_avatar_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import 'staging_character_preview.dart';
 import 'staging_match_reward.dart';
+import 'staging_match_reward_receipts.dart';
 import 'staging_team_character_showcase.dart';
 
 /// A demo-only surface for the signed-in team member on My Team.
@@ -18,6 +18,7 @@ class StagingAvatarWorkbench extends StatefulWidget {
     this.isCaptain = false,
     this.showTeamManagement = false,
     this.goalkeeper = false,
+    this.openWardrobeRewardRound,
   });
 
   final int memberCount;
@@ -26,6 +27,7 @@ class StagingAvatarWorkbench extends StatefulWidget {
   final bool isCaptain;
   final bool showTeamManagement;
   final bool goalkeeper;
+  final int? openWardrobeRewardRound;
 
   @override
   State<StagingAvatarWorkbench> createState() => _StagingAvatarWorkbenchState();
@@ -46,7 +48,8 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   bool _rewardBusy = false;
   bool _rewardLoadFailed = false;
 
-  String get _seenKey => 'vsp_staging_confirmed_rewards_seen_${widget.ownerId}';
+  late final _receipts = StagingMatchRewardReceipts(_client, widget.ownerId);
+  bool _handoffOpened = false;
 
   @override
   void initState() {
@@ -146,6 +149,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
         _loading = false;
         _loadFailed = false;
       });
+      _openHandoffWhenReady();
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -168,30 +172,42 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     setState(() => _rewardBusy = true);
     try {
       _checkOwner();
-      final count = await _client.from('player_avatar_match_rewards').count();
-      final round = count.clamp(0, 2).toInt();
+      final round = await _receipts.loadRound();
       if (!mounted) return;
       _checkOwner();
       setState(() {
         _unlockedRound = round;
         _rewardLoadFailed = false;
       });
-      final prefs = SharedPreferencesAsync();
-      final seen = (await prefs.getInt(_seenKey) ?? 0).clamp(0, 2).toInt();
+      if (widget.openWardrobeRewardRound != null && !_handoffOpened) {
+        _openHandoffWhenReady();
+        return;
+      }
+      final seen = await _receipts.loadSeenRound();
       if (!mounted || seen >= round || ModalRoute.of(context)?.isCurrent != true) return;
       _checkOwner();
       final ar = Localizations.localeOf(context).languageCode == 'ar';
       final next = seen + 1;
-      final open = await showStagingMatchReward(context, round: next, confirmedMatch: true);
-      if (open != true || !mounted) return;
-      _checkOwner();
-      await prefs.setInt(_seenKey, next);
-      if (mounted) _openCharacter(ar, newRewardRound: next);
+      final open = await _receipts.present(next, () async {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+        return showStagingMatchReward(context, round: next, confirmedMatch: true);
+      });
+      if (open && mounted) _openCharacter(ar, newRewardRound: next);
     } catch (_) {
       if (mounted) setState(() => _rewardLoadFailed = true);
     } finally {
       if (mounted) setState(() => _rewardBusy = false);
     }
+  }
+
+  void _openHandoffWhenReady() {
+    final round = widget.openWardrobeRewardRound;
+    if (round == null || _handoffOpened || _loading || _loadFailed ||
+        round < 1 || round > _unlockedRound ||
+        ModalRoute.of(context)?.isCurrent != true) return;
+    _handoffOpened = true;
+    _openCharacter(Localizations.localeOf(context).languageCode == 'ar',
+        newRewardRound: round);
   }
 
   void _openCharacter(bool ar, {int newRewardRound = 0}) {

@@ -26,6 +26,15 @@ void main() {
     expect(openWardrobe, isTrue);
     expect(find.text('Result'), findsOneWidget);
   });
+  testWidgets('an actual confirmed result is not labeled as a demo match', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(
+      body: StagingMatchReward(round: 1, confirmedMatch: true),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.text('Match reward'), findsOneWidget);
+    expect(find.text('Added to your wardrobe'), findsOneWidget);
+    expect(find.text('Demo match reward'), findsNothing);
+  });
   testWidgets('the second pack lists both distinct accessories', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(
       body: StagingMatchReward(round: 2),

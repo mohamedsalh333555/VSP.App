@@ -36,7 +36,9 @@ import '../../widgets/my_team/team_stats_header.dart';
 /// Comprehensive team management screen allowing players and captains to configure their team profile,
 /// monitor performance statistics, manage the active roster, view achievements, and handle team lifecycle actions.
 class MyTeamScreen extends StatefulWidget {
-  const MyTeamScreen({super.key});
+  const MyTeamScreen({super.key, this.openWardrobeRewardRound});
+
+  final int? openWardrobeRewardRound;
 
   @override
   State<MyTeamScreen> createState() => _MyTeamScreenState();
@@ -367,6 +369,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
               teamId: team.id,
               isCaptain: isCaptain,
               showTeamManagement: _editing,
+              openWardrobeRewardRound: widget.openWardrobeRewardRound,
               goalkeeper: auth.userModel?.position?.trim().toUpperCase() == 'GK',
             ),
           ],
