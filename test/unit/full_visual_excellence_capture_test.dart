@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vsp_application/core/ui/tokens/vsp_tokens.dart';
+import 'package:vsp_application/core/theme/app_theme.dart';
+import 'package:vsp_application/features/player/widgets/my_team/staging_match_reward.dart';
 import 'package:vsp_application/features/player/widgets/booking/booking_bottom_bar.dart';
 import 'package:vsp_application/features/player/widgets/payment/payment_countdown_header.dart';
 import 'package:vsp_application/features/owner/widgets/dashboard/owner_operational_finance_card.dart';
@@ -64,6 +65,7 @@ void main() {
             availableBalance: 950, upcomingValue: 300, isProOwner: true,
             onOpenLedger: () {}, onRequestPayout: () {}, isArabic: isAr,
           ),
+          'wardrobe-reward': const StagingMatchReward(round: 3, confirmedMatch: true),
           'owner-balance': OwnerDigitalBalanceCard(
             digitalBalance: 950, isAr: isAr, onRequestPayout: () {},
             completedBookingsCount: 8, totalWithdrawn: 500,
@@ -77,12 +79,7 @@ void main() {
             locale: Locale(language),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            theme: ThemeData.dark().copyWith(
-              scaffoldBackgroundColor: VSPColors.background,
-              textTheme: ThemeData.dark().textTheme.apply(
-                fontFamily: isAr ? 'Tajawal' : 'Poppins',
-              ),
-            ),
+            theme: AppTheme.darkTheme,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: RepaintBoundary(key: key, child: entry.value),

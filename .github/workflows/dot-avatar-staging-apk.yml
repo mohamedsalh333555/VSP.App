@@ -63,6 +63,16 @@ jobs:
         run: flutter analyze
       - name: Character preview interaction test
         run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart test/features/player/staging_match_reward_test.dart test/features/champion/strongest_team_ux_test.dart test/features/champion/monthly_podium_crest_test.dart test/features/player/booking_bottom_bar_test.dart test/features/owner/booking_cancel_dialog_visual_test.dart test/features/player/vsp_shared_modal_visual_test.dart test/features/player/stadium_filter_visual_test.dart
+      - name: Capture representative player and owner components
+        env:
+          VSP_CAPTURE_UI: '1'
+        run: flutter test test/unit/full_visual_excellence_capture_test.dart --reporter expanded
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Player-Owner-Visual-Evidence
+          path: visual-evidence/components
+          if-no-files-found: error
+          retention-days: 7
       - name: Build isolated Android demo
         run: flutter build apk --release --flavor staging --target-platform android-arm64
       - name: Verify and name demo APK

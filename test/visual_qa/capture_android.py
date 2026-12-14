@@ -1,12 +1,13 @@
 """Offline Android QA: navigate actual installed staging APK, never submit forms."""
 import json
+import os
 import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PACKAGE = "app.vsp.sports.staging"
+PACKAGE = os.environ.get("VSP_VISUAL_PACKAGE", "app.vsp.sports.staging")
 OUT = Path("android-visual-evidence")
 OUT.mkdir(exist_ok=True)
 results = []
