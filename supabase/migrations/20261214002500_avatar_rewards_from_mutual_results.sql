@@ -1,7 +1,7 @@
 -- Cosmetic rewards for new, mutually agreed team challenge results only.
 -- This is a separate account ledger; it does not write standings or payments.
 create table public.player_avatar_match_rewards (
-  booking_id uuid not null references public.bookings(id),
+  booking_id uuid not null references public.bookings(id) on delete cascade,
   user_id uuid not null,
   awarded_at timestamptz not null default now(),
   primary key (user_id, booking_id)

@@ -42,7 +42,7 @@ begin
     raise exception 'Unexpected access to reward receipts';
   end if;
 end $$;
-do $
+do $$
 begin
   insert into public.player_avatar_configs values
     ('00000000-0000-0000-0000-000000000007','{"boots":2,"accessory":1}');
