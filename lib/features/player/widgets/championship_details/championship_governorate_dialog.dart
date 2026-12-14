@@ -32,11 +32,7 @@ class ChampionshipGovernorateDialog {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(VSPRadius.xl),
-          side: const BorderSide(color: VSPColors.divider),
-        ),
+        scrollable: true,
         title: Row(
           children: [
             const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 22),

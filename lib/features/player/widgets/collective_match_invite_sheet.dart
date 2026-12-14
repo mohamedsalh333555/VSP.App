@@ -140,7 +140,7 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
+        scrollable: true,
         title: Text(ar ? 'مغادرة التجميعية؟' : 'Leave collective match?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         content: Text(ar ? 'سيتم إتاحة مكانك مرة أخرى.' : 'Your place will become available again.', style: const TextStyle(color: VSPColors.textSecondary)),
         actions: [
@@ -193,10 +193,7 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(VSPRadius.lg),
-        ),
+        scrollable: true,
         title: Text(
           ar ? 'إزالة $name؟' : 'Remove $name?',
           style: const TextStyle(
@@ -259,7 +256,7 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
+        scrollable: true,
         title: Text(ar ? 'إلغاء التجميعية؟' : 'Cancel collective match?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
         content: Text(ar ? 'سيتم إلغاء الحجز وإيقاف رابط الدعوة.' : 'The booking will be cancelled and the invitation will stop working.', style: const TextStyle(color: VSPColors.textSecondary)),
         actions: [

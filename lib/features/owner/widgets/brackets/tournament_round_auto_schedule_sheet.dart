@@ -178,9 +178,7 @@ void showResetRoundScheduleConfirmationDialog(
     context: context,
     builder: (dialogCtx) {
       return AlertDialog(
-        backgroundColor: VSPColors.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        scrollable: true,
         title: Row(
           children: [
             const Icon(Iconsax.rotate_left_copy, color: VSPColors.warning, size: 18),

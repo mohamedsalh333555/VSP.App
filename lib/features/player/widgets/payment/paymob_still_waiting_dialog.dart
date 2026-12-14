@@ -14,8 +14,7 @@ class PaymobStillWaitingDialog {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        scrollable: true,
         title: Row(
           children: [
             const Icon(Iconsax.timer_1_copy, color: VSPColors.accent, size: 22),

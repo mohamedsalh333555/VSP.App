@@ -15,8 +15,7 @@ class OwnerOnboardingExitDialog {
       builder: (ctx) => BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
         child: AlertDialog(
-          backgroundColor: VSPColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.xl)),
+          scrollable: true,
           title: Text(
             l10n.cancelRegistrationTitle,
             style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold),

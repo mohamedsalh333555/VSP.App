@@ -26,9 +26,6 @@ Future<void> showTournamentPrizeDeliveryDialog(
           final prizeAmount =
               championship.prizePool > 0 ? championship.prizePool : championship.grandPrize;
           return AlertDialog(
-            backgroundColor: VSPColors.surface,
-            surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
             title: Row(
               children: [
                 const Icon(Iconsax.award_copy, color: VSPColors.success, size: 22),

@@ -10,10 +10,7 @@ Future<void> showDocUnderReviewDialog(BuildContext context) async {
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VSPColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(VSPRadius.lg),
-      ),
+      scrollable: true,
       icon: const Icon(
         Iconsax.clock_copy,
         color: VSPColors.accent,
@@ -41,7 +38,6 @@ Future<void> showDocUnderReviewDialog(BuildContext context) async {
       actions: [
         PrimaryButton(
           text: isArabic ? 'الذهاب إلى لوحة التحكم' : 'Go to Dashboard',
-          height: 48,
           onPressed: () => Navigator.of(ctx).pop(),
         ),
       ],

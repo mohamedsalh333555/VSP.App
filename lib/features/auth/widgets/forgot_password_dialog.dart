@@ -20,10 +20,7 @@ class ForgotPasswordDialog {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              backgroundColor: VSPColors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(VSPRadius.lg),
-              ),
+              scrollable: true,
               title: Text(
                 AppLocalizations.of(context)!.forgotPassword,
                 style: Theme.of(context).textTheme.titleLarge,
@@ -47,7 +44,7 @@ class ForgotPasswordDialog {
                   ),
                 ],
               ),
-              actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              actionsPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.sm),
               actions: [
                 Row(
                   children: [
