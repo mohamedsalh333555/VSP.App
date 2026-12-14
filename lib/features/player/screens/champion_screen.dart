@@ -213,8 +213,8 @@ class ChampionScreenState extends State<ChampionScreen>
   }) {
     final effectiveValue = items.contains(value) ? value : items.first;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
+      height: VSPSize.buttonHeight,
       decoration: BoxDecoration(
         color: VSPColors.surface,
         borderRadius: BorderRadius.circular(VSPRadius.lg),
@@ -254,7 +254,7 @@ class ChampionScreenState extends State<ChampionScreen>
               child: Text(
                 labelFor(item),
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white, fontSize: VspTypeSize.bodySmall),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: VSPColors.textPrimary, fontSize: VspTypeSize.bodySmall),
               ),
             );
           }).toList(),

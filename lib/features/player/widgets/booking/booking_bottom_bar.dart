@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 
 /// الشريط السفلي المتكامل لشاشة الحجز (الخيارات الإضافية، السعر الإجمالي، وزر التأكيد)
@@ -46,20 +48,9 @@ class BookingBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        VSPSpacing.xl,
-        VSPSpacing.md,
-        VSPSpacing.xl,
-        bottomPadding > 0 ? bottomPadding + 14 : VSPSpacing.xl,
-      ),
-      decoration: BoxDecoration(
-        color: VSPColors.surface,
-        border: const Border(top: BorderSide(color: VSPColors.divider, width: 1.5)),
-        boxShadow: VSPShadow.mediumList,
-      ),
+
+    return VSPBottomActionBar(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,89 +238,61 @@ class BookingBottomBar extends StatelessWidget {
             const SizedBox(height: VspSpace.inset),
           ],
 
-          // ── السعر الإجمالي وزر تأكيد الحجز ──
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                flex: 5,
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+          LayoutBuilder(builder: (context, constraints) {
+            final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final stacked = constraints.maxWidth < 340 || scale > 1.2;
+            final amount = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  isArabic ? 'المبلغ المطلوب' : 'Amount due',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: VSPColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: VspSpace.hairline),
+                Text(
+                  '${totalPrice.toInt()} ${isArabic ? "ج.م" : "EGP"}',
+                  style: VSPTypography.numericStyle.copyWith(
+                    color: VSPColors.textPrimary,
+                    fontSize: VspTypeSize.headlineLarge,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                if (totalPrice > 0)
                   Text(
-                    isArabic ? 'المبلغ المطلوب' : 'Amount due',
-                    style: const TextStyle(
+                    isArabic
+                        ? '+ 5% عمولة المنصة ورسوم الدفع الإلكتروني'
+                        : '+ 5% VSP fee & online payment fees',
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: VSPColors.textSecondary,
-                      fontSize: VspTypeSize.caption,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.2,
                     ),
                   ),
-                  const SizedBox(height: VspSpace.hairline),
-                  Text(
-                    '${totalPrice.toInt()} ${isArabic ? "ج.م" : "EGP"}',
-                    style: VSPTypography.numericStyle.copyWith(
-                      color: VSPColors.textPrimary,
-                      fontSize: VspTypeSize.headlineLarge,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  if (totalPrice > 0)
-                    Text(
-                      isArabic
-                          ? '+ 5% عمولة المنصة ورسوم الدفع الإلكتروني'
-                          : '+ 5% VSP fee & online payment fees',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: VspTypeSize.caption,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                ],
-                ),
-              ),
+              ],
+            );
+            final action = VSPPrimaryButton(
+              key: const ValueKey('booking-bottom-confirm'),
+              text: isSlotSelected
+                  ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
+                  : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
+              padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
+              isLoading: isLoading,
+              onPressed: (!isSlotSelected || isLoading) ? null : onConfirmPressed,
+            );
+            if (stacked) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [amount, const SizedBox(height: VSPSpacing.sm), action],
+              );
+            }
+            return Row(children: [
+              Expanded(child: amount),
               const SizedBox(width: VSPSpacing.md),
-              Expanded(
-                flex: 5,
-                child: SizedBox(
-                  height: VSPSize.buttonHeight,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isSlotSelected ? VSPColors.accent : VSPColors.surfaceAlt,
-                      foregroundColor: isSlotSelected ? Colors.black : VSPColors.textMuted,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(VSPRadius.button),
-                      ),
-                      overlayColor: VSPStates.pressedOverlay(),
-                    ),
-                    onPressed: (!isSlotSelected || isLoading) ? null : onConfirmPressed,
-                    child: isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                          )
-                        : Text(
-                            isSlotSelected
-                                ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
-                                : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: isSlotSelected ? Colors.black : VSPColors.textMuted,
-                              fontSize: VspTypeSize.body,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+              Expanded(child: action),
+            ]);
+          }),
         ],
       ),
     );
