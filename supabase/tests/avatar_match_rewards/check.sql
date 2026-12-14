@@ -52,7 +52,7 @@ begin
     raise exception 'Unrewarded account must not equip locked options';
   exception when check_violation then null;
   end;
-end $;
+end $$;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000007',false);
 do $$ begin
