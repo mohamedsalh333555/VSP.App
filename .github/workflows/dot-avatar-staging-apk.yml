@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      # Hosted runners sign debug APKs independently. A separate package avoids
-      # replacing any previous demo or the Play Store app.
+      # A separate QA package keeps this optimized build apart from the Play Store app.
+      VSP_TEST_RELEASE_APK: 'true'
       VSP_DEMO_PACKAGE_SUFFIX: .designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
@@ -59,11 +59,12 @@ jobs:
       - name: Character preview interaction test
         run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart test/features/player/staging_match_reward_test.dart test/features/champion/strongest_team_ux_test.dart test/features/champion/monthly_podium_crest_test.dart
       - name: Build isolated Android demo
-        run: flutter build apk --debug --flavor staging
+        run: flutter build apk --release --flavor staging --target-platform android-arm64
       - name: Verify and name demo APK
         run: |
-          APK=build/app/outputs/flutter-apk/app-staging-debug.apk
+          APK=build/app/outputs/flutter-apk/app-staging-release.apk
           test -s "$APK"
+          unzip -l "$APK" | grep -F "assets/flutter_assets/assets/images/vsp_squad.png"
           mkdir -p demo-artifact
           cp "$APK" demo-artifact/VSP-Demo.apk
           sha256sum demo-artifact/VSP-Demo.apk > demo-artifact/SHA256SUMS

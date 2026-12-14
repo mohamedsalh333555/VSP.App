@@ -24,6 +24,15 @@ void main() {
       expect(own, findsOneWidget);
       expect(find.descendant(of: scene, matching: find.byType(CustomPaint)),
           findsNWidgets(count));
+      final paints = tester.widgetList<CustomPaint>(find.descendant(
+        of: scene, matching: find.byType(CustomPaint),
+      ));
+      expect(paints.every((widget) =>
+          !(widget.painter! as PlayerCharacterPainter).allowMeshFallback), isTrue);
+      expect(find.descendant(
+        of: find.byType(StagingTeamCharacterShowcase),
+        matching: find.byType(SquadArt),
+      ), findsOneWidget);
       expect(tester.getCenter(own).dx, closeTo(tester.getCenter(scene).dx, 0.01));
       expect(find.text('Teammate characters are demo examples.'), findsOneWidget);
       expect(tester.takeException(), isNull);

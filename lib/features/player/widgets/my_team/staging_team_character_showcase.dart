@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -56,7 +57,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
             Text(ar ? 'شخصيات الزملاء أمثلة تجريبية.' : 'Teammate characters are demo examples.',
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: VSPSpacing.sm),
-            LayoutBuilder(builder: (context, constraints) {
+            SquadArt(builder: (art) => LayoutBuilder(builder: (context, constraints) {
               final width = constraints.maxWidth;
               final figureWidth = math.min(114.0, width * .30);
               final centerHeight = figureWidth * 1.85;
@@ -100,7 +101,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                                 centerHeight * (.83 - .12 * slots[index].$2),
                                 slots[index].$1 > .5 ? -.25 : .25,
                                 _demoParts[index],
-                                detail: .55,
+                                art: art,
                                 number: index + 1,
                                 keeper: index == 1 || (!goalkeeper && index == 3),
                                 key: ValueKey('character-slot-${index + 2}'),
@@ -113,7 +114,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                               image: true,
                               label: ar ? 'شخصيتك في المنتصف' : 'Your character in the center',
                               child: _figure(figureWidth, centerHeight, -.12, currentParts,
-                                  detail: .75, keeper: goalkeeper, key: currentCharacterKey),
+                                  art: art, keeper: goalkeeper, key: currentCharacterKey),
                             ),
                           ),
                         ],
@@ -124,7 +125,7 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
                   ],
                 ),
               );
-            }),
+            })),
           ],
         ),
       ),
@@ -132,11 +133,16 @@ class StagingTeamCharacterShowcase extends StatelessWidget {
   }
 
   Widget _figure(double width, double height, double yaw, Map<String, int> parts,
-      {required double detail, Key? key, bool keeper = false, int? number}) =>
+      {required ui.Image? art, Key? key, bool keeper = false, int? number}) =>
       RepaintBoundary(
         key: key,
         child: SizedBox(width: width, height: height,
-          child: SquadArt(builder: (art) => CustomPaint(painter: PlayerCharacterPainter(yaw, parts, art: art,
-              detail: detail, teamKit: teamKit, goalkeeper: keeper, number: number)))),
+          child: CustomPaint(
+            isComplex: true,
+            painter: PlayerCharacterPainter(yaw, parts, art: art,
+                allowMeshFallback: false, teamKit: teamKit,
+                goalkeeper: keeper, number: number),
+          ),
+        ),
       );
 }

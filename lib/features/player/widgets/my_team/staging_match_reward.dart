@@ -39,7 +39,7 @@ class StagingMatchReward extends StatelessWidget {
           1 => ar ? (confirmedMatch ? 'اتضاف لدولابك' : 'اتضاف لدولابك التجريبي')
               : (confirmedMatch ? 'Added to your wardrobe' : 'Added to your demo wardrobe'),
           2 => ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape',
-          3 => ar ? 'موديل برقبة أعلى ومقدمة أطول' : 'A higher collar and longer toe',
+          3 => ar ? 'موديل سبرنت باللون الأخضر' : 'The lime Sprint style',
           _ => ar ? 'البس العصابة والرباط مع بعض' : 'Wear the headband and wrist tape together',
         }),
       ],
