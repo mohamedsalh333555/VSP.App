@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import '../../../core/ui/components/vsp_button.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../data/models/team_gamification_models.dart';
@@ -48,11 +49,7 @@ Future<void> showChallengeResultBreakdownDialog(
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: VSPColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(VSPRadius.xl),
-        side: BorderSide(color: VSPColors.accent.withValues(alpha: 0.35)),
-      ),
+      scrollable: true,
       title: Row(
         children: [
           const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22),
@@ -69,8 +66,7 @@ Future<void> showChallengeResultBreakdownDialog(
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
+      content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -205,7 +201,6 @@ Future<void> showChallengeResultBreakdownDialog(
               ],
             ],
           ],
-        ),
       ),
       actions: [
         TextButton(
@@ -215,16 +210,10 @@ Future<void> showChallengeResultBreakdownDialog(
           },
           child: Text(isArabic ? 'جدول الترتيب' : 'Standings'),
         ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: VSPColors.accent,
-            foregroundColor: Colors.black,
-          ),
+        VSPPrimaryButton(
+          width: VSPSpacing.lg * 4,
           onPressed: () => Navigator.pop(ctx),
-          child: Text(
-            isArabic ? 'حسناً' : 'Done',
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
+          text: isArabic ? 'حسناً' : 'Done',
         ),
       ],
     ),

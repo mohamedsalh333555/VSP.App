@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/core/ui/tokens/vsp_tokens.dart';
 import 'package:vsp_application/shared/widgets/primary_button.dart';
+import 'package:vsp_application/core/ui/components/vsp_card.dart';
 
 class MatchResultModal extends StatefulWidget {
  final Booking booking;
@@ -34,23 +35,13 @@ class _MatchResultModalState extends State<MatchResultModal> {
  @override
  Widget build(BuildContext context) {
  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
- final bottomPadding = MediaQuery.of(context).padding.bottom;
 
  return Dialog(
- backgroundColor: Colors.transparent,
- insetPadding: EdgeInsets.fromLTRB(
- 16, 
- 24, 
- 16, 
- bottomPadding > 0 ? bottomPadding + 16 : 24,
+ insetPadding: const EdgeInsets.symmetric(
+ horizontal: VSPSpacing.md, vertical: VSPSpacing.lg,
  ),
- child: Container(
- decoration: BoxDecoration(
- color: VSPColors.surface,
- borderRadius: BorderRadius.circular(VSPRadius.xl),
- ),
- padding: const EdgeInsets.all(VSPSpacing.lg),
  child: SingleChildScrollView(
+ padding: const EdgeInsets.all(VSPSpacing.lg),
  child: Column(
  mainAxisSize: MainAxisSize.min,
  crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,13 +56,13 @@ class _MatchResultModalState extends State<MatchResultModal> {
  children: [
  Text(
  isArabic ? 'تأكيد نتيجة المباراة' : 'Confirm Match Result',
- style: Theme.of(context).textTheme.displaySmall,
+ style: Theme.of(context).textTheme.titleLarge,
  ),
  const SizedBox(height: VSPSpacing.xs),
  Text(
- isArabic ? 'يرجى تأكيد النتيجة النهائية للمباراة' : 'Please Confirm The Final Match Outcome',
+ isArabic ? 'اختار النتيجة من منظور فريقك.' : 'Choose the result for your team.',
  style: Theme.of(context).textTheme.labelSmall?.copyWith(
- color: VSPColors.accent,
+ color: VSPColors.textSecondary,
  ),
  ),
  ],
@@ -80,36 +71,30 @@ class _MatchResultModalState extends State<MatchResultModal> {
  IconButton(
  onPressed: () => Navigator.pop(context),
  icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textPrimary),
- padding: EdgeInsets.zero,
- constraints: const BoxConstraints(),
- visualDensity: VisualDensity.compact,
+ tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
  ),
  ],
  ),
  const SizedBox(height: VSPSpacing.lg),
 
  // Match Info Card
- Container(
- padding: const EdgeInsets.all(VSPSpacing.md),
- decoration: BoxDecoration(
+ VSPCard(
  color: VSPColors.surfaceAlt,
- borderRadius: BorderRadius.circular(VSPRadius.lg),
- ),
  child: Column(
  children: [
  // Teams 
  Row(
  mainAxisAlignment: MainAxisAlignment.spaceAround,
  children: [
- _buildTeamDisplay(widget.booking.playerTeamName ?? (isArabic ? 'فريقك' : 'Your Team')),
+ Expanded(child: _buildTeamDisplay(widget.booking.playerTeamName ?? (isArabic ? 'فريقك' : 'Your Team'))),
  Text(
  'VS',
- style: Theme.of(context).textTheme.displayMedium?.copyWith(
+ style: Theme.of(context).textTheme.titleMedium?.copyWith(
  color: VSPColors.accent,
  fontStyle: FontStyle.italic,
  ),
  ),
- _buildTeamDisplay(widget.booking.opponentTeamName ?? (isArabic ? 'المنافس' : 'Opponent')),
+ Expanded(child: _buildTeamDisplay(widget.booking.opponentTeamName ?? (isArabic ? 'المنافس' : 'Opponent'))),
  ],
  ),
  const SizedBox(height: VSPSpacing.lg),
@@ -119,9 +104,9 @@ class _MatchResultModalState extends State<MatchResultModal> {
  Row(
  mainAxisAlignment: MainAxisAlignment.spaceBetween,
  children: [
- _buildDetailItem(isArabic ? 'التاريخ' : 'Date', widget.booking.formattedDate),
- _buildDetailItem(isArabic ? 'الملعب' : 'Stadium', widget.booking.stadiumName),
- _buildDetailItem(isArabic ? 'السعر' : 'Price', '${widget.booking.totalPrice.toInt()} ${widget.booking.currency}'),
+ Expanded(child: _buildDetailItem(isArabic ? 'التاريخ' : 'Date', widget.booking.formattedDate)),
+ Expanded(child: _buildDetailItem(isArabic ? 'الملعب' : 'Stadium', widget.booking.stadiumName)),
+ Expanded(child: _buildDetailItem(isArabic ? 'السعر' : 'Price', '${widget.booking.totalPrice.toInt()} ${widget.booking.currency}')),
  ],
  ),
  ],
@@ -170,7 +155,6 @@ class _MatchResultModalState extends State<MatchResultModal> {
  ],
  ),
  ),
- ),
  );
  }
 
@@ -206,8 +190,8 @@ class _MatchResultModalState extends State<MatchResultModal> {
  style: Theme.of(context).textTheme.titleSmall,
  ),
  const SizedBox(height: VSPSpacing.sm),
- Row(
- mainAxisAlignment: MainAxisAlignment.center,
+ Wrap(
+ alignment: WrapAlignment.center,
  children: List.generate(5, (index) {
  return GestureDetector(
  onTap: () {
@@ -246,11 +230,15 @@ class _MatchResultModalState extends State<MatchResultModal> {
 
  Widget _buildSelectionOption(int index, String label, IconData icon, Color activeColor) {
  final isSelected = _selectedIndex == index;
- return GestureDetector(
+ return Semantics(
+ button: true,
+ selected: isSelected,
+ child: InkWell(
+ borderRadius: BorderRadius.circular(VSPRadius.md),
  onTap: () => setState(() => _selectedIndex = index),
  child: Container(
  width: double.infinity,
- padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+ padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md, horizontal: VSPSpacing.lg),
  decoration: BoxDecoration(
  color: isSelected ? activeColor.withValues(alpha: 0.1) : VSPColors.surfaceAlt,
  borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -263,17 +251,17 @@ class _MatchResultModalState extends State<MatchResultModal> {
  children: [
  Icon(icon, color: isSelected ? activeColor : VSPColors.textSecondary),
  const SizedBox(width: VSPSpacing.md),
- Text(
+ Expanded(child: Text(
  label,
  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
  color: isSelected ? VSPColors.textPrimary : VSPColors.textSecondary,
  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
  ),
- ),
- const Spacer(),
+ )),
  if (isSelected)
  Icon(Iconsax.tick_circle_copy, color: activeColor),
  ],
+ ),
  ),
  ),
  );

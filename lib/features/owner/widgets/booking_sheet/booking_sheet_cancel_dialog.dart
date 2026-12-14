@@ -23,9 +23,8 @@ class BookingSheetCancelDialog {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
-        title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        scrollable: true,
+        title: Text(title),
         content: Text(content, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall)),
         actions: [
           TextButton(
@@ -50,16 +49,14 @@ class BookingSheetCancelDialog {
     final result = await showDialog<ManualBookingCancelDecision>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        scrollable: true,
         title: Row(
           children: [
             const Icon(Iconsax.warning_2_copy, color: VSPColors.warning, size: 22),
             const SizedBox(width: VSPSpacing.sm),
-            Text(
+            Expanded(child: Text(
               isArabic ? 'إلغاء حجز بعربون' : 'Cancel Deposit Booking',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
-            ),
+            )),
           ],
         ),
         content: Column(

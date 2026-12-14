@@ -61,9 +61,7 @@ class PlayerBookingCancelDialog {
     return showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: VSPColors.surface,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(VSPRadius.xl)),
+        scrollable: true,
         title: Text(l10n.cancelBooking,
             style: Theme.of(dialogCtx).textTheme.titleLarge),
         content: Column(
