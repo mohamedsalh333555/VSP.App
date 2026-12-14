@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
-/// Demonstrates one known, deterministic post-match unlock in staging only.
-Future<bool?> showStagingMatchReward(BuildContext context, {required int round}) => showDialog<bool>(
+/// Reveals a deterministic wardrobe unlock.
+Future<bool?> showStagingMatchReward(BuildContext context, {required int round, bool confirmedMatch = false}) => showDialog<bool>(
       context: context,
-      builder: (_) => StagingMatchReward(round: round),
+      builder: (_) => StagingMatchReward(round: round, confirmedMatch: confirmedMatch),
     );
 
 class StagingMatchReward extends StatelessWidget {
-  const StagingMatchReward({super.key, required this.round});
+  const StagingMatchReward({super.key, required this.round, this.confirmedMatch = false});
+
+  final bool confirmedMatch;
 
   final int round;
 
@@ -28,13 +30,15 @@ class StagingMatchReward extends StatelessWidget {
             : (ar ? 'إكسسوارين جداد' : 'Two new accessories'),
             style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: VSPSpacing.xs),
-        Text(round == 1 ? (ar ? 'اتضاف لدولابك التجريبي' : 'Added to your demo wardrobe')
+        Text(round == 1 ? (ar ? (confirmedMatch ? 'اتضاف لدولابك' : 'اتضاف لدولابك التجريبي')
+                : (confirmedMatch ? 'Added to your wardrobe' : 'Added to your demo wardrobe'))
             : (ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape')),
       ],
     );
     return AlertDialog(
       backgroundColor: VSPColors.surface,
-      title: Text(ar ? 'مكافأة الماتش التجريبية' : 'Demo match reward'),
+      title: Text(ar ? (confirmedMatch ? 'مكافأة الماتش' : 'مكافأة الماتش التجريبية')
+          : (confirmedMatch ? 'Match reward' : 'Demo match reward')),
       content: TweenAnimationBuilder<double>(
         duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 850),
         tween: Tween<double>(begin: reduceMotion ? 1 : 0, end: 1),

@@ -107,3 +107,13 @@ jobs:
             -f supabase/tests/avatar_isolated_postgres/setup.sql \
             -f supabase/migrations/20261212232810_add_private_player_avatar_configs.sql \
             -f supabase/tests/avatar_isolated_postgres/check.sql
+
+      - name: Verify cosmetic rewards follow captain agreement
+        env:
+          PGPASSWORD: disposable_fixture_only
+        run: |
+          createdb -h 127.0.0.1 -U postgres avatar_reward_fixture
+          psql -h 127.0.0.1 -U postgres -d avatar_reward_fixture -v ON_ERROR_STOP=1 \
+            -f supabase/tests/avatar_match_rewards/setup.sql \
+            -f supabase/migrations/20261214002500_avatar_rewards_from_mutual_results.sql \
+            -f supabase/tests/avatar_match_rewards/check.sql
