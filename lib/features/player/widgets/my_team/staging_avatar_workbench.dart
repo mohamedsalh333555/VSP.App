@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/ui/components/vsp_button.dart';
+import '../../../../core/ui/vsp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/repositories/player_avatar_repository.dart';
@@ -214,8 +216,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
 
   void _openCharacter(bool ar, {int newRewardRound = 0}) {
     Navigator.of(context).push<void>(MaterialPageRoute<void>(
-      builder: (context) => Scaffold(
-        backgroundColor: VSPColors.background,
+      builder: (context) => VSPScaffold(
         appBar: AppBar(title: Text(ar ? 'شخصيتي' : 'My character')),
         body: SafeArea(
           top: false,
@@ -265,16 +266,15 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
                   : 'Could not load team kit. Retry'),
             ),
         if (widget.isCaptain && _savedKit != null) ...[
-          Text(ar ? 'طقم الفريق' : 'Team kit'),
+          VSPSectionHeader(title: ar ? 'طقم الفريق' : 'Team kit'),
           Wrap(
-            spacing: 8,
+            spacing: VSPSpacing.sm,
+            runSpacing: VSPSpacing.xs,
             children: [
               for (var index = 0; index < 3; index++)
                 ChoiceChip(
                   key: ValueKey('team-kit-preview-$index'),
                   avatar: CircleAvatar(backgroundColor: const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][index]),
-                  selectedColor: VSPColors.surfaceAlt,
-                  side: BorderSide(color: _teamKit == index ? VSPColors.accent : VSPColors.divider),
                   label: Text((ar ? ['أخضر', 'أزرق', 'برتقالي']
                       : ['Green', 'Blue', 'Orange'])[index]),
                   selected: _teamKit == index,
@@ -285,11 +285,14 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
                 ),
             ],
           ),
-          FilledButton(
-            onPressed: _kitLoading || _kitSaving || _savedKit == _teamKit ? null : _storeKit,
-            child: Text(_kitSaving ? (ar ? 'جاري الحفظ…' : 'Saving…')
-                : (ar ? 'طبّق الطقم على الفريق' : 'Apply kit to team')),
-          ),
+          if (_savedKit != _teamKit || _kitSaving) ...[
+            const SizedBox(height: VSPSpacing.sm),
+            VSPPrimaryButton(
+              isLoading: _kitSaving,
+              onPressed: _kitLoading || _kitSaving ? null : _storeKit,
+              text: ar ? 'طبّق الطقم على الفريق' : 'Apply kit to team',
+            ),
+          ],
           if (_kitFailed)
             Text(ar ? 'تعذّر مزامنة الطقم. جرّب تاني.'
                 : 'Could not sync the team kit. Try again.'),
@@ -315,11 +318,11 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
             onPressed: _loading ? null : _load,
             child: Text(ar ? 'حاول تحميل شخصيتك تاني' : 'Retry loading your character'),
           ),
-        FilledButton.icon(
+        VSPPrimaryButton(
           key: const ValueKey('open-my-character'),
           onPressed: _loading ? null : () => _openCharacter(ar),
-          icon: const Icon(Icons.checkroom_outlined),
-          label: Text(ar ? 'شخصيتي' : 'My character'),
+          icon: Icons.checkroom_outlined,
+          text: ar ? 'شخصيتي' : 'My character',
         ),
         if (_rewardLoadFailed)
           TextButton(

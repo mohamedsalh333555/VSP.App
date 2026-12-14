@@ -5,6 +5,7 @@ import '../../../../core/repositories/gamification_repository.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/repositories/user_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
+import '../../../../core/ui/tokens/vsp_design_tokens.dart' show VSPDSGamification;
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models/team_gamification_models.dart';
@@ -570,7 +571,7 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
           if (champion != null) Padding(
             padding: const EdgeInsets.only(top: VSPSpacing.sm),
             child: Row(children: [
-              const Icon(Icons.emoji_events_rounded, size: 20, color: Color(0xffffcb60)),
+              const Icon(Icons.emoji_events_rounded, size: 20, color: VSPDSGamification.podiumGold),
               const SizedBox(width: VSPSpacing.xs),
               Expanded(child: Text('${ar ? "البطل" : "Winner"} · $champion',
                 style: Theme.of(context).textTheme.labelLarge)),
@@ -582,9 +583,8 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
   }
 
   Widget _place(int rank) {
-    const medals = [Color(0xffffcb60), Color(0xffc4cedc), Color(0xffdb925d)];
     return SizedBox(width: 30, child: Center(child: rank >= 1 && rank <= 3
-      ? CircleAvatar(radius: 13, backgroundColor: medals[rank - 1],
+      ? CircleAvatar(radius: 13, backgroundColor: VSPDSGamification.podiumColor(rank),
           child: Text('$rank', style: const TextStyle(color: VSPColors.background,
             fontSize: VspTypeSize.body, fontWeight: FontWeight.w800)))
       : Text('$rank')));

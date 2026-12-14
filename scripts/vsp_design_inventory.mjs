@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const roots = ['lib/features', 'lib/shared/widgets', 'lib/core/ui'];
 const rules = {
+  popupSurface: /\b(?:AlertDialog|Dialog|CupertinoAlertDialog)\s*\(/g,
+  modalEntry: /\b(?:showDialog|showModalBottomSheet|showGeneralDialog)\s*(?:<[^>]+>)?\s*\(/g,
   rawColor: /\b(?:Color\s*\(\s*0x[\da-f]+|Color\.from(?:ARGB|RGBO)\s*\(|Colors\.(?:green|lightGreen|lime|teal)\b)/gi,
   literalRadius: /\b(?:BorderRadius\.circular|Radius\.circular)\s*\(\s*\d+(?:\.\d+)?\s*\)/g,
   literalSpacing: /\bEdgeInsets\.(?:all|only|symmetric|fromLTRB)\s*\(\s*(?:[a-z]+\s*:\s*)?-?\d+/g,

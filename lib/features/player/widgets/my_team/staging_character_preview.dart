@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/ui/components/vsp_button.dart';
+import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 typedef PlayerCharacterSave = Future<void> Function(Map<String, int> parts);
@@ -171,12 +173,8 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final options = ar ? _part.arOptions : _part.enOptions;
     final dirty = !mapEquals(_parts, _saved);
-    return Card(
-      color: VSPColors.surface,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(VSPSpacing.md),
-        child: Column(
+    return VSPCard(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.showTitle) Text(ar ? 'شخصيتي' : 'My character',
@@ -287,13 +285,12 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
               Text(ar ? 'المعاينة مش هتغيّر اللي لابسه.' : 'Preview does not change what you are wearing.'),
             if (widget.onSave != null) ...[
               const SizedBox(height: VSPSpacing.md),
-              SizedBox(width: double.infinity, child: FilledButton.icon(
+              VSPPrimaryButton(
                 key: const ValueKey('character-save'),
                 onPressed: _saving || !dirty || _lockedPartPreview != null ? null : _save,
-                icon: const Icon(Icons.save_outlined),
-                label: Text(_saving
-                    ? (ar ? 'جاري الحفظ…' : 'Saving…')
-                    : (ar ? 'احفظ شخصيتي' : 'Save my character'))),
+                icon: Icons.save_outlined,
+                isLoading: _saving,
+                text: ar ? 'احفظ شخصيتي' : 'Save my character',
               ),
               if (_saveSucceeded != null)
                 Semantics(
@@ -304,7 +301,6 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                 ),
             ],
           ],
-        ),
       ),
     );
   }

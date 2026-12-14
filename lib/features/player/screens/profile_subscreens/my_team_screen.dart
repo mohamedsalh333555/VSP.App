@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/ui/components/vsp_button.dart';
+import '../../../../core/ui/components/vsp_card.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/config/app_env.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -420,18 +422,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         ),
         if (_editing && team != null && isCaptain && AppEnv.isDemo) ...[
           const SizedBox(height: VSPSpacing.md),
-          Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(VSPSpacing.md),
-              child: StagingAvatarWorkbench(
+          VSPCard(
+            child: StagingAvatarWorkbench(
                 key: ValueKey('manage-team-kit-$uid-${team.id}'),
                 memberCount: team.rosterCount,
                 ownerId: uid,
                 teamId: team.id,
                 isCaptain: true,
                 showTeamManagement: true,
-              ),
             ),
           ),
         ],
@@ -439,11 +437,11 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         if (!_editing) ...[
         const SizedBox(height: VSPSpacing.md),
         if (team != null && isCaptain && team.rosterCount < team.maxPlayers)
-          SizedBox(width: double.infinity, child: FilledButton.icon(
+          VSPPrimaryButton(
             onPressed: () => showAddPlayerSheet(team),
-            icon: const Icon(Icons.person_add_alt_1_outlined),
-            label: Text(isArabic ? 'دعوة لاعبين' : 'Invite players'),
-          )),
+            icon: Icons.person_add_alt_1_outlined,
+            text: isArabic ? 'دعوة لاعبين' : 'Invite players',
+          ),
         const SizedBox(height: VSPSpacing.md),
         VspCompactSection(
           title: Text(isArabic ? 'أعضاء الفريق' : 'Team roster'),

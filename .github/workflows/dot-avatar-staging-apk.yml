@@ -21,6 +21,11 @@ jobs:
           persist-credentials: false
       - name: Check shared mobile visual contract
         run: node scripts/check_mobile_design_contract.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inventory app and popup visuals
+        run: node scripts/vsp_design_inventory.mjs --summary
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 /// Reveals a deterministic wardrobe unlock.
@@ -33,7 +34,7 @@ class StagingMatchReward extends StatelessWidget {
           2 => ar ? 'إكسسوارين جداد' : 'Two new accessories',
           3 => ar ? 'حذاء سبرنت أخضر' : 'Lime Sprint boots',
           _ => ar ? 'طقم الرباط والعصابة' : 'Match Set',
-        }, style: Theme.of(context).textTheme.titleLarge),
+        }, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: VSPSpacing.xs),
         Text(switch (round) {
           1 => ar ? (confirmedMatch ? 'اتضاف لدولابك' : 'اتضاف لدولابك التجريبي')
@@ -41,11 +42,11 @@ class StagingMatchReward extends StatelessWidget {
           2 => ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape',
           3 => ar ? 'موديل سبرنت باللون الأخضر' : 'The lime Sprint style',
           _ => ar ? 'البس العصابة والرباط مع بعض' : 'Wear the headband and wrist tape together',
-        }),
+        }, textAlign: TextAlign.center),
       ],
     );
     return AlertDialog(
-      backgroundColor: VSPColors.surface,
+      scrollable: true,
       title: Text(ar ? (confirmedMatch ? 'مكافأة الماتش' : 'مكافأة الماتش التجريبية')
           : (confirmedMatch ? 'Match reward' : 'Demo match reward')),
       content: TweenAnimationBuilder<double>(
@@ -68,10 +69,11 @@ class StagingMatchReward extends StatelessWidget {
         child: content,
       ),
       actions: [
-        FilledButton(
+        VSPPrimaryButton(
           key: const ValueKey('staging-reward-wardrobe'),
+          width: VSPSpacing.lg * 4,
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(ar ? 'موافق' : 'OK'),
+          text: ar ? 'موافق' : 'OK',
         ),
       ],
     );
