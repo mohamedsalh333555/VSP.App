@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../services/stadium_filter_sort_service.dart';
@@ -31,12 +32,8 @@ class AllStadiumsFilterSheet extends StatefulWidget {
   }) {
     return showModalBottomSheet(
       context: context,
-      backgroundColor: VSPColors.surface,
       useSafeArea: true,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => AllStadiumsFilterSheet(
         initialSortOption: initialSortOption,
         initialFloorType: initialFloorType,
@@ -119,7 +116,7 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
     return SafeArea(
       bottom: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        padding: const EdgeInsets.fromLTRB(VSPSpacing.lg, VSPSpacing.lg, VSPSpacing.lg, VSPSpacing.sm),
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           child: Column(
@@ -129,10 +126,10 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Expanded(child: Text(
                 widget.isArabic ? 'تصفية وترتيب الملاعب' : 'Filter & Sort Stadiums',
-                style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.title, fontWeight: FontWeight.bold),
-              ),
+                style: Theme.of(context).textTheme.titleLarge,
+              )),
               TextButton(
                 onPressed: () {
                   widget.onReset();
@@ -152,8 +149,8 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
           ),
           const SizedBox(height: VSPSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: VSPSpacing.sm,
+            runSpacing: VSPSpacing.sm,
             children: [
               _buildSortChip(StadiumSortOption.featured, widget.isArabic ? 'المميزة' : 'Featured'),
               _buildSortChip(StadiumSortOption.topRated, widget.isArabic ? 'الأعلى تقييماً' : 'Top Rated'),
@@ -171,8 +168,8 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
           ),
           const SizedBox(height: VSPSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: VSPSpacing.sm,
+            runSpacing: VSPSpacing.sm,
             children: [
               _buildFloorChip('All', widget.isArabic ? 'الكل' : 'All'),
               _buildFloorChip('نجيل صناعي', widget.isArabic ? 'نجيل صناعي' : 'Artificial Grass'),
@@ -184,24 +181,12 @@ class _AllStadiumsFilterSheetState extends State<AllStadiumsFilterSheet> {
 
           const SizedBox(height: VSPSpacing.xxl),
 
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: () {
-                widget.onApply(_sortOption, _floorType);
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: VSPColors.accent,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
-              ),
-              child: Text(
-                widget.isArabic ? 'تطبيق الفلترة' : 'Apply Filters',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
-              ),
-            ),
+          VSPPrimaryButton(
+            text: widget.isArabic ? 'تطبيق الفلترة' : 'Apply Filters',
+            onPressed: () {
+              widget.onApply(_sortOption, _floorType);
+              Navigator.pop(context);
+            },
           ),
         ],
           ),

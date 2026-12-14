@@ -15,10 +15,6 @@ void showLocationPickerHelper(BuildContext context, AuthProvider auth) {
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: VSPColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (context) {
       const governorates = EgyptGovernorates.allGovernorates;
       return Container(
@@ -87,17 +83,12 @@ void showGovernorateChangeAlert(
       final noBtn = isArabic ? 'لا، شكراً' : 'No, thanks';
 
       return AlertDialog(
-        backgroundColor: VSPColors.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        scrollable: true,
         title: Row(
           children: [
             const Icon(Iconsax.location_copy, color: VSPColors.accent, size: 28),
             const SizedBox(width: VSPSpacing.sm),
-            Text(
-              title,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.section),
-            ),
+            Expanded(child: Text(title)),
           ],
         ),
         content: Text(

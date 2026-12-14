@@ -12,18 +12,16 @@ enum DocSourceSelection {
 Future<DocSourceSelection?> showDocSourceActionSheet(BuildContext context) async {
   return showModalBottomSheet<DocSourceSelection>(
     context: context,
-    backgroundColor: VSPColors.background,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl)),
-    ),
+    useSafeArea: true,
     builder: (context) => SafeArea(
+      child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: VSPSpacing.md),
           Text(
             AppLocalizations.of(context)!.selectImageSource,
-            style: Theme.of(context).textTheme.displaySmall,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: VSPSpacing.md),
           ListTile(
@@ -38,11 +36,13 @@ Future<DocSourceSelection?> showDocSourceActionSheet(BuildContext context) async
           ),
           ListTile(
             leading: const Icon(Iconsax.document_text_copy, color: VSPColors.accent),
-            title: const Text('الملفات (PDF / صور)', style: TextStyle(color: VSPColors.textPrimary)),
+            title: Text(Localizations.localeOf(context).languageCode == 'ar'
+                ? 'الملفات (PDF / صور)' : 'Files (PDF / images)'),
             onTap: () => Navigator.pop(context, DocSourceSelection.file),
           ),
           const SizedBox(height: VSPSpacing.md),
         ],
+      ),
       ),
     ),
   );

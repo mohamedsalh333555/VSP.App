@@ -15,7 +15,6 @@ void showBookingCalendarModal({
   final l10n = AppLocalizations.of(context)!;
   showDialog(
     context: context,
-    barrierColor: VSPColors.background.withValues(alpha: 0.8),
     builder: (context) {
       DateTime tempSelectedDate = initialDate;
       DateTime currentMonth = DateTime(initialDate.year, initialDate.month);
@@ -25,10 +24,8 @@ void showBookingCalendarModal({
       return StatefulBuilder(
         builder: (context, setModalState) {
           return Dialog(
-            backgroundColor: VSPColors.surface,
             insetPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.xl)),
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(VSPSpacing.md),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -51,10 +48,11 @@ void showBookingCalendarModal({
                               }
                             : null,
                       ),
-                      Text(
+                      Expanded(child: Text(
                         DateFormat('MMMM yyyy', Localizations.localeOf(context).toString()).format(currentMonth),
+                        textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.titleLarge,
-                      ),
+                      )),
                       IconButton(
                         icon: Icon(
                           Iconsax.arrow_right_1_copy,
@@ -74,7 +72,7 @@ void showBookingCalendarModal({
                   ),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm, horizontal: VSPSpacing.md),
                     decoration: BoxDecoration(
                       color: VSPColors.accent.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -85,14 +83,14 @@ void showBookingCalendarModal({
                       children: [
                         const Icon(Iconsax.calendar_1_copy, color: VSPColors.accent, size: 18),
                         const SizedBox(width: VSPSpacing.sm),
-                        Text(
+                        Flexible(child: Text(
                           '${Localizations.localeOf(context).languageCode == 'ar' ? 'تاريخ الحجز: ' : 'Booking Date: '}${DateFormat('EEEE, d MMMM yyyy', Localizations.localeOf(context).toString()).format(tempSelectedDate)}',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
-                        ),
+                        )),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: VSPSpacing.lg),
                   SizedBox(
                     height: 240,
                     child: GridView.builder(

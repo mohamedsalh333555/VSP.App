@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../data/models.dart';
 import '../owner_booking_sheet.dart';
@@ -19,16 +18,13 @@ Future<void> showOwnerBookingModal({
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    builder: (modalContext) => BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: OwnerBookingSheet(
+    builder: (modalContext) => OwnerBookingSheet(
         isEdit: isEdit,
         slot: slot,
         selectedStadium: selectedStadium,
         baseDate: baseDate ?? now,
         selectedDayIndex: selectedDayIndex ?? 0,
         parentContext: parentContext,
-      ),
     ),
   );
 }
