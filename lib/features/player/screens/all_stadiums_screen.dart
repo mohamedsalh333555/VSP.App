@@ -103,6 +103,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: isArabic ? 'تصفية الملاعب' : 'Filter stadiums',
             icon: const Icon(Iconsax.filter_search_copy, color: VSPColors.accent, size: 22),
             onPressed: () => _showFilterBottomSheet(context, isArabic),
           ),
@@ -176,29 +177,40 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                       // Results Counter
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final count = Text(
                               isArabic
                                   ? 'تم العثور على ${filteredStadiums.length} ملعب'
                                   : '${filteredStadiums.length} stadiums found',
-                              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
-                            ),
-                            GestureDetector(
-                              onTap: () => _showFilterBottomSheet(context, isArabic),
-                              child: Row(
-                                children: [
-                                  const Icon(Iconsax.sort_copy, color: VSPColors.accent, size: 14),
-                                  const SizedBox(width: VSPSpacing.xs),
-                                  Text(
-                                    _getSortLabel(isArabic),
-                                    style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
-                                  ),
-                                ],
+                              style: const TextStyle(
+                                color: VSPColors.textSecondary,
+                                fontSize: VspTypeSize.label,
+                                fontWeight: FontWeight.w600,
                               ),
-                            ),
-                          ],
+                            );
+                            final sort = TextButton.icon(
+                              onPressed: () => _showFilterBottomSheet(context, isArabic),
+                              icon: const Icon(Iconsax.sort_copy, size: 14),
+                              label: Text(_getSortLabel(isArabic)),
+                            );
+                            final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.label) > 15;
+                            if (constraints.maxWidth < 290 || largeText) {
+                              return Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: VSPSpacing.sm,
+                                children: [count, sort],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: count),
+                                const SizedBox(width: VSPSpacing.sm),
+                                Flexible(child: sort),
+                              ],
+                            );
+                          },
                         ),
                       ),
 
