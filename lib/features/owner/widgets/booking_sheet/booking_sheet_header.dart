@@ -41,8 +41,7 @@ class BookingSheetHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: Theme.of(context).textTheme.displaySmall,
-                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             if (showDeleteButton)

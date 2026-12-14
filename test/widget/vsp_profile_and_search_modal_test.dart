@@ -10,7 +10,10 @@ import 'package:vsp_application/core/utils/app_date_formatter.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/owner/screens/owner_bookings_screen.dart';
 import 'package:vsp_application/features/owner/widgets/bookings/owner_time_slot_row.dart';
+import 'package:vsp_application/features/owner/widgets/booking_sheet/booking_sheet_time_stadium_card.dart';
+import 'package:vsp_application/features/player/screens/bookings_screen.dart';
 import 'package:vsp_application/features/player/screens/global_search_screen.dart';
+import 'package:vsp_application/features/player/widgets/user_bookings/player_booking_card.dart';
 import 'package:vsp_application/features/player/screens/player_booking_details_screen.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/shared/dialogs/vsp_sign_out_dialog.dart';
@@ -30,22 +33,46 @@ Widget _app(Locale locale, Widget home) => MaterialApp(
 );
 
 class _Auth extends ChangeNotifier implements AuthProvider {
+  _Auth({this.useOwnerIdentity = true});
+
+  final bool useOwnerIdentity;
+
   @override
-  User get currentUser => const User(
-    id: 'owner-fixture',
-    appMetadata: {},
-    userMetadata: {},
-    aud: 'authenticated',
-    createdAt: '2000-01-01',
-  );
+  User? get currentUser => !useOwnerIdentity
+      ? null
+      : const User(
+          id: 'owner-fixture',
+          appMetadata: {},
+          userMetadata: {},
+          aud: 'authenticated',
+          createdAt: '2000-01-01',
+        );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _BookingData extends ChangeNotifier implements BookingProvider {
+  _BookingData({List<Booking>? fixture})
+    : userBookings = fixture ?? _ownerScheduleFixture();
+
   @override
-  final List<Booking> userBookings = _ownerScheduleFixture();
+  final List<Booking> userBookings;
+
+  @override
+  List<Booking> get upcomingBookings => userBookings;
+
+  @override
+  List<Booking> get historyBookings => const [];
+
+  @override
+  List<Booking> get pendingBookings => const [];
+
+  @override
+  bool get isLoading => false;
+
+  @override
+  String? get errorMessage => null;
 
   static List<Booking> _ownerScheduleFixture() {
     final day = AppDateFormatter.getOperationalDate(DateTime.now());
@@ -162,7 +189,7 @@ void main() {
     }
 
     testWidgets(
-      'Owner schedule renders on a narrow screen and opens the calendar: $locale',
+      'Owner schedule opens booked slot and calendar on narrow screen: $locale',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 640);
@@ -209,6 +236,22 @@ void main() {
         await tester.pumpAndSettle();
         expect(remaining, findsWidgets);
         expect(tester.takeException(), isNull);
+        await tester.tap(remaining.hitTestable().first);
+        await tester.pumpAndSettle();
+        expect(find.byType(OwnerBookingSheet), findsOneWidget);
+        final timeCard = tester.widget<BookingSheetTimeStadiumCard>(
+          find.byType(BookingSheetTimeStadiumCard),
+        );
+        if (ar) {
+          expect(timeCard.formattedTime, contains(RegExp(r'[؀-ۿ]')));
+          expect(timeCard.formattedTime, isNot(contains(RegExp(r'AM|PM'))));
+        } else {
+          expect(timeCard.formattedTime, contains(RegExp(r'AM|PM')));
+        }
+        expect(tester.takeException(), isNull);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(OwnerBookingSheet), findsNothing);
         await tester.tap(find.byKey(const ValueKey('owner-bookings-calendar')));
         await tester.pumpAndSettle();
         expect(find.byType(DatePickerDialog), findsOneWidget);
@@ -217,41 +260,57 @@ void main() {
     );
 
     testWidgets(
-      'Booking details opens scrollable report and cancels without submitting: $locale',
+      'Player booking card opens details and can cancel the report: $locale',
       (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = const Size(320, 620);
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        final day = DateTime(2027, 2, 1, 19);
+        final day = DateTime.now().add(const Duration(days: 3));
+        final booking = Booking(
+          id: 'booking-fixture',
+          stadiumId: 'stadium-fixture',
+          stadiumName: ar
+              ? 'ملعب أسوان الرياضي التجريبي'
+              : 'Aswan Community Stadium',
+          ownerId: 'owner-fixture',
+          startTime: day,
+          endTime: day.add(const Duration(hours: 1)),
+          bookingType: BookingType.team,
+          isPrivate: true,
+          rentBall: false,
+          totalPrice: 200,
+          paymentMethod: 'card',
+          status: BookingStatus.confirmed,
+          createdByUserId: 'player-fixture',
+          createdAt: day,
+          isPaid: true,
+          paymentStatus: 'paid',
+        );
+        // Supply only synthetic display data; skip the live team-membership
+        // fetch and never submit a report.
+        final auth = _Auth(useOwnerIdentity: false);
+        final bookings = _BookingData(fixture: [booking]);
+        addTearDown(auth.dispose);
+        addTearDown(bookings.dispose);
         await tester.pumpWidget(
-          _app(
-            locale,
-            PlayerBookingDetailsScreen(
-              booking: Booking(
-                id: 'booking-fixture',
-                stadiumId: 'stadium-fixture',
-                stadiumName: ar
-                    ? 'ملعب أسوان الرياضي التجريبي'
-                    : 'Aswan Community Stadium',
-                ownerId: 'owner-fixture',
-                startTime: day,
-                endTime: day.add(const Duration(hours: 1)),
-                bookingType: BookingType.team,
-                isPrivate: true,
-                rentBall: false,
-                totalPrice: 200,
-                paymentMethod: 'card',
-                status: BookingStatus.confirmed,
-                createdByUserId: 'player-fixture',
-                createdAt: day,
-                isPaid: true,
-                paymentStatus: 'paid',
-              ),
-            ),
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+              ChangeNotifierProvider<BookingProvider>.value(value: bookings),
+            ],
+            child: _app(locale, const BookingsScreen()),
           ),
         );
         await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final card = find.byType(PlayerBookingCard);
+        expect(card, findsOneWidget);
+        await tester.tap(
+          find.descendant(of: card, matching: find.text(booking.stadiumName)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(PlayerBookingDetailsScreen), findsOneWidget);
         expect(tester.takeException(), isNull);
         final report = find.text(
           ar ? 'الإبلاغ عن مشكلة بالملعب/المالك' : 'Report Stadium/Owner Issue',
@@ -273,6 +332,12 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
+        expect(tester.takeException(), isNull);
+        tester.view.resetViewInsets();
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(BookingsScreen), findsOneWidget);
+        expect(find.byType(PlayerBookingCard), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

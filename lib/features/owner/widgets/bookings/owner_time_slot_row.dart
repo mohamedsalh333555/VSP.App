@@ -38,60 +38,75 @@ class OwnerTimeSlotRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isMerged = slot['merged'] == true;
 
+    final timeLabel = Text(
+      slot['time'] as String,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: VSPColors.textSecondary,
+        fontSize: VspTypeSize.label,
+      ),
+    );
+    final endLabel = isMerged
+        ? Text(
+            slot['endTimeStr'] as String,
+            style: const TextStyle(
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.micro,
+              fontWeight: FontWeight.w500,
+            ),
+          )
+        : null;
+    final nightText = slot['nightLabel'] as String?;
+    final nightLabel = nightText != null && nightText.isNotEmpty
+        ? Text(
+            nightText,
+            style: const TextStyle(
+              color: VSPColors.warning,
+              fontWeight: FontWeight.bold,
+              fontSize: VspTypeSize.tiny,
+            ),
+          )
+        : null;
+    final card = OwnerSlotCard(slot: slot);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _handleTap(context),
       onLongPress: () => _handleLongPress(context),
-      child: Row(
-        crossAxisAlignment: isMerged ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-        children: [
-          // Time Column
-          SizedBox(
-            width: 75,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  slot['time'].replaceAll(' ', ''),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: VSPColors.textSecondary,
-                        fontSize: VspTypeSize.label,
-                      ),
-                ),
-                if (isMerged) ...[
-                  const SizedBox(height: VspSpace.hairline),
-                  Text(
-                    slot['endTimeStr'] as String,
-                    style: const TextStyle(
-                      color: VSPColors.textSecondary,
-                      fontSize: VspTypeSize.micro,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+      child: LayoutBuilder(builder: (context, constraints) {
+        final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.label) > 16;
+        if (constraints.maxWidth < 315 || largeText) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: VSPSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [timeLabel, if (endLabel != null) endLabel, if (nightLabel != null) nightLabel],
+              ),
+              const SizedBox(height: VSPSpacing.xs),
+              card,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: isMerged ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 75,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  timeLabel,
+                  if (endLabel != null) ...[const SizedBox(height: VspSpace.hairline), endLabel],
+                  if (nightLabel != null) ...[const SizedBox(height: VspSpace.hairline), nightLabel],
                 ],
-                if ((slot['nightLabel'] as String?)?.isNotEmpty ?? false) ...[
-                  const SizedBox(height: VspSpace.hairline),
-                  Text(
-                    slot['nightLabel'] as String,
-                    style: const TextStyle(
-                      color: VSPColors.warning,
-                      fontWeight: FontWeight.bold,
-                      fontSize: VspTypeSize.tiny,
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
-
-          // Interactive Slot Card
-          Expanded(
-            child: OwnerSlotCard(slot: slot),
-          ),
-        ],
-      ),
+            Expanded(child: card),
+          ],
+        );
+      }),
     );
   }
 

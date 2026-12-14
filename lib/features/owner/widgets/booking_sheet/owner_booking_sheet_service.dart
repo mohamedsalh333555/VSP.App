@@ -284,17 +284,18 @@ class OwnerBookingSheetService {
     required DateTime baseDate,
     required int selectedDayIndex,
     required Map<String, dynamic> slot,
+    String? locale,
   }) {
     if (isEdit && booking != null) {
       final local = booking.startTime.toLocal();
-      return '${DateFormat('hh:mm a').format(local)} - ${DateFormat('EEEE').format(local)}';
+      return '${DateFormat('hh:mm a', locale).format(local)} - ${DateFormat('EEEE', locale).format(local)}';
     }
     final targetDate = baseDate.add(Duration(days: selectedDayIndex));
     final start = targetDate.add(Duration(
       hours: slot['hour'] as int,
       minutes: slot['minute'] as int,
     ));
-    return '${DateFormat('hh:mm a').format(start)} - ${DateFormat('EEEE').format(targetDate)}';
+    return '${DateFormat('hh:mm a', locale).format(start)} - ${DateFormat('EEEE', locale).format(targetDate)}';
   }
 }
 

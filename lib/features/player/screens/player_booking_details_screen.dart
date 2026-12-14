@@ -150,21 +150,28 @@ class PlayerBookingDetailsScreen extends StatelessWidget {
               border: Border.all(color: VSPColors.divider),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      booking.stadiumName,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                    ),
-                  ),
-                  VSPStatusPill(
-                    label: VSPFinancialFormatter.localizeBookingStatus(booking.status, isArabic: ar),
-                    color: VSPFinancialFormatter.statusColor(booking.status),
-                  ),
-                ],
-              ),
+              LayoutBuilder(builder: (context, constraints) {
+                final stadiumName = Text(
+                  booking.stadiumName,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                );
+                final status = VSPStatusPill(
+                  label: VSPFinancialFormatter.localizeBookingStatus(booking.status, isArabic: ar),
+                  color: VSPFinancialFormatter.statusColor(booking.status),
+                );
+                final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.body) > 18;
+                if (constraints.maxWidth < 260 || largeText) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [stadiumName, const SizedBox(height: VSPSpacing.xs), status],
+                  );
+                }
+                return Row(children: [
+                  Expanded(child: stadiumName),
+                  const SizedBox(width: VSPSpacing.sm),
+                  status,
+                ]);
+              }),
               const SizedBox(height: VSPDSSpacing.xs),
               Text(_type(context), style: const TextStyle(color: VSPDSSemanticColors.accent, fontWeight: FontWeight.bold)),
               const SizedBox(height: VSPDSSpacing.md),

@@ -166,10 +166,44 @@ class PlayerBookingCard extends StatelessWidget {
     }
   }
 
+  Widget _bookingStatus(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isArabic,
+  ) {
+    if (booking.status == BookingStatus.cancelled) {
+      return ChallengeResultActions.buildStatusBadge(
+        isArabic ? 'ملغي' : 'Cancelled', VSPColors.error,
+      );
+    }
+    if (booking.status == BookingStatus.pending && !booking.isPaid) {
+      return ChallengeResultActions.buildStatusBadge(
+        isArabic ? 'بانتظار السداد' : 'Pending Payment', VSPColors.warning,
+      );
+    }
+    if (!isHistory) {
+      return ChallengeResultActions.buildStatusBadge(l10n.confirmed, VSPColors.success);
+    }
+    if (booking.endTime.isAfter(DateTime.now())) {
+      return ChallengeResultActions.buildStatusBadge(l10n.inProgress, VSPColors.info);
+    }
+    if (booking.bookingType == BookingType.challenge) {
+      final badge = ChallengeResultActions.buildChallengeStatusBadge(
+        context, booking: booking, myTeamId: myTeamId,
+      );
+      if (badge is! SizedBox) return badge;
+    }
+    return ChallengeResultActions.buildStatusBadge(l10n.completed, VSPColors.textSecondary);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    final stackStatus = MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(VspTypeSize.body) > 18;
+    final statusBadge = _bookingStatus(context, l10n, isArabic);
 
     return Material(
       color: Colors.transparent,
@@ -229,19 +263,23 @@ class PlayerBookingCard extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
                               ),
-                          maxLines: 1,
+                          maxLines: stackStatus ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: VSPSpacing.xs),
-                        Row(
+                        Wrap(
+                          spacing: VSPSpacing.sm,
+                          runSpacing: VSPSpacing.xs,
                           children: [
                             _buildTag(_getLocalizedBookingType(context, booking.bookingType)),
-                            if (booking.bookingType == BookingType.openJoin && booking.isPrivate) ...[
-                              const SizedBox(width: VSPSpacing.sm),
+                            if (booking.bookingType == BookingType.openJoin && booking.isPrivate)
                               _buildTag(l10n.private, color: VSPColors.warning),
-                            ],
                           ],
                         ),
+                        if (stackStatus) ...[
+                          const SizedBox(height: VSPSpacing.xs),
+                          statusBadge,
+                        ],
                         if (booking.isChallenge &&
                             ((booking.playerTeamName != null && booking.playerTeamName!.isNotEmpty) ||
                              (booking.opponentTeamName != null && booking.opponentTeamName!.isNotEmpty))) ...[
@@ -260,28 +298,9 @@ class PlayerBookingCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (booking.status == BookingStatus.cancelled) ...[
-                    ChallengeResultActions.buildStatusBadge(isArabic ? 'ملغي' : 'Cancelled', VSPColors.error),
-                  ] else if (booking.status == BookingStatus.pending && !booking.isPaid) ...[
-                    ChallengeResultActions.buildStatusBadge(isArabic ? 'بانتظار السداد' : 'Pending Payment', VSPColors.warning),
-                  ] else if (!isHistory) ...[
-                    ChallengeResultActions.buildStatusBadge(l10n.confirmed, VSPColors.success),
-                  ] else ...[
-                    if (booking.endTime.isAfter(DateTime.now()))
-                      ChallengeResultActions.buildStatusBadge(l10n.inProgress, VSPColors.info)
-                    else if (booking.bookingType == BookingType.challenge) ...[
-                      Builder(
-                        builder: (ctx) {
-                          final badge = ChallengeResultActions.buildChallengeStatusBadge(context, booking: booking, myTeamId: myTeamId);
-                          if (badge is SizedBox) {
-                            return ChallengeResultActions.buildStatusBadge(l10n.completed, VSPColors.textSecondary);
-                          }
-                          return badge;
-                        },
-                      ),
-                    ] else ...[
-                      ChallengeResultActions.buildStatusBadge(l10n.completed, VSPColors.textSecondary),
-                    ],
+                  if (!stackStatus) ...[
+                    const SizedBox(width: VSPSpacing.sm),
+                    Flexible(child: statusBadge),
                   ],
                 ],
               ),
@@ -292,18 +311,42 @@ class PlayerBookingCard extends StatelessWidget {
                   color: VSPColors.background,
                   borderRadius: BorderRadius.circular(VSPRadius.md),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildInfoColumn(context, l10n.date, _formatDate(context, booking.startTime)),
-                    Container(width: 1, height: 24, color: VSPColors.divider),
-                    _buildInfoColumn(context, l10n.time, _formatTimeRange(context, booking.startTime, booking.endTime), isTime: true),
-                    Container(width: 1, height: 24, color: VSPColors.divider),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: _buildInfoColumn(context, l10n.price, '${booking.totalPrice.toInt()} ${l10n.egCurrency}'),
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final items = [
+                      _buildInfoColumn(context, l10n.date, _formatDate(context, booking.startTime)),
+                      _buildInfoColumn(context, l10n.time, _formatTimeRange(context, booking.startTime, booking.endTime), isTime: true),
+                      _buildInfoColumn(context, l10n.price, '${booking.totalPrice.toInt()} ${l10n.egCurrency}'),
+                    ];
+                    final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.body) > 18;
+                    if (constraints.maxWidth < 250 || largeText) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          items[0],
+                          const Divider(height: VSPSpacing.lg),
+                          items[1],
+                          const Divider(height: VSPSpacing.lg),
+                          items[2],
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: items[0]),
+                        const SizedBox(
+                          height: 24,
+                          child: VerticalDivider(width: VSPSpacing.sm, color: VSPColors.divider),
+                        ),
+                        Expanded(flex: 2, child: items[1]),
+                        const SizedBox(
+                          height: 24,
+                          child: VerticalDivider(width: VSPSpacing.sm, color: VSPColors.divider),
+                        ),
+                        Expanded(child: items[2]),
+                      ],
+                    );
+                  },
                 ),
               ),
           // 🔒 REFUND BADGE LOGIC: Strictly verify real refund vs unconfirmed payment

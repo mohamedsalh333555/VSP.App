@@ -386,6 +386,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
       baseDate: widget.baseDate,
       selectedDayIndex: widget.selectedDayIndex,
       slot: widget.slot,
+      locale: isArabic ? 'ar' : 'en',
     );
 
     return Container(
@@ -489,18 +490,16 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
+                          _BookingSheetValueRow(
+                            label: Text(
                                 isArabic ? 'تفاصيل الحساب المالي' : 'Financial Breakdown',
                                 style: const TextStyle(
                                   color: VSPColors.textPrimary,
                                   fontWeight: FontWeight.bold,
                                   fontSize: VspTypeSize.bodySmall,
                                 ),
-                              ),
-                              Container(
+                            ),
+                            value: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: (booking.isPaid || booking.paymentStatus == 'paid')
@@ -520,36 +519,30 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              ),
-                            ],
+                            ),
                           ),
                           const SizedBox(height: VSPSpacing.sm),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
+                          _BookingSheetValueRow(
+                            label: Text(
                                 isArabic
                                     ? (flags.isOwnerManual ? 'المبلغ المحصل كاش:' : 'العربون المسدد إلكترونياً (في المحفظة):')
                                     : (flags.isOwnerManual ? 'Cash Collected:' : 'Online Deposit (In Balance):'),
                                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-                              ),
-                              Text(
+                            ),
+                            value: Text(
                                 '${booking.depositPaid.toInt()} ج.م',
                                 style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
-                              ),
-                            ],
+                            ),
                           ),
                           const SizedBox(height: VSPSpacing.xs),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
+                          _BookingSheetValueRow(
+                            label: Text(
                                 isArabic
                                     ? (flags.isOwnerManual ? 'المتبقي من قيمة الحجز:' : 'المتبقي للتحصيل نقداً بالملعب:')
                                     : (flags.isOwnerManual ? 'Remaining Booking Balance:' : 'Remaining Cash Due:'),
                                 style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-                              ),
-                              Text(
+                            ),
+                            value: Text(
                                 (booking.isPaid || booking.paymentStatus == 'paid')
                                     ? (isArabic ? '0 ج.م (تم التحصيل)' : '0 EGP (Collected)')
                                     : '${(booking.totalPrice - booking.depositPaid).toInt()} ج.م',
@@ -560,8 +553,7 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
                                   fontWeight: FontWeight.bold,
                                   fontSize: VspTypeSize.label,
                                 ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
@@ -594,4 +586,33 @@ class _OwnerBookingSheetState extends State<OwnerBookingSheet> {
       ),
     );
   }
+}
+
+/// Prevent long labels from squeezing out amounts on narrow, large-text sheets.
+class _BookingSheetValueRow extends StatelessWidget {
+  const _BookingSheetValueRow({required this.label, required this.value});
+
+  final Widget label;
+  final Widget value;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.label) > 16;
+      if (constraints.maxWidth < 250 || largeText) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [label, const SizedBox(height: VSPSpacing.xs), value],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 2, child: label),
+          const SizedBox(width: VSPSpacing.sm),
+          Flexible(child: value),
+        ],
+      );
+    },
+  );
 }

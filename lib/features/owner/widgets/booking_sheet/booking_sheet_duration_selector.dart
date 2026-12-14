@@ -82,20 +82,20 @@ class BookingSheetDurationSelector extends StatelessWidget {
           ),
         ),
         const SizedBox(height: VspSpace.compact),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final label = Text(
               isArabic ? 'مدة مخصصة:' : 'Custom Duration:',
               style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-            ),
-            Container(
+            );
+            final controls = Container(
               decoration: BoxDecoration(
                 color: VSPColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(VSPRadius.md),
                 border: Border.all(color: VSPColors.divider, width: 0.5),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
                     icon: const Icon(Iconsax.minus_cirlce_copy,
@@ -104,8 +104,7 @@ class BookingSheetDurationSelector extends StatelessWidget {
                         ? null
                         : () => onDurationChanged(selectedMinutes - 30),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  Flexible(
                     child: Text(
                       formatDurationLabel(selectedMinutes, isArabic),
                       style: const TextStyle(
@@ -124,8 +123,20 @@ class BookingSheetDurationSelector extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ],
+            );
+            final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.label) > 16;
+            if (constraints.maxWidth < 300 || largeText) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [label, const SizedBox(height: VSPSpacing.xs), controls],
+              );
+            }
+            return Row(children: [
+              Expanded(child: label),
+              const SizedBox(width: VSPSpacing.sm),
+              Flexible(child: controls),
+            ]);
+          },
         ),
         if (maxMins < 720) ...[
           const SizedBox(height: VspSpace.tight),
