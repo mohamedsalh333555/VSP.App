@@ -204,7 +204,9 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
     final round = widget.openWardrobeRewardRound;
     if (round == null || _handoffOpened || _loading || _loadFailed ||
         round < 1 || round > _unlockedRound ||
-        ModalRoute.of(context)?.isCurrent != true) return;
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
     _handoffOpened = true;
     _openCharacter(Localizations.localeOf(context).languageCode == 'ar',
         newRewardRound: round);
