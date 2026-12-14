@@ -35,6 +35,15 @@ void main() {
     expect(find.text('Added to your wardrobe'), findsOneWidget);
     expect(find.text('Demo match reward'), findsNothing);
   });
+  testWidgets('third and fourth packs reveal different new cosmetics', (tester) async {
+    for (final entry in const {3: 'Lime Sprint boots', 4: 'Match Set'}.entries) {
+      await tester.pumpWidget(MaterialApp(home: Scaffold(
+        body: StagingMatchReward(round: entry.key, confirmedMatch: true),
+      )));
+      await tester.pumpAndSettle();
+      expect(find.text(entry.value), findsOneWidget);
+    }
+  });
   testWidgets('the second pack lists both distinct accessories', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(
       body: StagingMatchReward(round: 2),

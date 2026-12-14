@@ -21,18 +21,27 @@ class StagingMatchReward extends StatelessWidget {
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (round == 1)
-          const SizedBox(width: 120, height: 76, child: CustomPaint(painter: _RewardBootPainter()))
+        if (round == 1 || round == 3)
+          SizedBox(width: 120, height: 76, child: CustomPaint(
+            painter: _RewardBootPainter(round == 3 ? VSPColors.accent : const Color(0xffcf3c46)),
+          ))
         else
           const Icon(Icons.sports_rounded, size: 64, color: VSPColors.accent),
         const SizedBox(height: VSPSpacing.md),
-        Text(round == 1 ? (ar ? 'أحمر للحذاء' : 'Red boots color')
-            : (ar ? 'إكسسوارين جداد' : 'Two new accessories'),
-            style: Theme.of(context).textTheme.titleLarge),
+        Text(switch (round) {
+          1 => ar ? 'أحمر للحذاء' : 'Red boots color',
+          2 => ar ? 'إكسسوارين جداد' : 'Two new accessories',
+          3 => ar ? 'حذاء سبرنت أخضر' : 'Lime Sprint boots',
+          _ => ar ? 'طقم الرباط والعصابة' : 'Match Set',
+        }, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: VSPSpacing.xs),
-        Text(round == 1 ? (ar ? (confirmedMatch ? 'اتضاف لدولابك' : 'اتضاف لدولابك التجريبي')
-                : (confirmedMatch ? 'Added to your wardrobe' : 'Added to your demo wardrobe'))
-            : (ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape')),
+        Text(switch (round) {
+          1 => ar ? (confirmedMatch ? 'اتضاف لدولابك' : 'اتضاف لدولابك التجريبي')
+              : (confirmedMatch ? 'Added to your wardrobe' : 'Added to your demo wardrobe'),
+          2 => ar ? 'عصابة رأس ورباط معصم' : 'Headband and wrist tape',
+          3 => ar ? 'موديل برقبة أعلى ومقدمة أطول' : 'A higher collar and longer toe',
+          _ => ar ? 'البس العصابة والرباط مع بعض' : 'Wear the headband and wrist tape together',
+        }),
       ],
     );
     return AlertDialog(
@@ -114,7 +123,9 @@ class _StagingDemoMatchResultState extends State<StagingDemoMatchResult> {
 }
 
 class _RewardBootPainter extends CustomPainter {
-  const _RewardBootPainter();
+  const _RewardBootPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -129,7 +140,7 @@ class _RewardBootPainter extends CustomPainter {
       ..lineTo(size.width * .12, size.height * .82)
       ..quadraticBezierTo(size.width * .02, size.height * .82, size.width * .05, size.height * .71)
       ..close();
-    canvas.drawPath(path, Paint()..color = const Color(0xffcf3c46));
+    canvas.drawPath(path, Paint()..color = color);
     final paint = Paint()..color = VSPColors.accent;
     canvas.drawRRect(RRect.fromLTRBR(size.width * .07, size.height * .76,
       size.width * .94, size.height * .83, const Radius.circular(3)), paint);
@@ -147,5 +158,5 @@ class _RewardBootPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RewardBootPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RewardBootPainter oldDelegate) => color != oldDelegate.color;
 }

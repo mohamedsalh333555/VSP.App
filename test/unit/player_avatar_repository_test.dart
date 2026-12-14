@@ -11,6 +11,11 @@ void main() {
     expect(saved, {...defaults, 'jersey': 2, 'skin': 1});
     expect(() => saved['jersey'] = 1, throwsUnsupportedError);
   });
+  test('supports earned boot models and accessory sets only', () {
+    expect(decode({...defaults, 'boots': 3, 'accessory': 3})['boots'], 3);
+    expect(() => decode({...defaults, 'boots': 4}), throwsFormatException);
+    expect(() => decode({...defaults, 'socks': 3}), throwsFormatException);
+  });
   test('rejects unknown versions and incomplete or extra keys', () {
     expect(() => decode({...defaults, 'version': 2}), throwsFormatException);
     expect(() => decode(Map.of(defaults)..remove('boots')), throwsFormatException);

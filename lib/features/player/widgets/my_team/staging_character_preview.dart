@@ -14,8 +14,8 @@ enum _Part {
   jersey('jersey', 'Jersey', 'التيشيرت', ['Green', 'Blue', 'Orange'], ['أخضر', 'أزرق', 'برتقالي']),
   shorts('shorts', 'Shorts', 'الشورت', ['Navy', 'Slate', 'White'], ['كحلي', 'رمادي', 'أبيض']),
   socks('socks', 'Socks', 'الجوارب', ['White', 'Black', 'Amber'], ['أبيض', 'أسود', 'كهرماني']),
-  boots('boots', 'Boots', 'الحذاء', ['Black', 'White', 'Red'], ['أسود', 'أبيض', 'أحمر']),
-  accessory('accessory', 'Accessories', 'الإكسسوارات', ['None', 'Headband', 'Wrist tape'], ['بدون', 'عصابة رأس', 'رباط معصم']);
+  boots('boots', 'Boots', 'الحذاء', ['Black', 'White', 'Red', 'Lime Sprint'], ['أسود', 'أبيض', 'أحمر', 'سبرنت أخضر']),
+  accessory('accessory', 'Accessories', 'الإكسسوارات', ['None', 'Headband', 'Wrist tape', 'Match Set'], ['بدون', 'عصابة رأس', 'رباط معصم', 'طقم الرباط والعصابة']);
 
   const _Part(this.wireName, this.en, this.ar, this.enOptions, this.arOptions);
   final String wireName, en, ar;
@@ -26,7 +26,7 @@ Map<String, int> normalizePlayerCharacterParts(Map<String, int> parts) =>
     Map<String, int>.unmodifiable({
       for (final part in _Part.values)
         part.wireName: switch (parts[part.wireName]) {
-          final int value when value >= 0 && value <= 2 => value,
+          final int value when value >= 0 && value < part.enOptions.length => value,
           _ => 0,
         },
     });
@@ -47,6 +47,8 @@ class StagingCharacterPreview extends StatefulWidget {
     this.showNewReward = false,
     this.newAccessoriesUnlocked = false,
     this.focusAccessories = false,
+    this.earnedRound = 0,
+    this.highlightedRound = 0,
   });
   static const canvasKey = ValueKey('staging-character-canvas');
   final Map<String, int> initialParts;
@@ -60,6 +62,8 @@ class StagingCharacterPreview extends StatefulWidget {
   final bool showNewReward;
   final bool newAccessoriesUnlocked;
   final bool focusAccessories;
+  final int earnedRound;
+  final int highlightedRound;
   final PlayerCharacterSave? onSave;
   final ValueChanged<Map<String, int>>? onChanged;
 
@@ -75,13 +79,32 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   bool _saving = false;
   Map<String, int>? _lockedPartPreview;
 
-  bool get _redBootLocked => widget.showcaseLockedBoot &&
-      !widget.newBootUnlocked && _saved['boots'] != 2;
+  int _requiredRound(_Part part, int choice) => switch ((part, choice)) {
+    (_Part.boots, 2) => 1,
+    (_Part.accessory, 1) || (_Part.accessory, 2) => 2,
+    (_Part.boots, 3) => 3,
+    (_Part.accessory, 3) => 4,
+    _ => 0,
+  };
 
-  bool _locked(_Part part, int choice) =>
-      (part == _Part.boots && choice == 2 && _redBootLocked) ||
-      (part == _Part.accessory && choice != 0 && widget.showcaseLockedBoot &&
-          !widget.newAccessoriesUnlocked && _saved['accessory'] != choice);
+  bool _locked(_Part part, int choice) {
+    final level = _requiredRound(part, choice);
+    final earned = switch (level) {
+      1 => widget.newBootUnlocked,
+      2 => widget.newAccessoriesUnlocked,
+      _ => widget.earnedRound >= level,
+    };
+    return level != 0 &&
+        (level >= 3 || widget.showcaseLockedBoot) &&
+        !earned && _saved[part.wireName] != choice;
+  }
+
+  bool _highlight(_Part part, int choice) {
+    if (!widget.showNewReward) return false;
+    final round = widget.highlightedRound > 0
+        ? widget.highlightedRound : (widget.focusAccessories ? 2 : 1);
+    return _requiredRound(part, choice) == round;
+  }
   bool? _saveSucceeded;
 
   @override
@@ -159,7 +182,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
             if (widget.showTitle) Text(ar ? 'شخصيتي' : 'My character',
                 style: Theme.of(context).textTheme.titleMedium),
             if (widget.showNewReward)
-              Text(ar ? 'جديد من آخر ماتش تجريبي' : 'New from the demo match',
+              Text(ar ? 'جديد من مكافأة الماتش' : 'New from the match reward',
                   style: Theme.of(context).textTheme.titleMedium),
             if (widget.number != null)
               Text(ar ? 'الاسم والرقم في المعاينة أمثلة تجريبية.'
@@ -243,15 +266,14 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                         CircleAvatar(
                           key: ValueKey('boot-color-$i'),
                           radius: 14,
-                          backgroundColor: const [Colors.black, Colors.white, Color(0xffe85a4f)][i],
+                          backgroundColor: const [Colors.black, Colors.white, Color(0xffe85a4f), VSPColors.accent][i],
                           child: _parts[_part.wireName] == i
                               ? Icon(Icons.check, size: 16, color: i == 1 ? Colors.black : Colors.white)
                               : null,
                         ),
                       if (_locked(_part, i))
                         Text(ar ? 'مقفول · معاينة' : 'Locked · preview'),
-                      if (widget.showNewReward && ((widget.focusAccessories && _part == _Part.accessory && i > 0) ||
-                          (!widget.focusAccessories && _part == _Part.boots && i == 2)))
+                      if (_highlight(_part, i))
                         Text(ar ? 'جديد' : 'New'),
                       Text(options[i], style: TextStyle(color: _parts[_part.wireName] == i
                           ? VSPColors.background : VSPColors.textPrimary)),
@@ -468,7 +490,7 @@ class PlayerCharacterPainter extends CustomPainter {
     final socks = goalkeeper
         ? const Color(0xffc3aad9)
         : const [Color(0xffdce5ef), Color(0xff202127), Color(0xffedb640)][teamKit ?? choice('socks')];
-    final boot = const [Color(0xff303743), Color(0xffedf0f0), Color(0xffbc392f)][choice('boots')];
+    final boot = const [Color(0xff303743), Color(0xffedf0f0), Color(0xffbc392f), VSPColors.accent][choice('boots')];
     const eye = Color(0xffe9eff5);
     final accessory = choice('accessory');
 
@@ -487,7 +509,11 @@ class PlayerCharacterPainter extends CustomPainter {
     for (final side in [-1.0, 1.0]) {
       final footX = side * .235 * bodyWidth;
       solid(footX, .086, .137, .174, .065, .278, sole, lat: 6, lon: 16);
-      solid(footX, .17, .143, .173, .117, .273, boot, lat: 8, lon: 18);
+      final sprint = choice('boots') == 3;
+      solid(footX, .17, .143, .173, .117, sprint ? .304 : .273, boot, lat: 8, lon: 18);
+      if (sprint) {
+        solid(footX, .226, -.015, .135, .091, .141, sole, lat: 6, lon: 12);
+      }
       for (var i = 0; i < 3; i++) {
         solid(footX, .247 + .011 * i, .218 + .048 * i, .097, .014, .020,
             choice('boots') == 1 ? sole : kitMark, lat: 4, lon: 8);
@@ -525,7 +551,7 @@ class PlayerCharacterPainter extends CustomPainter {
           goalkeeper ? glove : skin, lat: 8, lon: 14);
       solid(handX - side * .068, 1.231, .129, .049, .087, .054,
           goalkeeper ? glove : skin, lat: 6, lon: 11);
-      if (goalkeeper || accessory == 2) {
+      if (goalkeeper || (accessory == 2 || accessory == 3)) {
         solid(handX, 1.31, .052, .111, .049, .11,
             goalkeeper ? kitMark : eye, lat: 5, lon: 12);
       }
@@ -564,7 +590,7 @@ class PlayerCharacterPainter extends CustomPainter {
         solid(0, hairTop + .23, i * .18, .16, .20, .16, hair);
       }
     }
-    if (accessory == 1) {
+    if (accessory == 1 || accessory == 3) {
       solid(0, hairTop - .02, .052, .49 * headWidth, .071, .388, kit, lat: 5, lon: 14);
     }
     final brow = Color.lerp(hair, skin, .20)!;

@@ -24,7 +24,8 @@ class PlayerAvatarRepository {
     final result = <String, int>{'version': 1};
     for (final part in partKeys) {
       final index = raw[part];
-      if (index is! int || index < 0 || index > 2) {
+      final highest = part == 'boots' || part == 'accessory' ? 3 : 2;
+      if (index is! int || index < 0 || index > highest) {
         throw const FormatException('Invalid player avatar part');
       }
       result[part] = index;

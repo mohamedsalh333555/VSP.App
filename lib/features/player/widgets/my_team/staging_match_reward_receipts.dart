@@ -9,7 +9,7 @@ class StagingMatchRewardReceipts {
   final String ownerId;
   final _prefs = SharedPreferencesAsync();
 
-  static const availableRounds = 2;
+  static const availableRounds = 4;
   static final Set<String> _presenting = {};
 
   String get _key => 'vsp_staging_confirmed_rewards_seen_$ownerId';

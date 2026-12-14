@@ -117,3 +117,11 @@ jobs:
             -f supabase/tests/avatar_match_rewards/setup.sql \
             -f supabase/migrations/20261214002500_avatar_rewards_from_mutual_results.sql \
             -f supabase/tests/avatar_match_rewards/check.sql
+      - name: Verify expanded cosmetic tiers in the disposable fixture
+        env:
+          PGPASSWORD: disposable_fixture_only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d avatar_reward_fixture -v ON_ERROR_STOP=1 \
+            -f supabase/tests/avatar_match_rewards/catalogue_setup.sql \
+            -f supabase/migrations/20261214143000_expand_avatar_wardrobe_catalogue.sql \
+            -f supabase/tests/avatar_match_rewards/catalogue_check.sql
