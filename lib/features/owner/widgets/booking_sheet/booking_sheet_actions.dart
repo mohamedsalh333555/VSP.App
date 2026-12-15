@@ -37,24 +37,25 @@ class OngoingMatchBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPColors.accent, width: 1.0),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final status = Row(
             children: [
               const Icon(Iconsax.timer_start_copy, color: VSPColors.accent, size: 18),
               const SizedBox(width: VSPSpacing.sm),
-              Text(
-                isArabic ? 'المباراة جارية الآن ' : 'Match Ongoing Now ',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: VspTypeSize.label,
+              Expanded(
+                child: Text(
+                  isArabic ? 'المباراة جارية الآن ' : 'Match Ongoing Now ',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.label,
+                  ),
                 ),
               ),
             ],
-          ),
-          ElevatedButton.icon(
+          );
+          final extend = ElevatedButton.icon(
             onPressed: isSaving ? null : onExtendMatch,
             icon: const Icon(Iconsax.add_circle_copy, size: 14),
             label: Text(
@@ -65,11 +66,24 @@ class OngoingMatchBanner extends StatelessWidget {
               backgroundColor: VSPColors.accent,
               foregroundColor: Colors.black,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              minimumSize: const Size(0, 44),
             ),
-          ),
-        ],
+          );
+          if (constraints.maxWidth < 300 &&
+              MediaQuery.textScalerOf(context).scale(1) > 1.25) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [status, const SizedBox(height: VSPSpacing.sm), extend],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: status),
+              const SizedBox(width: VSPSpacing.sm),
+              extend,
+            ],
+          );
+        },
       ),
     );
   }

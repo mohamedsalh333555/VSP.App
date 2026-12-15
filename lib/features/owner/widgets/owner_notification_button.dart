@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:provider/provider.dart';
 import '../../../core/repositories/notification_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../player/screens/notifications_center_screen.dart';
@@ -15,11 +16,13 @@ class OwnerNotificationButton extends StatefulWidget {
 
 class _OwnerNotificationButtonState extends State<OwnerNotificationButton> {
   late Stream<int> _unreadStream;
+  NotificationRepository get _repository =>
+      context.read<NotificationRepository?>() ?? NotificationRepository();
 
   @override
   void initState() {
     super.initState();
-    _unreadStream = NotificationRepository().getUnreadNotificationCount(widget.userId);
+    _unreadStream = _repository.getUnreadNotificationCount(widget.userId);
   }
 
   @override
@@ -27,8 +30,7 @@ class _OwnerNotificationButtonState extends State<OwnerNotificationButton> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.userId != widget.userId && widget.userId.isNotEmpty) {
       setState(() {
-        _unreadStream = NotificationRepository()
-            .getUnreadNotificationCount(widget.userId);
+        _unreadStream = _repository.getUnreadNotificationCount(widget.userId);
       });
     }
   }

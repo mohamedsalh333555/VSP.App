@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:vsp_application/core/models/user_model.dart';
 import 'package:vsp_application/core/providers/auth_provider.dart';
+import 'package:vsp_application/core/repositories/notification_repository.dart';
 import 'package:vsp_application/core/providers/booking_provider.dart';
 import 'package:vsp_application/core/providers/stadium_provider.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
 import 'package:vsp_application/core/utils/app_date_formatter.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/owner/screens/owner_bookings_screen.dart';
+import 'package:vsp_application/features/owner/screens/owner_dashboard_screen.dart';
+import 'package:vsp_application/features/owner/widgets/dashboard/owner_today_pitch_schedule_card.dart';
 import 'package:vsp_application/features/owner/widgets/bookings/owner_time_slot_row.dart';
 import 'package:vsp_application/features/owner/widgets/booking_sheet/booking_sheet_time_stadium_card.dart';
 import 'package:vsp_application/features/player/screens/bookings_screen.dart';
@@ -18,7 +22,9 @@ import 'package:vsp_application/features/player/screens/player_booking_details_s
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/shared/dialogs/vsp_sign_out_dialog.dart';
 
-Widget _app(Locale locale, Widget home) => MaterialApp(
+import 'vsp_journey_capture.dart';
+
+Widget _app(Locale locale, Widget home, {GlobalKey? captureKey}) => MaterialApp(
   locale: locale,
   supportedLocales: AppLocalizations.supportedLocales,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -27,7 +33,9 @@ Widget _app(Locale locale, Widget home) => MaterialApp(
     data: MediaQuery.of(
       context,
     ).copyWith(textScaler: const TextScaler.linear(1.6)),
-    child: child!,
+    child: captureKey == null
+        ? child!
+        : RepaintBoundary(key: captureKey, child: child!),
   ),
   home: home,
 );
@@ -141,9 +149,118 @@ class _StadiumData extends ChangeNotifier implements StadiumProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _DashboardAuth extends _Auth {
+  _DashboardAuth() : super(useOwnerIdentity: false);
+
+  @override
+  final userModel = UserModel(
+    uid: 'owner-fixture',
+    email: 'owner@example.invalid',
+    role: 'owner',
+    name: 'Fixture Pitch Owner',
+  );
+}
+
+class _DashboardNotifications extends NotificationRepository {
+  @override
+  Stream<int> getUnreadNotificationCount(String userId) => Stream.value(0);
+}
+
 void main() {
+  setUpAll(loadJourneyFonts);
   for (final locale in const [Locale('ar'), Locale('en')]) {
     final ar = locale.languageCode == 'ar';
+
+    testWidgets(
+      'Owner dashboard opens the current slot and schedule: $locale',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 640);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final now = DateTime.now();
+        final auth = _DashboardAuth();
+        final stadiums = _StadiumData();
+        final bookingData = _BookingData(
+          fixture: [
+            Booking(
+              id: 'owner-current-fixture',
+              stadiumId: stadiums.stadiums.single.id,
+              stadiumName: stadiums.stadiums.single.name,
+              ownerId: 'owner-fixture',
+              startTime: now.subtract(const Duration(minutes: 20)),
+              endTime: now.add(const Duration(minutes: 40)),
+              operationalDate: AppDateFormatter.getOperationalDate(now),
+              bookingType: BookingType.team,
+              playerTeamName: 'Fixture Football Team',
+              isPrivate: true,
+              rentBall: false,
+              totalPrice: 200,
+              isPaid: true,
+              paymentStatus: 'paid',
+              paymentMethod: 'card',
+              status: BookingStatus.confirmed,
+              createdByUserId: 'player-fixture',
+              createdAt: now,
+            ),
+          ],
+        );
+        addTearDown(auth.dispose);
+        addTearDown(stadiums.dispose);
+        addTearDown(bookingData.dispose);
+        final captureKey = GlobalKey();
+        int? tab;
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+              ChangeNotifierProvider<StadiumProvider>.value(value: stadiums),
+              ChangeNotifierProvider<BookingProvider>.value(value: bookingData),
+              Provider<NotificationRepository>(
+                create: (_) => _DashboardNotifications(),
+              ),
+            ],
+            child: _app(
+              locale,
+              OwnerDashboardScreen(onNavigateTab: (next) => tab = next),
+              captureKey: captureKey,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(OwnerTodayPitchScheduleCard), findsOneWidget);
+        final payout = find.widgetWithText(
+          ElevatedButton,
+          ar ? 'طلب تحصيل' : 'Request payout',
+        );
+        expect(tester.widget<ElevatedButton>(payout).onPressed, isNull);
+        await captureJourney(tester, captureKey, 'owner-dashboard-top-$locale');
+        final team = find.text('Fixture Football Team');
+        await tester.ensureVisible(team);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await captureJourney(tester, captureKey, 'owner-dashboard-$locale');
+        await tester.tap(team);
+        await tester.pumpAndSettle();
+        expect(find.byType(BookingSheetTimeStadiumCard), findsOneWidget);
+        final extend = find.text(ar ? 'تمديد (+30د)' : 'Extend (+30m)');
+        expect(extend.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await captureJourney(
+          tester,
+          captureKey,
+          'owner-dashboard-current-slot-$locale',
+        );
+        final nav = tester.state<NavigatorState>(find.byType(Navigator));
+        nav.pop();
+        await tester.pumpAndSettle();
+        final all = find.text(ar ? 'عرض الكل' : 'View All');
+        await tester.ensureVisible(all);
+        await tester.tap(all);
+        expect(tab, 3);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     for (final isOwner in [false, true]) {
       testWidgets(

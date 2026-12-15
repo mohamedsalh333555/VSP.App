@@ -52,32 +52,48 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
         // ── عنوان القسم: ملعبك النهارده ──
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final title = Text(
                 isArabic ? 'المواعيد الحالية والقادمة' : 'Current & upcoming slots',
                 style: const TextStyle(
                   color: VSPColors.textSecondary,
                   fontSize: VspTypeSize.body,
                   fontWeight: FontWeight.w700,
                 ),
-              ),
-              GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    onNavigateToBookings();
-                  },
-                  child: Text(
-                    isArabic ? 'عرض الكل' : 'View All',
-                    style: const TextStyle(
-                      color: VSPColors.accent,
-                      fontSize: VspTypeSize.label,
-                      fontWeight: FontWeight.bold,
-                    ),
+              );
+              final viewAll = TextButton(
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  onNavigateToBookings();
+                },
+                child: Text(
+                  isArabic ? 'عرض الكل' : 'View All',
+                  style: const TextStyle(
+                    color: VSPColors.accent,
+                    fontSize: VspTypeSize.label,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-            ],
+              );
+              if (constraints.maxWidth < 310 &&
+                  MediaQuery.textScalerOf(context).scale(1) > 1.25) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    Align(alignment: AlignmentDirectional.centerEnd, child: viewAll),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: title),
+                  const SizedBox(width: VSPSpacing.sm),
+                  viewAll,
+                ],
+              );
+            },
           ),
         ),
 
@@ -182,26 +198,41 @@ class OwnerTodayPitchScheduleCard extends StatelessWidget {
 
                 // الساعة واسم الحاجز
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(partyName, style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.w700),
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 3),
-                    Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
-                    if (stadiumName != null && stadiums.length > 1)
-                      Text(stadiumName, style: Theme.of(context).textTheme.bodySmall,
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ]),
-                ),
-
-                const SizedBox(width: VSPSpacing.sm),
-
-                // نص الحالة على اليسار
-                Text(
-                  statusLabel,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: VspTypeSize.label,
-                    fontWeight: isPending ? FontWeight.w800 : FontWeight.w600,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final details = Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(partyName, style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.body, fontWeight: FontWeight.w700),
+                            maxLines: 2, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: 3),
+                          Text(timeStr, style: Theme.of(context).textTheme.bodySmall),
+                          if (stadiumName != null && stadiums.length > 1)
+                            Text(stadiumName, style: Theme.of(context).textTheme.bodySmall,
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
+                      );
+                      final status = Text(
+                        statusLabel,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: VspTypeSize.label,
+                          fontWeight: isPending ? FontWeight.w800 : FontWeight.w600,
+                        ),
+                      );
+                      if (constraints.maxWidth < 260 &&
+                          MediaQuery.textScalerOf(context).scale(1) > 1.25) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [details, const SizedBox(height: VSPSpacing.xs), status],
+                        );
+                      }
+                      return Row(children: [
+                        Expanded(child: details),
+                        const SizedBox(width: VSPSpacing.sm),
+                        Flexible(child: status),
+                      ]);
+                    },
                   ),
                 ),
               ],
