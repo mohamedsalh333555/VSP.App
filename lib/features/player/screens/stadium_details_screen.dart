@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/stadium_repository.dart';
@@ -29,7 +30,8 @@ class _StadiumDetailsScreenState extends State<StadiumDetailsScreen> with Single
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    _stadiumStream = StadiumRepository().streamStadiumRaw(widget.stadium.id);
+    final repository = context.read<StadiumRepository?>() ?? StadiumRepository();
+    _stadiumStream = repository.streamStadiumRaw(widget.stadium.id);
 
     // Parse ALL genuine stadium images (primary imageUrl + images array + features['allImages'])
     final List<String> rawImages = [];

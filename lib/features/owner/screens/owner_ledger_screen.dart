@@ -34,6 +34,9 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
   String? _loadedOwnerUid;
   bool _loadedPayoutOnly = false;
 
+  OwnerRepository get _repository =>
+      context.read<OwnerRepository?>() ?? OwnerRepository();
+
   bool _isSessionLoading(AuthProvider auth) {
     return auth.isInitializing ||
         (auth.isAuthenticated &&
@@ -77,14 +80,14 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
       _loadedPayoutOnly = widget.payoutOnly;
       _summary = null;
       _transactionsStream = widget.payoutOnly
-          ? OwnerRepository().getPayoutSettlementsStream()
-          : OwnerRepository().getTransactionsStream();
+          ? _repository.getPayoutSettlementsStream()
+          : _repository.getTransactionsStream();
       _loadSummary(uid);
     }
   }
 
   Future<void> _loadSummary(String expectedUid) async {
-    final res = await OwnerRepository().getOwnerFinancialSummary(expectedUid);
+    final res = await _repository.getOwnerFinancialSummary(expectedUid);
     if (!mounted || _loadedOwnerUid != expectedUid) return;
     setState(() {
       _summary = res;
@@ -95,7 +98,7 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
     if (_loadedOwnerUid == null) return;
     HapticFeedback.lightImpact();
     try {
-      final transactions = await OwnerRepository().getTransactionsList();
+      final transactions = await _repository.getTransactionsList();
       if (transactions.isEmpty) {
         if (context.mounted) {
           VSPFeedback.showInfo(
@@ -225,10 +228,14 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
             onPressed: () => _exportLedgerCsv(context, isAr),
           ),
         ],
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 76 : null,
         title: Text(
           widget.payoutOnly
               ? (isAr ? 'سجل السحوبات' : 'Withdrawal History')
               : (isAr ? 'السجل المالي والتسويات' : 'Financial Ledger'),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.heading, fontWeight: FontWeight.w800),
         ),
         centerTitle: true,

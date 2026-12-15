@@ -63,8 +63,10 @@ jobs:
         run: flutter analyze
       - name: Character preview interaction test
         run: flutter test test/features/player/staging_character_preview_test.dart test/features/player/staging_team_character_showcase_test.dart test/unit/player_avatar_repository_test.dart test/features/player/staging_match_reward_test.dart test/features/champion/strongest_team_ux_test.dart test/features/champion/monthly_podium_crest_test.dart test/features/player/booking_bottom_bar_test.dart test/features/owner/booking_cancel_dialog_visual_test.dart test/features/player/vsp_shared_modal_visual_test.dart test/features/player/stadium_filter_visual_test.dart
-      - name: Verify player and owner booking, profile and discovery journeys
-        run: flutter test test/widget/vsp_profile_and_search_modal_test.dart test/widget/vsp_stadium_discovery_journey_test.dart
+      - name: Verify player and owner booking, discovery and ledger journeys
+        env:
+          VSP_JOURNEY_CAPTURE_DIR: visual-evidence/journeys
+        run: flutter test test/widget/vsp_profile_and_search_modal_test.dart test/widget/vsp_stadium_discovery_journey_test.dart test/widget/vsp_owner_payout_amount_display_test.dart
       - name: Capture representative player and owner components
         env:
           VSP_CAPTURE_UI: '1'
@@ -72,7 +74,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: VSP-Player-Owner-Visual-Evidence
-          path: visual-evidence/components
+          path: |
+            visual-evidence/components
+            visual-evidence/journeys
           if-no-files-found: error
           retention-days: 7
       - name: Build isolated Android demo

@@ -130,72 +130,76 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
         color: VSPColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // This sheet is secondary to the normal booking CTA.
-          // Drag handle
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: VSPColors.divider,
-                borderRadius: BorderRadius.circular(VspCorner.track),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // This sheet is secondary to the normal booking CTA.
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: VSPColors.divider,
+                  borderRadius: BorderRadius.circular(VspCorner.track),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: VSPSpacing.lg),
-          // Title & Close Button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                isArabic ? 'خيارات المباراة الأخرى' : 'Other match options',
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary, size: 20),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          const Divider(color: VSPColors.divider, height: 24),
-          // Option 1: Standard Pitch Booking
-          _buildOptionCard(
-            context,
-            id: 'Book a Pitch',
-            title: isArabic ? 'حجز ملعب عادي' : 'Standard Pitch Booking',
-            subtitle: isArabic
-                ? 'حجز مباشر وسريع للملعب لوقتك الخاص بدون إضافة لاعبين'
-                : 'Direct pitch booking for your group without extra player matching',
-            iconData: Iconsax.calendar_1_copy,
-          ),
-          const SizedBox(height: VSPSpacing.md),
-          // Option 2: Open Gathering Match
-          _buildOptionCard(
-            context,
-            id: 'Open Join Match',
-            title: isArabic ? 'حجز تجميعي خاص' : 'Private Collective Match',
-            subtitle: isArabic
-                ? 'أنشئ حجزاً خاصاً واجمع أصحابك من خلال رابط الدعوة أو كود الحجز'
-                : 'Create a private collective booking and invite your players with a link or booking code',
-            iconData: Iconsax.people_copy,
-          ),
-          const SizedBox(height: VSPSpacing.md),
-          // Option 3: Team Challenge Match
-          _buildOptionCard(
-            context,
-            id: 'Challenge Match',
-            title: isArabic ? 'مباراة تحدي فرق' : 'Team Challenge Match',
-            subtitle: isArabic
-                ? 'مباراة تحدي بين فريقك وفريق آخر واحتساب نقاط الترتيب الشهري وXP الموسم'
-                : 'Competitive match between two teams for monthly standings & season XP',
-            iconData: Iconsax.cup_copy,
-          ),
-        ],
+            const SizedBox(height: VSPSpacing.lg),
+            // Title & Close Button
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    isArabic ? 'خيارات المباراة الأخرى' : 'Other match options',
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary, size: 20),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            const Divider(color: VSPColors.divider, height: 24),
+            // Option 1: Standard Pitch Booking
+            _buildOptionCard(
+              context,
+              id: 'Book a Pitch',
+              title: isArabic ? 'حجز ملعب عادي' : 'Standard Pitch Booking',
+              subtitle: isArabic
+                  ? 'حجز مباشر وسريع للملعب لوقتك الخاص بدون إضافة لاعبين'
+                  : 'Direct pitch booking for your group without extra player matching',
+              iconData: Iconsax.calendar_1_copy,
+            ),
+            const SizedBox(height: VSPSpacing.md),
+            // Option 2: Open Gathering Match
+            _buildOptionCard(
+              context,
+              id: 'Open Join Match',
+              title: isArabic ? 'حجز تجميعي خاص' : 'Private Collective Match',
+              subtitle: isArabic
+                  ? 'أنشئ حجزاً خاصاً واجمع أصحابك من خلال رابط الدعوة أو كود الحجز'
+                  : 'Create a private collective booking and invite your players with a link or booking code',
+              iconData: Iconsax.people_copy,
+            ),
+            const SizedBox(height: VSPSpacing.md),
+            // Option 3: Team Challenge Match
+            _buildOptionCard(
+              context,
+              id: 'Challenge Match',
+              title: isArabic ? 'مباراة تحدي فرق' : 'Team Challenge Match',
+              subtitle: isArabic
+                  ? 'مباراة تحدي بين فريقك وفريق آخر واحتساب نقاط الترتيب الشهري وXP الموسم'
+                  : 'Competitive match between two teams for monthly standings & season XP',
+              iconData: Iconsax.cup_copy,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -259,8 +263,10 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                     ),
                   ),
                   const SizedBox(width: VSPSpacing.sm),
-                  const Icon(
-                    Iconsax.arrow_left_2_copy,
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? Iconsax.arrow_left_2_copy
+                        : Iconsax.arrow_right_3_copy,
                     color: VSPColors.textSecondary,
                     size: 18,
                   ),

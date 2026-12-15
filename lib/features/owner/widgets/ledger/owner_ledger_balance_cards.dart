@@ -155,7 +155,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(minHeight: VSPSize.buttonHeight),
-                padding: const EdgeInsets.symmetric(vertical: VSPSpacing.md),
+                padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
                 decoration: BoxDecoration(
                   color: VSPColors.accent,
                   borderRadius: BorderRadius.circular(VSPRadius.button),
@@ -165,6 +165,7 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
                     isAr
                         ? 'طلب تسوية وسحب الرصيد'
                         : 'Request Payout Settlement',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.bold,

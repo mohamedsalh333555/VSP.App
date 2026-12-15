@@ -6,6 +6,7 @@ import '../../../../core/repositories/owner_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../screens/owner_account_management_screen.dart';
 
 /// Modal dialogs for requesting digital balance payouts and settlements.
@@ -121,8 +122,8 @@ class OwnerPayoutDialog {
               VSPFeedback.showSuccess(
                 context,
                 isAr
-                    ? 'تم إرسال طلب تسوية بمبلغ ${amount.toStringAsFixed(0)} ج.م للإدارة بنجاح.\nسيتم إشعارك فور إتمام التحويل.'
-                    : 'Payout settlement request of ${amount.toStringAsFixed(0)} EGP submitted successfully.',
+                    ? 'تم إرسال طلب تسوية بمبلغ ${amount.toStringAsFixed(2)} ج.م للإدارة بنجاح.\nسيتم إشعارك فور إتمام التحويل.'
+                    : 'Payout settlement request of ${amount.toStringAsFixed(2)} EGP submitted successfully.',
               );
             } else {
               VSPFeedback.showError(
@@ -165,7 +166,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
   @override
   void initState() {
     super.initState();
-    _amountController = TextEditingController(text: widget.digitalBalance.toStringAsFixed(0));
+    _amountController = TextEditingController(text: widget.digitalBalance.toStringAsFixed(2));
     _selectedMethodId = widget.destinations.first['id']!;
   }
 
@@ -190,6 +191,9 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
 
   @override
   Widget build(BuildContext context) {
+    final formattedBalance = VSPFinancialFormatter.formatCurrency(
+      widget.digitalBalance, isArabic: widget.isAr, decimals: 2,
+    );
     final selectedDest = widget.destinations.firstWhere(
       (d) => d['id'] == _selectedMethodId,
       orElse: () => widget.destinations.first,
@@ -210,12 +214,15 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  widget.isAr ? 'الرصيد المتاح للسحب:' : 'Available Balance:',
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+                Expanded(
+                  child: Text(
+                    widget.isAr ? 'الرصيد المتاح للسحب:' : 'Available Balance:',
+                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+                  ),
                 ),
+                const SizedBox(width: VSPSpacing.sm),
                 Text(
-                  '${widget.digitalBalance.toStringAsFixed(0)} ${widget.isAr ? "ج.م" : "EGP"}',
+                  formattedBalance,
                   style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
                 ),
               ],
@@ -248,11 +255,11 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
               alignment: widget.isAr ? Alignment.centerLeft : Alignment.centerRight,
               child: GestureDetector(
                 onTap: () {
-                  _amountController.text = widget.digitalBalance.toStringAsFixed(0);
+                  _amountController.text = widget.digitalBalance.toStringAsFixed(2);
                   _validateAmount(_amountController.text);
                 },
                 child: Text(
-                  widget.isAr ? 'سحب كامل الرصيد (${widget.digitalBalance.toInt()} ج.م)' : 'Withdraw Full Balance (${widget.digitalBalance.toInt()} EGP)',
+                  widget.isAr ? 'سحب كامل الرصيد ($formattedBalance)' : 'Withdraw Full Balance ($formattedBalance)',
                   style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.caption, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -325,44 +332,36 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
         ),
       ),
       actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      actionsOverflowButtonSpacing: VSPSpacing.xs,
       actions: [
-        Row(
-          children: [
-            Expanded(
-              child: TextButton(
-                onPressed: _isSubmitting ? null : widget.onCancel,
-                child: Text(widget.isAr ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),
-              ),
-            ),
-            const SizedBox(width: VSPSpacing.sm),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: (_isSubmitting || _amountError != null)
-                    ? null
-                    : () async {
-                        final parsed = double.tryParse(_amountController.text.trim()) ?? 0.0;
-                        if (parsed <= 0 || parsed > widget.digitalBalance) {
-                          _validateAmount(_amountController.text);
-                          return;
-                        }
-                        setState(() => _isSubmitting = true);
-                        await widget.onSubmit(parsed, selectedDest['id']!, selectedDest['value']!);
-                      },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: VSPColors.accent,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                      )
-                    : Text(widget.isAr ? 'تأكيد الإرسال' : 'Confirm Request', style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
+        TextButton(
+          onPressed: _isSubmitting ? null : widget.onCancel,
+          child: Text(widget.isAr ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),
+        ),
+        ElevatedButton(
+          onPressed: (_isSubmitting || _amountError != null)
+              ? null
+              : () async {
+                  final parsed = double.tryParse(_amountController.text.trim()) ?? 0.0;
+                  if (parsed <= 0 || parsed > widget.digitalBalance) {
+                    _validateAmount(_amountController.text);
+                    return;
+                  }
+                  setState(() => _isSubmitting = true);
+                  await widget.onSubmit(parsed, selectedDest['id']!, selectedDest['value']!);
+                },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: VSPColors.accent,
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
+          ),
+          child: _isSubmitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                )
+              : Text(widget.isAr ? 'تأكيد الإرسال' : 'Confirm Request', style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
       ],
     );

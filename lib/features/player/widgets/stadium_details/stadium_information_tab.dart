@@ -279,12 +279,14 @@ class StadiumInformationTab extends StatelessWidget {
                   children: [
                     const Icon(Iconsax.verify_copy, color: VSPColors.textSecondary, size: 18),
                     const SizedBox(width: VSPSpacing.sm),
-                    Text(
-                      isArabic ? 'المرافق والخدمات' : 'Amenities & Services',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: VspTypeSize.body,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        isArabic ? 'المرافق والخدمات' : 'Amenities & Services',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: VspTypeSize.body,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
