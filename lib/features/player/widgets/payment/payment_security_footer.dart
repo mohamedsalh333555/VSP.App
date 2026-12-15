@@ -36,7 +36,7 @@ class PaymentSecurityFooter extends StatelessWidget {
           ),
           const SizedBox(height: VSPSpacing.lg),
           Text(
-            isArabic ? 'جاري إصدار وتأكيد تذكرة الحجز... ' : 'Issuing your booking ticket... ',
+            isArabic ? 'في انتظار تأكيد الدفع…' : 'Waiting for payment confirmation…',
             style: const TextStyle(
               color: Colors.white,
               fontSize: VspTypeSize.body,

@@ -137,25 +137,25 @@ class PaymentBreakdownCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: VSPSpacing.sm),
-              Row(
-                children: [
-                  const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 14),
-                  const SizedBox(width: VSPSpacing.sm),
-                  Text(
-                    DateFormat('yyyy/MM/dd', 'en').format(bookingDraft.startTime),
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-                  ),
-                  const SizedBox(width: VspSpace.inset),
-                  const Icon(Iconsax.clock_copy, color: VSPColors.textSecondary, size: 14),
-                  const SizedBox(width: VspSpace.tight),
-                  Text(
-                    DateFormat('hh:mm', 'en').format(bookingDraft.startTime) +
-                        (bookingDraft.startTime.hour < 12
-                            ? (isArabic ? ' ص' : ' AM')
-                            : (isArabic ? ' م' : ' PM')),
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-                  ),
-                ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Wrap(
+                  spacing: VspSpace.inset,
+                  runSpacing: VSPSpacing.xs,
+                  children: [
+                    _buildScheduleItem(
+                      Iconsax.calendar_1_copy,
+                      DateFormat('yyyy/MM/dd', 'en').format(bookingDraft.startTime),
+                    ),
+                    _buildScheduleItem(
+                      Iconsax.clock_copy,
+                      DateFormat('hh:mm', 'en').format(bookingDraft.startTime) +
+                          (bookingDraft.startTime.hour < 12
+                              ? (isArabic ? ' ص' : ' AM')
+                              : (isArabic ? ' م' : ' PM')),
+                    ),
+                  ],
+                ),
               ),
               const Divider(color: VSPColors.divider, height: 20),
               _buildFeeRow(
@@ -250,6 +250,25 @@ class PaymentBreakdownCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildScheduleItem(IconData icon, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: VSPColors.textSecondary, size: 14),
+        const SizedBox(width: VSPSpacing.xs),
+        Flexible(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.label,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

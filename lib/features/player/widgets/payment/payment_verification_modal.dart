@@ -6,7 +6,7 @@ import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_launcher_utils.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
-/// شاشة طمأنة وتأكيد الدفع الحركية - متوافقة 100% مع نظام تصميم VSP
+/// Pending verification UI. Opening this dialog is not proof of payment.
 class PaymentVerificationModal extends StatefulWidget {
   final String bookingId;
   final bool isArabic;
@@ -60,7 +60,7 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
 
-    // بعد 38 ثانية في حال تأخر رد بوابة الدفع لأسباب شبكة، نتحول لحالة التطمين الإيجابي بدلاً من إظهار أخطاء مرعبة
+    // Expose a way back to the bookings list if verification takes longer.
     _delayTimer = Timer(const Duration(seconds: 38), () {
       if (mounted) setState(() => _isProlongedWait = true);
     });
@@ -78,8 +78,8 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
         ? widget.bookingId.substring(0, 8).toUpperCase()
         : widget.bookingId.toUpperCase();
     final msg = widget.isArabic
-        ? 'مرحباً، قمت بسداد الحجز رقم #$cleanRef عبر التطبيق ومحتاج تأكيد الدعم.'
-        : 'Hello, I completed payment for booking #$cleanRef and need quick confirmation.';
+        ? 'مرحباً، حالة الدفع للحجز رقم #$cleanRef لسه قيد التحقق. ممكن تساعدوني؟'
+        : 'Hello, payment for booking #$cleanRef is still being verified. Can you help?';
     VSPLauncherUtils.openWhatsApp(context, phone: '201100229462', message: msg);
   }
 
@@ -92,173 +92,177 @@ class _PaymentVerificationModalState extends State<PaymentVerificationModal>
       child: Center(
         child: Material(
           type: MaterialType.transparency,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: VSPSpacing.xxl),
-            padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.xxl, vertical: VSPSpacing.xxl),
-            decoration: BoxDecoration(
-              color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.dialog),
-              border: Border.all(
-                color: VSPColors.borderLight,
-                width: 1,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(VSPSpacing.md),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.xxl, vertical: VSPSpacing.xxl),
+              decoration: BoxDecoration(
+                color: VSPColors.surface,
+                borderRadius: BorderRadius.circular(VSPRadius.dialog),
+                border: Border.all(
+                  color: VSPColors.borderLight,
+                  width: 1,
+                ),
+                boxShadow: VSPShadow.strongList,
               ),
-              boxShadow: VSPShadow.strongList,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 1. Sleek Pulsing Header Icon
-                ScaleTransition(
-                  scale: _pulseAnimation,
-                  child: Container(
-                    width: 64,
-                    height: 64,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 1. Sleek Pulsing Header Icon
+                  ScaleTransition(
+                    scale: _pulseAnimation,
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: iconColor.withValues(alpha: 0.12),
+                        border: Border.all(
+                          color: iconColor.withValues(alpha: 0.35),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Center(
+                        child: Icon(
+                          _isProlongedWait ? Iconsax.clock_copy : Iconsax.security_safe_copy,
+                          color: iconColor,
+                          size: 30,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: VspSpace.roomy),
+
+                  // 2. Title & Subtitle
+                  Text(
+                    _isProlongedWait
+                        ? (widget.isArabic ? 'الدفع قيد التحقق' : 'Payment still pending')
+                        : (widget.isArabic ? 'جاري التحقق من الدفع' : 'Verifying payment'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: VSPColors.textPrimary,
+                      fontSize: VspTypeSize.section,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.none,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: VSPSpacing.sm),
+                  Text(
+                    _isProlongedWait
+                        ? (widget.isArabic
+                            ? 'الحجز لسه ما اتأكدش. لو المبلغ اتخصم، ما تدفعش تاني دلوقتي. تابع حالة الحجز من «حجوزاتي».'
+                            : 'Your booking is not confirmed yet. If you were charged, don’t pay again now. Check My Bookings for updates.')
+                        : (widget.isArabic
+                            ? 'مستنيين تأكيد حالة الدفع. الحجز بيتأكد بعد وصول التأكيد.'
+                            : 'We’re waiting for confirmation. Your booking is not confirmed yet.'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: VSPColors.textSecondary,
+                      fontSize: VspTypeSize.bodySmall,
+                      height: 1.5,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                  const SizedBox(height: VSPSpacing.xl),
+
+                  // 3. Elegant Inner Steps Container (VSP SurfaceAlt)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: iconColor.withValues(alpha: 0.12),
-                      border: Border.all(
-                        color: iconColor.withValues(alpha: 0.35),
-                        width: 1.5,
-                      ),
+                      color: VSPColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(VSPRadius.md),
+                      border: Border.all(color: VSPColors.borderLight),
                     ),
-                    child: Center(
-                      child: Icon(
-                        _isProlongedWait ? Iconsax.clock_copy : Iconsax.security_safe_copy,
-                        color: iconColor,
-                        size: 30,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: VspSpace.roomy),
-
-                // 2. Title & Subtitle
-                Text(
-                  _isProlongedWait
-                      ? (widget.isArabic ? 'طلبك قيد المعالجة والتأكيد' : 'Processing Confirmation')
-                      : (widget.isArabic ? 'تأكيد حجز الملعب' : 'Securing Stadium Booking'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: VSPColors.textPrimary,
-                    fontSize: VspTypeSize.section,
-                    fontWeight: FontWeight.bold,
-                    decoration: TextDecoration.none,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(height: VSPSpacing.sm),
-                Text(
-                  _isProlongedWait
-                      ? (widget.isArabic
-                          ? 'إذا تم خصم المبلغ من حسابك، حجزك مضمون ومحمي بنجاح. جاري استكمال التأكيد البنكي.'
-                          : 'If payment was deducted, your booking is safe. Bank sync is completing.')
-                      : (widget.isArabic
-                          ? 'لحظات ويتم قفل الساعة بجدول الملعب وإصدار تذكرتك فورياً...'
-                          : 'Locking your slot in the stadium calendar and issuing your ticket...'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: VSPColors.textSecondary,
-                    fontSize: VspTypeSize.bodySmall,
-                    height: 1.5,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-                const SizedBox(height: VSPSpacing.xl),
-
-                // 3. Elegant Inner Steps Container (VSP SurfaceAlt)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: VSPColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(VSPRadius.md),
-                    border: Border.all(color: VSPColors.borderLight),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildStepRow(
-                        title: widget.isArabic ? 'استلام تفويض السداد البنكي' : 'Bank payment authorized',
-                        isDone: true,
-                        isActive: false,
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        child: Divider(height: 1, color: VSPColors.borderLight),
-                      ),
-                      _buildStepRow(
-                        title: widget.isArabic ? 'تثبيت وحجز الساعة بجدول الملعب' : 'Locking pitch slot in calendar',
-                        isDone: false,
-                        isActive: !_isProlongedWait,
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        child: Divider(height: 1, color: VSPColors.borderLight),
-                      ),
-                      _buildStepRow(
-                        title: widget.isArabic ? 'إصدار تذكرة الحجز الرسمية' : 'Issuing official match pass',
-                        isDone: false,
-                        isActive: false,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 22),
-
-                // 4. Bottom Action / Progress
-                if (_isProlongedWait) ...[
-                  PrimaryButton(
-                    text: widget.isArabic ? 'متابعة في قائمة حجوزاتي' : 'Go to My Bookings',
-                    height: 50,
-                    onPressed: widget.onGoToBookings,
-                  ),
-                  const SizedBox(height: VSPSpacing.md),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: VSPColors.whatsApp.withValues(alpha: 0.08),
-                        side: BorderSide(color: VSPColors.whatsApp.withValues(alpha: 0.5)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.button)),
-                      ),
-                      icon: const Icon(Iconsax.message_copy, color: VSPColors.whatsApp, size: 18),
-                      label: Text(
-                        widget.isArabic ? 'مساعدة فورية عبر واتساب' : 'WhatsApp Instant Support',
-                        style: const TextStyle(
-                          color: VSPColors.whatsApp,
-                          fontWeight: FontWeight.bold,
-                          fontSize: VspTypeSize.body,
-                          decoration: TextDecoration.none,
+                    child: Column(
+                      children: [
+                        _buildStepRow(
+                          title: widget.isArabic ? 'طلب التحقق من الدفع' : 'Verification requested',
+                          isDone: true,
+                          isActive: false,
                         ),
-                      ),
-                      onPressed: _contactSupport,
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Divider(height: 1, color: VSPColors.borderLight),
+                        ),
+                        _buildStepRow(
+                          title: widget.isArabic ? 'التحقق من حالة الدفع' : 'Check payment status',
+                          isDone: false,
+                          isActive: !_isProlongedWait,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          child: Divider(height: 1, color: VSPColors.borderLight),
+                        ),
+                        _buildStepRow(
+                          title: widget.isArabic ? 'تأكيد الحجز وإصدار التذكرة' : 'Confirm booking and issue ticket',
+                          isDone: false,
+                          isActive: false,
+                        ),
+                      ],
                     ),
                   ),
-                ] else ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
+                  const SizedBox(height: 22),
+
+                  // 4. Bottom Action / Progress
+                  if (_isProlongedWait) ...[
+                    PrimaryButton(
+                      text: widget.isArabic ? 'حجوزاتي' : 'My Bookings',
+                      height: 50,
+                      onPressed: widget.onGoToBookings,
+                    ),
+                    const SizedBox(height: VSPSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: VSPColors.whatsApp.withValues(alpha: 0.08),
+                          side: BorderSide(color: VSPColors.whatsApp.withValues(alpha: 0.5)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.button)),
                         ),
-                      ),
-                      const SizedBox(width: VspSpace.compact),
-                      Text(
-                        widget.isArabic ? 'جاري التحقق الفوري مع البنك...' : 'Verifying transaction...',
-                        style: const TextStyle(
-                          fontSize: VspTypeSize.bodySmall,
-                          color: VSPColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.none,
+                        icon: const Icon(Iconsax.message_copy, color: VSPColors.whatsApp, size: 18),
+                        label: Text(
+                          widget.isArabic ? 'دعم واتساب' : 'WhatsApp support',
+                          style: const TextStyle(
+                            color: VSPColors.whatsApp,
+                            fontWeight: FontWeight.bold,
+                            fontSize: VspTypeSize.body,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
+                        onPressed: _contactSupport,
                       ),
-                    ],
-                  ),
+                    ),
+                  ] else ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(VSPColors.accent),
+                          ),
+                        ),
+                        const SizedBox(width: VspSpace.compact),
+                        Flexible(
+                          child: Text(
+                            widget.isArabic ? 'جاري التحقق…' : 'Verifying…',
+                            style: const TextStyle(
+                              fontSize: VspTypeSize.bodySmall,
+                              color: VSPColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

@@ -55,7 +55,7 @@ void main() {
         addTearDown(bookingProvider.dispose);
         final captureKey = GlobalKey();
         final now = DateTime.now();
-        final start = now.add(const Duration(hours: 2));
+        final start = DateTime(now.year + 1, 12, 28, 23, 59);
         final end = start.add(const Duration(hours: 1));
         final draft = BookingDraft(
           stadiumId: 'fixture-stadium',
@@ -146,6 +146,8 @@ void main() {
           tester.widget<PaymentCountdownHeader>(header).totalAmountWithFees,
           isNull,
         );
+        expect(find.text('${start.year}/12/28'), findsOneWidget);
+        expect(find.text(ar ? '11:59 م' : '11:59 PM'), findsOneWidget);
         final retry = find.text(ar ? 'إعادة المحاولة' : 'Retry');
         await tester.ensureVisible(retry);
         await tester.tap(retry);
