@@ -101,8 +101,9 @@ class ChatMessageBubble extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!isMe)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+                Wrap(
+                  spacing: VSPSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       message.senderName,
@@ -113,7 +114,6 @@ class ChatMessageBubble extends StatelessWidget {
                       ),
                     ),
                     if (host) ...[
-                      const SizedBox(width: VSPSpacing.xs),
                       Text(
                         isArabic ? '[المُضيف ]' : '[HOST ]',
                         style: const TextStyle(

@@ -60,6 +60,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
+  late final _repository = context.read<ChatRepository?>() ?? ChatRepository();
   Stream<List<ChatMessage>>? _messagesStream;
   String? _streamConversationId;
   bool _isSending = false;
@@ -73,14 +74,14 @@ class _ChatScreenState extends State<ChatScreen> {
       if (mounted) setState(() { _checkingPolicy = false; _canSend = false; });
       return;
     }
-    final allowed = await ChatRepository().canWriteConversation(_conversationKey);
+    final allowed = await _repository.canWriteConversation(_conversationKey);
     if (mounted) setState(() { _checkingPolicy = false; _canSend = allowed; });
   }
 
   Stream<List<ChatMessage>> _getMessagesStream(String currentUserId) {
     if (_messagesStream != null && _streamConversationId == _conversationKey) return _messagesStream!;
     _streamConversationId = _conversationKey;
-    _messagesStream = ChatRepository().getChatMessages(_conversationKey, currentUserId: currentUserId);
+    _messagesStream = _repository.getChatMessages(_conversationKey, currentUserId: currentUserId);
     return _messagesStream!;
   }
 
@@ -99,10 +100,12 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     ChatScreen._activeBookingId = widget.booking?.id;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
       final id = context.read<AuthProvider>().currentUser?.id;
       if (id == null) return;
       await _loadPolicy();
-      await ChatRepository().markMessagesAsRead(_conversationKey, id);
+      if (!mounted) return;
+      await _repository.markMessagesAsRead(_conversationKey, id);
     });
   }
 
@@ -131,7 +134,7 @@ class _ChatScreenState extends State<ChatScreen> {
         text: text,
         timestamp: DateTime.now(),
       );
-      await ChatRepository().sendMessage(_conversationKey, message);
+      await _repository.sendMessage(_conversationKey, message);
       _messageController.clear();
       AnalyticsService.logChatMessageSent(widget.booking?.bookingType.name ?? 'direct');
       await _loadPolicy();
@@ -151,6 +154,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final currentUserId = auth.currentUser?.id ?? '';
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final targetUserId = _reportTarget(currentUserId);
+    final hasBookingBanner = widget.booking != null;
 
     return VSPScaffold(
       backgroundColor: VSPColors.background,
@@ -158,9 +162,14 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: VSPColors.surface,
         elevation: 0,
         leading: const VSPBackButton(),
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 72 : null,
         title: widget.booking != null
             ? ChatAppBarTitle(booking: widget.booking!, currentUserId: currentUserId)
-            : Text(widget.conversationTitle ?? (ar ? 'المحادثة' : 'Conversation')),
+            : Text(
+                widget.conversationTitle ?? (ar ? 'المحادثة' : 'Conversation'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
         actions: [
           if (widget.booking != null)
             IconButton(
@@ -236,9 +245,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 controller: _scrollController,
                 reverse: true,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                itemCount: messages.length + 1,
+                itemCount: messages.length + (hasBookingBanner ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (index == messages.length) {
+                  if (hasBookingBanner && index == messages.length) {
                     return ChatSystemBanner(booking: widget.booking, currentUserId: currentUserId, isSpecialChat: false);
                   }
                   final message = messages[index];

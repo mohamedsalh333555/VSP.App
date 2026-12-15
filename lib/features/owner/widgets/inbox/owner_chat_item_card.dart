@@ -51,27 +51,34 @@ class OwnerChatItemCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: hasUnread ? FontWeight.bold : FontWeight.normal,
-                            ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final stack = constraints.maxWidth < 180 &&
+                            MediaQuery.textScalerOf(context).scale(1) > 1.25;
+                        final name = Text(
+                          title,
+                          maxLines: stack ? 3 : 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: hasUnread ? FontWeight.bold : FontWeight.normal,
                           ),
-                        ),
-                        const SizedBox(width: VSPSpacing.sm),
-                        Text(
+                        );
+                        final time = Text(
                           timeStr,
                           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                             color: VSPColors.textSecondary,
                           ),
-                        ),
-                      ],
+                        );
+                        if (stack) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [name, const SizedBox(height: VSPSpacing.xs), time],
+                          );
+                        }
+                        return Row(
+                          children: [Expanded(child: name), const SizedBox(width: VSPSpacing.sm), time],
+                        );
+                      },
                     ),
                     const SizedBox(height: VSPSpacing.xs),
                     Text(
@@ -86,9 +93,14 @@ class OwnerChatItemCard extends StatelessWidget {
               ),
               if (hasUnread) ...[
                 const SizedBox(width: VSPSpacing.md),
-                CircleAvatar(
-                  radius: 10,
-                  backgroundColor: VSPColors.accent,
+                Container(
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: VSPColors.accent,
+                    borderRadius: BorderRadius.circular(VSPRadius.full),
+                  ),
                   child: Text(
                     unreadCount > 0 ? '$unreadCount' : '',
                     style: const TextStyle(

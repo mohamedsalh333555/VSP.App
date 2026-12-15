@@ -22,7 +22,20 @@ class OwnerInboxScreen extends StatefulWidget {
 }
 
 class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
- final ChatRepository _chatRepository = ChatRepository();
+ late final ChatRepository _chatRepository =
+     context.read<ChatRepository?>() ?? ChatRepository();
+ Stream<List<Map<String, dynamic>>>? _conversations;
+ String? _conversationsOwner;
+
+ Stream<List<Map<String, dynamic>>> _ownerConversations(String ownerId) {
+   if (_conversations == null || _conversationsOwner != ownerId) {
+     _conversationsOwner = ownerId;
+     _userCache.clear();
+     _isFetchingUsers = false;
+     _conversations = _chatRepository.streamUserConversations(ownerId);
+   }
+   return _conversations!;
+ }
 
  /// N+1 FIX: Local in-memory cache of user profiles keyed by user-id.
  /// Populated via a single batch Supabase query whenever the conversation
@@ -35,8 +48,11 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
  final missing = userIds.where((id) => id.isNotEmpty && !_userCache.containsKey(id)).toList();
  if (missing.isEmpty || _isFetchingUsers) return;
  _isFetchingUsers = true;
+ final ownerAtRequest = _conversationsOwner;
  try {
- final rows = await UserRepository().getUserSummariesByIds(missing);
+ final users = context.read<UserRepository?>() ?? UserRepository();
+ final rows = await users.getUserSummariesByIds(missing);
+ if (!mounted || ownerAtRequest != _conversationsOwner) return;
  for (final map in rows) {
  _userCache[map['id'].toString()] = map;
  }
@@ -44,7 +60,7 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
  } catch (e) {
  debugPrint(' Owner inbox prefetch users notice: $e');
  } finally {
- _isFetchingUsers = false;
+ if (ownerAtRequest == _conversationsOwner) _isFetchingUsers = false;
  }
  }
 
@@ -54,7 +70,7 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
 
  @override
  Widget build(BuildContext context) {
- final auth = Provider.of<AuthProvider>(context, listen: false);
+ final auth = context.watch<AuthProvider>();
  final ownerId = auth.currentUser?.id ?? '';
  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
@@ -79,7 +95,7 @@ class _OwnerInboxScreenState extends State<OwnerInboxScreen> {
  ],
  ),
  body: StreamBuilder<List<Map<String, dynamic>>>(
- stream: _chatRepository.streamUserConversations(ownerId),
+ stream: _ownerConversations(ownerId),
  builder: (context, snapshot) {
  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
  return const Center(child: CircularProgressIndicator(color: VSPColors.accent));
