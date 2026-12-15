@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
@@ -25,21 +26,22 @@ class TournamentBracketsScreen extends StatefulWidget {
 }
 
 class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
-  int _refreshKey = 0;
-  final TransformationController _transformController = TransformationController();
+  late final TournamentRepository _repository;
+  late Stream<List<TournamentMatch>> _matchesStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = context.read<TournamentRepository?>() ?? TournamentRepository();
+    _matchesStream = _repository.getTournamentMatches(widget.championship.id);
+  }
 
   void _refreshMatches() {
     if (mounted) {
       setState(() {
-        _refreshKey++;
+        _matchesStream = _repository.getTournamentMatches(widget.championship.id);
       });
     }
-  }
-
-  @override
-  void dispose() {
-    _transformController.dispose();
-    super.dispose();
   }
 
   Widget _buildAdvanceGroupsBanner(BuildContext context, bool isArabic) {
@@ -81,7 +83,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
               height: 44,
               onPressed: () async {
                 try {
-                  await TournamentRepository().advanceGroupsToKnockout(widget.championship.id);
+                  await _repository.advanceGroupsToKnockout(widget.championship.id);
                   _refreshMatches();
                   if (context.mounted) {
                     VSPFeedback.showSuccess(
@@ -115,8 +117,7 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
     final isStandingsEligible = isLeague || widget.championship.type == 'GroupsAndKnockout';
 
     return StreamBuilder<List<TournamentMatch>>(
-      key: ValueKey(_refreshKey),
-      stream: TournamentRepository().getTournamentMatches(widget.championship.id),
+      stream: _matchesStream,
       builder: (context, snapshot) {
         if (snapshot.hasError && (!snapshot.hasData || snapshot.data!.isEmpty)) {
           return VSPScaffold(
@@ -128,15 +129,19 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                 children: [
                   const Icon(Iconsax.refresh_copy, color: VSPColors.warning, size: 36),
                   const SizedBox(height: VSPSpacing.md),
-                  const Text(
-                    'تعذر التحديث اللحظي، اسحب للأسفل للتحديث',
-                    style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
+                    child: Text(
+                      isArabic ? 'تعذّر تحميل المباريات' : 'Could not load matches',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.body),
+                    ),
                   ),
                   const SizedBox(height: VSPSpacing.lg),
                   ElevatedButton.icon(
-                    onPressed: () => setState(() => _refreshKey++),
+                    onPressed: _refreshMatches,
                     icon: const Icon(Iconsax.refresh_copy, size: 18),
-                    label: const Text('إعادة المحاولة'),
+                    label: Text(isArabic ? 'إعادة المحاولة' : 'Try again'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: VSPColors.accent,
                       foregroundColor: Colors.black,
@@ -149,9 +154,10 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
         }
 
         if (!snapshot.hasData) {
-          return const VSPScaffold(
+          return VSPScaffold(
             backgroundColor: VSPColors.background,
-            body: Center(child: CircularProgressIndicator(color: VSPColors.accent)),
+            appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, leading: const VSPBackButton()),
+            body: const Center(child: CircularProgressIndicator(color: VSPColors.accent)),
           );
         }
 

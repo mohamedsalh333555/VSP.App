@@ -45,13 +45,10 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    // Use asBroadcastStream() to allow multiple listeners (TabBarView rebuilds).
-    _singleChampionshipStream = TournamentRepository()
-        .getSingleChampionshipStream(widget.championship.id)
-        .asBroadcastStream();
-    _matchesStream = TournamentRepository()
-        .getTournamentMatches(widget.championship.id)
-        .asBroadcastStream();
+    final repository = context.read<TournamentRepository?>() ?? TournamentRepository();
+    _singleChampionshipStream =
+        repository.getSingleChampionshipStream(widget.championship.id);
+    _matchesStream = repository.getTournamentMatches(widget.championship.id);
     _checkUserTeamState();
   }
 
@@ -192,11 +189,9 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
         final isTeamRegistered = _myTeam != null && championship.joinedTeams.contains(_myTeam!.id);
         final isFull = championship.isFull || championship.joinedTeams.length >= championship.maxTeams;
 
-        final DateTime effectiveStartDate = (championship.status == 'ongoing' ||
-                DateTime.now().isAfter(championship.startDate))
-            ? DateTime.now()
-            : championship.startDate;
-        final startDateDisplay = AppDateFormatter.formatDayMonth(effectiveStartDate, isArabic ? 'ar' : 'en');
+        final startDateDisplay = AppDateFormatter.formatDayMonth(
+          championship.startDate, isArabic ? 'ar' : 'en',
+        );
 
         return VSPScaffold(
           backgroundColor: VSPColors.background,
@@ -205,7 +200,9 @@ class _ChampionshipDetailsScreenState extends State<ChampionshipDetailsScreen> w
             elevation: 0,
             centerTitle: true,
             title: Text(
-              isArabic ? 'تفاصيل البطولة' : 'Championship Details',
+              isArabic ? 'تفاصيل البطولة' : 'Tournament details',
+              maxLines: 2,
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             leading: const VSPBackButton(),

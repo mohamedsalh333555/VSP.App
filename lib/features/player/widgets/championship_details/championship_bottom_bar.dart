@@ -64,7 +64,7 @@ class ChampionshipBottomBar extends StatelessWidget {
             return PrimaryButton(
               text: status == 'completed'
                   ? (isArabic ? 'عرض البطولة' : 'View championship')
-                  : (isArabic ? 'عرض المباريات والجدول' : 'View matches & standings'),
+                  : (isArabic ? 'عرض المباريات' : 'View matches'),
               onPressed: onViewBrackets,
             );
           }

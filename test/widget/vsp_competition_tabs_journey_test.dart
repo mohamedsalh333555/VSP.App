@@ -8,6 +8,11 @@ import 'package:vsp_application/core/repositories/season_xp_repository.dart';
 import 'package:vsp_application/core/repositories/tournament_repository.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
 import 'package:vsp_application/data/models.dart';
+import 'package:vsp_application/core/utils/app_date_formatter.dart';
+import 'package:vsp_application/features/owner/screens/tournament_brackets_screen.dart';
+import 'package:vsp_application/features/player/screens/championship_details_screen.dart';
+import 'package:vsp_application/features/player/widgets/championship_details/championship_details_header.dart';
+import 'package:vsp_application/shared/widgets/vsp_back_button.dart';
 import 'package:vsp_application/data/models/team_gamification_models.dart';
 import 'package:vsp_application/features/player/screens/champion_screen.dart';
 import 'package:vsp_application/features/player/widgets/champion/strongest_team_tab.dart';
@@ -33,6 +38,58 @@ class _CompetitionPlayer extends ChangeNotifier implements AuthProvider {
 }
 
 class _FixtureTournaments extends Fake implements TournamentRepository {
+  _FixtureTournaments();
+  int matchSubscriptions = 0;
+  static final start = DateTime.now().add(const Duration(days: 5));
+  late final item = Championship(
+    id: 'fixture-cup',
+    name: 'Aswan Fixture Cup',
+    type: 'Cup',
+    sportType: 'Football',
+    logoUrl: '',
+    startDate: start,
+    endDate: start.add(const Duration(days: 7)),
+    entryFee: 0,
+    grandPrize: 0,
+    maxTeams: 8,
+    joinedTeams: const ['fixture-team'],
+    ownerId: 'fixture-owner',
+    governorate: 'Aswan',
+    isApproved: true,
+    creationFeePaid: true,
+  );
+
+  @override
+  Stream<Championship?> getSingleChampionshipStream(String championshipId) =>
+      Stream.value(item.copyWith(status: 'ongoing'));
+
+  @override
+  Stream<List<TournamentMatch>> getTournamentMatches(String championshipId) {
+    expect(championshipId, item.id);
+    if (++matchSubscriptions == 2) {
+      return Stream.error(StateError('synthetic read error'));
+    }
+    return Stream.value([
+      TournamentMatch(
+        id: 'semi-fixture',
+        championshipId: item.id,
+        roundIndex: 1,
+        matchIndex: 0,
+        homeTeamId: 'fixture-team',
+        homeTeamName: 'Fixture Falcons',
+        awayTeamId: 'fixture-rivals',
+        awayTeamName: 'Fixture Rivals',
+        scheduledTime: start,
+      ),
+      TournamentMatch(
+        id: 'final-fixture',
+        championshipId: item.id,
+        roundIndex: 0,
+        matchIndex: 0,
+      ),
+    ]);
+  }
+
   @override
   Stream<List<Championship>> getChampionshipsStream({
     String? governorate,
@@ -41,26 +98,7 @@ class _FixtureTournaments extends Fake implements TournamentRepository {
     String? ownerId,
   }) {
     expect(governorate, 'Aswan');
-    final start = DateTime.now().add(const Duration(days: 5));
-    return Stream.value([
-      Championship(
-        id: 'fixture-cup',
-        name: 'Aswan Fixture Cup',
-        type: 'Cup',
-        sportType: 'Football',
-        logoUrl: '',
-        startDate: start,
-        endDate: start.add(const Duration(days: 7)),
-        entryFee: 0,
-        grandPrize: 0,
-        maxTeams: 8,
-        joinedTeams: const ['fixture-team'],
-        ownerId: 'fixture-owner',
-        governorate: 'Aswan',
-        isApproved: true,
-        creationFeePaid: true,
-      ),
-    ]);
+    return Stream.value([item]);
   }
 }
 
@@ -161,13 +199,12 @@ void main() {
         final auth = _CompetitionPlayer();
         addTearDown(auth.dispose);
         final captureKey = GlobalKey();
+        final tournaments = _FixtureTournaments();
         await tester.pumpWidget(
           MultiProvider(
             providers: [
               ChangeNotifierProvider<AuthProvider>.value(value: auth),
-              Provider<TournamentRepository>(
-                create: (_) => _FixtureTournaments(),
-              ),
+              Provider<TournamentRepository>(create: (_) => tournaments),
               Provider<GamificationRepository>(
                 create: (_) => _FixtureCompetition(),
               ),
@@ -196,6 +233,76 @@ void main() {
           captureKey,
           'competition-tournaments-$locale',
         );
+        await tester.tap(find.text('Aswan Fixture Cup'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ChampionshipDetailsScreen), findsOneWidget);
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(ChampionshipDetailsScreen)),
+        )!;
+        expect(
+          tester
+              .widget<ChampionshipDetailsHeader>(
+                find.byType(ChampionshipDetailsHeader),
+              )
+              .startDateDisplay,
+          AppDateFormatter.formatDayMonth(
+            _FixtureTournaments.start,
+            locale.languageCode,
+          ),
+        );
+        expect(find.text('Fixture Falcons'), findsOneWidget);
+        await captureJourney(tester, captureKey, 'competition-details-$locale');
+        await tester.ensureVisible(find.text('Fixture Falcons'));
+        await tester.pumpAndSettle();
+        expect(find.text('Fixture Falcons').hitTestable(), findsOneWidget);
+
+        await tester.tap(find.text(ar ? 'القواعد' : 'Rules'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(ar ? 'المباريات' : 'Games'));
+        await tester.pumpAndSettle();
+        expect(find.text('Fixture Falcons'), findsOneWidget);
+        expect(tournaments.matchSubscriptions, 1);
+
+        final bracketAction = find.text(
+          ar ? 'عرض جدول البطولة' : 'View bracket',
+        );
+        await tester.ensureVisible(bracketAction);
+        await tester.pumpAndSettle();
+        await tester.tap(bracketAction);
+        await tester.pumpAndSettle();
+        expect(find.byType(TournamentBracketsScreen), findsOneWidget);
+        expect(
+          find.text(ar ? 'تعذّر تحميل المباريات' : 'Could not load matches'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text(ar ? 'إعادة المحاولة' : 'Try again'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.semiFinalRound));
+        await tester.pumpAndSettle();
+        expect(find.text('Fixture Falcons vs Fixture Rivals'), findsOneWidget);
+        expect(tournaments.matchSubscriptions, 3);
+        expect(
+          find.byTooltip(ar ? 'تسجيل النتيجة' : 'Enter Score'),
+          findsNothing,
+        );
+        await captureJourney(
+          tester,
+          captureKey,
+          'competition-brackets-$locale',
+        );
+        await tester.tap(find.text(l10n.finalRound));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Fixture Falcons vs Fixture Rivals').hitTestable(),
+          findsNothing,
+        );
+        await tester.tap(find.byType(VSPBackButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(ChampionshipDetailsScreen), findsOneWidget);
+        expect(find.text('Fixture Falcons'), findsOneWidget);
+        await tester.tap(find.byType(VSPBackButton));
+        await tester.pumpAndSettle();
+        expect(find.text('Aswan Fixture Cup'), findsOneWidget);
         await tester.tap(find.text(ar ? 'ترتيب الفرق' : 'Rankings'));
         await tester.pumpAndSettle();
         expect(find.text('Monthly Fixture 1'), findsOneWidget);

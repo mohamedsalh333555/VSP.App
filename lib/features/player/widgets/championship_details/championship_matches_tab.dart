@@ -9,7 +9,7 @@ import '../../../owner/screens/tournament_brackets_screen.dart';
 
 
 /// تبويب جدول الترتيب ومباريات البطولة المجدولة
-class ChampionshipMatchesTab extends StatelessWidget {
+class ChampionshipMatchesTab extends StatefulWidget {
   final Championship championship;
   final Stream<List<TournamentMatch>> matchesStream;
 
@@ -20,7 +20,18 @@ class ChampionshipMatchesTab extends StatelessWidget {
   });
 
   @override
+  State<ChampionshipMatchesTab> createState() => _ChampionshipMatchesTabState();
+}
+
+class _ChampionshipMatchesTabState extends State<ChampionshipMatchesTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final championship = widget.championship;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return SingleChildScrollView(
@@ -33,7 +44,7 @@ class ChampionshipMatchesTab extends StatelessWidget {
 
           // Brackets Button
           PrimaryButton(
-            text: isArabic ? 'عرض شجرة القرعة والمواجهات' : 'View Tournament Brackets',
+            text: isArabic ? 'عرض جدول البطولة' : 'View bracket',
             height: 48,
             color: VSPColors.accent,
             textColor: Colors.black,
@@ -53,9 +64,19 @@ class ChampionshipMatchesTab extends StatelessWidget {
 
           // Live Match Fixtures Stream
           StreamBuilder<List<TournamentMatch>>(
-            stream: matchesStream,
+            stream: widget.matchesStream,
             builder: (context, snapshot) {
-              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              if (snapshot.hasError) {
+                return Text(isArabic
+                    ? 'تعذّر تحميل المباريات. افتح شجرة القرعة لإعادة المحاولة.'
+                    : 'Could not load matches. Open the bracket to retry.');
+              }
+              if (!snapshot.hasData) {
+                return const Center(
+                  child: CircularProgressIndicator(color: VSPColors.accent),
+                );
+              }
+              if (snapshot.data!.isEmpty) {
                 return Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),

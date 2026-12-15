@@ -80,6 +80,42 @@ class ChampionshipDetailsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
+    final compact = MediaQuery.sizeOf(context).width < 380 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final status = championship.status.trim().toLowerCase();
+    String label;
+    Color color;
+    if (status == 'cancelled') {
+      label = isArabic ? 'ملغاة' : 'Cancelled';
+      color = VSPColors.error;
+    } else if (status == 'completed') {
+      label = isArabic ? 'مكتملة' : 'Completed';
+      color = VSPColors.textSecondary;
+    } else if (status == 'ongoing') {
+      label = isArabic ? 'جارية' : 'Ongoing';
+      color = VSPColors.accent;
+    } else if (isFull || status == 'full') {
+      label = isArabic ? 'مكتمل العدد' : 'Full';
+      color = VSPColors.warning;
+    } else {
+      label = isArabic ? 'مفتوح للتسجيل' : 'Registration open';
+      color = VSPColors.accent;
+    }
+
+    final statusBadge = VSPStatusPill(
+      label: label,
+      color: color,
+      icon: status == 'cancelled'
+          ? Iconsax.close_circle_copy
+          : status == 'completed'
+              ? Iconsax.tick_circle_copy
+              : status == 'ongoing'
+                  ? Icons.play_circle_outline
+                  : (isFull || status == 'full')
+                      ? Iconsax.people_copy
+                      : Icons.edit_outlined,
+    );
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.all(VSPSpacing.md),
@@ -141,7 +177,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                             color: VSPColors.textPrimary,
                             fontWeight: FontWeight.w900,
                           ),
-                      maxLines: 1,
+                      maxLines: compact ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: VspSpace.hairline),
@@ -149,7 +185,7 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                       children: [
                         const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 12),
                         const SizedBox(width: VSPSpacing.xs),
-                        Text(
+                        Flexible(child: Text(
                           championship.governorate.isNotEmpty
                               ? EgyptGovernorates.getLocalizedName(
                                   championship.governorate,
@@ -157,51 +193,19 @@ class ChampionshipDetailsHeader extends StatelessWidget {
                                 )
                               : (isArabic ? 'مصر' : 'Egypt'),
                           style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
-                        ),
+                        )),
                       ],
                     ),
                   ],
                 ),
               ),
-              Builder(
-                builder: (context) {
-                  final status = championship.status.trim().toLowerCase();
-                  String label;
-                  Color color;
-                  if (status == 'cancelled') {
-                    label = isArabic ? 'ملغاة' : 'Cancelled';
-                    color = VSPColors.error;
-                  } else if (status == 'completed') {
-                    label = isArabic ? 'مكتملة' : 'Completed';
-                    color = VSPColors.textSecondary;
-                  } else if (status == 'ongoing') {
-                    label = isArabic ? 'جارية' : 'Ongoing';
-                    color = VSPColors.accent;
-                  } else if (isFull || status == 'full') {
-                    label = isArabic ? 'مكتمل العدد' : 'Full';
-                    color = VSPColors.warning;
-                  } else {
-                    label = isArabic ? 'مفتوح للتسجيل' : 'Registration open';
-                    color = VSPColors.accent;
-                  }
-
-                  return VSPStatusPill(
-                    label: label,
-                    color: color,
-                    icon: status == 'cancelled'
-                        ? Iconsax.close_circle_copy
-                        : status == 'completed'
-                            ? Iconsax.tick_circle_copy
-                            : status == 'ongoing'
-                                ? Icons.play_circle_outline
-                                : (isFull || status == 'full')
-                                    ? Iconsax.people_copy
-                                    : Icons.edit_outlined,
-                  );
-                },
-              ),
+              if (!compact) statusBadge,
             ],
           ),
+          if (compact) ...[
+            const SizedBox(height: VSPSpacing.sm),
+            Align(alignment: AlignmentDirectional.centerStart, child: statusBadge),
+          ],
           if (championship.status == 'open' && !isFull && championship.startDate.isAfter(DateTime.now())) ...[
             const SizedBox(height: VSPSpacing.md),
             VSPCountdownTimer(targetDate: championship.startDate),

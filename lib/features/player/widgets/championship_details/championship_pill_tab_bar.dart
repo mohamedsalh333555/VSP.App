@@ -12,6 +12,9 @@ class ChampionshipPillTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
+    final compact = MediaQuery.sizeOf(context).width < 380 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md),
       child: AnimatedBuilder(
@@ -19,7 +22,9 @@ class ChampionshipPillTabBar extends StatelessWidget {
         builder: (context, _) => VspSegmentedTabs(
           labels: isArabic
               ? const ['المباريات', 'الترتيب', 'القواعد']
-              : const ['Matches', 'Standings', 'Rules'],
+              : compact
+                  ? const ['Games', 'Table', 'Rules']
+                  : const ['Matches', 'Standings', 'Rules'],
           selectedIndex: tabController.index,
           onSelected: (index) => tabController.animateTo(index),
         ),
