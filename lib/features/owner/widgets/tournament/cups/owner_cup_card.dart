@@ -11,10 +11,7 @@ import '../../../screens/owner_tournament_dashboard_screen.dart';
 class OwnerCupCard extends StatelessWidget {
   final Championship tournament;
 
-  const OwnerCupCard({
-    super.key,
-    required this.tournament,
-  });
+  const OwnerCupCard({super.key, required this.tournament});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +27,9 @@ class OwnerCupCard extends StatelessWidget {
     final dateRange = '$startDateStr - $endDateStr';
 
     final String translatedSport = isArabic
-        ? (tournament.sportType == 'Football' ? 'كرة القدم' : tournament.sportType)
+        ? (tournament.sportType == 'Football'
+              ? 'كرة القدم'
+              : tournament.sportType)
         : tournament.sportType;
     final String translatedCategory = isArabic
         ? (tournament.type == 'Cup' ? 'كأس' : 'دوري')
@@ -41,7 +40,8 @@ class OwnerCupCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OwnerTournamentDashboardScreen(championship: tournament),
+            builder: (context) =>
+                OwnerTournamentDashboardScreen(championship: tournament),
           ),
         );
       },
@@ -60,13 +60,20 @@ class OwnerCupCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     image: tournament.imageUrl.isNotEmpty
-                        ? DecorationImage(image: NetworkImage(tournament.imageUrl), fit: BoxFit.cover)
+                        ? DecorationImage(
+                            image: NetworkImage(tournament.imageUrl),
+                            fit: BoxFit.cover,
+                          )
                         : null,
                     color: VSPColors.background,
                     border: Border.all(color: VSPColors.divider, width: 1),
                   ),
                   child: tournament.imageUrl.isEmpty
-                      ? const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 22)
+                      ? const Icon(
+                          Iconsax.cup_copy,
+                          color: VSPColors.accent,
+                          size: 22,
+                        )
                       : null,
                 ),
                 const SizedBox(width: VSPSpacing.md),
@@ -76,7 +83,8 @@ class OwnerCupCard extends StatelessWidget {
                     children: [
                       Text(
                         tournament.name,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: VSPSpacing.xs),
                       Wrap(
@@ -86,7 +94,8 @@ class OwnerCupCard extends StatelessWidget {
                         children: [
                           Text(
                             '$translatedSport • $translatedCategory',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: VSPColors.textSecondary),
                           ),
                           _buildStatusBadge(context, tournament, isArabic),
                         ],
@@ -110,12 +119,18 @@ class OwnerCupCard extends StatelessWidget {
                       isArabic: isArabic,
                     );
                   },
-                  icon: const Icon(Iconsax.share_copy, color: VSPColors.textSecondary, size: 20),
+                  icon: const Icon(
+                    Iconsax.share_copy,
+                    color: VSPColors.textSecondary,
+                    size: 20,
+                  ),
                   style: IconButton.styleFrom(
                     backgroundColor: VSPColors.surfaceAlt,
                     padding: const EdgeInsets.all(VspSpace.compact),
                     minimumSize: const Size(48, 48),
-                    shape: const CircleBorder(side: BorderSide(color: VSPColors.divider, width: 0.5)),
+                    shape: const CircleBorder(
+                      side: BorderSide(color: VSPColors.divider, width: 0.5),
+                    ),
                   ),
                 ),
               ],
@@ -124,18 +139,30 @@ class OwnerCupCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildInfoColumn(context, isArabic ? 'التاريخ' : 'DATE', dateRange),
-                _buildInfoColumn(
-                  context,
-                  isArabic ? 'رسوم الدخول' : 'ENTRY FEE',
-                  '${tournament.entryFee.toInt()} ${isArabic ? "ج.م" : "EGP"}',
+                Expanded(
+                  child: _buildInfoColumn(
+                    context,
+                    isArabic ? 'التاريخ' : 'DATE',
+                    dateRange,
+                  ),
                 ),
-                _buildInfoColumn(
-                  context,
-                  isArabic ? 'الجائزة الكبرى' : 'GRAND PRIZE',
-                  tournament.grandPrize > 0
-                      ? '${tournament.grandPrize.toInt()} ${isArabic ? "ج.م" : "EGP"}'
-                      : (isArabic ? 'كأس وميداليات' : 'Cup & Medals'),
+                const SizedBox(width: VSPSpacing.xs),
+                Expanded(
+                  child: _buildInfoColumn(
+                    context,
+                    isArabic ? 'رسوم الدخول' : 'ENTRY FEE',
+                    '${tournament.entryFee.toInt()} ${isArabic ? "ج.م" : "EGP"}',
+                  ),
+                ),
+                const SizedBox(width: VSPSpacing.xs),
+                Expanded(
+                  child: _buildInfoColumn(
+                    context,
+                    isArabic ? 'الجائزة الكبرى' : 'GRAND PRIZE',
+                    tournament.grandPrize > 0
+                        ? '${tournament.grandPrize.toInt()} ${isArabic ? "ج.م" : "EGP"}'
+                        : (isArabic ? 'كأس وميداليات' : 'Cup & Medals'),
+                  ),
                 ),
               ],
             ),
@@ -146,7 +173,9 @@ class OwnerCupCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: VSPColors.accent.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(VSPRadius.sm),
-                border: Border.all(color: VSPColors.accent.withValues(alpha: 0.25)),
+                border: Border.all(
+                  color: VSPColors.accent.withValues(alpha: 0.25),
+                ),
               ),
               child: Text(
                 isArabic
@@ -164,35 +193,50 @@ class OwnerCupCard extends StatelessWidget {
               children: [
                 if (tournament.joinedTeams.isNotEmpty)
                   SizedBox(
-                    width: 30 + (tournament.joinedTeams.length.clamp(1, 4) - 1) * 20.0,
+                    width:
+                        30 +
+                        (tournament.joinedTeams.length.clamp(1, 4) - 1) * 20.0,
                     height: 30,
                     child: Stack(
-                      children: List.generate(tournament.joinedTeams.length.clamp(0, 4), (i) {
-                        return Positioned(
-                          left: i * 18.0,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: VSPColors.surfaceAlt,
-                              border: Border.all(color: VSPColors.surface, width: 2),
+                      children: List.generate(
+                        tournament.joinedTeams.length.clamp(0, 4),
+                        (i) {
+                          return Positioned(
+                            left: i * 18.0,
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: VSPColors.surfaceAlt,
+                                border: Border.all(
+                                  color: VSPColors.surface,
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Iconsax.people_copy,
+                                color: VSPColors.accent,
+                                size: 14,
+                              ),
                             ),
-                            child: const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 14),
-                          ),
-                        );
-                      }),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                if (tournament.joinedTeams.isNotEmpty) const SizedBox(width: VSPSpacing.sm),
-                Text(
-                  isArabic
-                      ? '${tournament.joinedTeams.length} / ${tournament.maxTeams} فريق'
-                      : '${tournament.joinedTeams.length} / ${tournament.maxTeams} Teams',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: VSPColors.textSecondary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                if (tournament.joinedTeams.isNotEmpty)
+                  const SizedBox(width: VSPSpacing.sm),
+                Flexible(
+                  child: Text(
+                    isArabic
+                        ? '${tournament.joinedTeams.length} / ${tournament.maxTeams} فريق'
+                        : '${tournament.joinedTeams.length} / ${tournament.maxTeams} Teams',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: VSPColors.textSecondary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -208,22 +252,35 @@ class OwnerCupCard extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary, fontSize: VspTypeSize.micro),
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: VSPColors.textSecondary,
+            fontSize: VspTypeSize.micro,
+          ),
         ),
         const SizedBox(height: VSPSpacing.xs),
         Text(
           value,
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(
+            context,
+          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
-  Widget _buildStatusBadge(BuildContext context, Championship tourney, bool isArabic) {
+  Widget _buildStatusBadge(
+    BuildContext context,
+    Championship tourney,
+    bool isArabic,
+  ) {
     if (!tourney.isApproved) {
       return Text(
-          isArabic ? 'قيد المراجعة' : 'Pending',
-          style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
+        isArabic ? 'قيد المراجعة' : 'Pending',
+        style: const TextStyle(
+          color: VSPColors.warning,
+          fontSize: VspTypeSize.micro,
+          fontWeight: FontWeight.bold,
+        ),
       );
     }
 
@@ -243,8 +300,12 @@ class OwnerCupCard extends StatelessWidget {
     }
 
     return Text(
-        label,
-        style: TextStyle(color: badgeColor, fontSize: VspTypeSize.micro, fontWeight: FontWeight.bold),
+      label,
+      style: TextStyle(
+        color: badgeColor,
+        fontSize: VspTypeSize.micro,
+        fontWeight: FontWeight.bold,
+      ),
     );
   }
 }

@@ -204,7 +204,9 @@ class _TournamentBracketsScreenState extends State<TournamentBracketsScreen> {
                 isLeague
                     ? (isArabic ? 'جدول ومباريات الدوري' : 'League Matches & Standings')
                     : l10n.tournamentBrackets,
-                style: Theme.of(context).textTheme.displaySmall,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               bottom: TabBar(
                 isScrollable: true,

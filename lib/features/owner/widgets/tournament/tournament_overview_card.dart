@@ -31,8 +31,13 @@ class TournamentOverviewCard extends StatelessWidget {
     } else {
       switch (championship.status.toLowerCase()) {
         case 'open':
-          statusText = isArabic ? 'مفتوحة للتسجيل' : 'Open';
-          statusColor = VSPColors.accent;
+          final registrationLocked = championship.registrationLockedAt != null;
+          statusText = registrationLocked
+              ? (isArabic ? 'التسجيل مغلق' : 'Registration locked')
+              : (isArabic ? 'مفتوحة للتسجيل' : 'Open');
+          statusColor = registrationLocked
+              ? VSPColors.warning
+              : VSPColors.accent;
           break;
         case 'ongoing':
           statusText = isArabic ? 'جارية' : 'Ongoing';
@@ -68,7 +73,8 @@ class TournamentOverviewCard extends StatelessWidget {
         categoryText = championship.type;
     }
 
-    final dateRange = '${AppDateFormatter.formatDayMonth(championship.startDate, isArabic ? 'ar' : 'en')} - ${AppDateFormatter.formatDayMonth(championship.endDate, isArabic ? 'ar' : 'en')}';
+    final dateRange =
+        '${AppDateFormatter.formatDayMonth(championship.startDate, isArabic ? 'ar' : 'en')} - ${AppDateFormatter.formatDayMonth(championship.endDate, isArabic ? 'ar' : 'en')}';
 
     return VSPCard(
       margin: const EdgeInsets.all(VSPSpacing.md),
@@ -82,11 +88,17 @@ class TournamentOverviewCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: VSPColors.warning.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(color: VSPColors.warning.withValues(alpha: 0.35)),
+                border: Border.all(
+                  color: VSPColors.warning.withValues(alpha: 0.35),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Iconsax.info_circle_copy, color: VSPColors.warning, size: 20),
+                  const Icon(
+                    Iconsax.info_circle_copy,
+                    color: VSPColors.warning,
+                    size: 20,
+                  ),
                   const SizedBox(width: VspSpace.compact),
                   Expanded(
                     child: Text(
@@ -108,55 +120,73 @@ class TournamentOverviewCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildInfoItem(
-                context,
-                l10n.statusLabel,
-                statusText,
-                color: statusColor,
-              ),
-              _buildInfoItem(context, l10n.categoryLabel, categoryText),
-            ],
-          ),
-          const Divider(color: VSPColors.divider, height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildInfoItem(
-                context,
-                l10n.datesLabel,
-                dateRange,
-              ),
-              _buildInfoItem(
-                context,
-                l10n.teamsLabel,
-                '${championship.joinedTeams.length} / ${championship.maxTeams}',
-                isLtr: true,
-              ),
-            ],
-          ),
-          const Divider(color: VSPColors.divider, height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildInfoItem(
-                context,
-                isArabic ? 'وعاء الجوائز الفعلي' : 'Actual Prize Pool',
-                championship.prizePool > 0
-                    ? '${championship.prizePool.toInt()} ${isArabic ? "ج.م" : "EGP"}'
-                    : (championship.grandPrize > 0
-                        ? '${championship.grandPrize.toInt()} ${isArabic ? "ج.م" : "EGP"}'
-                        : (isArabic ? 'كأس وميداليات' : 'Cup & Medals')),
-                color: VSPColors.accent,
-              ),
-              if (championship.status == 'completed')
-                _buildInfoItem(
+              Expanded(
+                child: _buildInfoItem(
                   context,
-                  isArabic ? 'حالة التسليم' : 'Delivery Status',
-                  championship.prizeDelivered
-                      ? (isArabic ? 'تم التسليم' : 'Delivered')
-                      : (isArabic ? 'بانتظار التسليم' : 'Pending'),
-                  color: championship.prizeDelivered ? VSPColors.success : VSPColors.warning,
+                  l10n.statusLabel,
+                  statusText,
+                  color: statusColor,
                 ),
+              ),
+              const SizedBox(width: VSPSpacing.sm),
+              Expanded(
+                child: _buildInfoItem(
+                  context,
+                  l10n.categoryLabel,
+                  categoryText,
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: VSPColors.divider, height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: _buildInfoItem(context, l10n.datesLabel, dateRange),
+              ),
+              const SizedBox(width: VSPSpacing.sm),
+              Expanded(
+                child: _buildInfoItem(
+                  context,
+                  l10n.teamsLabel,
+                  '${championship.joinedTeams.length} / ${championship.maxTeams}',
+                  isLtr: true,
+                ),
+              ),
+            ],
+          ),
+          const Divider(color: VSPColors.divider, height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: _buildInfoItem(
+                  context,
+                  isArabic ? 'وعاء الجوائز الفعلي' : 'Actual Prize Pool',
+                  championship.prizePool > 0
+                      ? '${championship.prizePool.toInt()} ${isArabic ? "ج.م" : "EGP"}'
+                      : (championship.grandPrize > 0
+                            ? '${championship.grandPrize.toInt()} ${isArabic ? "ج.م" : "EGP"}'
+                            : (isArabic ? 'كأس وميداليات' : 'Cup & Medals')),
+                  color: VSPColors.accent,
+                ),
+              ),
+              if (championship.status == 'completed') ...[
+                const SizedBox(width: VSPSpacing.sm),
+                Expanded(
+                  child: _buildInfoItem(
+                    context,
+                    isArabic ? 'حالة التسليم' : 'Delivery Status',
+                    championship.prizeDelivered
+                        ? (isArabic ? 'تم التسليم' : 'Delivered')
+                        : (isArabic ? 'بانتظار التسليم' : 'Pending'),
+                    color: championship.prizeDelivered
+                        ? VSPColors.success
+                        : VSPColors.warning,
+                  ),
+                ),
+              ],
             ],
           ),
           const Divider(color: VSPColors.divider, height: 24),
@@ -166,7 +196,9 @@ class TournamentOverviewCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: VSPColors.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(VSPRadius.sm),
-              border: Border.all(color: VSPColors.accent.withValues(alpha: 0.25)),
+              border: Border.all(
+                color: VSPColors.accent.withValues(alpha: 0.25),
+              ),
             ),
             child: Text(
               isArabic
@@ -179,7 +211,8 @@ class TournamentOverviewCard extends StatelessWidget {
               ),
             ),
           ),
-          if (championship.status == 'completed' && !championship.prizeDelivered) ...[
+          if (championship.status == 'completed' &&
+              !championship.prizeDelivered) ...[
             const SizedBox(height: VSPSpacing.md),
             SizedBox(
               width: double.infinity,
@@ -188,12 +221,19 @@ class TournamentOverviewCard extends StatelessWidget {
                   backgroundColor: VSPColors.success.withValues(alpha: 0.15),
                   foregroundColor: VSPColors.success,
                   side: const BorderSide(color: VSPColors.success),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(VSPRadius.md),
+                  ),
                 ),
                 icon: const Icon(Iconsax.award_copy, size: 16),
                 label: Text(
-                  isArabic ? 'توثيق تسليم الجائزة للبطل' : 'Record Prize Delivery',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
+                  isArabic
+                      ? 'توثيق تسليم الجائزة للبطل'
+                      : 'Record Prize Delivery',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.label,
+                  ),
                 ),
                 onPressed: onRecordPrizeDelivery,
               ),
@@ -204,17 +244,23 @@ class TournamentOverviewCard extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoItem(BuildContext context, String label, String value, {Color? color, bool isLtr = false}) {
+  Widget _buildInfoItem(
+    BuildContext context,
+    String label,
+    String value, {
+    Color? color,
+    bool isLtr = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: VSPColors.textSecondary,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.1,
-              ),
+            color: VSPColors.textSecondary,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.1,
+          ),
         ),
         const SizedBox(height: VSPSpacing.xs),
         isLtr
@@ -223,17 +269,17 @@ class TournamentOverviewCard extends StatelessWidget {
                 child: Text(
                   value,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: color ?? VSPColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: color ?? VSPColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               )
             : Text(
                 value,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: color ?? VSPColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  color: color ?? VSPColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
       ],
     );

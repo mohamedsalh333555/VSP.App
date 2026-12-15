@@ -45,7 +45,9 @@ class TournamentDashboardBottomBar extends StatelessWidget {
         children: [
           if (championship.status == 'open' && !isLocked)
             PrimaryButton(
-              text: isAr ? 'إغلاق التسجيل وإنشاء القرعة' : 'Lock Registration & Generate Draw',
+              text: isAr
+                  ? 'إغلاق التسجيل وإنشاء القرعة'
+                  : 'Lock Registration & Generate Draw',
               isLoading: isLoading,
               onPressed: onStartTournament,
             ),
@@ -57,7 +59,7 @@ class TournamentDashboardBottomBar extends StatelessWidget {
             ),
             const SizedBox(height: VSPSpacing.sm),
             PrimaryButton(
-              text: isAr ? 'مراجعة جدول المباريات' : 'Review Match Fixtures',
+              text: isAr ? 'مراجعة جدول المباريات' : 'Review fixtures',
               color: VSPColors.accent.withValues(alpha: 0.1),
               textColor: VSPColors.accent,
               onPressed: () {
@@ -75,7 +77,9 @@ class TournamentDashboardBottomBar extends StatelessWidget {
           ],
           if (championship.status != 'open')
             PrimaryButton(
-              text: isAr ? 'إدارة المباريات وجدول البطولة' : l10n.viewBrackets.toUpperCase(),
+              text: isAr
+                  ? 'إدارة المباريات وجدول البطولة'
+                  : l10n.viewBrackets.toUpperCase(),
               color: VSPColors.accent.withValues(alpha: 0.1),
               textColor: VSPColors.accent,
               onPressed: () {
@@ -90,7 +94,8 @@ class TournamentDashboardBottomBar extends StatelessWidget {
                 );
               },
             ),
-          if (championship.status == 'completed' || championship.championTeamName != null) ...[
+          if (championship.status == 'completed' ||
+              championship.championTeamName != null) ...[
             const SizedBox(height: VSPSpacing.md),
             Container(
               width: double.infinity,
@@ -103,16 +108,22 @@ class TournamentDashboardBottomBar extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Iconsax.cup_copy, color: VSPColors.accent, size: 24),
+                  const Icon(
+                    Iconsax.cup_copy,
+                    color: VSPColors.accent,
+                    size: 24,
+                  ),
                   const SizedBox(width: VspSpace.compact),
-                  Text(
-                    isAr
-                        ? 'بطل البطولة: ${championship.championTeamName ?? ""}'
-                        : 'Champion: ${championship.championTeamName ?? ""}',
-                    style: const TextStyle(
-                      color: VSPColors.accent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: VspTypeSize.subtitle,
+                  Flexible(
+                    child: Text(
+                      isAr
+                          ? 'بطل البطولة: ${championship.championTeamName ?? ""}'
+                          : 'Champion: ${championship.championTeamName ?? ""}',
+                      style: const TextStyle(
+                        color: VSPColors.accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: VspTypeSize.subtitle,
+                      ),
                     ),
                   ),
                 ],

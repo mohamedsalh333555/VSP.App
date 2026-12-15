@@ -32,9 +32,12 @@ class TournamentTeamCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.lg),
         border: Border.all(color: VSPColors.divider),
       ),
-      child: Row(
-        children: [
-          CircleAvatar(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact =
+              constraints.maxWidth < 300 &&
+              MediaQuery.textScalerOf(context).scale(14) > 18;
+          final avatar = CircleAvatar(
             radius: 22,
             backgroundColor: VSPColors.surfaceAlt,
             child: ClipOval(
@@ -44,32 +47,41 @@ class TournamentTeamCard extends StatelessWidget {
                       width: 44,
                       height: 44,
                       fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) =>
-                          const Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 20),
+                      errorWidget: (_, __, ___) => const Icon(
+                        Iconsax.people_copy,
+                        color: VSPColors.textSecondary,
+                        size: 20,
+                      ),
                     )
-                  : const Icon(Iconsax.people_copy, color: VSPColors.textSecondary, size: 20),
+                  : const Icon(
+                      Iconsax.people_copy,
+                      color: VSPColors.textSecondary,
+                      size: 20,
+                    ),
             ),
-          ),
-          const SizedBox(width: VSPSpacing.md),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  team.name,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
+          );
+          final identity = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                team.name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: VspTypeSize.subtitle,
                 ),
-                const SizedBox(height: VspSpace.hairline),
-                Text(
-                  team.captainName,
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+              ),
+              const SizedBox(height: VspSpace.hairline),
+              Text(
+                team.captainName,
+                style: const TextStyle(
+                  color: VSPColors.textSecondary,
+                  fontSize: VspTypeSize.label,
                 ),
-              ],
-            ),
-          ),
-
-          GestureDetector(
+              ),
+            ],
+          );
+          final payment = GestureDetector(
             onTap: () {
               VSPFeedback.showInfo(
                 context,
@@ -102,7 +114,9 @@ class TournamentTeamCard extends StatelessWidget {
                   ),
                   const SizedBox(width: VSPSpacing.xs),
                   Text(
-                    isPaid ? (isArabic ? 'تم الدفع' : 'Paid') : (isArabic ? 'معلق' : 'Pending'),
+                    isPaid
+                        ? (isArabic ? 'تم الدفع' : 'Paid')
+                        : (isArabic ? 'معلق' : 'Pending'),
                     style: TextStyle(
                       color: isPaid ? VSPColors.success : VSPColors.warning,
                       fontSize: VspTypeSize.caption,
@@ -112,15 +126,49 @@ class TournamentTeamCard extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-
-          const SizedBox(width: VSPSpacing.md),
-
-          IconButton(
-            icon: const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 20),
+          );
+          final remove = IconButton(
+            icon: const Icon(
+              Iconsax.trash_copy,
+              color: VSPColors.error,
+              size: 20,
+            ),
+            tooltip: isArabic ? 'إزالة الفريق' : 'Remove team',
             onPressed: onDelete,
-          ),
-        ],
+          );
+          if (compact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    avatar,
+                    const SizedBox(width: VSPSpacing.md),
+                    Expanded(child: identity),
+                  ],
+                ),
+                const SizedBox(height: VSPSpacing.xs),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(child: payment),
+                    remove,
+                  ],
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              avatar,
+              const SizedBox(width: VSPSpacing.md),
+              Expanded(child: identity),
+              payment,
+              const SizedBox(width: VSPSpacing.md),
+              remove,
+            ],
+          );
+        },
       ),
     );
   }
@@ -139,14 +187,20 @@ Future<void> showDeleteTeamConfirmationDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: VSPColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(VSPRadius.lg),
+      ),
       title: Row(
         children: [
           const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 22),
           const SizedBox(width: VSPSpacing.sm),
           Text(
             isArabic ? 'إلغاء انضمام الفريق؟' : 'Remove Team?',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: VspTypeSize.title,
+            ),
           ),
         ],
       ),
@@ -154,7 +208,11 @@ Future<void> showDeleteTeamConfirmationDialog(
         isArabic
             ? 'هل أنت متأكد من إلغاء انضمام فريق "${team.name}" من هذه البطولة؟'
             : 'Are you sure you want to remove team "${team.name}" from this tournament?',
-        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall, height: 1.4),
+        style: const TextStyle(
+          color: VSPColors.textSecondary,
+          fontSize: VspTypeSize.bodySmall,
+          height: 1.4,
+        ),
       ),
       actions: [
         TextButton(
@@ -169,7 +227,9 @@ Future<void> showDeleteTeamConfirmationDialog(
           style: ElevatedButton.styleFrom(
             backgroundColor: VSPColors.error,
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(VSPRadius.sm),
+            ),
           ),
           child: Text(
             isArabic ? 'تأكيد الحذف' : 'Confirm Remove',
@@ -182,11 +242,15 @@ Future<void> showDeleteTeamConfirmationDialog(
 
   if (confirm == true && context.mounted) {
     try {
-      final result =
-          await TournamentRepository().removeTournamentTeam(championship.id, team.id);
+      final result = await TournamentRepository().removeTournamentTeam(
+        championship.id,
+        team.id,
+      );
       if (result.isSuccess && context.mounted) {
-        final updatedList = List<String>.from(championship.joinedTeams)..remove(team.id);
-        final updatedPaid = List<String>.from(championship.paidTeams)..remove(team.id);
+        final updatedList = List<String>.from(championship.joinedTeams)
+          ..remove(team.id);
+        final updatedPaid = List<String>.from(championship.paidTeams)
+          ..remove(team.id);
         final updated = championship.copyWith(
           joinedTeams: updatedList,
           paidTeams: updatedPaid,
@@ -194,20 +258,25 @@ Future<void> showDeleteTeamConfirmationDialog(
         onTeamRemoved(updated);
         VSPFeedback.showSuccess(
           context,
-          isArabic ? 'تم إلغاء انضمام الفريق بنجاح.' : 'Team removed successfully.',
+          isArabic
+              ? 'تم إلغاء انضمام الفريق بنجاح.'
+              : 'Team removed successfully.',
         );
       } else if (result.isFailure && context.mounted) {
         // [H-04]: Show the structured error message — no silent failure.
         VSPFeedback.showError(
           context,
-          result.errorMessage ?? (isArabic ? 'فشل إزالة الفريق.' : 'Failed to remove team.'),
+          result.errorMessage ??
+              (isArabic ? 'فشل إزالة الفريق.' : 'Failed to remove team.'),
         );
       }
     } catch (e) {
       if (context.mounted) {
-        VSPFeedback.showError(context, e.toString().replaceAll('Exception:', ''));
+        VSPFeedback.showError(
+          context,
+          e.toString().replaceAll('Exception:', ''),
+        );
       }
     }
   }
 }
-

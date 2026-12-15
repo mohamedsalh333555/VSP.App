@@ -28,8 +28,11 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final bool hasScheduledMatches = matches.any((m) => m.scheduledTime != null);
-    final bool isRoundStartedOrFinished = TournamentRoundScheduleCalculator.isRoundLocked(matches);
+    final bool hasScheduledMatches = matches.any(
+      (m) => m.scheduledTime != null,
+    );
+    final bool isRoundStartedOrFinished =
+        TournamentRoundScheduleCalculator.isRoundLocked(matches);
 
     // Locked if matches in this round have already started or finished
     if (isRoundStartedOrFinished) {
@@ -48,7 +51,11 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                 color: Colors.white10,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Iconsax.lock_copy, color: VSPColors.textSecondary, size: 14),
+              child: const Icon(
+                Iconsax.lock_copy,
+                color: VSPColors.textSecondary,
+                size: 14,
+              ),
             ),
             const SizedBox(width: VSPSpacing.md),
             Expanded(
@@ -56,15 +63,24 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isArabic ? 'جدول مباريات $roundName (مُغلق )' : '$roundName Schedule (Locked )',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
+                    isArabic
+                        ? 'جدول مباريات $roundName (مُغلق )'
+                        : '$roundName Schedule (Locked )',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: VspTypeSize.bodySmall,
+                    ),
                   ),
                   const SizedBox(height: VspSpace.hairline),
                   Text(
                     isArabic
                         ? 'تم بدء مباريات هذا الدور وتسجيل نتائجها (لا يمكن إعادة الجدولة التلقائية)'
                         : 'Matches in this round have started (Auto-scheduling locked)',
-                    style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
+                    style: const TextStyle(
+                      color: VSPColors.textSecondary,
+                      fontSize: VspTypeSize.caption,
+                    ),
                   ),
                 ],
               ),
@@ -81,80 +97,125 @@ class TournamentRoundAutoScheduleBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(VSPRadius.md),
         border: Border.all(color: VSPColors.accent.withValues(alpha: 0.4)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(VspSpace.compact),
-            decoration: BoxDecoration(
-              color: VSPColors.accent.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Iconsax.magic_star_copy, color: VSPColors.accent, size: 16),
-          ),
-          const SizedBox(width: VSPSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isArabic
-                      ? (hasScheduledMatches ? 'تعديل جدول $roundName' : 'جدولة تلقائية لمباريات $roundName')
-                      : (hasScheduledMatches ? 'Manage $roundName Schedule' : 'Auto-Schedule $roundName'),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(VspSpace.compact),
+                decoration: BoxDecoration(
+                  color: VSPColors.accent.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: VspSpace.hairline),
-                Text(
-                  isArabic
-                      ? (hasScheduledMatches
-                          ? 'تم جدولة مباريات هذا الدور. يمكنك التصفير أو إعادة الجدولة'
-                          : 'توليد المواعيد والتواريخ تلقائياً لـ ${matches.length} مباراة')
-                      : (hasScheduledMatches
-                          ? 'Matches scheduled. You can reset or re-schedule.'
-                          : 'Auto generate dates for ${matches.length} matches'),
-                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption),
+                child: const Icon(
+                  Iconsax.magic_star_copy,
+                  color: VSPColors.accent,
+                  size: 16,
+                ),
+              ),
+              const SizedBox(width: VSPSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? (hasScheduledMatches
+                                ? 'تعديل جدول $roundName'
+                                : 'جدولة تلقائية لمباريات $roundName')
+                          : (hasScheduledMatches
+                                ? 'Manage $roundName Schedule'
+                                : 'Auto-Schedule $roundName'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: VspTypeSize.bodySmall,
+                      ),
+                    ),
+                    const SizedBox(height: VspSpace.hairline),
+                    Text(
+                      isArabic
+                          ? (hasScheduledMatches
+                                ? 'تم جدولة مباريات هذا الدور. يمكنك التصفير أو إعادة الجدولة'
+                                : 'توليد المواعيد والتواريخ تلقائياً لـ ${matches.length} مباراة')
+                          : (hasScheduledMatches
+                                ? 'Matches scheduled. You can reset or re-schedule.'
+                                : 'Auto generate dates for ${matches.length} matches'),
+                      style: const TextStyle(
+                        color: VSPColors.textSecondary,
+                        fontSize: VspTypeSize.caption,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: VSPSpacing.sm),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: VSPSpacing.xs,
+              runSpacing: VSPSpacing.xs,
+              children: [
+                if (hasScheduledMatches) ...[
+                  IconButton(
+                    tooltip: isArabic
+                        ? 'تصفير الجدول وإلغاء المواعيد '
+                        : 'Reset Round Schedule',
+                    icon: const Icon(
+                      Iconsax.rotate_left_copy,
+                      color: VSPColors.error,
+                      size: 16,
+                    ),
+                    onPressed: () {
+                      showResetRoundScheduleConfirmationDialog(
+                        context,
+                        championshipId: championship.id,
+                        roundIndex: roundIndex,
+                        matches: matches,
+                        roundName: roundName,
+                        onScheduleReset: onRefresh,
+                      );
+                    },
+                  ),
+                ],
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: VSPColors.accent,
+                    foregroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(VSPRadius.sm),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                  ),
+                  onPressed: () {
+                    showAutoScheduleModalSheet(
+                      context,
+                      championship: championship,
+                      roundIndex: roundIndex,
+                      matches: matches,
+                      roundName: roundName,
+                      onScheduleSaved: onRefresh,
+                    );
+                  },
+                  child: Text(
+                    isArabic
+                        ? (hasScheduledMatches ? 'إعادة الجدولة ' : 'جدولة ')
+                        : (hasScheduledMatches ? 'Re-Schedule ' : 'Schedule '),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: VspTypeSize.label,
+                    ),
+                  ),
                 ),
               ],
-            ),
-          ),
-          if (hasScheduledMatches) ...[
-            IconButton(
-              tooltip: isArabic ? 'تصفير الجدول وإلغاء المواعيد ' : 'Reset Round Schedule',
-              icon: const Icon(Iconsax.rotate_left_copy, color: VSPColors.error, size: 16),
-              onPressed: () {
-                showResetRoundScheduleConfirmationDialog(
-                  context,
-                  championshipId: championship.id,
-                  roundIndex: roundIndex,
-                  matches: matches,
-                  roundName: roundName,
-                  onScheduleReset: onRefresh,
-                );
-              },
-            ),
-            const SizedBox(width: VSPSpacing.xs),
-          ],
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: VSPColors.accent,
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            ),
-            onPressed: () {
-              showAutoScheduleModalSheet(
-                context,
-                championship: championship,
-                roundIndex: roundIndex,
-                matches: matches,
-                roundName: roundName,
-                onScheduleSaved: onRefresh,
-              );
-            },
-            child: Text(
-              isArabic
-                  ? (hasScheduledMatches ? 'إعادة الجدولة ' : 'جدولة ')
-                  : (hasScheduledMatches ? 'Re-Schedule ' : 'Schedule '),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
             ),
           ),
         ],
@@ -181,11 +242,19 @@ void showResetRoundScheduleConfirmationDialog(
         scrollable: true,
         title: Row(
           children: [
-            const Icon(Iconsax.rotate_left_copy, color: VSPColors.warning, size: 18),
+            const Icon(
+              Iconsax.rotate_left_copy,
+              color: VSPColors.warning,
+              size: 18,
+            ),
             const SizedBox(width: VSPSpacing.sm),
             Text(
               isArabic ? 'تصفير جدول $roundName' : 'Reset $roundName Schedule',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: VspTypeSize.title,
+              ),
             ),
           ],
         ),
@@ -193,12 +262,18 @@ void showResetRoundScheduleConfirmationDialog(
           isArabic
               ? 'هل أنت تأكد من إلغاء وتصفير مواعيد جميع مباريات ($roundName) وإعادتها إلى "غير مجدول"؟'
               : 'Are you sure you want to reset all match dates for ($roundName) to unscheduled?',
-          style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.bodySmall),
+          style: const TextStyle(
+            color: Colors.white70,
+            fontSize: VspTypeSize.bodySmall,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(isArabic ? 'إلغاء' : 'Cancel', style: const TextStyle(color: VSPColors.textSecondary)),
+            child: Text(
+              isArabic ? 'إلغاء' : 'Cancel',
+              style: const TextStyle(color: VSPColors.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -207,11 +282,12 @@ void showResetRoundScheduleConfirmationDialog(
             ),
             onPressed: () async {
               Navigator.pop(dialogCtx);
-              final success = await TournamentRepository().clearRoundMatchSchedules(
-                championshipId: championshipId,
-                roundIndex: roundIndex,
-                matches: matches,
-              );
+              final success = await TournamentRepository()
+                  .clearRoundMatchSchedules(
+                    championshipId: championshipId,
+                    roundIndex: roundIndex,
+                    matches: matches,
+                  );
 
               if (success && context.mounted) {
                 onScheduleReset();
