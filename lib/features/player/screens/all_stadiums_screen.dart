@@ -86,6 +86,10 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final listInset = MediaQuery.sizeOf(context).width < 360 &&
+            MediaQuery.textScalerOf(context).scale(14) > 18
+        ? VSPSpacing.xs
+        : 16.0;
 
     return VSPScaffold(
       backgroundColor: VSPColors.background,
@@ -217,7 +221,7 @@ class _AllStadiumsScreenState extends State<AllStadiumsScreen> {
                       // List of Stadiums
                       Expanded(
                         child: ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                          padding: EdgeInsets.fromLTRB(listInset, 4, listInset, 24),
                           itemCount: filteredStadiums.length,
                           itemBuilder: (context, index) {
                             final stadium = filteredStadiums[index];

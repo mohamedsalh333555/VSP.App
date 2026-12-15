@@ -33,7 +33,8 @@ class _TeamDashboardScreenState extends State<TeamDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _matchesStream = MatchRepository().getPublicMatches().asBroadcastStream();
+    final matches = context.read<MatchRepository?>() ?? MatchRepository();
+    _matchesStream = matches.getPublicMatches();
     _fetchUserTeam();
   }
 

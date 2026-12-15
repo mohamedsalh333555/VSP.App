@@ -29,15 +29,25 @@ class _OwnerBottomNavBarState extends State<OwnerBottomNavBar> {
       return _unreadStream!;
     }
     _lastUserId = userId;
-    _unreadStream = ChatRepository().streamTotalUnreadCount(userId);
+    if (userId.isEmpty) {
+      _unreadStream = Stream.value(0);
+    } else {
+      final chat = context.read<ChatRepository?>() ?? ChatRepository();
+      _unreadStream = chat.streamTotalUnreadCount(userId);
+    }
     return _unreadStream!;
   }
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.read<AuthProvider>().currentUser?.uid ?? '';
+    final compactEnglish =
+        Localizations.localeOf(context).languageCode == 'en' &&
+        MediaQuery.sizeOf(context).width < 360 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
+    final userId = context.watch<AuthProvider>().currentUser?.uid ?? '';
 
     return StreamBuilder<int>(
+      key: ValueKey(userId),
       stream: _getUnreadStream(userId),
       builder: (context, snapshot) {
         final hasUnread = (snapshot.data ?? 0) > 0;
@@ -53,7 +63,9 @@ class _OwnerBottomNavBarState extends State<OwnerBottomNavBar> {
             VspNavItem(
               activeIcon: Iconsax.cup,
               inactiveIcon: Iconsax.cup_copy,
-              label: AppLocalizations.of(context)!.tournamentsTab,
+              label: compactEnglish
+                  ? 'Events'
+                  : AppLocalizations.of(context)!.tournamentsTab,
             ),
             VspNavItem(
               activeIcon: Iconsax.messages_3,
@@ -64,12 +76,16 @@ class _OwnerBottomNavBarState extends State<OwnerBottomNavBar> {
             VspNavItem(
               activeIcon: Iconsax.calendar_1,
               inactiveIcon: Iconsax.calendar_1_copy,
-              label: AppLocalizations.of(context)!.bookedTab,
+              label: compactEnglish
+                  ? 'Slots'
+                  : AppLocalizations.of(context)!.bookedTab,
             ),
             VspNavItem(
               activeIcon: Iconsax.user,
               inactiveIcon: Iconsax.user_copy,
-              label: AppLocalizations.of(context)!.profileTab,
+              label: compactEnglish
+                  ? 'Me'
+                  : AppLocalizations.of(context)!.profileTab,
             ),
           ],
         );

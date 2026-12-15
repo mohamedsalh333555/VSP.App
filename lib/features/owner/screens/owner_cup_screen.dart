@@ -42,7 +42,8 @@ class _OwnerCupScreenState extends State<OwnerCupScreen> {
     _lastSport = sportType;
     _lastOwnerId = ownerId;
     final effectiveSport = (sportType == 'All' || sportType == 'الكل') ? null : sportType;
-    _championshipsStream = TournamentRepository().getChampionshipsStream(
+    final tournaments = context.read<TournamentRepository?>() ?? TournamentRepository();
+    _championshipsStream = tournaments.getChampionshipsStream(
       sportType: effectiveSport,
       isOwner: true,
       ownerId: ownerId,

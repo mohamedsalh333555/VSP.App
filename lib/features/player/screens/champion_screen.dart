@@ -67,6 +67,9 @@ class ChampionScreenState extends State<ChampionScreen>
 
   @override
   Widget build(BuildContext context) {
+    final compactEnglish = Localizations.localeOf(context).languageCode == 'en' &&
+        MediaQuery.sizeOf(context).width < 360 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
     return VSPScaffold(
       backgroundColor: VSPColors.background,
       appBar: AppBar(
@@ -91,7 +94,9 @@ class ChampionScreenState extends State<ChampionScreen>
                 builder: (context, _) => VspSegmentedTabs(
                   labels: Localizations.localeOf(context).languageCode == 'ar'
                       ? const ['البطولات', 'ترتيب الفرق', 'أقوى فريق']
-                      : const ['Tournaments', 'Rankings', 'Strongest Team'],
+                      : compactEnglish
+                          ? const ['Events', 'Ranks', 'Top team']
+                          : const ['Tournaments', 'Rankings', 'Strongest Team'],
                   selectedIndex: _tabController.index,
                   onSelected: (index) => _tabController.animateTo(index),
                 ),

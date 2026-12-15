@@ -303,7 +303,7 @@ void main() {
         await tester.tap(find.byType(VSPBackButton));
         await tester.pumpAndSettle();
         expect(find.text('Aswan Fixture Cup'), findsOneWidget);
-        await tester.tap(find.text(ar ? 'ترتيب الفرق' : 'Rankings'));
+        await tester.tap(find.text(ar ? 'ترتيب الفرق' : 'Ranks'));
         await tester.pumpAndSettle();
         expect(find.text('Monthly Fixture 1'), findsOneWidget);
         await captureJourney(tester, captureKey, 'competition-monthly-$locale');
@@ -316,7 +316,7 @@ void main() {
         expect(find.text('Annual Fixture Team'), findsOneWidget);
         expect(find.text('Monthly Fixture 1'), findsNothing);
         await captureJourney(tester, captureKey, 'competition-annual-$locale');
-        await tester.tap(find.text(ar ? 'أقوى فريق' : 'Strongest Team').first);
+        await tester.tap(find.text(ar ? 'أقوى فريق' : 'Top team').first);
         await tester.pumpAndSettle();
         expect(find.byType(StrongestTeamTab), findsOneWidget);
         expect(

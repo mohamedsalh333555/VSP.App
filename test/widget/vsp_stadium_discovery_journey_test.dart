@@ -71,9 +71,7 @@ void main() {
     testWidgets(
       'Stadium search to details, policies, booking options and back: $locale',
       (tester) async {
-        // Keep catalogue coverage at 1.4x while its separately locked
-        // shared card is reviewed for larger text. Test details 1.6x below.
-        final captureKey = await _pumpFixture(tester, locale, scale: 1.4);
+        final captureKey = await _pumpFixture(tester, locale, scale: 1.6);
         final ar = locale.languageCode == 'ar';
         final cards = find.byType(StadiumCard);
         expect(tester.widget<StadiumCard>(cards.first).stadium.id, 'west');

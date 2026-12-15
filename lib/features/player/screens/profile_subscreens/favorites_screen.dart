@@ -33,6 +33,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final listInset =
+        MediaQuery.sizeOf(context).width < 360 &&
+            MediaQuery.textScalerOf(context).scale(14) > 18
+        ? VSPSpacing.xs
+        : VSPSpacing.md;
     final user = context.watch<AuthProvider>().userModel;
     final ids = user?.favoriteStadiums ?? const <String>[];
     if (_userId != user?.uid || !listEquals(_ids, ids)) {
@@ -85,7 +90,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   );
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.all(VSPSpacing.md),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: listInset,
+                    vertical: VSPSpacing.md,
+                  ),
                   itemCount: stadiums.length,
                   itemBuilder: (context, index) {
                     final stadium = stadiums[index];

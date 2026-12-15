@@ -188,10 +188,6 @@ void main() {
           'player-favorites-unavailable-$locale',
         );
 
-        // Loaded catalogue uses the locked shared StadiumCard. Its 1.6x overflow
-        // is tracked separately; do not alter the locked visual component.
-        scale.value = 1.4;
-        await tester.pumpAndSettle();
         await tapVisible(find.text(ar ? 'إعادة المحاولة' : 'Try again'));
         expect(stadiums.reads, 2);
         await captureJourney(

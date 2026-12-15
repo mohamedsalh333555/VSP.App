@@ -42,10 +42,12 @@ class PlayerHomeScreen extends StatefulWidget {
 
 class PlayerHomeScreenState extends State<PlayerHomeScreen> {
   int _selectedIndex = 0;
+  bool _tabChanged = false;
   static const _selectedTabKey = 'player_last_selected_tab';
 
   void switchToTab(int index) {
     if (index < 0 || index > 4) return;
+    _tabChanged = true;
     setState(() => _selectedIndex = index);
     _persistSelectedTab(index);
   }
@@ -58,7 +60,7 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
   Future<void> _restoreSelectedTab() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getInt(_selectedTabKey);
-    if (saved != null && saved >= 0 && saved <= 4 && mounted) {
+    if (saved != null && saved >= 0 && saved <= 4 && mounted && !_tabChanged) {
       setState(() => _selectedIndex = saved);
     }
   }
@@ -198,6 +200,10 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compactEnglish =
+        Localizations.localeOf(context).languageCode == 'en' &&
+        MediaQuery.sizeOf(context).width < 360 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
     // Set system status bar style to match the dark theme
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
@@ -218,16 +224,11 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
           children: [
             HomeFeedContent(
               onNavigate: (index, {arguments}) {
-                setState(() {
-                  _selectedIndex = index;
-                  if (index == 2 &&
-                      arguments != null &&
-                      arguments['initialTab'] != null) {
-                    championScreenKey.currentState?.switchToTab(
-                      arguments['initialTab'],
-                    );
-                  }
-                });
+                switchToTab(index);
+                final innerTab = arguments?['initialTab'];
+                if (index == 2 && innerTab is int) {
+                  championScreenKey.currentState?.switchToTab(innerTab);
+                }
               },
             ),
             const TeamDashboardScreen(),
@@ -239,10 +240,7 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
       ),
       bottomNavigationBar: VspBottomNavBar(
         selectedIndex: _selectedIndex,
-        onItemTapped: (index) {
-          setState(() => _selectedIndex = index);
-          _persistSelectedTab(index);
-        },
+        onItemTapped: switchToTab,
         items: [
           VspNavItem(
             activeIcon: Iconsax.home_1,
@@ -252,12 +250,16 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
           VspNavItem(
             activeIcon: Iconsax.people,
             inactiveIcon: Iconsax.people_copy,
-            label: AppLocalizations.of(context)!.matchesNav,
+            label: compactEnglish
+                ? 'Games'
+                : AppLocalizations.of(context)!.matchesNav,
           ),
           VspNavItem(
             activeIcon: Iconsax.cup,
             inactiveIcon: Iconsax.cup_copy,
-            label: AppLocalizations.of(context)!.championNav,
+            label: compactEnglish
+                ? 'Events'
+                : AppLocalizations.of(context)!.championNav,
           ),
           VspNavItem(
             activeIcon: Iconsax.calendar_1,
@@ -267,7 +269,9 @@ class PlayerHomeScreenState extends State<PlayerHomeScreen> {
           VspNavItem(
             activeIcon: Iconsax.user,
             inactiveIcon: Iconsax.user_copy,
-            label: AppLocalizations.of(context)!.profileNav,
+            label: compactEnglish
+                ? 'Me'
+                : AppLocalizations.of(context)!.profileNav,
           ),
         ],
       ),
