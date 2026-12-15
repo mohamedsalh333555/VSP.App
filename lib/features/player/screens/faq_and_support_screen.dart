@@ -70,6 +70,8 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isOwner = context.select<AuthProvider, bool>((a) => a.isOwner);
+    final stackContactActions = MediaQuery.sizeOf(context).width < 380 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
 
     return VSPScaffold(
       backgroundColor: VSPColors.background,
@@ -80,7 +82,9 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
         centerTitle: true,
         title: Text(
           isOwner ? l10n.supportOwnerPageTitle : l10n.supportPlayerPageTitle,
-          style: Theme.of(context).textTheme.displaySmall,
+          style: Theme.of(context).textTheme.titleLarge,
+          maxLines: 2,
+          textAlign: TextAlign.center,
         ),
       ),
       body: SingleChildScrollView(
@@ -104,9 +108,11 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                     children: [
                       const Icon(Iconsax.headphones_copy, color: VSPColors.accent, size: 22),
                       const SizedBox(width: VSPSpacing.sm),
-                      Text(
-                        isOwner ? l10n.supportOwnerDirectTitle : l10n.supportPlayerDirectTitle,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
+                      Expanded(
+                        child: Text(
+                          isOwner ? l10n.supportOwnerDirectTitle : l10n.supportPlayerDirectTitle,
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.subtitle),
+                        ),
                       ),
                     ],
                   ),
@@ -132,38 +138,41 @@ class _FAQAndSupportScreenState extends State<FAQAndSupportScreen> {
                         ),
                       ),
                       const SizedBox(height: VspSpace.compact),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _launchWhatsApp,
-                              icon: const Icon(Iconsax.message_text_1_copy, size: 16),
-                              label: Text(l10n.supportWhatsAppButton),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: VSPColors.textPrimary,
-                                side: const BorderSide(color: VSPColors.divider),
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              ),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final whatsapp = OutlinedButton.icon(
+                            onPressed: _launchWhatsApp,
+                            icon: const Icon(Iconsax.message_text_1_copy, size: 16),
+                            label: Text(l10n.supportWhatsAppButton),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: VSPColors.textPrimary,
+                              side: const BorderSide(color: VSPColors.divider),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                             ),
-                          ),
-                          const SizedBox(width: VspSpace.compact),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: _launchPhoneCall,
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: VSPColors.divider),
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                              ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  l10n.supportCallButton,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
-                                ),
-                              ),
+                          );
+                          final call = OutlinedButton(
+                            onPressed: _launchPhoneCall,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: VSPColors.textPrimary,
+                              side: const BorderSide(color: VSPColors.divider),
+                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                             ),
-                          ),
-                        ],
+                            child: Text(l10n.supportCallButton, textAlign: TextAlign.center),
+                          );
+                          if (stackContactActions || constraints.maxWidth < 230) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [whatsapp, const SizedBox(height: VspSpace.compact), call],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: whatsapp),
+                              const SizedBox(width: VspSpace.compact),
+                              Expanded(child: call),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

@@ -125,7 +125,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  leading: const VSPBackButton(),
  title: Text(
  AppLocalizations.of(context)!.editProfile,
- style: Theme.of(context).textTheme.displaySmall,
+ style: Theme.of(context).textTheme.titleLarge,
+ maxLines: 2,
+ textAlign: TextAlign.center,
  ),
  centerTitle: true,
  ),
@@ -243,6 +245,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  dropdownColor: VSPColors.surface,
  icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.textSecondary),
  isExpanded: true,
+ itemHeight: null,
  style: Theme.of(context).textTheme.bodyMedium,
  items: availablePositions.map((pos) {
  final label = isAr ? '${pos.code} - ${pos.nameAr}' : '${pos.code} - ${pos.nameEn}';
