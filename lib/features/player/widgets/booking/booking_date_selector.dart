@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -22,6 +24,9 @@ class BookingDateSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final textScale = MediaQuery.textScalerOf(context);
+    final chipWidth = math.max(60.0, textScale.scale(52));
+    final railHeight = math.max(70.0, textScale.scale(60) + 10);
 
     return Container(
       color: VSPColors.background,
@@ -67,7 +72,7 @@ class BookingDateSelector extends StatelessWidget {
                 Text(l10n.selectDate, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
                 const SizedBox(height: VSPSpacing.sm),
                 SizedBox(
-                  height: MediaQuery.textScalerOf(context).scale(20) > 26 ? 94 : 70,
+                  height: railHeight,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: 14,
@@ -77,7 +82,7 @@ class BookingDateSelector extends StatelessWidget {
                       return GestureDetector(
                         onTap: () => onDateChanged(date),
                         child: Container(
-                          width: 60,
+                          width: chipWidth,
                           margin: const EdgeInsetsDirectional.only(end: VSPSpacing.sm),
                           decoration: BoxDecoration(
                             color: isSelected ? VSPColors.surfaceAlt : VSPColors.surface,

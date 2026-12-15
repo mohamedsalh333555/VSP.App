@@ -32,179 +32,204 @@ class InsightsTopFiltersRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final periodOptions = DashboardFilter.getOptionsForLanguage(isArabic);
 
-    return Row(
-      children: [
-        // 1. Stadium Filter Dropdown
-        Expanded(
-          child: Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.md),
-              border: Border.all(color: VSPColors.divider),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: selectedStadiumFilter,
-                isExpanded: true,
-                dropdownColor: VSPColors.surface,
-                borderRadius: BorderRadius.circular(VSPRadius.card),
-                icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.textSecondary, size: 12),
-                selectedItemBuilder: (context) {
-                  final items = [
-                    DropdownMenuItem<String>(
-                      value: 'all',
-                      child: Text(
-                        isArabic ? 'جميع الملاعب' : 'All Pitches',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: VSPColors.textPrimary,
-                          fontSize: VspTypeSize.bodySmall,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    ...stadiums.map((s) => DropdownMenuItem<String>(
-                          value: s.id,
-                          child: Text(
-                            s.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: VSPColors.textPrimary,
-                              fontSize: VspTypeSize.bodySmall,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        )),
-                  ];
-                  return items
-                      .map((item) => Align(alignment: Alignment.centerRight, child: item.child))
-                      .toList();
-                },
-                items: [
-                  DropdownMenuItem<String>(
-                    value: 'all',
-                    child: Text(
-                      isArabic ? 'جميع الملاعب' : 'All Pitches',
-                      style: const TextStyle(
-                        color: VSPColors.textPrimary,
-                        fontSize: VspTypeSize.bodySmall,
-                        fontWeight: FontWeight.w700,
-                      ),
+    final stackFilters =
+        MediaQuery.sizeOf(context).width < 370 &&
+        MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final venue = Container(
+      height: stackFilters ? 48 : 38,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: VSPColors.surface,
+        borderRadius: BorderRadius.circular(VSPRadius.md),
+        border: Border.all(color: VSPColors.divider),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selectedStadiumFilter,
+          isExpanded: true,
+          dropdownColor: VSPColors.surface,
+          borderRadius: BorderRadius.circular(VSPRadius.card),
+          icon: const Icon(
+            Iconsax.arrow_down_1_copy,
+            color: VSPColors.textSecondary,
+            size: 12,
+          ),
+          selectedItemBuilder: (context) {
+            final items = [
+              DropdownMenuItem<String>(
+                value: 'all',
+                child: Text(
+                  isArabic ? 'جميع الملاعب' : 'All Pitches',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
+                    fontSize: VspTypeSize.bodySmall,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              ...stadiums.map(
+                (s) => DropdownMenuItem<String>(
+                  value: s.id,
+                  child: Text(
+                    s.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: VSPColors.textPrimary,
+                      fontSize: VspTypeSize.bodySmall,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  ...stadiums.map((s) => DropdownMenuItem<String>(
-                        value: s.id,
-                        child: Text(
-                          s.name,
-                          style: const TextStyle(
-                            color: VSPColors.textPrimary,
-                            fontSize: VspTypeSize.bodySmall,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      )),
-                ],
-                onChanged: (val) {
-                  if (val != null) {
-                    HapticFeedback.selectionClick();
-                    onStadiumFilterChanged(val);
-                  }
-                },
+                ),
+              ),
+            ];
+            return items
+                .map(
+                  (item) => Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: item.child,
+                  ),
+                )
+                .toList();
+          },
+          items: [
+            DropdownMenuItem<String>(
+              value: 'all',
+              child: Text(
+                isArabic ? 'جميع الملاعب' : 'All Pitches',
+                style: const TextStyle(
+                  color: VSPColors.textPrimary,
+                  fontSize: VspTypeSize.bodySmall,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: VspSpace.compact),
-
-        // 2. Time Period Dropdown
-        Expanded(
-          child: Container(
-            height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: VSPColors.surface,
-              borderRadius: BorderRadius.circular(VSPRadius.md),
-              border: Border.all(color: VSPColors.divider),
+            ...stadiums.map(
+              (s) => DropdownMenuItem<String>(
+                value: s.id,
+                child: Text(
+                  s.name,
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
+                    fontSize: VspTypeSize.bodySmall,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: selectedTimePeriod,
-                isExpanded: true,
-                dropdownColor: VSPColors.surface,
-                borderRadius: BorderRadius.circular(VSPRadius.card),
-                icon: const Icon(Iconsax.arrow_down_1_copy, color: VSPColors.textSecondary, size: 12),
-                selectedItemBuilder: (context) {
-                  return periodOptions.map((p) {
-                    return Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        p['label']!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: VSPColors.textPrimary,
-                          fontSize: VspTypeSize.bodySmall,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    );
-                  }).toList();
-                },
-                items: periodOptions.map((p) {
-                  return DropdownMenuItem<String>(
-                    value: p['key'],
-                    child: Text(
-                      p['label']!,
-                      style: const TextStyle(
-                        color: VSPColors.textPrimary,
-                        fontSize: VspTypeSize.bodySmall,
-                        fontWeight: FontWeight.w700,
+          ],
+          onChanged: (val) {
+            if (val != null) {
+              HapticFeedback.selectionClick();
+              onStadiumFilterChanged(val);
+            }
+          },
+        ),
+      ),
+    );
+    final period = Container(
+      height: stackFilters ? 48 : 38,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: VSPColors.surface,
+        borderRadius: BorderRadius.circular(VSPRadius.md),
+        border: Border.all(color: VSPColors.divider),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selectedTimePeriod,
+          isExpanded: true,
+          dropdownColor: VSPColors.surface,
+          borderRadius: BorderRadius.circular(VSPRadius.card),
+          icon: const Icon(
+            Iconsax.arrow_down_1_copy,
+            color: VSPColors.textSecondary,
+            size: 12,
+          ),
+          selectedItemBuilder: (context) {
+            return periodOptions.map((p) {
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  p['label']!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
+                    fontSize: VspTypeSize.bodySmall,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              );
+            }).toList();
+          },
+          items: periodOptions.map((p) {
+            return DropdownMenuItem<String>(
+              value: p['key'],
+              child: Text(
+                p['label']!,
+                style: const TextStyle(
+                  color: VSPColors.textPrimary,
+                  fontSize: VspTypeSize.bodySmall,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: (val) async {
+            if (val == null) return;
+            HapticFeedback.selectionClick();
+            if (val == 'custom') {
+              final picked = await showDateRangePicker(
+                context: context,
+                firstDate: DateTime(2024),
+                lastDate: DateTime.now(),
+                locale: isArabic ? const Locale('ar') : const Locale('en'),
+                builder: (context, child) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: const ColorScheme.dark(
+                        primary: VSPColors.textPrimary,
+                        onPrimary: Colors.black,
+                        surface: VSPColors.surface,
+                        onSurface: VSPColors.textPrimary,
                       ),
                     ),
+                    child: child!,
                   );
-                }).toList(),
-                onChanged: (val) async {
-                  if (val == null) return;
-                  HapticFeedback.selectionClick();
-                  if (val == 'custom') {
-                    final picked = await showDateRangePicker(
-                      context: context,
-                      firstDate: DateTime(2024),
-                      lastDate: DateTime.now(),
-                      locale: isArabic ? const Locale('ar') : const Locale('en'),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme: const ColorScheme.dark(
-                              primary: VSPColors.textPrimary,
-                              onPrimary: Colors.black,
-                              surface: VSPColors.surface,
-                              onSurface: VSPColors.textPrimary,
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
-                    );
-                    if (picked != null) {
-                      if (onCustomRangeSelected != null) {
-                        onCustomRangeSelected!(picked.start, picked.end);
-                      } else {
-                        onTimePeriodChanged('custom');
-                      }
-                    }
-                  } else {
-                    onTimePeriodChanged(val);
-                  }
                 },
-              ),
-            ),
-          ),
+              );
+              if (picked != null) {
+                if (onCustomRangeSelected != null) {
+                  onCustomRangeSelected!(picked.start, picked.end);
+                } else {
+                  onTimePeriodChanged('custom');
+                }
+              }
+            } else {
+              onTimePeriodChanged(val);
+            }
+          },
         ),
+      ),
+    );
+    if (stackFilters) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          venue,
+          const SizedBox(height: VspSpace.compact),
+          period,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: venue),
+        const SizedBox(width: VspSpace.compact),
+        Expanded(child: period),
       ],
     );
   }
@@ -233,10 +258,16 @@ class InsightsEmptyState extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Iconsax.chart_21_copy, size: 28, color: VSPColors.textMuted),
+          const Icon(
+            Iconsax.chart_21_copy,
+            size: 28,
+            color: VSPColors.textMuted,
+          ),
           const SizedBox(height: VSPSpacing.sm),
           Text(
-            isArabic ? 'التحليلات في انتظار أول حجز' : 'Awaiting Your First Booking',
+            isArabic
+                ? 'التحليلات في انتظار أول حجز'
+                : 'Awaiting Your First Booking',
             style: const TextStyle(
               color: VSPColors.textPrimary,
               fontSize: VspTypeSize.subtitle,
@@ -264,7 +295,9 @@ class InsightsEmptyState extends StatelessWidget {
               } else {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const OwnerBookingsScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const OwnerBookingsScreen(),
+                  ),
                 );
               }
             },

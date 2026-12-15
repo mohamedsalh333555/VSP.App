@@ -86,10 +86,14 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   }
 
   Map<String, dynamic>? _financialSummary;
+  OwnerRepository get _ownerRepository =>
+      context.read<OwnerRepository?>() ?? OwnerRepository();
+  TournamentRepository get _tournamentRepository =>
+      context.read<TournamentRepository?>() ?? TournamentRepository();
 
   Future<void> _fetchFinancialSummary(String uid) async {
     try {
-      final summary = await OwnerRepository().getOwnerFinancialSummary(uid);
+      final summary = await _ownerRepository.getOwnerFinancialSummary(uid);
       if (mounted) {
         setState(() {
           _financialSummary = summary;
@@ -102,7 +106,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
 
   Future<void> _fetchOwnerChampionships(String uid) async {
     try {
-      final champs = await TournamentRepository().getChampionships(
+      final champs = await _tournamentRepository.getChampionships(
         isOwner: true,
         ownerId: uid,
       );
@@ -120,7 +124,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   Future<void> _claimApprovedChampionshipHomeNotices(
     List<Championship> champs,
   ) async {
-    final repo = TournamentRepository();
+    final repo = _tournamentRepository;
     final now = DateTime.now().toUtc();
     for (final championship in champs) {
       if (!championship.isApproved) continue;
@@ -153,7 +157,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
   int _dailyRequest = 0;
 
   Future<DashboardAnalytics> _readAnalytics(String uid, DashboardFilter filter) async {
-    final response = await Supabase.instance.client.rpc(
+    final client = context.read<SupabaseClient?>() ?? Supabase.instance.client;
+    final response = await client.rpc(
       'get_owner_dashboard_analytics',
       params: {
         'p_owner_id': uid,
@@ -261,7 +266,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen>
           context,
           listen: false,
         ).listenToOwnerStadiums(uid);
-        _champSubscription = TournamentRepository()
+        _champSubscription = _tournamentRepository
             .getChampionshipsStream(isOwner: true, ownerId: uid)
             .listen(
               (champs) {

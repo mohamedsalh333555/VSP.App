@@ -130,7 +130,8 @@ class _HomeMatchesSectionState extends State<HomeMatchesSection> {
   @override
   void initState() {
     super.initState();
-    _matchesStream = MatchRepository().getPublicMatches();
+    final repository = context.read<MatchRepository?>() ?? MatchRepository();
+    _matchesStream = repository.getPublicMatches();
   }
 
   @override
@@ -231,7 +232,8 @@ class _HomeChampionshipsSectionState extends State<HomeChampionshipsSection> {
   @override
   void initState() {
     super.initState();
-    _championshipsStream = TournamentRepository().getChampionshipsStream();
+    final repository = context.read<TournamentRepository?>() ?? TournamentRepository();
+    _championshipsStream = repository.getChampionshipsStream();
   }
 
   @override

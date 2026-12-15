@@ -26,6 +26,8 @@ import 'player_home_screen.dart';
 import '../widgets/payment/payment_verification_modal.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 
+typedef CheckoutFeePolicyLoader = Future<PaymobFeePolicy?> Function();
+
 /// Secure checkout and payment gateway screen for pitches and tournament entries.
 /// Manages atomic slot locks, Paymob webview checkout flow, and realtime webhook status updates.
 class PaymentGatewayScreen extends StatefulWidget {
@@ -61,6 +63,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   BuildContext? _verificationModalContext;
   final String _selectedMethod = 'card';
   PaymobFeePolicy? _feePolicy;
+  late Future<PaymobFeePolicy?> _feePolicyFuture;
 
   @override
   void initState() {
@@ -71,9 +74,20 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   }
 
   Future<void> _loadFeePolicy() async {
-    final policy = await PaymobService.fetchFeePolicy();
-    if (!mounted) return;
-    setState(() => _feePolicy = policy);
+    final loadPolicy = context.read<CheckoutFeePolicyLoader?>() ?? PaymobService.fetchFeePolicy;
+    final request = Future<PaymobFeePolicy?>.sync(loadPolicy);
+    setState(() {
+      _feePolicyFuture = request;
+      _feePolicy = null;
+    });
+    try {
+      final policy = await request;
+      if (mounted && identical(_feePolicyFuture, request)) {
+        setState(() => _feePolicy = policy);
+      }
+    } catch (_) {
+      // The breakdown displays the shared request error and retry action.
+    }
   }
 
   void _startCountdownTimer() {
@@ -542,6 +556,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       hasDeposit: false,
                       amountToPay: amountToPay,
                       isArabic: isArabic,
+                      policyFuture: _feePolicyFuture,
+                      onRetry: _loadFeePolicy,
                     ),
                     const SizedBox(height: VSPSpacing.md),
                     Container(

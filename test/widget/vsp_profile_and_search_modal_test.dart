@@ -1,10 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vsp_application/core/models/user_model.dart';
 import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/repositories/notification_repository.dart';
+import 'package:vsp_application/core/repositories/owner_repository.dart';
+import 'package:vsp_application/core/repositories/tournament_repository.dart';
 import 'package:vsp_application/core/providers/booking_provider.dart';
 import 'package:vsp_application/core/providers/stadium_provider.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
@@ -12,6 +19,8 @@ import 'package:vsp_application/core/utils/app_date_formatter.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/owner/screens/owner_bookings_screen.dart';
 import 'package:vsp_application/features/owner/screens/owner_dashboard_screen.dart';
+import 'package:vsp_application/features/owner/widgets/dashboard/owner_pro_insights_view.dart';
+import 'package:vsp_application/models/dashboard_filter.dart';
 import 'package:vsp_application/features/owner/widgets/dashboard/owner_today_pitch_schedule_card.dart';
 import 'package:vsp_application/features/owner/widgets/bookings/owner_time_slot_row.dart';
 import 'package:vsp_application/features/owner/widgets/booking_sheet/booking_sheet_time_stadium_card.dart';
@@ -150,7 +159,7 @@ class _StadiumData extends ChangeNotifier implements StadiumProvider {
 }
 
 class _DashboardAuth extends _Auth {
-  _DashboardAuth() : super(useOwnerIdentity: false);
+  _DashboardAuth({super.useOwnerIdentity = false});
 
   @override
   final userModel = UserModel(
@@ -164,6 +173,32 @@ class _DashboardAuth extends _Auth {
 class _DashboardNotifications extends NotificationRepository {
   @override
   Stream<int> getUnreadNotificationCount(String userId) => Stream.value(0);
+}
+
+class _FixtureOwnerSummary extends OwnerRepository {
+  @override
+  Future<Map<String, dynamic>> getOwnerFinancialSummary(String ownerId) async {
+    expect(ownerId, 'owner-fixture');
+    return {'success': true, 'available_balance': 95.75};
+  }
+}
+
+class _FixtureOwnerTournaments extends Fake implements TournamentRepository {
+  @override
+  Stream<List<Championship>> getChampionshipsStream({
+    String? governorate,
+    String? sportType,
+    bool isOwner = false,
+    String? ownerId,
+  }) => const Stream.empty();
+
+  @override
+  Future<List<Championship>> getChampionships({
+    String? governorate,
+    String? sportType,
+    bool isOwner = false,
+    String? ownerId,
+  }) async => [];
 }
 
 void main() {
@@ -261,6 +296,148 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('Owner Insights loads and switches date period: $locale', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = _DashboardAuth(useOwnerIdentity: true);
+      final stadiums = _StadiumData();
+      final bookingData = _BookingData(fixture: []);
+      addTearDown(auth.dispose);
+      addTearDown(stadiums.dispose);
+      addTearDown(bookingData.dispose);
+      final requests = <Map<String, dynamic>>[];
+      final yesterday = DashboardFilter.yesterday();
+      final client = (await tester.runAsync(
+        () async => SupabaseClient(
+          'https://owner-insights-fixture.invalid',
+          'fixture-not-a-service-key',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+          httpClient: MockClient((request) async {
+            expect(request.url.host, 'owner-insights-fixture.invalid');
+            expect(
+              request.url.path,
+              '/rest/v1/rpc/get_owner_dashboard_analytics',
+            );
+            final data = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(data['p_owner_id'], 'owner-fixture');
+            requests.add(data);
+            final amount = data['p_start_date'] == yesterday.startIsoUtc
+                ? 820
+                : 1050;
+            return http.Response(
+              jsonEncode({
+                'revenue': {
+                  'total': amount,
+                  'online': amount,
+                  'online_collected': amount,
+                },
+                'bookings': {'total_count': 7, 'online_count': 7},
+                'capacity': {
+                  'total_operating_hours': 10,
+                  'booked_hours': 7,
+                  'unbooked_hours': 3,
+                  'occupancy_rate': 70,
+                },
+              }),
+              200,
+              headers: {'content-type': 'application/json'},
+              request: request,
+            );
+          }),
+        ),
+      ))!;
+      addTearDown(() => tester.runAsync(client.dispose));
+      final captureKey = GlobalKey();
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: auth),
+            ChangeNotifierProvider<StadiumProvider>.value(value: stadiums),
+            ChangeNotifierProvider<BookingProvider>.value(value: bookingData),
+            Provider<NotificationRepository>(
+              create: (_) => _DashboardNotifications(),
+            ),
+            Provider<OwnerRepository>(create: (_) => _FixtureOwnerSummary()),
+            Provider<TournamentRepository>(
+              create: (_) => _FixtureOwnerTournaments(),
+            ),
+            Provider<SupabaseClient>.value(value: client),
+          ],
+          child: _app(
+            locale,
+            const OwnerDashboardScreen(),
+            captureKey: captureKey,
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ar ? 'التحليلات' : 'Insights'));
+      await tester.pumpAndSettle();
+      final insights = find.byType(OwnerProInsightsView);
+      expect(insights, findsOneWidget);
+      expect(
+        tester
+            .widget<OwnerProInsightsView>(insights)
+            .analytics
+            ?.revenue
+            .onlineCollected,
+        1050,
+      );
+      await captureJourney(tester, captureKey, 'owner-insights-loaded-$locale');
+      final periods = find.byType(DropdownButton<String>).last;
+      await tester.tap(periods);
+      await tester.pumpAndSettle();
+      final menu = find.text(ar ? 'أمس' : 'Yesterday').hitTestable();
+      expect(menu, findsOneWidget);
+      await tester.tap(menu);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<OwnerProInsightsView>(insights)
+            .analytics
+            ?.revenue
+            .onlineCollected,
+        820,
+      );
+      expect(
+        requests.any(
+          (request) => request['p_start_date'] == yesterday.startIsoUtc,
+        ),
+        isTrue,
+      );
+      final selected = find.text(ar ? 'أمس' : 'Yesterday').hitTestable();
+      expect(selected, findsOneWidget);
+      expect(
+        tester.renderObject<RenderParagraph>(selected).didExceedMaxLines,
+        isFalse,
+      );
+      final venue = find
+          .text(ar ? 'جميع الملاعب' : 'All Pitches')
+          .hitTestable();
+      expect(venue, findsOneWidget);
+      expect(
+        tester.renderObject<RenderParagraph>(venue).didExceedMaxLines,
+        isFalse,
+      );
+      await captureJourney(
+        tester,
+        captureKey,
+        'owner-insights-yesterday-$locale',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
 
     for (final isOwner in [false, true]) {
       testWidgets(

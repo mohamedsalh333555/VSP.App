@@ -8,12 +8,14 @@ import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../../../data/models.dart';
 
 /// Card showing the full transparent financial breakdown, stadium timing details, and service fees.
-class PaymentBreakdownCard extends StatefulWidget {
+class PaymentBreakdownCard extends StatelessWidget {
   final BookingDraft bookingDraft;
   final bool isChampionship;
   final bool hasDeposit;
   final double amountToPay;
   final bool isArabic;
+  final Future<PaymobFeePolicy?> policyFuture;
+  final VoidCallback onRetry;
 
   const PaymentBreakdownCard({
     super.key,
@@ -22,10 +24,9 @@ class PaymentBreakdownCard extends StatefulWidget {
     required this.hasDeposit,
     required this.amountToPay,
     required this.isArabic,
+    required this.policyFuture,
+    required this.onRetry,
   });
-
-  @override
-  State<PaymentBreakdownCard> createState() => _PaymentBreakdownCardState();
 
   static void showFeeTransparencyModal(BuildContext context, bool isArabic) {
     showModalBottomSheet(
@@ -98,36 +99,16 @@ class PaymentBreakdownCard extends StatefulWidget {
       ),
     );
   }
-}
-
-class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
-  late Future<PaymobFeePolicy?> _policyFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _policyFuture = PaymobService.fetchFeePolicy();
-  }
-
-  void _retry() {
-    setState(() {
-      _policyFuture = PaymobService.fetchFeePolicy();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = widget.isArabic;
-    final amountToPay = widget.amountToPay;
-    final isChampionship = widget.isChampionship;
-
     final String displayStadiumName =
-        (widget.bookingDraft.stadiumName.trim().isEmpty || widget.bookingDraft.stadiumName.trim() == 'Mo')
+        (bookingDraft.stadiumName.trim().isEmpty || bookingDraft.stadiumName.trim() == 'Mo')
             ? (isArabic ? 'الملعب الرئيسي' : 'Main Pitch')
-            : widget.bookingDraft.stadiumName;
+            : bookingDraft.stadiumName;
 
     return FutureBuilder<PaymobFeePolicy?>(
-      future: _policyFuture,
+      future: policyFuture,
       builder: (context, snapshot) {
         final isLoading = snapshot.connectionState == ConnectionState.waiting;
         final policy = snapshot.data;
@@ -161,15 +142,15 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                   const Icon(Iconsax.calendar_1_copy, color: VSPColors.textSecondary, size: 14),
                   const SizedBox(width: VSPSpacing.sm),
                   Text(
-                    DateFormat('yyyy/MM/dd', 'en').format(widget.bookingDraft.startTime),
+                    DateFormat('yyyy/MM/dd', 'en').format(bookingDraft.startTime),
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
                   const SizedBox(width: VspSpace.inset),
                   const Icon(Iconsax.clock_copy, color: VSPColors.textSecondary, size: 14),
                   const SizedBox(width: VspSpace.tight),
                   Text(
-                    DateFormat('hh:mm', 'en').format(widget.bookingDraft.startTime) +
-                        (widget.bookingDraft.startTime.hour < 12
+                    DateFormat('hh:mm', 'en').format(bookingDraft.startTime) +
+                        (bookingDraft.startTime.hour < 12
                             ? (isArabic ? ' ص' : ' AM')
                             : (isArabic ? ' م' : ' PM')),
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
@@ -195,9 +176,11 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent),
                     ),
                     const SizedBox(width: VSPSpacing.sm),
-                    Text(
-                      isArabic ? 'جاري احتساب الرسوم من السيرفر...' : 'Calculating server fees...',
-                      style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+                    Flexible(
+                      child: Text(
+                        isArabic ? 'جاري احتساب الرسوم من السيرفر...' : 'Calculating server fees...',
+                        style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+                      ),
                     ),
                   ],
                 )
@@ -222,7 +205,7 @@ class _PaymentBreakdownCardState extends State<PaymentBreakdownCard> {
                         ),
                       ),
                       TextButton(
-                        onPressed: _retry,
+                        onPressed: onRetry,
                         child: Text(
                           isArabic ? 'إعادة المحاولة' : 'Retry',
                           style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
