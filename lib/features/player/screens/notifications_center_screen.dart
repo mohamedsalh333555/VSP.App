@@ -26,18 +26,28 @@ class NotificationsCenterScreen extends StatefulWidget {
 class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
   late final Stream<List<AppNotification>> _notificationsStream;
   late final String _userId;
+  late final NotificationRepository _repository;
 
   @override
   void initState() {
     super.initState();
     _userId = context.read<AuthProvider>().currentUser?.uid ?? '';
-    _notificationsStream = NotificationRepository().getUserNotifications(
-      _userId,
-    );
+    _repository = context.read<NotificationRepository?>() ?? NotificationRepository();
+    _notificationsStream = _repository.getUserNotifications(_userId);
   }
 
   @override
   Widget build(BuildContext context) {
+    final labels = AppLocalizations.of(context)!;
+    final stackedActions = MediaQuery.sizeOf(context).width < 370 &&
+        MediaQuery.textScalerOf(context).scale(1) > 1.25;
+    final markAll = TextButton(
+      onPressed: () => _repository.markAllAsRead(_userId),
+      child: Text(
+        labels.markAll,
+        style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
+      ),
+    );
     return VSPScaffold(
       backgroundColor: VSPColors.background,
       appBar: AppBar(
@@ -46,19 +56,19 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
         leading: const VSPBackButton(),
         centerTitle: true,
         title: Text(
-          AppLocalizations.of(context)!.notifications,
+          labels.notifications,
           style: Theme.of(context).textTheme.displaySmall,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => NotificationRepository().markAllAsRead(_userId),
-            child: Text(
-              AppLocalizations.of(context)!.markAll,
-              style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
-            ),
-          ),
-          const SizedBox(width: VSPSpacing.sm),
-        ],
+        actions: stackedActions ? null : [markAll, const SizedBox(width: VSPSpacing.sm)],
+        bottom: stackedActions
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(48),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: VSPSpacing.sm),
+                  child: Align(alignment: AlignmentDirectional.centerEnd, child: markAll),
+                ),
+              )
+            : null,
       ),
       body: StreamBuilder<List<AppNotification>>(
         stream: _notificationsStream,
@@ -128,7 +138,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                     final deletedItem = notification;
                     final isArabic =
                         Localizations.localeOf(context).languageCode == 'ar';
-                    NotificationRepository().deleteNotification(
+                    _repository.deleteNotification(
                       _userId,
                       deletedItem.id,
                     );
@@ -148,7 +158,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                           label: isArabic ? 'تراجع' : 'Undo',
                           textColor: VSPColors.accent,
                           onPressed: () {
-                            NotificationRepository().sendNotification(
+                            _repository.sendNotification(
                               _userId,
                               deletedItem,
                             );
@@ -161,6 +171,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                   child: _NotificationCard(
                     notification: notification,
                     userId: _userId,
+                    repository: _repository,
                   ),
                 ),
               );
@@ -175,8 +186,9 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
 class _NotificationCard extends StatelessWidget {
   final AppNotification notification;
   final String userId;
+  final NotificationRepository repository;
 
-  const _NotificationCard({required this.notification, required this.userId});
+  const _NotificationCard({required this.notification, required this.userId, required this.repository});
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +274,7 @@ class _NotificationCard extends StatelessWidget {
                           : 'View Challenge Details',
                       height: 44,
                       onPressed: () {
-                        NotificationRepository().markNotificationAsRead(
+                        repository.markNotificationAsRead(
                           userId,
                           notification.id,
                         );
@@ -284,7 +296,7 @@ class _NotificationCard extends StatelessWidget {
 
   void _onNotificationTap(BuildContext context) {
     if (!notification.isRead) {
-      NotificationRepository().markNotificationAsRead(userId, notification.id);
+      repository.markNotificationAsRead(userId, notification.id);
     }
 
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';

@@ -71,7 +71,9 @@ class TeamActionButtons extends StatelessWidget {
           key: const ValueKey('manage-team-sensitive-actions'),
           tilePadding: EdgeInsets.zero,
           leading: const Icon(Icons.settings_outlined),
-          title: Text(ar ? 'الحذف والمغادرة' : 'Delete and leave'),
+          title: Text(isCaptain
+              ? (ar ? 'الحذف والمغادرة' : 'Delete and leave')
+              : (ar ? 'خيارات المغادرة' : 'Leaving the team')),
           children: [
             if (isCaptain)
               TextButton(

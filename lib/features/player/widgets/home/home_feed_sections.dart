@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/repositories/match_repository.dart';
 import '../../../../core/repositories/notification_repository.dart';
@@ -59,7 +60,8 @@ class _HomeNotificationBadgeState extends State<HomeNotificationBadge> {
   @override
   void initState() {
     super.initState();
-    _unreadStream = NotificationRepository().getUnreadNotificationCount(widget.userId);
+    final repository = context.read<NotificationRepository?>() ?? NotificationRepository();
+    _unreadStream = repository.getUnreadNotificationCount(widget.userId);
   }
 
   @override

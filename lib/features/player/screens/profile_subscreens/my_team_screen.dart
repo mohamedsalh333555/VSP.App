@@ -87,6 +87,12 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
 
   StreamSubscription? _teamSubscription;
   StreamSubscription? _membershipSubscription;
+  TeamRepository get _teamRepository =>
+      context.read<TeamRepository?>() ?? TeamRepository();
+  UserRepository get _userRepository =>
+      context.read<UserRepository?>() ?? UserRepository();
+  GamificationRepository get _gamificationRepository =>
+      context.read<GamificationRepository?>() ?? GamificationRepository.instance;
 
   bool _isCaptain(Team? currentTeam) {
     final auth = Provider.of<AuthProvider>(context, listen: false);
@@ -109,7 +115,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
       if (uid != null) {
-        _membershipSubscription = TeamRepository().streamUserMembership(uid).listen((data) {
+        _membershipSubscription = _teamRepository.streamUserMembership(uid).listen((data) {
           _initialLoad();
         }, onError: (err) {
           VSPLogger.w('Membership realtime stream notice: $err');
@@ -164,9 +170,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         _isLoadingMembers = true;
       });
     }
-    _teamSubscription = TeamRepository().streamTeam(team.id).listen((data) async {
+    _teamSubscription = _teamRepository.streamTeam(team.id).listen((data) async {
       if (data.isNotEmpty && mounted) {
-        final updatedTeam = await TeamRepository().getTeam(team.id);
+        final updatedTeam = await _teamRepository.getTeam(team.id);
         if (updatedTeam != null && mounted && localTeam?.id == team.id) {
           setState(() {
             if (!_editing) {
@@ -193,7 +199,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     if (mounted && localTeam?.id == teamId) {
       setState(() => _loadingGamification = true);
     }
-    final profile = await GamificationRepository.instance.getTeamGamificationProfile(teamId);
+    final profile = await _gamificationRepository.getTeamGamificationProfile(teamId);
     if (mounted && localTeam?.id == teamId && request == _gamificationRequest) {
       setState(() {
         _gamificationProfile = profile;
@@ -210,7 +216,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     final uid = auth.currentUser?.uid;
     if (uid == null) return;
 
-    final teams = await TeamRepository().getUserTeams(uid);
+    final teams = await _teamRepository.getUserTeams(uid);
     if (!mounted) return;
     _userTeams = teams;
     final team = localTeam != null
@@ -229,13 +235,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
 
   Future<void> _loadMemberDetails(Team team) async {
     final ids = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
-    final members = ids.isEmpty ? <UserModel>[] : await UserRepository().getUsersByIds(ids.toList());
+    final members = ids.isEmpty ? <UserModel>[] : await _userRepository.getUsersByIds(ids.toList());
     // The public projection can be incomplete in staging or during profile sync.
     // Fall back to the existing authenticated, membership-gated roster RPC.
     // Retain only fields required for this screen, not telephone numbers.
     final byId = {for (final member in members) member.uid: member};
     if (byId.length < ids.length) {
-      final roster = await TeamRepository().getTeamMemberProfiles(team.id);
+      final roster = await _teamRepository.getTeamMemberProfiles(team.id);
       for (final row in roster) {
         final id = row['uid'] ?? '';
         if (ids.contains(id) && !byId.containsKey(id)) {

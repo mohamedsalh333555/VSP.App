@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,7 +37,7 @@ class StagingAvatarWorkbench extends StatefulWidget {
 }
 
 class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with WidgetsBindingObserver {
-  final _client = Supabase.instance.client;
+  late final _client = context.read<SupabaseClient?>() ?? Supabase.instance.client;
   late final _repository = PlayerAvatarRepository(_client);
   Map<String, int> _initial = const {};
   bool _loading = true;
@@ -185,6 +186,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
         _openHandoffWhenReady();
         return;
       }
+      if (round == 0) return;
       final seen = await _receipts.loadSeenRound();
       if (!mounted || seen >= round || ModalRoute.of(context)?.isCurrent != true) return;
       _checkOwner();

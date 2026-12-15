@@ -1,6 +1,7 @@
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'dart:async';
 import '../../../core/repositories/search_repository.dart';
@@ -58,7 +59,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
     setState(() => _isSearching = true);
     
-    final results = await SearchRepository().globalUnifiedSearch(query);
+    final repository = context.read<SearchRepository?>() ?? SearchRepository();
+    final results = await repository.globalUnifiedSearch(query);
     
     if (mounted) {
       setState(() {
@@ -137,6 +139,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       appBar: AppBar(
         backgroundColor: VSPColors.background,
         elevation: 0,
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 72 : null,
         title: TextField(
           controller: _searchController,
           autofocus: widget.initialQuery == null,
@@ -152,6 +155,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           if (_searchController.text.isNotEmpty)
             IconButton(
               icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary),
+              tooltip: ar ? 'مسح البحث' : 'Clear search',
               onPressed: () {
                 _searchController.clear();
                 _performSearch('');
