@@ -143,10 +143,8 @@ class Stadium {
  if (data is! Map) return [];
  
  final List<String> result = [];
- final map = data as Map<String, dynamic>;
- 
- map.forEach((key, value) {
- if (value == true) {
+ data.forEach((key, value) {
+ if (key is String && key.isNotEmpty && value == true) {
  // Capitalize key
  String label = key[0].toUpperCase() + key.substring(1);
  // Special case for Jerash
@@ -163,8 +161,8 @@ class Stadium {
  });
 
  // Add lighting/seats if bools are true
- if (map['hasJerash'] == true) result.add('Professional Lighting');
- if (map['hasSeats'] == true) result.add('Spectator Seats');
+ if (data['hasJerash'] == true) result.add('Professional Lighting');
+ if (data['hasSeats'] == true) result.add('Spectator Seats');
  
  return result;
  }

@@ -4,6 +4,7 @@ import '../../../core/ui/vsp_ui.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/repositories/tournament_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../shared/widgets/vsp_segmented_tabs.dart';
@@ -142,6 +143,7 @@ class ChampionScreenState extends State<ChampionScreen>
                   ChampionshipsListTab(
                     selectedLocation: _selectedLocation,
                     selectedSport: _selectedSport,
+                    tournamentRepository: context.read<TournamentRepository?>(),
                     onLocationChanged: (loc) => setState(() => _selectedLocation = loc),
                     onRetry: () => setState(() {}),
                   ),

@@ -78,7 +78,8 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
     try {
       final auth = Provider.of<AuthProvider>(context, listen: false);
       final uid = auth.currentUser?.uid;
-      final res = await GamificationRepository.instance
+      final repository = context.read<GamificationRepository?>() ?? GamificationRepository.instance;
+      final res = await repository
           .getMonthlyCompetitiveRanking(
             governorate: widget.selectedLocation,
             sport: widget.selectedSport,
@@ -368,7 +369,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.sm)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: Row(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(width: 30, child: Text('#${entry.rank}', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelLarge)),
+        ConstrainedBox(constraints: const BoxConstraints(minWidth: 30), child: Text('#${entry.rank}', textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.labelLarge)),
         const SizedBox(width: VspSpace.tight),
         VspTeamMonogram(teamName: name, logoUrl: entry.logoUrl, size: 32),
       ]),
@@ -377,7 +378,7 @@ class _TeamsRankingTabState extends State<TeamsRankingTab>
           Expanded(
             child: Text(
               name.isEmpty ? entry.teamName : name,
-              maxLines: 1,
+              maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 3 : 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),

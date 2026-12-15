@@ -42,6 +42,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _generalNotifications = prefs.getBool('notif_general') ?? true;
       _soundAlerts = prefs.getBool('notif_sound') ?? true;
@@ -80,11 +81,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: const VSPBackButton(),
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 90 : null,
         title: Text(
           isOwner 
             ? (isAr ? 'إعدادات إشعارات الملعب' : 'Stadium Notification Settings')
             : (isAr ? 'إعدادات إشعارات اللاعب' : 'Player Notification Settings'),
           style: Theme.of(context).textTheme.displaySmall,
+          maxLines: 3,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
         ),
         centerTitle: true,
       ),
@@ -271,7 +276,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                 overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+                maxLines: 3,
               ),
               if (subtitle.isNotEmpty) ...[
               const SizedBox(height: VspSpace.tight),

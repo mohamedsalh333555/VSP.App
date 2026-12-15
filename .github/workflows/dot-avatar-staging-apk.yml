@@ -66,7 +66,7 @@ jobs:
       - name: Verify scoped player and owner screen journeys
         env:
           VSP_JOURNEY_CAPTURE_DIR: visual-evidence/journeys
-        run: flutter test test/widget/vsp_profile_and_search_modal_test.dart test/widget/vsp_stadium_discovery_journey_test.dart test/widget/vsp_owner_payout_amount_display_test.dart test/widget/vsp_my_team_empty_journey_test.dart test/widget/vsp_home_search_journey_test.dart test/widget/vsp_notification_center_journey_test.dart test/widget/vsp_my_team_wardrobe_journey_test.dart test/widget/vsp_booking_selection_journey_test.dart test/widget/vsp_checkout_cancel_journey_test.dart
+        run: flutter test test/widget/vsp_profile_and_search_modal_test.dart test/widget/vsp_stadium_discovery_journey_test.dart test/widget/vsp_owner_payout_amount_display_test.dart test/widget/vsp_my_team_empty_journey_test.dart test/widget/vsp_home_search_journey_test.dart test/widget/vsp_notification_center_journey_test.dart test/widget/vsp_my_team_wardrobe_journey_test.dart test/widget/vsp_booking_selection_journey_test.dart test/widget/vsp_checkout_cancel_journey_test.dart test/widget/vsp_owner_venue_management_journey_test.dart test/widget/vsp_profile_notification_settings_journey_test.dart test/widget/vsp_competition_tabs_journey_test.dart
       - name: Capture representative player and owner components
         env:
           VSP_CAPTURE_UI: '1'

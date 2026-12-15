@@ -303,11 +303,11 @@ class ChampionshipCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: VSPSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Builder(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final stackActions = constraints.maxWidth < 280 &&
+                    MediaQuery.textScalerOf(context).scale(1) > 1.25;
+                final status = Builder(
                     builder: (context) {
                       final isArabic =
                           Localizations.localeOf(context).languageCode == 'ar';
@@ -406,10 +406,8 @@ class ChampionshipCard extends StatelessWidget {
                         );
                       }
                     },
-                  ),
-                ),
-                const SizedBox(width: VSPSpacing.sm),
-                Builder(
+                  );
+                final action = Builder(
                   builder: (context) {
                     final isFull =
                         championship.isFull ||
@@ -464,8 +462,21 @@ class ChampionshipCard extends StatelessWidget {
                       ),
                     );
                   },
-                ),
-              ],
+                );
+                if (stackActions) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      status,
+                      const SizedBox(height: VSPSpacing.sm),
+                      Align(alignment: AlignmentDirectional.centerEnd, child: action),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [Expanded(child: status), const SizedBox(width: VSPSpacing.sm), action],
+                );
+              },
             ),
                 ],
               ),
@@ -518,14 +529,14 @@ class ChampionshipCard extends StatelessWidget {
             fontSize: VspTypeSize.micro,
             fontWeight: FontWeight.w600,
           ),
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 3),
         Flexible(
           child: Text(
             value,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,

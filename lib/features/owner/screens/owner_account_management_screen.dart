@@ -43,7 +43,7 @@ class _OwnerAccountManagementScreenState extends State<OwnerAccountManagementScr
     }
     _lastStadiumsUid = uid;
     _ownerStadiumsStream = uid.isNotEmpty
-        ? StadiumRepository().getOwnerStadiums(uid)
+        ? (context.read<StadiumRepository?>() ?? StadiumRepository()).getOwnerStadiums(uid)
         : Stream.value([]);
     return _ownerStadiumsStream!;
   }

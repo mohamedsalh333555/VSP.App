@@ -50,10 +50,11 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
     final userId = context.read<AuthProvider>().currentUser?.uid;
     final location = widget.governorate;
     final sport = widget.sport;
+    final repository = context.read<SeasonXpRepository?>() ?? const SeasonXpRepository();
     final teams = userId == null || userId.isEmpty
         ? const <String>{}
         : (await TeamRepository().getTeamsForUser(userId)).map((t) => t.id).toSet();
-    return const SeasonXpRepository().load(
+    return repository.load(
       governorate: location, sport: sport, ownIds: teams,
     );
   }
@@ -186,7 +187,9 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
                       const SizedBox(width: VspSpace.sm),
                       VspTeamMonogram(teamName: team.name, logoUrl: team.logoUrl, size: 30),
                     ]),
-                    title: Text(team.name, overflow: TextOverflow.ellipsis),
+                    title: Text(team.name,
+                      maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 3 : 1,
+                      overflow: TextOverflow.ellipsis),
                     subtitle: Text('${_number(team.xp)} XP', textDirection: TextDirection.ltr),
                     trailing: VspShieldBadge(tier: team.shield, size: 32, isArabic: ar),
                     onTap: () => _open(team),

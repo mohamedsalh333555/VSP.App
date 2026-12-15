@@ -56,7 +56,8 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
   double? _longitude;
   String? _governorate;
 
-  final StadiumRepository _databaseService = StadiumRepository();
+  late final StadiumRepository _databaseService =
+      context.read<StadiumRepository?>() ?? StadiumRepository();
 
   String? get _uid {
     try {
@@ -367,7 +368,12 @@ class _AddStadiumWizardState extends State<AddStadiumWizard> {
         appBar: AppBar(
           backgroundColor: VSPColors.background,
           leading: VSPBackButton(onTap: _previousPage),
-          title: Text(AppLocalizations.of(context)!.addStadium, style: Theme.of(context).textTheme.displaySmall),
+          title: Text(
+            widget.stadiumId == null
+                ? AppLocalizations.of(context)!.addStadium
+                : (Localizations.localeOf(context).languageCode == 'ar' ? 'تعديل الملعب' : 'Edit Stadium'),
+            style: Theme.of(context).textTheme.displaySmall,
+          ),
           centerTitle: true,
           elevation: 0,
           actions: [

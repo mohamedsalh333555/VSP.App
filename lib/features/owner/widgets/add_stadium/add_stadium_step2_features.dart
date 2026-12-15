@@ -88,8 +88,10 @@ class AddStadiumStep2Features extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: Colors.white)),
+        Expanded(child: Text(label, style: const TextStyle(color: Colors.white))),
+        const SizedBox(width: VSPSpacing.sm),
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             _optionBtn(isArabic ? 'نعم' : 'Yes', value == true, () => onChanged(true)),
             const SizedBox(width: VspSpace.compact),

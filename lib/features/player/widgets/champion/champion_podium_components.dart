@@ -191,11 +191,11 @@ class ChampionPodiumItem extends StatelessWidget {
 
               const SizedBox(height: VspSpace.hairline),
 
-              // 3. Team Name (1 line clean, ellipsis on long names)
+              // 3. Preserve more of the name when larger text is enabled.
               Text(
                 displayName.isNotEmpty ? displayName : name,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.25 ? 3 : 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       color: Colors.white,

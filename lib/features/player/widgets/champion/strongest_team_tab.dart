@@ -68,7 +68,8 @@ class _StrongestTeamTabState extends State<StrongestTeamTab>
 
   Future<StrongestTeamData> _fetchSnapshot(String governorate) async {
     final uid = context.read<AuthProvider>().currentUser?.uid;
-    final events = await GamificationRepository.instance.getStrongestTeamEvents(
+    final repository = context.read<GamificationRepository?>() ?? GamificationRepository.instance;
+    final events = await repository.getStrongestTeamEvents(
       governorate: governorate,
       throwOnError: true,
     );

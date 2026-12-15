@@ -33,6 +33,7 @@ class OwnerProfileScreen extends StatelessWidget {
 
   Widget _buildOwnerHeader(BuildContext context, AuthProvider auth, bool isArabic) {
     final user = auth.userModel;
+    final stadiums = context.read<StadiumRepository?>() ?? StadiumRepository();
     final name = user?.name ?? (isArabic ? 'مالك المنشأة' : 'Stadium Owner');
     final phone = user?.phone ?? '';
     final isVerified = user?.isIdentityVerified == true || user?.verificationStatus == 'approved';
@@ -125,7 +126,7 @@ class OwnerProfileScreen extends StatelessWidget {
                     // Managed Stadiums Count
                     StreamBuilder<List<Stadium>>(
                       stream: auth.currentUser?.uid.isNotEmpty == true
-                          ? StadiumRepository().getOwnerStadiums(auth.currentUser!.uid)
+                          ? stadiums.getOwnerStadiums(auth.currentUser!.uid)
                           : Stream.value([]),
                       builder: (context, snapshot) {
                         final count = snapshot.data?.length ?? 0;
