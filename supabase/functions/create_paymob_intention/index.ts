@@ -70,6 +70,19 @@ serve(async (req: Request) => {
       user_email = "",
     } = payload;
 
+    // Strongest Team pending orders do not reserve a seat. Do not create a
+    // provider payment until a reservation and late-payment reconciliation
+    // flow has been verified. Existing provider callbacks remain enabled.
+    if (typeof booking_id === "string" && booking_id.startsWith("STRONGEST_")) {
+      return new Response(
+        JSON.stringify({
+          code: "STRONGEST_TEAM_PAID_CHECKOUT_UNAVAILABLE",
+          error: "Paid Strongest Team registration is temporarily unavailable.",
+        }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     const { data: canonicalUser } = await supabase
       .from("users")
       .select("name,email,phone")
@@ -122,7 +135,7 @@ serve(async (req: Request) => {
 
       const recognizedTournamentReference =
         typeof booking_id === "string" &&
-        (booking_id.startsWith("STRONGEST_") || booking_id.startsWith("TOURN_"));
+        booking_id.startsWith("TOURN_");
 
       if (!recognizedTournamentReference) {
         return new Response(
@@ -137,25 +150,6 @@ serve(async (req: Request) => {
         JSON.stringify({ error: "Mock bookings cannot enter real Paymob checkout" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
-    }
-
-    // Strongest Team official championship payments are backed by strongest_team_orders.
-    if (is_tournament_payment && typeof booking_id === "string" && booking_id.startsWith("STRONGEST_")) {
-      const { data: strongestOrder, error: strongestOrderError } = await supabase
-        .from("strongest_team_orders")
-        .select("order_reference, amount, captain_user_id, payment_status, paymob_order_id")
-        .eq("order_reference", booking_id)
-        .maybeSingle();
-      if (strongestOrderError || !strongestOrder) {
-        return new Response(JSON.stringify({ error: "Strongest Team payment order not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      if (strongestOrder.captain_user_id !== callerUser.id) {
-        return new Response(JSON.stringify({ error: "Forbidden: payment order belongs to another user" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      if (strongestOrder.payment_status !== "pending") {
-        return new Response(JSON.stringify({ error: "Strongest Team payment order is not pending" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      finalBaseAmount = Number(strongestOrder.amount) || 0;
     }
 
     // Generic team-tournament payments must also be backed by a server-created order.
@@ -395,15 +389,7 @@ serve(async (req: Request) => {
         const { error } = await supabase.from("owner_subscription_orders").update({ paymob_order_id: intentionOrderId }).eq("id", String(subscription_order_id)).eq("owner_id", callerUser.id).eq("status", "pending");
         if (error) throw error;
       } else if (is_tournament_payment && typeof booking_id === "string") {
-        if (booking_id.startsWith("STRONGEST_")) {
-          const { error } = await supabase
-            .from("strongest_team_orders")
-            .update({ paymob_order_id: intentionOrderId, updated_at: new Date().toISOString() })
-            .eq("order_reference", booking_id)
-            .eq("captain_user_id", callerUser.id)
-            .eq("payment_status", "pending");
-          if (error) throw error;
-        } else if (booking_id.startsWith("TOURN_")) {
+        if (booking_id.startsWith("TOURN_")) {
           const { error } = await supabase
             .from("tournament_orders")
             .update({ paymob_order_id: intentionOrderId, updated_at: new Date().toISOString() })
