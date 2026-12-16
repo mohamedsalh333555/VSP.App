@@ -40,6 +40,69 @@ class _NoBookingWrites extends ChangeNotifier implements BookingProvider {
 
 void main() {
   setUpAll(loadJourneyFonts);
+  for (final expired in [false, true]) {
+    testWidgets(
+      'ordinary checkout initializes from server lock: expired=$expired',
+      (tester) async {
+        final auth = _NoSession();
+        final bookings = _NoBookingWrites();
+        addTearDown(auth.dispose);
+        addTearDown(bookings.dispose);
+        final now = DateTime.now();
+        final draft = BookingDraft(
+          stadiumId: 'fixture-stadium',
+          stadiumName: 'Fixture Pitch',
+          ownerId: 'fixture-owner',
+          startTime: now.add(const Duration(days: 1)),
+          endTime: now.add(const Duration(days: 1, hours: 1)),
+          bookingType: BookingType.personal,
+          isPrivate: true,
+          rentBall: false,
+          totalPrice: 200,
+        );
+        final booking = Booking.fromDraft(
+          id: 'mock_checkout_deadline',
+          draft: draft,
+          userId: 'fixture-player',
+          status: BookingStatus.pending,
+        ).copyWith(lockedUntil: now.add(Duration(seconds: expired ? -1 : 90)));
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+              ChangeNotifierProvider<BookingProvider>.value(value: bookings),
+              Provider<CheckoutFeePolicyLoader>.value(value: () async => null),
+            ],
+            child: MaterialApp(
+              locale: const Locale('en'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: PaymentGatewayScreen(
+                bookingDraft: draft,
+                existingBookingId: booking.id,
+                existingBooking: booking,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final header = tester.widget<PaymentCountdownHeader>(
+          find.byType(PaymentCountdownHeader),
+        );
+        expect(
+          header.remainingSeconds,
+          expired ? equals(0) : inInclusiveRange(85, 90),
+        );
+        expect(
+          tester
+              .widget<PaymentSecurityFooter>(find.byType(PaymentSecurityFooter))
+              .canProceed,
+          !expired,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
 
   for (final locale in const [Locale('ar'), Locale('en')]) {
     testWidgets(

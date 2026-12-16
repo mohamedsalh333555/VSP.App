@@ -48,6 +48,8 @@ class Booking {
  final BookingStatus status;
  final String createdByUserId;
  final DateTime createdAt;
+ /// Server payment hold deadline, when available on the booking row.
+ final DateTime? lockedUntil;
  final DateTime? updatedAt;
  final String? playerPhone;
  final String? notes;
@@ -153,6 +155,7 @@ class Booking {
  required this.status,
  required this.createdByUserId,
  required this.createdAt,
+ this.lockedUntil,
  this.updatedAt,
  this.homeScore,
  this.awayScore,
@@ -289,6 +292,7 @@ class Booking {
  BookingStatus? status,
  String? createdByUserId,
  DateTime? createdAt,
+ DateTime? lockedUntil,
  DateTime? updatedAt,
  int? homeScore,
  int? awayScore,
@@ -339,6 +343,7 @@ class Booking {
  status: status ?? this.status,
  createdByUserId: createdByUserId ?? this.createdByUserId,
  createdAt: createdAt ?? this.createdAt,
+ lockedUntil: lockedUntil ?? this.lockedUntil,
  updatedAt: updatedAt ?? this.updatedAt,
  homeScore: homeScore ?? this.homeScore,
  awayScore: awayScore ?? this.awayScore,

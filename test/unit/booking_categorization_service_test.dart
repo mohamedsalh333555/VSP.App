@@ -145,6 +145,23 @@ void main() {
       expect(categorized.pending, isEmpty);
     });
 
+    test('a live server hold remains visible beyond the recent row retention', () {
+      final held = pendingRecentBooking.copyWith(
+        createdAt: now.subtract(const Duration(minutes: 12)),
+        lockedUntil: now.add(const Duration(minutes: 3)),
+      );
+      final released = pendingRecentBooking.copyWith(
+        id: 'old_hold',
+        createdAt: now.subtract(const Duration(minutes: 12)),
+        lockedUntil: now.subtract(const Duration(seconds: 1)),
+      );
+      final result = BookingCategorizationService.categorizeUserBookings(
+        bookings: [held, released],
+        now: now,
+      );
+      expect(result.pending, [held]);
+    });
+
     test('categorizeOwnerBookings accurately separates confirmed future vs completed/cancelled', () {
       final categorized = BookingCategorizationService.categorizeOwnerBookings(
         bookings: [futureBooking, pastBooking, pendingRecentBooking],

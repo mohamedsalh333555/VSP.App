@@ -29,6 +29,7 @@ class BookingMapper {
     final opDateVal = data['operationalDate'] ?? data['operational_date'];
     final createdAtVal = data['createdAt'] ?? data['created_at'];
     final updatedAtVal = data['updatedAt'] ?? data['updated_at'];
+    final lockedUntilVal = data['locked_until'] ?? data['lockedUntil'];
     final bookingTypeVal = data['bookingType'] ?? data['booking_type'];
     final statusVal = data['status'];
     final matchResultStatusVal =
@@ -168,6 +169,9 @@ class BookingMapper {
               );
               return DateTime.fromMillisecondsSinceEpoch(0);
             }(),
+      lockedUntil: lockedUntilVal is DateTime
+          ? lockedUntilVal
+          : DateTime.tryParse(lockedUntilVal?.toString() ?? ''),
       updatedAt: updatedAtVal != null
           ? (updatedAtVal is DateTime
                 ? updatedAtVal.toLocal()

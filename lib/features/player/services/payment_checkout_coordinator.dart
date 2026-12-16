@@ -23,19 +23,27 @@ class PaymentCheckoutCoordinator {
   /// Starts a 1-second interval countdown timer.
   void startCountdownTimer({
     required int initialSeconds,
+    int Function()? secondsUntilDeadline,
     required void Function(int remaining) onTick,
     required Future<void> Function() onExpired,
   }) {
     _countdownTimer?.cancel();
     int remaining = initialSeconds;
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
-      if (remaining > 0) {
+      if (secondsUntilDeadline != null) {
+        // Re-read absolute time: delayed ticks or app suspension do not
+        // extend an ordinary booking hold.
+        remaining = secondsUntilDeadline();
+        onTick(remaining);
+        if (remaining > 0) return;
+      } else if (remaining > 0) {
+        // Keep the existing tournament countdown behavior unchanged.
         remaining--;
         onTick(remaining);
-      } else {
-        timer.cancel();
-        await onExpired();
+        return;
       }
+      timer.cancel();
+      await onExpired();
     });
   }
 

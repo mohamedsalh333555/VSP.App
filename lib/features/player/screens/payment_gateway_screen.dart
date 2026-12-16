@@ -68,7 +68,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   @override
   void initState() {
     super.initState();
-    _startCountdownTimer();
+    if (widget.isTournamentPayment) _startCountdownTimer();
     _loadFeePolicy();
     _createPendingBooking();
   }
@@ -90,32 +90,48 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     }
   }
 
+  bool get _ordinaryHoldExpired {
+    final booking = _booking;
+    return !widget.isTournamentPayment &&
+        booking != null &&
+        booking.status == BookingStatus.pending &&
+        BookingDomainRules.pendingCheckoutSeconds(booking, DateTime.now()) == 0;
+  }
+
+  bool get _canStartCheckout {
+    if (widget.isTournamentPayment) return true;
+    final booking = _booking;
+    return booking != null &&
+        booking.status == BookingStatus.pending &&
+        !booking.isPaid &&
+        booking.effectivePaymentState == 'unpaid' &&
+        !_ordinaryHoldExpired;
+  }
+
   void _startCountdownTimer() {
+    final booking = _booking;
+    final int Function()? readRemaining = !widget.isTournamentPayment && booking != null
+        ? () => BookingDomainRules.pendingCheckoutSeconds(booking, DateTime.now())
+        : null;
+    if (readRemaining != null) {
+      setState(() => _remainingSeconds = readRemaining());
+    }
     _coordinator.startCountdownTimer(
       initialSeconds: _remainingSeconds,
+      secondsUntilDeadline: readRemaining,
       onTick: (remaining) {
         if (mounted) setState(() => _remainingSeconds = remaining);
       },
       onExpired: () async {
+        // The server alone expires an ordinary hold. Do not cancel the
+        // booking (or say the slot is free) based on the device clock.
+        if (!widget.isTournamentPayment) return;
         if (!_paymentCompleted && _booking != null && mounted) {
-          final authProvider = Provider.of<AuthProvider>(context, listen: false);
-          final userId = authProvider.currentUser?.uid;
-          if (widget.isTournamentPayment) {
-            await _coordinator.releaseBookingSafely(
-              isTournamentPayment: true,
-              booking: _booking,
-              paymentOrderReference: widget.existingBookingId,
-            );
-          } else if (userId != null && PaymentCheckoutService.shouldCleanupStaleBookings(
-            isTournamentPayment: false,
-            existingBookingId: widget.existingBookingId,
-          )) {
-            await _coordinator.cleanupStaleBookings(
-              isTournamentPayment: false,
-              userId: userId,
-              stadiumId: widget.bookingDraft.stadiumId,
-            );
-          }
+          await _coordinator.releaseBookingSafely(
+            isTournamentPayment: true,
+            booking: _booking,
+            paymentOrderReference: widget.existingBookingId,
+          );
           if (mounted) {
             final isArabic = Localizations.localeOf(context).languageCode == 'ar';
             VSPFeedback.showError(
@@ -162,6 +178,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         _isLoading = false;
       });
       if (booking != null) {
+        if (!widget.isTournamentPayment) _startCountdownTimer();
         _initBookingRealtimeListener(booking.id);
       } else if (!widget.isTournamentPayment) {
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -232,8 +249,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   }
 
   Future<void> _startPaymobCheckout() async {
-    if (_booking == null && !widget.isTournamentPayment) return;
-    if (_isLoading || _isAwaitingWebhook) return;
+    if (!_canStartCheckout || _isLoading || _isAwaitingWebhook) return;
     if (_feePolicy == null) {
       await _loadFeePolicy();
       if (_feePolicy == null) {
@@ -249,6 +265,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         return;
       }
     }
+    if (!mounted || !_canStartCheckout || _isLoading || _isAwaitingWebhook) return;
     setState(() {
       _isLoading = true;
       _isAwaitingWebhook = true;
@@ -497,6 +514,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       elevation: 0,
       leading: VSPBackButton(
         onTap: () async {
+          if (_ordinaryHoldExpired) {
+            Navigator.pop(context);
+            return;
+          }
           final cancel = await _confirmCancel(context, isChampionship, isArabic);
           if (cancel == true && context.mounted) Navigator.pop(context);
         },
@@ -525,6 +546,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
+        if (_ordinaryHoldExpired) {
+          Navigator.pop(context);
+          return;
+        }
         final cancel = await _confirmCancel(context, isChampionship, isArabic);
         if (cancel == true && context.mounted) Navigator.pop(context);
       },
@@ -542,6 +567,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                   children: [
                     PaymentCountdownHeader(
                       remainingSeconds: _remainingSeconds,
+                      showCountdown: widget.isTournamentPayment || _booking != null,
                       amountToPay: amountToPay,
                       totalAmountWithFees: totalWithFees,
                       isChampionship: isChampionship,
@@ -609,11 +635,22 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       ),
                     ),
                     const SizedBox(height: VSPSpacing.lg),
+                    if (_ordinaryHoldExpired)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: VSPSpacing.md),
+                        child: Text(
+                          isArabic
+                              ? 'انتهت مهلة استكمال الدفع. لو كنت دفعت، راجع حالة الحجز.'
+                              : 'The payment window ended. If you already paid, check the booking status.',
+                          style: const TextStyle(color: VSPColors.warning),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     PaymentSecurityFooter(
                       isLoading: _isLoading,
                       isAwaitingWebhook: _isAwaitingWebhook,
                       isArabic: isArabic,
-                      canProceed: !(_booking == null && !widget.isTournamentPayment),
+                      canProceed: _canStartCheckout,
                       totalAmount: totalWithFees,
                       onProceed: _startPaymobCheckout,
                     ),

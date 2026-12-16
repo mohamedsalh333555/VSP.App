@@ -50,9 +50,11 @@ class BookingCategorizationService {
       );
       if (hasConfirmedSameSlot || !isFuture) return false;
       if (b.status != BookingStatus.pending) return false;
-      // Online unpaid checkouts have 10-minute payment grace period
+      // Keep recent rows for reconciliation while cleanup is pending.
+      // This 10-minute UI retention is not permission to resume payment.
       final isRecent = b.createdAt.isAfter(tenMinutesAgo);
-      return !b.isPaid && isRecent;
+      final hasLiveServerHold = b.lockedUntil?.isAfter(now) ?? false;
+      return !b.isPaid && (isRecent || hasLiveServerHold);
     }).toList();
 
     final history = bookings.where((b) {

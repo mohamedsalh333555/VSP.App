@@ -11,6 +11,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 Booking fixture({
   BookingStatus status = BookingStatus.pending,
   bool isPaid = false,
+  DateTime? lockedUntil,
 }) => Booking(
   id: 'mock_status_only',
   stadiumId: 'mock_pitch',
@@ -20,7 +21,8 @@ Booking fixture({
   startTime: DateTime(2027, 1, 30, 13),
   endTime: DateTime(2027, 1, 30, 14),
   proposedStartTime: DateTime(2027, 1, 30, 15),
-  createdAt: DateTime(2027, 1, 29),
+  createdAt: DateTime.now(),
+  lockedUntil: lockedUntil,
   paymentMethod: 'card',
   bookingType: BookingType.personal,
   isPrivate: true,
@@ -118,6 +120,30 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('expired server hold cannot reopen payment: $locale', (
+      tester,
+    ) async {
+      final provider = FixtureProvider()
+        ..booking = fixture(
+          lockedUntil: DateTime.now().subtract(const Duration(seconds: 1)),
+        );
+      addTearDown(provider.dispose);
+      await tester.pumpWidget(
+        harness(
+          provider,
+          PendingBookingCard(pendingBooking: fixture(), isArabic: ar),
+          locale,
+        ),
+      );
+      await tester.tap(find.text(ar ? 'استكمل الدفع ' : 'Resume Checkout '));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(ar ? 'انتهت مهلة' : 'payment window ended'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       'only confirmed outcome uses the booking confirmation label: $locale',

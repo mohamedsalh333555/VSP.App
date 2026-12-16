@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart' as app_auth;
 import '../../../../core/providers/booking_provider.dart';
+import '../../../../core/repositories/booking/booking_domain_rules.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
@@ -41,8 +42,13 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
     if (!mounted) return;
     setState(() => _checking = false);
     if (pendingBooking.id != bookingId) return;
+    final deadlineElapsed =
+        updated != null &&
+        updated.status == BookingStatus.pending &&
+        BookingDomainRules.pendingCheckoutSeconds(updated, DateTime.now()) == 0;
     if (resume &&
         updated != null &&
+        !deadlineElapsed &&
         updated.status == BookingStatus.pending &&
         updated.effectivePaymentState == 'unpaid' &&
         !updated.isPaid) {
@@ -70,6 +76,12 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
         isArabic
             ? 'الحجز لم يعد متاحًا للدفع.'
             : 'This booking is no longer available for payment.',
+        VSPColors.warning,
+      ),
+      _ when deadlineElapsed => (
+        isArabic
+            ? 'انتهت مهلة استكمال الدفع. لو كنت دفعت بالفعل، راجع حالة الحجز.'
+            : 'The payment window ended. If you already paid, check the booking status.',
         VSPColors.warning,
       ),
       _ => (
@@ -118,6 +130,18 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
 
   @override
   Widget build(BuildContext context) {
+    final paymentWindowEnded =
+        BookingDomainRules.pendingCheckoutSeconds(
+          pendingBooking,
+          DateTime.now(),
+        ) ==
+        0;
+    final status = pendingBooking.effectivePaymentState;
+    final paymentRecorded =
+        pendingBooking.isPaid ||
+        status == 'fully_paid' ||
+        status == 'partially_paid';
+    final canShowPaymentActions = !paymentWindowEnded && !paymentRecorded;
     return Container(
       margin: const EdgeInsets.only(bottom: VSPSpacing.md),
       padding: const EdgeInsets.all(VspSpace.inset),
@@ -139,9 +163,13 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
-                  isArabic
-                      ? 'لديك حجز معلق في انتظار السداد'
-                      : 'Pending Booking Awaiting Payment',
+                  paymentRecorded
+                      ? (isArabic ? 'تم تسجيل دفعة' : 'Payment recorded')
+                      : paymentWindowEnded
+                      ? (isArabic ? 'انتهت مهلة الدفع' : 'Payment window ended')
+                      : (isArabic
+                            ? 'لديك حجز معلق في انتظار السداد'
+                            : 'Pending Booking Awaiting Payment'),
                   style: const TextStyle(
                     color: VSPColors.textPrimary,
                     fontWeight: FontWeight.bold,
@@ -149,49 +177,58 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
                   ),
                 ),
               ),
-              IconButton(
-                constraints: const BoxConstraints(),
-                padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Iconsax.trash_copy,
-                  color: VSPColors.error,
-                  size: 18,
-                ),
-                tooltip: isArabic
-                    ? 'إلغاء الحجز المعلق'
-                    : 'Cancel Pending Booking',
-                onPressed: () async {
-                  final bp = Provider.of<BookingProvider>(
-                    context,
-                    listen: false,
-                  );
-                  final success = await bp.cancelBooking(pendingBooking.id);
-                  if (context.mounted) {
-                    if (!success && bp.errorMessage != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(bp.errorMessage!),
-                          backgroundColor: VSPColors.error,
-                        ),
-                      );
-                    }
-                    final auth = Provider.of<app_auth.AuthProvider>(
+              if (canShowPaymentActions)
+                IconButton(
+                  constraints: const BoxConstraints(),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(
+                    Iconsax.trash_copy,
+                    color: VSPColors.error,
+                    size: 18,
+                  ),
+                  tooltip: isArabic
+                      ? 'إلغاء الحجز المعلق'
+                      : 'Cancel Pending Booking',
+                  onPressed: () async {
+                    final bp = Provider.of<BookingProvider>(
                       context,
                       listen: false,
                     );
-                    if (auth.currentUser?.uid != null) {
-                      bp.loadUserBookings(auth.currentUser!.uid);
+                    final success = await bp.cancelBooking(pendingBooking.id);
+                    if (context.mounted) {
+                      if (!success && bp.errorMessage != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(bp.errorMessage!),
+                            backgroundColor: VSPColors.error,
+                          ),
+                        );
+                      }
+                      final auth = Provider.of<app_auth.AuthProvider>(
+                        context,
+                        listen: false,
+                      );
+                      if (auth.currentUser?.uid != null) {
+                        bp.loadUserBookings(auth.currentUser!.uid);
+                      }
                     }
-                  }
-                },
-              ),
+                  },
+                ),
             ],
           ),
           const SizedBox(height: VspSpace.tight),
           Text(
-            isArabic
-                ? 'الحجز لملعب "${pendingBooking.stadiumName}" مثبت لك مؤقتاً. يمكنك الاستعلام عن الدفع أو استكماله الآن.'
-                : 'Booking held for "${pendingBooking.stadiumName}". Verify status or complete checkout now.',
+            paymentRecorded
+                ? (isArabic
+                      ? 'راجع حالة الموعد من غير ما تدفع مرة تانية.'
+                      : 'Check the booking status without paying again.')
+                : paymentWindowEnded
+                ? (isArabic
+                      ? 'لو كنت دفعت، راجع حالة الحجز قبل أي محاولة جديدة.'
+                      : 'If you already paid, check the booking status before trying again.')
+                : (isArabic
+                      ? 'الحجز لملعب "${pendingBooking.stadiumName}" مثبت لك مؤقتاً. يمكنك الاستعلام عن الدفع أو استكماله الآن.'
+                      : 'Booking held for "${pendingBooking.stadiumName}". Verify status or complete checkout now.'),
             style: const TextStyle(
               color: VSPColors.textSecondary,
               fontSize: VspTypeSize.label,
@@ -228,7 +265,9 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _checking ? null : () => _check(resume: true),
+                  onPressed: _checking || !canShowPaymentActions
+                      ? null
+                      : () => _check(resume: true),
                   icon: const Icon(
                     Iconsax.card_copy,
                     size: 14,

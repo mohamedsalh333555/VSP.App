@@ -4,9 +4,10 @@ import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_financial_formatter.dart';
 
-/// Renders the 5-minute atomic hold countdown banner and the large checkout amount header card.
+/// Renders the booking hold countdown banner and the large checkout amount header card.
 class PaymentCountdownHeader extends StatelessWidget {
   final int remainingSeconds;
+  final bool showCountdown;
   final double amountToPay;
   final double? totalAmountWithFees;
   final bool isChampionship;
@@ -17,6 +18,7 @@ class PaymentCountdownHeader extends StatelessWidget {
   const PaymentCountdownHeader({
     super.key,
     required this.remainingSeconds,
+    this.showCountdown = true,
     required this.amountToPay,
     this.totalAmountWithFees,
     required this.isChampionship,
@@ -42,7 +44,7 @@ class PaymentCountdownHeader extends StatelessWidget {
     return Column(
       children: [
         // 1. Hold Countdown Timer Banner (only for pitch bookings)
-        if (!isChampionship) ...[
+        if (!isChampionship && showCountdown) ...[
           Container(
             padding: const EdgeInsets.all(VSPSpacing.md),
             decoration: BoxDecoration(

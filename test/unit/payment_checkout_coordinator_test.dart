@@ -21,6 +21,34 @@ void main() {
       coordinator.dispose();
     });
 
+    testWidgets(
+      'ordinary countdown re-reads the deadline after a delayed tick',
+      (tester) async {
+        final coordinator = PaymentCheckoutCoordinator();
+        final ticks = <int>[];
+        var remaining = 9;
+        var expired = 0;
+        coordinator.startCountdownTimer(
+          initialSeconds: remaining,
+          secondsUntilDeadline: () => remaining,
+          onTick: ticks.add,
+          onExpired: () async {
+            expired++;
+          },
+        );
+        remaining = 2;
+        await tester.pump(const Duration(seconds: 1));
+        expect(ticks, [2]);
+        remaining = 0;
+        await tester.pump(const Duration(seconds: 1));
+        expect(ticks, [2, 0]);
+        expect(expired, 1);
+        await tester.pump(const Duration(seconds: 5));
+        expect(expired, 1);
+        coordinator.dispose();
+      },
+    );
+
     test('startWebhookTimeout triggers callback on timeout and cancels', () async {
       final coordinator = PaymentCheckoutCoordinator();
       bool timedOut = false;

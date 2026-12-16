@@ -72,6 +72,17 @@ class BookingDomainRules {
   /// **Do NOT change this value without updating the corresponding DB policy.**
   static const int kPendingPaymentWindowMinutes = 8;
 
+  /// This deadline is for ordinary checkout UX. The server still validates
+  /// the hold, and its cleanup worker can retain a stale row for longer.
+  static DateTime pendingCheckoutDeadline(Booking booking) =>
+      booking.lockedUntil ??
+      booking.createdAt.add(const Duration(minutes: kPendingPaymentWindowMinutes));
+
+  static int pendingCheckoutSeconds(Booking booking, DateTime now) {
+    final milliseconds = pendingCheckoutDeadline(booking).difference(now).inMilliseconds;
+    return milliseconds <= 0 ? 0 : (milliseconds + 999) ~/ 1000;
+  }
+
   /// Returns true if a pending booking has exceeded the [kPendingPaymentWindowMinutes] payment window.
   /// Expired pending bookings should not block time slots in availability checks.
   static bool isPendingBookingExpired(DateTime createdAt, DateTime now) {
