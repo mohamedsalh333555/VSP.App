@@ -18,6 +18,7 @@ import '../repositories/notification_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'notification/notification_filter_service.dart';
 import 'notification/notification_ui_helper.dart';
+import 'notification/notification_token_lifecycle.dart';
 
 class NotificationService {
  static final NotificationService _instance = NotificationService._internal();
@@ -31,6 +32,7 @@ class NotificationService {
  StreamSubscription<RemoteMessage>? _foregroundMessageSubscription;
  StreamSubscription<RemoteMessage>? _openedMessageSubscription;
  String? _latestFcmToken;
+ final _tokenLifecycle = NotificationTokenLifecycle();
 
  Future<void> dispose() async {
    await _authStateSubscription?.cancel();
@@ -94,10 +96,35 @@ class NotificationService {
    }, onConflict: 'token');
  }
 
- Future<void> _registerTokenForUser(String userId, String token) async {
-   await _storeDeviceToken(userId, token);
-   await Supabase.instance.client.from('users').update({'fcm_token': token.trim()}).eq('id', userId);
-   VSPLogger.i('Registered FCM token for signed-in user.');
+ Future<void> _registerTokenForUser(String userId, String token) =>
+     _tokenLifecycle.register(userId, token,
+       isCurrent: () => _isCurrentUser(userId),
+       store: (value) => _storeDeviceToken(userId, value));
+
+ Future<void> registerCurrentDevice(String userId) async {
+   if (kIsWeb || AppEnv.isDemo || _tokenLifecycle.isClosing(userId)) return;
+   final token = _latestFcmToken ?? await getToken();
+   if (token != null) await _registerTokenForUser(userId, token);
+ }
+
+ Future<void> detachCurrentDevice(String userId) async {
+   if (kIsWeb || AppEnv.isDemo) return;
+   await _tokenLifecycle.detach(userId,
+     currentToken: () async {
+       try {
+         return _latestFcmToken ?? await _firebaseMessaging.getToken();
+       } catch (_) {
+         return _latestFcmToken;
+       }
+     },
+     remove: (tokens) async {
+       if (!_isCurrentUser(userId)) return;
+       final client = Supabase.instance.client;
+       await client.from('user_device_tokens').delete()
+           .eq('user_id', userId).inFilter('token', tokens.toList());
+       await client.from('users').update({'fcm_token': null})
+           .eq('id', userId).inFilter('fcm_token', tokens.toList());
+     });
  }
 
  Future<void> initialize(GlobalKey<NavigatorState> navKey) async {
@@ -112,6 +139,10 @@ class NotificationService {
    }
 
    _authStateSubscription ??= Supabase.instance.client.auth.onAuthStateChange.listen((authState) async {
+     if (authState.event == AuthChangeEvent.signedOut) {
+       _tokenLifecycle.confirmSignedOut();
+       return;
+     }
      final user = authState.session?.user ?? Supabase.instance.client.auth.currentUser;
      if (user == null) return;
      try {

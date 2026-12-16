@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vsp_application/core/providers/auth/auth_sign_out_handler.dart';
@@ -18,6 +20,15 @@ class FakeAuthService implements AuthService {
 
 class FakeNotificationService implements NotificationService {
   bool stoppedListening = false;
+  final detached = <String>[];
+  final Completer<void>? detachGate;
+  FakeNotificationService({this.detachGate});
+
+  @override
+  Future<void> detachCurrentDevice(String uid) async {
+    detached.add(uid);
+    await detachGate?.future;
+  }
 
   @override
   void stopRealtimeNotificationsListener() {
@@ -61,4 +72,22 @@ void main() {
     expect(prefs.containsKey('temp_stadium_draft'), isFalse);
     expect(prefs.containsKey('vsp_draft_stadium_user_123_abc'), isFalse);
   });
+  test('scoped device detach starts before the authenticated session ends', () async {
+    final fakeAuth = FakeAuthService();
+    final gate = Completer<void>();
+    final fakeNotif = FakeNotificationService(detachGate: gate);
+    final signOut = AuthSignOutHandler.performSignOut(
+      user: const User(id: 'owner-current', appMetadata: {}, userMetadata: {}, aud: 'authenticated', createdAt: ''),
+      userModelUid: 'stale-profile',
+      authService: fakeAuth,
+      notificationService: fakeNotif,
+      onClearRealtime: () {},
+    );
+    expect(fakeNotif.detached, ['owner-current']);
+    expect(fakeAuth.signOutCalled, isFalse);
+    gate.complete();
+    await signOut;
+    expect(fakeAuth.signOutCalled, isTrue);
+  });
+
 }
