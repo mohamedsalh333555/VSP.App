@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
@@ -20,6 +21,7 @@ import '../widgets/signup/signup_date_of_birth_field.dart';
 import '../widgets/signup/signup_name_fields.dart';
 import '../widgets/signup/signup_password_strength_bar.dart';
 import '../widgets/signup_governorate_dropdown.dart';
+import '../widgets/social_auth_buttons_row.dart';
 
 /// Unified Registration Screen - collects name, phone, email, and password.
 class SignupScreen extends StatefulWidget {
@@ -50,10 +52,16 @@ class _SignupScreenState extends State<SignupScreen> {
  @override
  void initState() {
  super.initState();
- Future.microtask(() => _fetchAutoLocation());
+ WidgetsBinding.instance.addPostFrameCallback((_) {
+   if (!mounted) return;
+   final auth = context.read<AuthProvider>();
+   final role = widget.isOwner ? 'owner' : 'player';
+   if (auth.userType != role) auth.setUserType(role);
+ });
  }
 
  Future<void> _fetchAutoLocation() async {
+ if (_isFetchingLocation) return;
  setState(() => _isFetchingLocation = true);
  try {
  await Provider.of<AuthProvider>(context, listen: false).updateUserLocation(force: true);
@@ -154,8 +162,6 @@ class _SignupScreenState extends State<SignupScreen> {
       userData: userData,
     );
 
-    debugPrint("[DEBUG_SIGNUP] signUp result=$success error=${authProvider.errorMessage}");
-
     if (!mounted) return;
 
     if (success) {
@@ -163,7 +169,6 @@ class _SignupScreenState extends State<SignupScreen> {
     } else if (mounted) {
       final isAr = Localizations.localeOf(context).languageCode == 'ar';
       final errorMsg = SignupValidationService.formatSignupError(authProvider.errorMessage, isArabic: isAr);
-      debugPrint("[DEBUG_SIGNUP] Showing error toast: $errorMsg");
       VSPFeedback.showError(context, errorMsg);
     }
 
@@ -172,6 +177,8 @@ class _SignupScreenState extends State<SignupScreen> {
 
  @override
  Widget build(BuildContext context) {
+ final l10n = AppLocalizations.of(context)!;
+ final ar = Localizations.localeOf(context).languageCode == 'ar';
  return AnnotatedRegion<SystemUiOverlayStyle>(
  value: SystemUiOverlayStyle(
  statusBarColor: VSPColors.background.withValues(alpha: 0),
@@ -204,7 +211,7 @@ class _SignupScreenState extends State<SignupScreen> {
  // Header Nav
               const VSPAuthHeader(showLogo: true),
 
- const SizedBox(height: VSPSpacing.xxxl),
+ const SizedBox(height: VSPSpacing.xl),
 
  Text(
  AppLocalizations.of(context)!.createNewAccount,
@@ -224,7 +231,33 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
  ),
 
- const SizedBox(height: 48),
+              const SizedBox(height: VSPSpacing.md),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: VSPSpacing.xs,
+                children: [
+                  TextButton(
+                    onPressed: () => VSPTermsCheckbox.showTermsModal(
+                      context, isOwner: widget.isOwner,
+                    ),
+                    child: Text(
+                      '${l10n.byUsingVsp}${l10n.termsOfService}'
+                      '${l10n.and}${l10n.privacyPolicy}',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => context.push('/login'),
+                    child: Text(l10n.login),
+                  ),
+                ],
+              ),
+              SocialAuthButtonsRow(isOwner: widget.isOwner),
+              const SizedBox(height: VSPSpacing.lg),
+              Text(
+                l10n.continueWithEmail,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: VSPSpacing.md),
 
  // Progress or Form Title
  Row(
@@ -290,9 +323,10 @@ class _SignupScreenState extends State<SignupScreen> {
  child: CircularProgressIndicator(strokeWidth: 2, color: VSPColors.accent),
  )
  else
- GestureDetector(
- onTap: _fetchAutoLocation,
- child: const Icon(Iconsax.gps_copy, color: VSPColors.accent, size: 18),
+ IconButton(
+ tooltip: ar ? 'تحديد المحافظة من موقعي' : 'Use my location for governorate',
+ onPressed: _fetchAutoLocation,
+ icon: const Icon(Iconsax.gps_copy, color: VSPColors.accent, size: 18),
  ),
  ],
  ),
@@ -370,6 +404,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
  
    value: _agreedToTerms,
+   isOwner: widget.isOwner,
 
  
    onChanged: (val) => setState(() => _agreedToTerms = val),

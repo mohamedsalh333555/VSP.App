@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,12 +15,12 @@ import '../../../shared/widgets/social_auth_button.dart';
 class SocialAuthButtonsRow extends StatelessWidget {
   final bool isOwner;
 
-  const SocialAuthButtonsRow({
-    super.key,
-    required this.isOwner,
-  });
+  const SocialAuthButtonsRow({super.key, required this.isOwner});
 
-  Future<void> _handleOAuth(BuildContext context, {required bool isApple}) async {
+  Future<void> _handleOAuth(
+    BuildContext context, {
+    required bool isApple,
+  }) async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final role = isOwner ? 'owner' : 'player';
 
@@ -34,68 +35,71 @@ class SocialAuthButtonsRow extends StatelessWidget {
         : await authProvider.signInWithGoogle(isLoginOnly: false);
 
     if (context.mounted && !success) {
-      final defaultMsg = isApple ? 'Apple Sign-In failed' : 'Google Sign-In failed';
+      final defaultMsg = isApple
+          ? 'Apple Sign-In failed'
+          : 'Google Sign-In failed';
       VSPFeedback.showError(context, authProvider.errorMessage ?? defaultMsg);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
-          Expanded(
-            child: SocialAuthButton(
-              height: 56,
-              iconWidget: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/apple_logo.png',
-                    width: 20,
-                    height: 20,
-                    color: VSPColors.textPrimary,
-                  ),
-                  const SizedBox(width: VspSpace.compact),
-                  Text(
-                    'Apple',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: VSPColors.textPrimary,
-                        ),
-                  ),
-                ],
-              ),
-              onPressed: () => _handleOAuth(context, isApple: true),
-            ),
-          ),
-          const SizedBox(width: VSPSpacing.md),
-        ],
-        Expanded(
-          child: SocialAuthButton(
+          SocialAuthButton(
             height: 56,
             iconWidget: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(
-                  'assets/images/google_logo.png',
-                  width: 22,
-                  height: 22,
+                  'assets/images/apple_logo.png',
+                  width: 20,
+                  height: 20,
+                  color: VSPColors.textPrimary,
                 ),
                 const SizedBox(width: VspSpace.compact),
-                Text(
-                  AppLocalizations.of(context)!.continueWithGoogle,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: VSPColors.textPrimary,
-                      ),
+                Flexible(
+                  child: Text(
+                    'Apple',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: VSPColors.textPrimary,
+                    ),
+                  ),
                 ),
               ],
             ),
-            onPressed: () => _handleOAuth(context, isApple: false),
+            onPressed: () => _handleOAuth(context, isApple: true),
           ),
+          const SizedBox(height: VSPSpacing.sm),
+        ],
+        SocialAuthButton(
+          height: 56,
+          iconWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/google_logo.png',
+                width: 22,
+                height: 22,
+              ),
+              const SizedBox(width: VspSpace.compact),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context)!.continueWithGoogle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: VSPColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          onPressed: () => _handleOAuth(context, isApple: false),
         ),
       ],
     );

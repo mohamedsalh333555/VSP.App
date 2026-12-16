@@ -5,7 +5,6 @@ import '../config/app_env.dart';
 import '../../features/auth/screens/splash_screen.dart';
 import '../../features/auth/screens/welcome_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
-import '../../features/auth/screens/create_account_screen.dart';
 import '../../features/auth/screens/signup_screen.dart';
 import '../../features/auth/screens/player_onboarding_screen.dart';
 import '../../features/auth/screens/owner_onboarding_screen.dart';
@@ -61,11 +60,11 @@ class AppRouter {
  ),
  GoRoute(
  path: '/create-account-player',
- builder: (context, state) => const CreateAccountScreen(isOwner: false),
+ builder: (context, state) => const SignupScreen(isOwner: false),
  ),
  GoRoute(
  path: '/create-account-owner',
- builder: (context, state) => const CreateAccountScreen(isOwner: true),
+ builder: (context, state) => const SignupScreen(isOwner: true),
  ),
  GoRoute(
  path: '/signup-player',
