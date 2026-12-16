@@ -1,0 +1,136 @@
+name: Hosted authenticated staging-only VSP QA
+on:
+  push:
+    branches: ['dot/ux-hosted-auth-staging-20261216']
+    paths: ['.github/workflows/ux-hosted-auth-stage.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  staging-auth-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49815940359
+          name: VSP-Demo-X64-candidate
+          path: candidate
+      - name: Check exact artifact and setup ephemeral synthetic credentials
+        run: |
+          set -euo pipefail
+          (cd candidate; sha256sum -c SHA256SUMS)
+          grep -Fxq 'Environment: vsp-staging only' candidate/SOURCE.txt
+          grep -Fxq 'Runtime: 10a01e1176c41753eed8b1083ba0580ca3489711' candidate/SOURCE.txt
+          grep -Fq "package: name='app.vsp.sports.designreview.r49815940359.a1'" candidate/PACKAGE.txt
+          umask 077
+          printf '%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > "$RUNNER_TEMP/vsp-fixture-secrets"
+          cat > "$RUNNER_TEMP/vsp-qa-key.pub" <<'QA_KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoiXdmO6PTYPr9KoWbF1x
+          mQ/7fLz5dPqNNNVIAwNVKdjq7+uYRVK9sD3Iw42coTaQiPRV96wWW/VKrwgLBENO
+          aVZF/xE4+QIZ2i5ZuF+YE9yOcPIp0XkrZgGu+BNImwrY8GFP+JgF/L8yuzshnMOW
+          k/8zmaRYBHln8jdBUKRBlXTY9XHhbYflEVv+4EW0WhVoi67Pew0Skp0LCiCGoDTf
+          1ABl1PXInRq3Aai0x2O+cIYwHJ3fFZJoGiI1ZtU7Dd1n05kGOfe09ZYkdNBqeqqC
+          WbiK/o312p7qmgiUSfa2tUSDcb4kXKKMVAcTokshpsmi0hJzt6LRFCmSJx8u2E1e
+          uwfwdA8umA89/+venxva7f+ErmufBPa/1ksgMYBoXVA2RQxiYNf0mhDwn3ZKfA54
+          W6y4fwA8TXC5HEEPIrZeDPHPn4WS4y1TchN2leyNC3kTKigrhzHV+EKoNoeQZexX
+          GOLVHJLRSDT+WiKPOV02CD7m9bvDzVMyTfXX0WaiJ0KFAgMBAAE=
+          -----END PUBLIC KEY-----
+          QA_KEY
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/vsp-qa-key.pub" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$RUNNER_TEMP/vsp-fixture-secrets" -out "$RUNNER_TEMP/staging-qa.encrypted"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-qa-envelope
+          path: ${{ runner.temp }}/staging-qa.encrypted
+          retention-days: 1
+          if-no-files-found: error
+      - name: Enable KVM and create private smoke harness
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          cat > "$RUNNER_TEMP/vsp-auth-qa.py" <<'PY'
+          import os, re, subprocess, time, xml.etree.ElementTree as ET
+          from pathlib import Path
+          p = 'app.vsp.sports.designreview.r49815940359.a1'
+          with open(Path(os.environ['RUNNER_TEMP'])/'vsp-fixture-secrets') as f:
+              creds=f.read().splitlines()
+          assert len(creds)==2 and all(re.fullmatch('[0-9a-f]{48}', x) for x in creds)
+          r=os.environ['GITHUB_RUN_ID']
+          def a(*v):
+              try:
+                  return subprocess.check_output(['adb',*v],stderr=subprocess.DEVNULL,timeout=25).decode(errors='replace')
+              except subprocess.SubprocessError:
+                  raise RuntimeError('ADB request did not complete') from None
+          def sh(*v): return a('shell',*v)
+          def tree():
+              sh('uiautomator','dump','/sdcard/vspqa.xml')
+              xml=a('exec-out','cat','/sdcard/vspqa.xml')
+              return [n for n in ET.fromstring(xml).iter('node') if n.get('package')==p]
+          def find(nodes,labels):
+              return next((n for n in nodes if labels.intersection(n.get('text','').splitlines()+n.get('content-desc','').splitlines())),None)
+          def wait(pred,seconds=55):
+              end=time.monotonic()+seconds
+              while time.monotonic()<end:
+                  try:
+                      n=pred(tree())
+                      if n is not None: return n
+                  except (ET.ParseError,RuntimeError):
+                      pass
+                  time.sleep(1.5)
+              raise RuntimeError('Expected staged screen not reached')
+          def tap(n):
+              x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds','')))
+              sh('input','tap',str((x1+x2)//2),str((y1+y2)//2))
+          def button(labels): tap(wait(lambda ns:find(ns,set(labels))))
+          def field(secret): tap(wait(lambda ns:next((n for n in ns if n.get('class')=='android.widget.EditText' and n.get('password')==secret),None)))
+          def enter(x): sh('input','text',x)
+          comp=sh('cmd','package','resolve-activity','--brief','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER',p).strip().splitlines()[-1]
+          assert comp.startswith(p+'/')
+          routes={
+            'player': ({'Matches','المباريات'},{'Booked','حجوزاتي'},{'Profile','حسابي'}),
+            'owner': ({'Chat','المحادثة'},{'Booked','المحجوزة'},{'Tournaments','البطولات'}),
+          }
+          for role,pw in zip(('player','owner'),creds):
+              sh('am','force-stop',p)
+              assert sh('pm','clear',p).strip()=='Success'
+              sh('am','start','-W','-n',comp)
+              button({'Skip','تخطي'})
+              button({'Login','تسجيل دخول'})
+              field('false'); enter(f'vsp-qa-{r}-{role}@fixture.invalid')
+              field('true'); enter(pw)
+              sh('input','keyevent','4')
+              button({'Login','تسجيل دخول'})
+              wait(lambda ns: True if all(find(ns,k) is not None for k in routes[role]) else None,90)
+              print(f'Authenticated {role} staging shell verified',flush=True)
+              plans=[
+                ({'Booked','حجوزاتي'},{'My Bookings','حجوزاتي','Upcoming','القادمة'}),
+                ({'Profile','حسابي'},{'Settings','Edit Profile','الإعدادات','تعديل الملف الشخصي'}),
+              ] if role=='player' else [
+                ({'Chat','المحادثة'},{'Chat','Messages','Conversations','الرسائل','المحادثات'}),
+                ({'Booked','المحجوزة'},{'Bookings','Booking Management','الحجوزات','إدارة الحجوزات'}),
+              ]
+              for nav,anchor in plans:
+                  button(nav)
+                  wait(lambda ns:find(ns,anchor))
+                  print(f'Verified {role} route: {sorted(nav)[0]}',flush=True)
+              sh('am','force-stop',p)
+              assert sh('pm','clear',p).strip()=='Success'
+          print('Staging synthetic authenticated smoke passed. No payment, bookings, real messages or profile actions submitted.')
+          PY
+      - name: Run exact x64 package against staging with synthetic roles
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: adb install -r -g candidate/VSP-Demo-X64.apk && python3 "$RUNNER_TEMP/vsp-auth-qa.py"
+      - name: Remove ephemeral credential input
+        if: always()
+        run: rm -f "$RUNNER_TEMP/vsp-fixture-secrets"
