@@ -5,6 +5,7 @@ import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
 
 /// الشريط السفلي المتكامل لشاشة الحجز (الخيارات الإضافية، السعر الإجمالي، وزر التأكيد)
 class BookingBottomBar extends StatelessWidget {
@@ -49,87 +50,25 @@ class BookingBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-
     return VSPBottomActionBar(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── التجميعية خاصة دائمًا ──
-          if (isOpenJoin) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: VSPColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(VSPRadius.md),
-                border: Border.all(color: VSPColors.borderLight),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Iconsax.lock_copy, color: VSPColors.accent, size: 20),
-                  const SizedBox(width: VspSpace.compact),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isArabic ? 'حجز تجميعي خاص' : 'Private Collective Booking',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: VspTypeSize.subtitle,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          isArabic
-                              ? 'بعد دفع قيمة الحجز كاملة أونلاين وتأكيدها ستحصل على رابط وكود لإرسالهما لمن تريد'
-                              : 'After full online payment is confirmed, you will get a link and code to send to invited players.',
-                          style: const TextStyle(
-                            color: VSPColors.textSecondary,
-                            fontSize: VspTypeSize.caption,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: VSPSpacing.md),
-          ],
-
-          // ── عداد اللاعبين المتوفرين معك (خاص بـ OpenJoin) ──
-          if (isOpenJoin) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isArabic ? 'إجمالي عدد لاعبي الحجز' : 'Total players in booking',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: VspTypeSize.title,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: VspSpace.hairline),
-                    Text(
-                      isArabic ? 'يشمل أنت وأي لاعبين ستضيفهم قبل إرسال الدعوة' : 'Includes you and any players you add before sharing the invite',
-                      style: const TextStyle(
-                        color: VSPColors.textSecondary,
-                        fontSize: VspTypeSize.caption,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.60,
+        ),
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── التجميعية خاصة دائمًا ──
+              if (isOpenJoin) ...[
                 Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: VSPColors.surfaceAlt,
                     borderRadius: BorderRadius.circular(VSPRadius.md),
@@ -137,58 +76,49 @@ class BookingBottomBar extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Iconsax.minus_copy, size: 16, color: Colors.white),
-                        onPressed: initialPlayersCount > 1
-                            ? () {
-                                HapticFeedback.selectionClick();
-                                onPlayersCountChanged(initialPlayersCount - 1);
-                              }
-                            : null,
+                      const Icon(
+                        Iconsax.lock_copy,
+                        color: VSPColors.accent,
+                        size: 20,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          '$initialPlayersCount',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
+                      const SizedBox(width: VspSpace.compact),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isArabic
+                                  ? 'حجز تجميعي خاص'
+                                  : 'Private Collective Booking',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: VspTypeSize.subtitle,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              isArabic
+                                  ? 'بعد دفع قيمة الحجز كاملة أونلاين وتأكيدها ستحصل على رابط وكود لإرسالهما لمن تريد'
+                                  : 'After full online payment is confirmed, you will get a link and code to send to invited players.',
+                              style: const TextStyle(
+                                color: VSPColors.textSecondary,
+                                fontSize: VspTypeSize.caption,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Iconsax.add_copy, size: 16, color: Colors.white),
-                        onPressed: initialPlayersCount < maxPlayersCount
-                            ? () {
-                                HapticFeedback.selectionClick();
-                                onPlayersCountChanged(initialPlayersCount + 1);
-                              }
-                            : null,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: VSPSpacing.md),
               ],
-            ),
-            const SizedBox(height: VSPSpacing.md),
-          ],
 
-          // ── خيار إيجار الكرة ──
-          if (hasBallOption) ...[
-            GestureDetector(
-              onTap: () => onBallRentedChanged(!isBallRented),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: isBallRented ? VSPColors.accent.withValues(alpha: 0.12) : VSPColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(VSPRadius.lg),
-                  border: Border.all(
-                    color: isBallRented ? VSPColors.accent : VSPColors.divider,
-                    width: isBallRented ? 1.5 : 1.0,
-                  ),
-                ),
-                child: Row(
+              // ── عداد اللاعبين المتوفرين معك (خاص بـ OpenJoin) ──
+              if (isOpenJoin) ...[
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -196,16 +126,21 @@ class BookingBottomBar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            isArabic ? 'إيجار كرة / ${ballPrice.toInt()} ج.م' : 'Ball / ${ballPrice.toInt()}eg',
-                            style: TextStyle(
-                              color: isBallRented ? Colors.white : VSPColors.textPrimary,
-                              fontSize: VspTypeSize.subtitle,
+                            isArabic
+                                ? 'إجمالي عدد لاعبي الحجز'
+                                : 'Total players in booking',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: VspTypeSize.title,
                               fontWeight: FontWeight.bold,
-                            ).merge(VSPTypography.numericStyle),
+                              letterSpacing: -0.3,
+                            ),
                           ),
                           const SizedBox(height: VspSpace.hairline),
                           Text(
-                            isArabic ? 'دفع رسوم إيجار الكرة في هذا الملعب' : 'Pay Per Ball At This Pitch',
+                            isArabic
+                                ? 'يشمل أنت وأي لاعبين ستضيفهم قبل إرسال الدعوة'
+                                : 'Includes you and any players you add before sharing the invite',
                             style: const TextStyle(
                               color: VSPColors.textSecondary,
                               fontSize: VspTypeSize.caption,
@@ -215,85 +150,227 @@ class BookingBottomBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: VspSpace.compact),
+                    const SizedBox(width: VSPSpacing.sm),
                     Container(
-                      width: 24,
-                      height: 24,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isBallRented ? VSPColors.accent : Colors.transparent,
-                        border: Border.all(
-                          color: isBallRented ? VSPColors.accent : VSPColors.textMuted,
-                          width: 1.5,
-                        ),
+                        color: VSPColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(VSPRadius.md),
+                        border: Border.all(color: VSPColors.borderLight),
                       ),
-                      child: isBallRented
-                          ? const Icon(Iconsax.tick_circle_copy, size: 16, color: Colors.black)
-                          : null,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Iconsax.minus_copy,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            onPressed: initialPlayersCount > 1
+                                ? () {
+                                    HapticFeedback.selectionClick();
+                                    onPlayersCountChanged(
+                                      initialPlayersCount - 1,
+                                    );
+                                  }
+                                : null,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Text(
+                              '$initialPlayersCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: VspTypeSize.title,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(
+                              Iconsax.add_copy,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                            onPressed: initialPlayersCount < maxPlayersCount
+                                ? () {
+                                    HapticFeedback.selectionClick();
+                                    onPlayersCountChanged(
+                                      initialPlayersCount + 1,
+                                    );
+                                  }
+                                : null,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: VspSpace.inset),
-          ],
+                const SizedBox(height: VSPSpacing.md),
+              ],
 
-          LayoutBuilder(builder: (context, constraints) {
-            final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-            final stacked = constraints.maxWidth < 340 || scale > 1.2;
-            final amount = Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  isArabic ? 'المبلغ المطلوب' : 'Amount due',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: VSPColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: VspSpace.hairline),
-                Text(
-                  '${totalPrice.toInt()} ${isArabic ? "ج.م" : "EGP"}',
-                  style: VSPTypography.numericStyle.copyWith(
-                    color: VSPColors.textPrimary,
-                    fontSize: VspTypeSize.headlineLarge,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                if (totalPrice > 0)
-                  Text(
-                    isArabic
-                        ? '+ 5% عمولة المنصة ورسوم الدفع الإلكتروني'
-                        : '+ 5% VSP fee & online payment fees',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: VSPColors.textSecondary,
+              // ── خيار إيجار الكرة ──
+              if (hasBallOption) ...[
+                GestureDetector(
+                  onTap: () => onBallRentedChanged(!isBallRented),
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isBallRented
+                          ? VSPColors.accent.withValues(alpha: 0.12)
+                          : VSPColors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(VSPRadius.lg),
+                      border: Border.all(
+                        color: isBallRented
+                            ? VSPColors.accent
+                            : VSPColors.divider,
+                        width: isBallRented ? 1.5 : 1.0,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isArabic
+                                    ? 'إيجار كرة / ${VSPFinancialFormatter.formatCurrency(ballPrice, isArabic: true)}'
+                                    : 'Ball rental / ${VSPFinancialFormatter.formatCurrency(ballPrice, isArabic: false)}',
+                                style: TextStyle(
+                                  color: isBallRented
+                                      ? Colors.white
+                                      : VSPColors.textPrimary,
+                                  fontSize: VspTypeSize.subtitle,
+                                  fontWeight: FontWeight.bold,
+                                ).merge(VSPTypography.numericStyle),
+                              ),
+                              const SizedBox(height: VspSpace.hairline),
+                              Text(
+                                isArabic
+                                    ? 'دفع رسوم إيجار الكرة في هذا الملعب'
+                                    : 'Pay Per Ball At This Pitch',
+                                style: const TextStyle(
+                                  color: VSPColors.textSecondary,
+                                  fontSize: VspTypeSize.caption,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: VspSpace.compact),
+                        Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isBallRented
+                                ? VSPColors.accent
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: isBallRented
+                                  ? VSPColors.accent
+                                  : VSPColors.textMuted,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: isBallRented
+                              ? const Icon(
+                                  Iconsax.tick_circle_copy,
+                                  size: 16,
+                                  color: Colors.black,
+                                )
+                              : null,
+                        ),
+                      ],
                     ),
                   ),
+                ),
+                const SizedBox(height: VspSpace.inset),
               ],
-            );
-            final action = VSPPrimaryButton(
-              key: const ValueKey('booking-bottom-confirm'),
-              text: isSlotSelected
-                  ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
-                  : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
-              padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.sm),
-              isLoading: isLoading,
-              onPressed: (!isSlotSelected || isLoading) ? null : onConfirmPressed,
-            );
-            if (stacked) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [amount, const SizedBox(height: VSPSpacing.sm), action],
-              );
-            }
-            return Row(children: [
-              Expanded(child: amount),
-              const SizedBox(width: VSPSpacing.md),
-              Expanded(child: action),
-            ]);
-          }),
-        ],
+
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+                  final stacked = constraints.maxWidth < 340 || scale > 1.2;
+                  final amount = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isArabic
+                            ? 'سعر الملعب والإضافات'
+                            : 'Pitch and extras subtotal',
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: VSPColors.textSecondary),
+                      ),
+                      const SizedBox(height: VspSpace.hairline),
+                      Text(
+                        VSPFinancialFormatter.formatCurrency(
+                          totalPrice,
+                          isArabic: isArabic,
+                        ),
+                        style: VSPTypography.numericStyle.copyWith(
+                          color: VSPColors.textPrimary,
+                          fontSize: VspTypeSize.headlineLarge,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      if (totalPrice > 0)
+                        Text(
+                          isArabic
+                              ? '+ 5% عمولة المنصة ورسوم الدفع الإلكتروني'
+                              : '+ 5% VSP fee & online payment fees',
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: VSPColors.textSecondary),
+                        ),
+                    ],
+                  );
+                  final action = VSPPrimaryButton(
+                    key: const ValueKey('booking-bottom-confirm'),
+                    text: isSlotSelected
+                        ? (isArabic ? 'تأكيد الحجز' : 'Confirm booking')
+                        : (isArabic ? 'اختر الوقت أولاً' : 'Select Time'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: VSPSpacing.sm,
+                    ),
+                    isLoading: isLoading,
+                    onPressed: (!isSlotSelected || isLoading)
+                        ? null
+                        : onConfirmPressed,
+                  );
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        amount,
+                        const SizedBox(height: VSPSpacing.sm),
+                        action,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: amount),
+                      const SizedBox(width: VSPSpacing.md),
+                      Expanded(child: action),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

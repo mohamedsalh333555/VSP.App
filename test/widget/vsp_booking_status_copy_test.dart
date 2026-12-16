@@ -167,6 +167,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining(ar ? 'استرداد' : 'refund'), findsNothing);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
     });
   }
 }

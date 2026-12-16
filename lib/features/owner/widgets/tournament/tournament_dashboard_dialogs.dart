@@ -22,13 +22,24 @@ class TournamentDashboardDialogs {
       builder: (ctx) => AlertDialog(
         backgroundColor: VSPColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
-        title: Text(l10n.warning, style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.lg),
+        ),
+        title: Text(
+          l10n.warning,
+          style: const TextStyle(
+            color: VSPColors.warning,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         content: Text(
           l10n.unpaidTeamsWarning(unpaidNames),
           style: const TextStyle(color: VSPColors.textSecondary),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: VSPSpacing.md,
+          vertical: VSPSpacing.md,
+        ),
         actions: [
           Row(
             children: [
@@ -73,13 +84,23 @@ class TournamentDashboardDialogs {
       builder: (ctx) => AlertDialog(
         backgroundColor: VSPColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
-        title: Text(l10n.forceStartTournament, style: Theme.of(ctx).textTheme.titleLarge),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.lg),
+        ),
+        title: Text(
+          l10n.forceStartTournament,
+          style: Theme.of(ctx).textTheme.titleLarge,
+        ),
         content: Text(
           l10n.forceStartWarning(teamCount, maxTeams),
-          style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: VSPColors.textSecondary),
+          style: Theme.of(
+            ctx,
+          ).textTheme.bodyMedium?.copyWith(color: VSPColors.textSecondary),
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: VSPSpacing.md,
+          vertical: VSPSpacing.md,
+        ),
         actions: [
           Row(
             children: [
@@ -122,16 +143,24 @@ class TournamentDashboardDialogs {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         backgroundColor: VSPColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.lg),
+        ),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: VSPColors.warning),
             const SizedBox(width: VSPSpacing.sm),
-            Text(
-              isAr ? 'إلغاء البطولة' : 'Cancel Tournament',
-              style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                isAr ? 'إلغاء البطولة' : 'Cancel Tournament',
+                style: const TextStyle(
+                  color: VSPColors.warning,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ),
@@ -143,7 +172,10 @@ class TournamentDashboardDialogs {
               isAr
                   ? 'هل أنت متأكد من رغبتك في إلغاء بطولة "$tournamentName"؟'
                   : 'Are you sure you want to cancel "$tournamentName"?',
-              style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: VSPColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: VSPSpacing.md),
             if (paidTeamsCount > 0)
@@ -152,13 +184,18 @@ class TournamentDashboardDialogs {
                 decoration: BoxDecoration(
                   color: VSPColors.warning.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(VSPRadius.md),
-                  border: Border.all(color: VSPColors.warning.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: VSPColors.warning.withValues(alpha: 0.4),
+                  ),
                 ),
                 child: Text(
                   isAr
                       ? 'تنبيه مالي: يوجد $paidTeamsCount فرق مسددة للرسوم، وسيتم تحويل المبالغ لحالة الاسترداد المالي (Refund) تلقائياً.'
                       : 'Financial Notice: $paidTeamsCount teams paid the entry fee. Funds will be queued for automatic refund.',
-                  style: const TextStyle(color: VSPColors.warning, fontSize: VspTypeSize.bodySmall),
+                  style: const TextStyle(
+                    color: VSPColors.warning,
+                    fontSize: VspTypeSize.bodySmall,
+                  ),
                 ),
               )
             else if (teamsCount > 0)
@@ -166,41 +203,39 @@ class TournamentDashboardDialogs {
                 isAr
                     ? 'يوجد $teamsCount فرق منضمة وسيتم إشعارهم بإلغاء البطولة.'
                     : '$teamsCount registered teams will be notified of cancellation.',
-                style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
+                style: const TextStyle(
+                  color: VSPColors.textSecondary,
+                  fontSize: VspTypeSize.bodySmall,
+                ),
               ),
             const SizedBox(height: VSPSpacing.sm),
             Text(
               isAr
                   ? 'لا يمكن التراجع عن إلغاء البطولة بمجرد تأكيد الإجراء.'
                   : 'This action cannot be undone once confirmed.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: VspTypeSize.label,
+              ),
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: VSPSpacing.md,
+          vertical: VSPSpacing.md,
+        ),
         actions: [
-          Row(
-            children: [
-              Expanded(
-                child: PrimaryButton(
-                  text: l10n.cancel,
-                  height: 44,
-                  color: VSPColors.surfaceAlt,
-                  textColor: VSPColors.textPrimary,
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-              ),
-              const SizedBox(width: VSPSpacing.md),
-              Expanded(
-                child: PrimaryButton(
-                  text: isAr ? 'تأكيد الإلغاء' : 'Confirm Cancel',
-                  height: 44,
-                  color: VSPColors.warning,
-                  textColor: Colors.black,
-                  onPressed: () => Navigator.pop(ctx, true),
-                ),
-              ),
-            ],
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              foregroundColor: Colors.black,
+              backgroundColor: VSPColors.warning,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(isAr ? 'تأكيد الإلغاء' : 'Confirm Cancel'),
           ),
         ],
       ),
@@ -218,16 +253,24 @@ class TournamentDashboardDialogs {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         backgroundColor: VSPColors.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VSPRadius.lg),
+        ),
         title: Row(
           children: [
             const Icon(Icons.delete_forever_rounded, color: VSPColors.error),
             const SizedBox(width: VSPSpacing.sm),
-            Text(
-              isAr ? 'حذف البطولة نهائياً' : 'Delete Tournament',
-              style: const TextStyle(color: VSPColors.error, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                isAr ? 'حذف البطولة نهائياً' : 'Delete Tournament',
+                style: const TextStyle(
+                  color: VSPColors.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
           ],
         ),
@@ -239,45 +282,42 @@ class TournamentDashboardDialogs {
               isAr
                   ? 'هل أنت متأكد من حذف بطولة "$tournamentName" نهائياً؟'
                   : 'Are you sure you want to permanently delete "$tournamentName"?',
-              style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: VSPColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: VSPSpacing.sm),
             Text(
               isAr
                   ? 'سيتم مسح بيانات البطولة بالكامل من النظام ولن يمكن استرجاعها.'
                   : 'All championship data will be permanently wiped and cannot be recovered.',
-              style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.bodySmall),
+              style: const TextStyle(
+                color: VSPColors.textSecondary,
+                fontSize: VspTypeSize.bodySmall,
+              ),
             ),
           ],
         ),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
+        actionsPadding: const EdgeInsets.symmetric(
+          horizontal: VSPSpacing.md,
+          vertical: VSPSpacing.md,
+        ),
         actions: [
-          Row(
-            children: [
-              Expanded(
-                child: PrimaryButton(
-                  text: l10n.cancel,
-                  height: 44,
-                  color: VSPColors.surfaceAlt,
-                  textColor: VSPColors.textPrimary,
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-              ),
-              const SizedBox(width: VSPSpacing.md),
-              Expanded(
-                child: PrimaryButton(
-                  text: isAr ? 'حذف نهائي' : 'Delete',
-                  height: 44,
-                  color: VSPColors.error,
-                  textColor: Colors.white,
-                  onPressed: () => Navigator.pop(ctx, true),
-                ),
-              ),
-            ],
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              foregroundColor: VSPColors.textPrimary,
+              backgroundColor: VSPColors.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(isAr ? 'حذف نهائي' : 'Delete'),
           ),
         ],
       ),
     );
   }
 }
-
