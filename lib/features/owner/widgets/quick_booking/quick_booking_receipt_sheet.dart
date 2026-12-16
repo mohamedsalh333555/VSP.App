@@ -26,6 +26,7 @@ void showQuickBookingReceiptSheet({
     endTime: endTime,
     totalPrice: totalPrice,
     depositPaid: paidAmount,
+    isManualCash: true,
     googleMapsUrl: stadium.googleMapsUrl,
     stadiumPhone: stadium.phone,
     isArabic: isAr,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../utils/vsp_launcher_utils.dart';
 import 'app_date_formatter.dart';
+import 'vsp_manual_booking_clock.dart';
+import 'vsp_financial_formatter.dart';
 
 class VSPQuickBookingReceiptFormatter {
  /// Generate a professional booking confirmation receipt formatted for WhatsApp
@@ -13,12 +15,21 @@ class VSPQuickBookingReceiptFormatter {
  required double totalPrice,
  double depositPaid = 0.0,
  bool isCashConfirmed = false,
+ bool isManualCash = false,
  String? googleMapsUrl,
  String? stadiumPhone,
  bool isArabic = true,
  }) {
- final dateStr = AppDateFormatter.formatDayMonth(startTime, isArabic ? 'ar' : 'en');
- final timeStr = '${AppDateFormatter.formatTime(startTime, isArabic ? 'ar' : 'en')} - ${AppDateFormatter.formatTime(endTime, isArabic ? 'ar' : 'en')}';
+ final locale = isArabic ? 'ar' : 'en';
+ final dateStr = isManualCash
+     ? VSPManualBookingClock.dayLabel(startTime, locale)
+     : AppDateFormatter.formatDayMonth(startTime, locale);
+ final timeStr = isManualCash
+     ? VSPManualBookingClock.window(startTime, endTime, locale)
+     : '${AppDateFormatter.formatTime(startTime, locale)} - ${AppDateFormatter.formatTime(endTime, locale)}';
+ String money(double value) => isManualCash
+     ? VSPFinancialFormatter.formatCurrency(value, isArabic: isArabic, decimals: 2)
+     : '${value.toInt()} ${isArabic ? 'ج.م' : 'EGP'}';
  final remainingAmount = (totalPrice - depositPaid).clamp(0.0, 999999.0);
 
  final mapsLine = (googleMapsUrl != null && googleMapsUrl.isNotEmpty)
@@ -30,7 +41,13 @@ class VSPQuickBookingReceiptFormatter {
  : '';
 
  String paymentStatus;
- if (isCashConfirmed) {
+ if (isManualCash) {
+   paymentStatus = depositPaid > 0
+       ? (isArabic
+           ? 'مقبوض نقدًا: ${money(depositPaid)}؛ المتبقي: ${money(remainingAmount)}'
+           : 'Cash collected: ${money(depositPaid)}; remaining: ${money(remainingAmount)}')
+       : (isArabic ? 'دفع نقدي عند الحضور' : 'Cash due at the pitch');
+ } else if (isCashConfirmed) {
  if (depositPaid > 0 && depositPaid < totalPrice) {
  paymentStatus = isArabic
  ? 'مدفوع بالكامل (عربون: ${depositPaid.toInt()} ج.م + كاش: ${(totalPrice - depositPaid).toInt()} ج.م)'
@@ -58,7 +75,7 @@ class VSPQuickBookingReceiptFormatter {
  *الكابتن:* $customerName
  *التاريخ:* $dateStr
  *الميعاد:* $timeStr
- *الإجمالي:* ${totalPrice.toInt()} ج.م ($paymentStatus)
+ *الإجمالي:* ${money(totalPrice)} ($paymentStatus)
  *كود الحجز:* #$bookingRef
 $mapsLine$phoneLine
  *تنبيه:* يرجى الحضور قبل الموعد بـ 10 دقائق لتجهيز الإحماء. نتمنى لكم مباراة ممتعة! 
@@ -71,7 +88,7 @@ $mapsLine$phoneLine
  *Captain:* $customerName
  *Date:* $dateStr
  *Time:* $timeStr
- *Total:* ${totalPrice.toInt()} EGP ($paymentStatus)
+ *Total:* ${money(totalPrice)} ($paymentStatus)
  *Booking Code:* #$bookingRef
 $mapsLine$phoneLine
  *Note:* Please arrive 10 minutes prior for warmup. Enjoy your match! 

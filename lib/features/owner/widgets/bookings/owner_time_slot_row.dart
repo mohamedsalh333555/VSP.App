@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import '../../../../core/providers/auth_provider.dart';
-import '../../../../core/providers/booking_provider.dart';
 import '../../../../core/services/vsp_time_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
@@ -20,6 +17,8 @@ class OwnerTimeSlotRow extends StatelessWidget {
   final int selectedDayIndex;
   final DateTime baseDate;
   final VoidCallback onQuickBookingDone;
+  final QuickPhoneBookingDraft? initialDraft;
+  final ValueChanged<QuickPhoneBookingDraft>? onChooseAnotherSlot;
   final void Function({required bool isEdit, required Map<String, dynamic> slot, required Stadium stadium})
       onShowBookingModal;
 
@@ -31,6 +30,8 @@ class OwnerTimeSlotRow extends StatelessWidget {
     required this.selectedDayIndex,
     required this.baseDate,
     required this.onQuickBookingDone,
+    this.initialDraft,
+    this.onChooseAnotherSlot,
     required this.onShowBookingModal,
   });
 
@@ -71,7 +72,7 @@ class OwnerTimeSlotRow extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => _handleTap(context),
-      onLongPress: () => _handleLongPress(context),
+      onLongPress: () => _handleTap(context),
       child: LayoutBuilder(builder: (context, constraints) {
         final largeText = MediaQuery.textScalerOf(context).scale(VspTypeSize.label) > 16;
         if (constraints.maxWidth < 315 || largeText) {
@@ -139,68 +140,52 @@ class OwnerTimeSlotRow extends StatelessWidget {
         return;
       }
 
-      final selectedDate = baseDate.add(Duration(days: selectedDayIndex));
-      final startTime = (slot['slotTime'] as DateTime?) ??
-          DateTime(
-            selectedDate.year,
-            selectedDate.month,
-            selectedDate.day,
-            slot['hour'] as int,
-            slot['minute'] as int,
-          );
-      final endTime = startTime.add(const Duration(minutes: 60));
+      final shiftDate = baseDate.add(Duration(days: selectedDayIndex));
+      final startTime = slotTime;
+      if (startTime == null) return;
 
-      // Calculate consecutive available minutes until next obstacle (break, booking, closing)
-      int maxAvailableMinutes = 60;
       String nextObstacleType = 'none';
       DateTime? nextObstacleTime;
-
-      final startIdx = allRawSlots.indexWhere((s) {
-        final st = s['slotTime'] as DateTime?;
-        return st != null &&
-            st.year == startTime.year &&
-            st.month == startTime.month &&
-            st.day == startTime.day &&
-            st.hour == startTime.hour &&
-            st.minute == startTime.minute;
+      final startIdx = allRawSlots.indexWhere((row) {
+        final slotStart = row['slotTime'] as DateTime?;
+        return slotStart?.isAtSameMomentAs(startTime) == true;
       });
+      if (startIdx < 0) return;
 
-      if (startIdx != -1) {
-        int consecutiveEmpty = 0;
-        for (int i = startIdx; i < allRawSlots.length; i++) {
-          final raw = allRawSlots[i];
-          if (raw['type'] == 'empty') {
-            consecutiveEmpty++;
-          } else {
-            nextObstacleType = raw['type'] == 'break' ? 'break' : 'booking';
-            nextObstacleTime = raw['slotTime'] as DateTime?;
-            break;
-          }
+      var cursor = startTime;
+      for (var i = startIdx; i < allRawSlots.length; i++) {
+        final row = allRawSlots[i];
+        final from = row['slotTime'] as DateTime?;
+        final until = row['slotEndTime'] as DateTime?;
+        if (from == null || until == null || !from.isAtSameMomentAs(cursor) || !until.isAfter(from)) break;
+        if (row['type'] != 'empty') {
+          nextObstacleType = row['type'] == 'break' ? 'break' : 'booking';
+          nextObstacleTime = from;
+          break;
         }
-        if (nextObstacleType == 'none' && (startIdx + consecutiveEmpty >= allRawSlots.length)) {
-          nextObstacleType = 'closing';
-          if (allRawSlots.isNotEmpty) {
-            final lastSlot = allRawSlots.last;
-            final lastTime = lastSlot['slotTime'] as DateTime?;
-            if (lastTime != null) {
-              nextObstacleTime = lastTime.add(const Duration(minutes: 30));
-            }
-          }
-        }
-        maxAvailableMinutes = consecutiveEmpty * 30;
+        cursor = until;
       }
+      final maxAvailableMinutes = cursor.difference(startTime).inMinutes;
+      if (maxAvailableMinutes <= 0) return;
+      if (nextObstacleType == 'none') {
+        nextObstacleType = 'closing';
+        nextObstacleTime = cursor;
+      }
+      final endTime = startTime.add(Duration(minutes: maxAvailableMinutes < 60 ? maxAvailableMinutes : 60));
 
       final booked = await QuickPhoneBookingModal.show(
         context,
         stadium: selectedStadium,
-        date: selectedDate,
-        slotTime: slot['time'] as String? ?? '08:00 PM - 09:00 PM',
+        date: shiftDate,
+        slotTime: slot['time'] as String,
         startTime: startTime,
         endTime: endTime,
         defaultPrice: selectedStadium.pricePerHour,
         maxAvailableMinutes: maxAvailableMinutes,
         nextObstacleType: nextObstacleType,
         nextObstacleTime: nextObstacleTime,
+        initialDraft: initialDraft,
+        onChooseAnotherSlot: onChooseAnotherSlot,
       );
 
       if (booked == true) {
@@ -208,71 +193,6 @@ class OwnerTimeSlotRow extends StatelessWidget {
       }
     } else if (slot['isManaged'] == true) {
       onShowBookingModal(isEdit: true, slot: slot, stadium: selectedStadium);
-    }
-  }
-
-  Future<void> _handleLongPress(BuildContext context) async {
-    if (slot['type'] == 'empty') {
-      final now = DateTime.now();
-      final DateTime? slotTime = slot['slotTime'] as DateTime?;
-      final bool isToday = selectedDayIndex == 0;
-      final bool isPast = isToday && slotTime != null && now.isAfter(slotTime.add(const Duration(minutes: 15)));
-
-      if (isPast) {
-        HapticFeedback.lightImpact();
-        final isAr = Localizations.localeOf(context).languageCode == 'ar';
-        VSPFeedback.showWarning(
-          context,
-          isAr
-              ? 'هذا الموعد منقضي، يرجى اختيار موعد قادم.'
-              : 'This slot has expired. Please choose an upcoming slot.',
-        );
-        return;
-      }
-
-      HapticFeedback.mediumImpact();
-      final isAr = Localizations.localeOf(context).languageCode == 'ar';
-      final auth = Provider.of<AuthProvider>(context, listen: false);
-      final uid = auth.currentUser?.id;
-      if (uid == null) return;
-
-      final selectedDate = baseDate.add(Duration(days: selectedDayIndex));
-      final startTime = (slot['slotTime'] as DateTime?) ??
-          DateTime(
-            selectedDate.year,
-            selectedDate.month,
-            selectedDate.day,
-            slot['hour'] as int,
-            slot['minute'] as int,
-          );
-      final endTime = startTime.add(const Duration(minutes: 60));
-
-      final draft = BookingDraft(
-        stadiumId: selectedStadium.id,
-        stadiumName: selectedStadium.name,
-        stadiumImageUrl: selectedStadium.imageUrl,
-        ownerId: selectedStadium.ownerId.isNotEmpty ? selectedStadium.ownerId : uid,
-        startTime: startTime,
-        endTime: endTime,
-        bookingType: BookingType.personal,
-        playerTeamName: isAr ? 'حجز تليفوني سريع' : 'Quick Phone Booking',
-        isPrivate: true,
-        rentBall: false,
-        totalPrice: selectedStadium.pricePerHour,
-        paymentMethod: 'cash',
-        paymentTransactionId: 'MANUAL_${DateTime.now().millisecondsSinceEpoch}',
-        isPaid: false,
-      );
-
-      final bookingProvider = Provider.of<BookingProvider>(context, listen: false);
-      final created = await bookingProvider.createBooking(draft, uid);
-      if (created != null && context.mounted) {
-        VSPFeedback.showSuccess(
-          context,
-          isAr ? 'تم تثبيت الحجز التليفوني السريع بنجاح.' : 'Quick phone booking confirmed successfully.',
-        );
-        onQuickBookingDone();
-      }
     }
   }
 }

@@ -7,7 +7,7 @@ import '../../../core/providers/booking_provider.dart';
 import '../../../core/repositories/owner_repository.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/tokens/vsp_type_size.dart';
-import '../../../core/utils/app_date_formatter.dart';
+import '../../../core/utils/vsp_manual_booking_clock.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
@@ -16,6 +16,15 @@ import 'quick_booking/quick_booking_customer_fields.dart';
 import 'quick_booking/quick_booking_duration_section.dart';
 import 'quick_booking/quick_booking_payment_section.dart';
 import 'quick_booking/quick_booking_receipt_sheet.dart';
+
+class QuickPhoneBookingDraft {
+  final String ownerId;
+  final String customer;
+  final String phone;
+  final String paid;
+  final int minutes;
+  const QuickPhoneBookingDraft(this.ownerId, this.customer, this.phone, this.paid, this.minutes);
+}
 
 class QuickPhoneBookingModal extends StatefulWidget {
   final Stadium stadium;
@@ -27,6 +36,9 @@ class QuickPhoneBookingModal extends StatefulWidget {
   final int maxAvailableMinutes;
   final String nextObstacleType; // 'break', 'booking', 'closing', 'none'
   final DateTime? nextObstacleTime;
+  final QuickPhoneBookingDraft? initialDraft;
+  final ValueChanged<QuickPhoneBookingDraft>? onChooseAnotherSlot;
+  final BuildContext? receiptContext;
 
   const QuickPhoneBookingModal({
     super.key,
@@ -39,6 +51,9 @@ class QuickPhoneBookingModal extends StatefulWidget {
     this.maxAvailableMinutes = 240,
     this.nextObstacleType = 'none',
     this.nextObstacleTime,
+    this.initialDraft,
+    this.onChooseAnotherSlot,
+    this.receiptContext,
   });
 
   static Future<bool?> show(
@@ -52,6 +67,8 @@ class QuickPhoneBookingModal extends StatefulWidget {
     int maxAvailableMinutes = 240,
     String nextObstacleType = 'none',
     DateTime? nextObstacleTime,
+    QuickPhoneBookingDraft? initialDraft,
+    ValueChanged<QuickPhoneBookingDraft>? onChooseAnotherSlot,
   }) {
     return showModalBottomSheet<bool>(
       context: context,
@@ -68,6 +85,9 @@ class QuickPhoneBookingModal extends StatefulWidget {
         maxAvailableMinutes: maxAvailableMinutes,
         nextObstacleType: nextObstacleType,
         nextObstacleTime: nextObstacleTime,
+        initialDraft: initialDraft,
+        onChooseAnotherSlot: onChooseAnotherSlot,
+        receiptContext: context,
       ),
     );
   }
@@ -83,6 +103,9 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
 
   int _selectedDurationMinutes = 60;
   bool _isSaving = false;
+  bool _mustRecheck = false;
+  String? _slotIssue;
+  String? _draftOwner;
 
   List<int> get _availableDurations {
     final allStandard = [60, 90, 120, 150, 180, 240];
@@ -100,9 +123,19 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
   @override
   void initState() {
     super.initState();
+    _draftOwner = context.read<AuthProvider?>()?.currentUser?.id;
     final available = _availableDurations;
+    final previous = widget.initialDraft;
+    final draft = previous != null && previous.ownerId == _draftOwner ? previous : null;
     final initialDuration = widget.endTime.difference(widget.startTime).inMinutes;
-    if (available.contains(initialDuration)) {
+    if (draft != null) {
+      _customerNameController.text = draft.customer;
+      _phoneController.text = draft.phone;
+      _paidAmountController.text = draft.paid;
+    }
+    if (draft != null && available.contains(draft.minutes)) {
+      _selectedDurationMinutes = draft.minutes;
+    } else if (available.contains(initialDuration)) {
       _selectedDurationMinutes = initialDuration;
     } else {
       _selectedDurationMinutes = available.contains(60) ? 60 : available.first;
@@ -142,7 +175,7 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
   }
 
   Future<void> _handleQuickBooking() async {
-    if (_isSaving) return;
+    if (_isSaving || _mustRecheck) return;
 
     final customerName = _customerNameController.text.trim();
     final rawPhone = _phoneController.text.trim();
@@ -166,7 +199,7 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
     final paidAmount = _currentPaidAmount;
     final totalPrice = _totalPrice;
 
-    if (paidAmount > totalPrice) {
+    if (!paidAmount.isFinite || paidAmount < 0 || !totalPrice.isFinite || paidAmount > totalPrice) {
       HapticFeedback.vibrate();
       VSPFeedback.showError(
         context,
@@ -191,91 +224,127 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
       }
     }
 
-    setState(() => _isSaving = true);
+    final auth = context.read<AuthProvider?>();
+    final ownerId = auth?.currentUser?.id;
+    if (auth == null || ownerId == null || ownerId != _draftOwner || !auth.isOwner ||
+        (widget.stadium.ownerId.isNotEmpty && widget.stadium.ownerId != ownerId)) {
+      setState(() => _slotIssue = isAr ? 'سجّل الدخول بحساب الملعب مرة تانية.' : 'Sign in again with the venue account.');
+      return;
+    }
+    final repository = context.read<OwnerRepository?>() ?? OwnerRepository();
+    final bookingProvider = context.read<BookingProvider>();
+    final start = widget.startTime;
+    final end = _effectiveEndTime;
+    final cleanPhone = rawPhone.isEmpty ? null : PhoneUtils.normalize(rawPhone);
+    setState(() {
+      _isSaving = true;
+      _slotIssue = null;
+    });
     HapticFeedback.mediumImpact();
 
     try {
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final ownerId = authProvider.currentUser?.uid ?? widget.stadium.ownerId;
-      final bookingRef = 'MAN_${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
-
-      final cleanPhone = rawPhone.isNotEmpty ? PhoneUtils.normalize(rawPhone) : null;
-
-      final response = await OwnerRepository().createManualBookingAtomic(
+      final response = await repository.createManualBookingAtomic(
         ownerId: ownerId,
         stadiumId: widget.stadium.id,
-        startTime: widget.startTime,
-        endTime: _effectiveEndTime,
+        startTime: start,
+        endTime: end,
         customerName: customerName,
         customerPhone: cleanPhone,
         totalPrice: totalPrice,
         collectedAmount: paidAmount,
         playerCount: 1,
       );
-
+      if (!mounted || auth.currentUser?.id != ownerId) return;
       if (response is Map && response['success'] == false) {
-        throw Exception(response['message']?.toString() ?? (isAr ? 'تعذر حفظ الحجز' : 'Failed to save booking'));
+        final code = (response['code'] ?? response['error'])?.toString().toLowerCase() ?? '';
+        final conflict = code.contains('conflict') || code.contains('slot_locked_or_taken') ||
+            code.contains('prevent_double_booking') || code.contains('duplicate');
+        setState(() {
+          _mustRecheck = conflict;
+          _slotIssue = conflict
+              ? (isAr ? 'الموعد اتحجز. اختار موعد تاني؛ بيانات العميل محفوظة.' : 'This slot was taken. Choose another slot; your customer details will stay.')
+              : (isAr ? 'تعذّر تأكيد الحجز. راجع البيانات وحاول تاني.' : 'Booking not confirmed. Check the details and try again.');
+        });
+        if (conflict) {
+          bookingProvider.loadOwnerBookings(ownerId, forceRefresh: true);
+        }
+        return;
       }
-
-      final createdBookingId = response?['booking_id']?.toString() ?? response?['id']?.toString() ?? bookingRef;
-
-      if (!mounted) return;
+      final bookingId = response is Map ? response['booking_id']?.toString() : null;
+      if (response is! Map || response['success'] != true ||
+          bookingId == null || bookingId.isEmpty) {
+        _flagUnknown(isAr, bookingProvider, ownerId);
+        return;
+      }
+      final actualTotal = _readMoney(response['total_price']);
+      final actualCash = _readMoney(response['collected_amount']);
+      final host = widget.receiptContext;
+      final stadium = widget.stadium;
       HapticFeedback.lightImpact();
-
-      // Refresh bookings in provider immediately
-      Provider.of<BookingProvider>(context, listen: false).loadOwnerBookings(ownerId);
-
-      // Dismiss modal
+      bookingProvider.loadOwnerBookings(ownerId);
       Navigator.pop(context, true);
 
-      // If phone was provided, prompt WhatsApp receipt dialog, otherwise show direct success toast
-      if (cleanPhone != null && cleanPhone.isNotEmpty) {
+      if (host == null || !host.mounted || auth.currentUser?.id != ownerId) return;
+      if (cleanPhone != null && actualTotal != null && actualCash != null &&
+          actualTotal >= 0 && actualCash >= 0 && actualCash <= actualTotal) {
         showQuickBookingReceiptSheet(
-          context: context,
-          stadium: widget.stadium,
-          bookingRef: createdBookingId.length >= 8 ? createdBookingId.substring(0, 8).toUpperCase() : createdBookingId,
+          context: host,
+          stadium: stadium,
+          bookingRef: bookingId.length >= 8 ? bookingId.substring(0, 8).toUpperCase() : bookingId,
           customerName: customerName,
           customerPhone: cleanPhone,
-          startTime: widget.startTime,
-          endTime: _effectiveEndTime,
-          totalPrice: totalPrice,
-          paidAmount: paidAmount,
+          startTime: start,
+          endTime: end,
+          totalPrice: actualTotal,
+          paidAmount: actualCash,
           isAr: isAr,
         );
       } else {
-        VSPFeedback.showSuccess(
-          context,
-          isAr ? 'تم تأكيد حجز $customerName بنجاح' : 'Booking confirmed for $customerName',
-        );
+        VSPFeedback.showSuccess(host, isAr ? 'تم تأكيد الحجز' : 'Booking confirmed');
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isSaving = false);
-        final err = e.toString().toLowerCase();
-        final isAr = Localizations.localeOf(context).languageCode == 'ar';
-        if (err.contains('prevent_double_booking') || err.contains('duplicate') || err.contains('conflict') || err.contains('slot_locked_or_taken')) {
-          VSPFeedback.showError(context, isAr ? 'هذا الموعد تم حجزه للتو من لاعب آخر' : 'This slot was just booked by another player');
-        } else if (err.contains('invalid_collected_amount')) {
-          VSPFeedback.showError(context, isAr ? 'المبلغ المحصل غير صالح أو يتجاوز السعر الإجمالي للمباراة' : 'Invalid collected amount');
-        } else if (err.contains('start_time_in_past')) {
-          VSPFeedback.showError(context, isAr ? 'هذا الموعد انقضى وقته بالفعل، يرجى اختيار موعد قادم' : 'Slot time has already passed');
-        } else if (err.contains('unauthorized') || err.contains('owner_mismatch')) {
-          VSPFeedback.showError(context, isAr ? 'غير مصرح لك، يرجى إعادة تسجيل الدخول' : 'Unauthorized operation');
-        } else {
-          final cleanMsg = e.toString().replaceAll('Exception:', '').trim();
-          VSPFeedback.showError(context, cleanMsg.isNotEmpty ? cleanMsg : (isAr ? 'حدث خطأ أثناء حفظ الحجز' : 'Failed to save phone booking'));
-        }
+    } catch (_) {
+      if (mounted && auth.currentUser?.id == ownerId) {
+        _flagUnknown(isAr, bookingProvider, ownerId);
       }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  static double? _readMoney(Object? value) {
+    final parsed = value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+    return parsed?.isFinite == true ? parsed : null;
+  }
+
+  void _flagUnknown(bool ar, BookingProvider provider, String ownerId) {
+    setState(() {
+      _mustRecheck = true;
+      _slotIssue = ar
+          ? 'لسه ما اتأكدناش من حفظ الحجز. راجع الجدول قبل ما تعيد المحاولة.'
+          : 'Booking status is unclear. Check the schedule before trying again.';
+    });
+    provider.loadOwnerBookings(ownerId, forceRefresh: true);
+  }
+
+  void _chooseAnotherSlot() {
+    final current = context.read<AuthProvider?>()?.currentUser?.id;
+    if (current != null && current == _draftOwner) {
+      widget.onChooseAnotherSlot?.call(QuickPhoneBookingDraft(
+        current, _customerNameController.text, _phoneController.text, _paidAmountController.text,
+        _selectedDurationMinutes,
+      ));
+    }
+    Navigator.pop(context, false);
   }
 
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final dateStr = AppDateFormatter.formatDayMonth(widget.date, isAr ? 'ar' : 'en');
-    final startTimeStr = AppDateFormatter.formatTime(widget.startTime.toLocal(), isAr ? 'ar' : 'en');
-    final endTimeStr = AppDateFormatter.formatTime(_effectiveEndTime.toLocal(), isAr ? 'ar' : 'en');
-    final dynamicSlotWindow = '$startTimeStr - $endTimeStr';
+    final locale = isAr ? 'ar' : 'en';
+    final dateStr = VSPManualBookingClock.dayLabel(widget.startTime, locale);
+    final dynamicSlotWindow = VSPManualBookingClock.window(widget.startTime, _effectiveEndTime, locale);
+    final afterMidnight = !VSPManualBookingClock.sameCivilDay(widget.date, widget.startTime);
+    final shiftDate = VSPManualBookingClock.dayLabel(widget.date, locale);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
@@ -350,6 +419,9 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
                   ),
                 ],
               ),
+              if (afterMidnight)
+                Text(isAr ? 'وردية $shiftDate' : 'Shift: $shiftDate',
+                  style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
               const SizedBox(height: VspSpace.roomy),
 
               // Duration Selector
@@ -383,12 +455,22 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
               ),
               const SizedBox(height: VSPSpacing.xl),
 
+              if (_slotIssue != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_slotIssue!, style: const TextStyle(color: VSPColors.error)),
+                ),
+              if (_mustRecheck)
+                TextButton(
+                  onPressed: _chooseAnotherSlot,
+                  child: Text(isAr ? 'الرجوع للجدول' : 'Back to schedule'),
+                ),
               // Submit Button
               PrimaryButton(
                 text: isAr ? 'تأكيد الحجز الفوري' : 'Confirm Instant Booking',
                 height: 52,
                 isLoading: _isSaving,
-                onPressed: _handleQuickBooking,
+                onPressed: _mustRecheck ? null : _handleQuickBooking,
               ),
               const SizedBox(height: VSPSpacing.sm),
             ],

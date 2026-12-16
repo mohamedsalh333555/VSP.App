@@ -7,7 +7,6 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/booking_provider.dart';
 import '../../../core/providers/stadium_provider.dart';
 import '../../../core/ui/tokens/vsp_design_tokens.dart';
-import '../../../core/utils/app_date_formatter.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
@@ -16,6 +15,7 @@ import '../widgets/bookings/owner_bookings_filter_bar.dart';
 import '../widgets/bookings/owner_schedule_slots_builder.dart';
 import '../widgets/bookings/owner_time_slot_row.dart';
 import '../widgets/owner_booking_sheet.dart';
+import '../widgets/quick_phone_booking_modal.dart';
 export '../widgets/owner_booking_sheet.dart';
 
 /// Pitch schedule and booking management screen for stadium owners.
@@ -30,6 +30,7 @@ class OwnerBookingsScreen extends StatefulWidget {
 class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
   int _selectedDayIndex = 0;
   Stadium? _selectedStadium;
+  ({String owner, String stadium, QuickPhoneBookingDraft draft})? _manualDraft;
   final ScrollController _scrollController = ScrollController();
 
   DateTime get _baseDate {
@@ -103,18 +104,12 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
 
           final baseDate = OwnerScheduleSlotsBuilder.getOperationalBaseDate(selectedStadium, context);
           final selectedDate = baseDate.add(Duration(days: _selectedDayIndex));
-          final selectedDateOnly = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-          final int startH = AppDateFormatter.parseTimeToHour(selectedStadium.openingTime);
+          final shift = OwnerScheduleSlotsBuilder.shiftWindow(selectedStadium, selectedDate);
 
-          final dayBookings = bookingProvider.userBookings.where((b) {
-            if (b.stadiumId.toLowerCase().trim() != selectedStadium.id.toLowerCase().trim() ||
-                b.status == BookingStatus.cancelled) {
-              return false;
-            }
-            final bShiftDate = b.operationalDate ?? OwnerScheduleSlotsBuilder.getShiftDate(b.startTime, startH);
-            return bShiftDate.year == selectedDateOnly.year &&
-                bShiftDate.month == selectedDateOnly.month &&
-                bShiftDate.day == selectedDateOnly.day;
+          final dayBookings = bookingProvider.userBookings.where((booking) {
+            return booking.stadiumId.toLowerCase().trim() == selectedStadium.id.toLowerCase().trim() &&
+                booking.status != BookingStatus.cancelled &&
+                booking.startTime.isBefore(shift.end) && shift.start.isBefore(booking.endTime);
           }).toList();
 
           final rawSlots = OwnerScheduleSlotsBuilder.generateRawSlots(
@@ -174,14 +169,26 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                   separatorBuilder: (_, __) => const SizedBox(height: VSPDSSpacing.sm),
                   itemBuilder: (context, index) {
                     final slot = mergedSlots[index];
+                    final uid = context.read<AuthProvider>().currentUser?.id;
+                    final manual = _manualDraft;
                     return OwnerTimeSlotRow(
                       slot: slot,
                       selectedStadium: selectedStadium,
                       allRawSlots: rawSlots,
                       selectedDayIndex: _selectedDayIndex,
                       baseDate: baseDate,
+                      initialDraft: manual != null && manual.owner == uid &&
+                          manual.stadium == selectedStadium.id ? manual.draft : null,
+                      onChooseAnotherSlot: (draft) {
+                        if (mounted && uid != null &&
+                            this.context.read<AuthProvider>().currentUser?.id == uid) {
+                          setState(() => _manualDraft = (owner: uid, stadium: selectedStadium.id, draft: draft));
+                        }
+                      },
                       onQuickBookingDone: () async {
-                        final auth = Provider.of<AuthProvider>(context, listen: false);
+                        if (!mounted) return;
+                        setState(() => _manualDraft = null);
+                        final auth = Provider.of<AuthProvider>(this.context, listen: false);
                         final uid = auth.currentUser?.id;
                         if (uid != null && mounted) {
                           await bookingProvider.loadOwnerBookings(uid, forceRefresh: true);

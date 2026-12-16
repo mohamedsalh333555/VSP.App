@@ -7,26 +7,27 @@ import '../../../../data/models.dart';
 /// Calculation engine for pitch schedule slots, handling split shifts, overnight bookings,
 /// operational day boundary calculation, and slot merging.
 class OwnerScheduleSlotsBuilder {
-  static DateTime getOperationalBaseDate(Stadium? selectedStadium, BuildContext context) {
-    final now = VSPTimeService.now;
-    if (selectedStadium != null) {
-      final int startH = AppDateFormatter.parseTimeToHour(selectedStadium.openingTime);
-      final int endH = AppDateFormatter.parseTimeToHour(selectedStadium.closingTime);
-      if (startH > endH && now.hour < endH) {
-        final prev = now.subtract(const Duration(days: 1));
-        return DateTime(prev.year, prev.month, prev.day);
-      }
-    }
-    return AppDateFormatter.getOperationalDate(now);
+  static int _minuteOfDay(String? raw) =>
+      raw == null || raw.trim().isEmpty ? 16 * 60 : AppDateFormatter.parseTimeToMinutes(raw);
+
+  static ({DateTime start, DateTime end}) shiftWindow(Stadium stadium, DateTime date) {
+    final opening = _minuteOfDay(stadium.openingTime);
+    final closing = _minuteOfDay(stadium.closingTime);
+    final start = DateTime(date.year, date.month, date.day, opening ~/ 60, opening % 60);
+    final end = DateTime(
+      date.year, date.month, date.day + (closing <= opening ? 1 : 0),
+      closing ~/ 60, closing % 60,
+    );
+    return (start: start, end: end);
   }
 
-  static DateTime getShiftDate(DateTime dt, int openingHour) {
-    final local = dt.toLocal();
-    if (local.hour < openingHour && local.hour < 12) {
-      final prev = local.subtract(const Duration(days: 1));
-      return DateTime(prev.year, prev.month, prev.day);
-    }
-    return DateTime(local.year, local.month, local.day);
+  static DateTime getOperationalBaseDate(Stadium? selectedStadium, BuildContext context) {
+    final now = VSPTimeService.now.toLocal();
+    if (selectedStadium == null) return AppDateFormatter.getOperationalDate(now);
+    final today = DateTime(now.year, now.month, now.day);
+    final previous = DateTime(now.year, now.month, now.day - 1);
+    final window = shiftWindow(selectedStadium, previous);
+    return now.isBefore(window.end) ? previous : today;
   }
 
   static List<Map<String, dynamic>> generateRawSlots({
@@ -37,61 +38,44 @@ class OwnerScheduleSlotsBuilder {
   }) {
     List<Map<String, dynamic>> slots = [];
     try {
-      final int startH = AppDateFormatter.parseTimeToHour(selectedStadium.openingTime);
-      final int endH = AppDateFormatter.parseTimeToHour(selectedStadium.closingTime);
-      final int breakStartMin = selectedStadium.isSplitShift
+      final window = shiftWindow(selectedStadium, selectedDate);
+      final breakStartMin = selectedStadium.isSplitShift
           ? AppDateFormatter.parseTimeToMinutes(selectedStadium.breakStartTime)
           : -1;
-      final int breakEndMin = selectedStadium.isSplitShift
+      final breakEndMin = selectedStadium.isSplitShift
           ? AppDateFormatter.parseTimeToMinutes(selectedStadium.breakEndTime)
           : -1;
-
-      int currentH = startH;
-      int currentM = 0;
-      int safeguard = 0;
-      bool is24h = (startH == endH && safeguard == 0);
-
       final isArSlot = Localizations.localeOf(context).languageCode == 'ar';
-      while (safeguard < 48) {
+      final locale = isArSlot ? 'ar' : 'en';
+      for (var slotTime = window.start; slotTime.isBefore(window.end);) {
+        final proposedEnd = slotTime.add(const Duration(minutes: 30));
+        final slotEnd = proposedEnd.isBefore(window.end) ? proposedEnd : window.end;
+        final currentH = slotTime.hour;
+        final currentM = slotTime.minute;
+        final currentSlotMin = currentH * 60 + currentM;
+        final endSlotMin = currentSlotMin + slotEnd.difference(slotTime).inMinutes;
         final timeStr = AppDateFormatter.formatHourMin(currentH, currentM, isArSlot);
-        if (safeguard > 0 && currentH == endH && currentM == 0 && !is24h) break;
 
-        bool isBreak = false;
-        if (selectedStadium.isSplitShift && breakStartMin != -1 && breakEndMin != -1) {
-          final int currentSlotMin = currentH * 60 + currentM;
-          if (breakStartMin < breakEndMin) {
-            isBreak = currentSlotMin >= breakStartMin && currentSlotMin < breakEndMin;
-          } else {
-            isBreak = currentSlotMin >= breakStartMin || currentSlotMin < breakEndMin;
+        var isBreak = false;
+        if (breakStartMin >= 0 && breakEndMin >= 0 && breakStartMin != breakEndMin) {
+          final breakLength = (breakEndMin - breakStartMin + 1440) % 1440;
+          for (final shift in [-1440, 0, 1440]) {
+            final start = breakStartMin + shift;
+            if (currentSlotMin < start + breakLength && start < endSlotMin) {
+              isBreak = true;
+              break;
+            }
           }
         }
-        bool isOvernightSlot = (startH > endH && (currentH < startH || currentH < 12));
-        DateTime slotDate = selectedDate;
-        if (isOvernightSlot && currentH < 12) {
-          slotDate = selectedDate.add(const Duration(days: 1));
-        }
-        String dayNameStr = DateFormat('EEEE', isArSlot ? 'ar' : 'en').format(slotDate);
-        String nightLabel = isOvernightSlot ? (isArSlot ? 'سهرة $dayNameStr' : '$dayNameStr Night') : '';
-
-        final slotTime = DateTime(slotDate.year, slotDate.month, slotDate.day, currentH, currentM);
-        final currentSlotMin = currentH * 60 + currentM;
-
+        final afterMidnight = slotTime.year != window.start.year ||
+            slotTime.month != window.start.month || slotTime.day != window.start.day;
+        final shiftDay = DateFormat('EEEE', locale).format(window.start);
+        final actualDay = DateFormat('EEE, d MMM', locale).format(slotTime);
+        final nightLabel = afterMidnight
+            ? (isArSlot ? 'وردية $shiftDay · $actualDay' : '$shiftDay shift · $actualDay')
+            : '';
         final booking = dayBookings.cast<Booking?>().firstWhere(
-          (b) {
-            if (b == null) return false;
-            final bStart = b.startTime.toLocal();
-            final bEnd = b.endTime.toLocal();
-            final bStartMin = bStart.hour * 60 + bStart.minute;
-            int bEndMin = bEnd.hour * 60 + bEnd.minute;
-            // Normalize for overnight bookings (crossing midnight)
-            if (bEndMin <= bStartMin) bEndMin += 1440;
-            // Normalize currentSlotMin for post-midnight slots
-            int normalizedSlotMin = currentSlotMin;
-            if (normalizedSlotMin < bStartMin && bEndMin > 1440) {
-              normalizedSlotMin += 1440;
-            }
-            return normalizedSlotMin >= bStartMin && normalizedSlotMin < bEndMin;
-          },
+          (b) => b != null && b.startTime.isBefore(slotEnd) && slotTime.isBefore(b.endTime),
           orElse: () => null,
         );
         if (isBreak) {
@@ -101,6 +85,7 @@ class OwnerScheduleSlotsBuilder {
             'minute': currentM,
             'type': 'break',
             'slotTime': slotTime,
+            'slotEndTime': slotEnd,
             'nightLabel': nightLabel,
           });
         } else if (booking == null) {
@@ -110,6 +95,7 @@ class OwnerScheduleSlotsBuilder {
             'minute': currentM,
             'type': 'empty',
             'slotTime': slotTime,
+            'slotEndTime': slotEnd,
             'nightLabel': nightLabel,
           });
         } else {
@@ -129,16 +115,12 @@ class OwnerScheduleSlotsBuilder {
             'booking': booking,
             'isManaged': !isMaintenance,
             'slotTime': slotTime,
+            'slotEndTime': slotEnd,
             'nightLabel': nightLabel,
           });
         }
 
-        currentM += 30;
-        if (currentM >= 60) {
-          currentM = 0;
-          currentH = (currentH + 1) % 24;
-        }
-        safeguard++;
+        slotTime = slotEnd;
       }
     } catch (_) {
       slots.clear();
@@ -163,7 +145,7 @@ class OwnerScheduleSlotsBuilder {
           }
           if (sj > si + 1) {
             final lastSlot = slots[sj - 1];
-            final endSlotTime = (lastSlot['slotTime'] as DateTime?)?.add(const Duration(minutes: 30));
+            final endSlotTime = lastSlot['slotEndTime'] as DateTime?;
             final endHour = endSlotTime?.hour ?? 0;
             final endMin = endSlotTime?.minute ?? 0;
             final endH12 = endHour == 0 ? 12 : (endHour > 12 ? endHour - 12 : endHour);
@@ -197,13 +179,12 @@ class OwnerScheduleSlotsBuilder {
           break;
         }
       }
-      final durationMins = (sj - si) * 30;
       final lastSlot = slots[sj - 1];
-      final endSlotTime = lastSlot['slotTime'] as DateTime?;
-      DateTime? endDisplayTime;
-      if (endSlotTime != null) {
-        endDisplayTime = endSlotTime.add(const Duration(minutes: 30));
-      }
+      final endDisplayTime = lastSlot['slotEndTime'] as DateTime?;
+      final startDisplayTime = slot['slotTime'] as DateTime?;
+      final durationMins = endDisplayTime != null && startDisplayTime != null
+          ? endDisplayTime.difference(startDisplayTime).inMinutes
+          : (sj - si) * 30;
       final endHour = endDisplayTime?.hour ?? 0;
       final endMin = endDisplayTime?.minute ?? 0;
       final endH12 = endHour == 0 ? 12 : (endHour > 12 ? endHour - 12 : endHour);
