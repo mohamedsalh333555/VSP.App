@@ -22,7 +22,7 @@
   "lib/core/ui/components/vsp_card.dart": "25a54849685c667adcac38db54a6e67f46cdebba219fe19cda73b817c3b9a7e0",
   "lib/core/ui/components/vsp_menu_item.dart": "a57dc0f96e1d88d577465443610eed5fd1b094d09c0c2286aa4d89ec55e0cad3",
   "lib/core/ui/components/vsp_section_title.dart": "e277085aa2291acc9fa9a64615e9e7857886d1fa762364b711bbd4481b5ffe3b",
-  "lib/core/ui/tokens/vsp_design_tokens.dart": "4d2fd07acbb33d64af49a8b743dbe248f8cfee0b9484799b5ff96cc11d06df22",
+  "lib/core/ui/tokens/vsp_design_tokens.dart": "7f979e8c7fd785fec4e1c7b87d1bd985fbf34ecdfce9803a73203707cf2ca448",
   "lib/core/ui/tokens/vsp_foundation_palette.dart": "8ad0bc2e922629b9f00d01046195b011360dd27b97d754fd32f1677b0b59aa8a",
   "lib/core/ui/tokens/vsp_tokens.dart": "76ff5364aa01266d6c12c84df2d1a358143a818842e64700be10b1cb797afdea",
   "lib/core/ui/vsp_ui.dart": "df7d0d67654a6f1513927f35a43090b9c3d13b8449a8c2e4f6eed6fb5340213b",

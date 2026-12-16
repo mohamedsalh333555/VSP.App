@@ -863,11 +863,6 @@ class VspChamferClipper extends CustomClipper<Path> {
       oldClipper.bottomStartCut != bottomStartCut;
 }
 
-abstract final class VSPDSKitColors {
-  static const String greenShirtHex = '#22C55E';
-  static const Color greenShirtSwatch = Color(0xFF22C55E);
-}
-
 abstract final class VSPDSTypeScale {
   static const double heroValue = 38;
   static const double screenHeading = 22;
