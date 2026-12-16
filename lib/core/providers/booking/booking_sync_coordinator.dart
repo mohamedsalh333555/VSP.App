@@ -8,6 +8,8 @@ import 'booking_categorization_service.dart';
 class BookingSyncCoordinator {
   final BookingRepository _repository;
   StreamSubscription? _subscription;
+  int _userSyncGeneration = 0;
+  String? _lastKnownUserId;
 
   /// Tracks the last trusted full server list for player bookings.
   /// Used to detect disappearances caused by partial Realtime events.
@@ -17,6 +19,7 @@ class BookingSyncCoordinator {
 
   /// Cancels active synchronization subscription.
   void cancelSubscription() {
+    _userSyncGeneration++;
     _subscription?.cancel();
     _subscription = null;
   }
@@ -26,6 +29,18 @@ class BookingSyncCoordinator {
     return booking.createdByUserId.trim().toLowerCase() == lowerUserId ||
         booking.userId.trim().toLowerCase() == lowerUserId ||
         booking.joinedUserIds.map((e) => e.trim().toLowerCase()).contains(lowerUserId);
+  }
+
+  static Booking _preferNewer(Booking? existing, Booking incoming) {
+    final existingVersion = existing?.updatedAt;
+    final incomingVersion = incoming.updatedAt;
+    if (existing != null &&
+        existingVersion != null &&
+        incomingVersion != null &&
+        existingVersion.isAfter(incomingVersion)) {
+      return existing;
+    }
+    return incoming;
   }
 
   /// Merges an incoming Realtime list with the last known trusted server list.
@@ -43,8 +58,12 @@ class BookingSyncCoordinator {
     );
 
     for (final known in _lastKnownUserBookings) {
-      if (result.containsKey(known.id)) continue; // already in incoming — updated version wins
       if (!_isUserBooking(known, lowerUserId)) continue; // not our booking
+      final current = result[known.id];
+      if (current != null) {
+        result[known.id] = _preferNewer(known, current);
+        continue;
+      }
       // Keep cancelled/completed bookings for history — they shouldn't silently vanish either.
       // Only truly irrelevant bookings (e.g. not belonging to this user) are dropped.
       // Booking remains in local state; the next full Server refresh will confirm final state.
@@ -66,23 +85,48 @@ class BookingSyncCoordinator {
     required void Function(List<Booking> userBookings, CategorizedUserBookings categorized) onData,
     required void Function(String error) onError,
   }) {
-    // 1. Direct REST fetch (trusted) — populates UI immediately and sets baseline.
+    final lowerUserId = userId.trim().toLowerCase();
+    if (_lastKnownUserId != lowerUserId) {
+      _lastKnownUserId = lowerUserId;
+      _lastKnownUserBookings = [];
+    }
+    final generation = ++_userSyncGeneration;
+    final observedWhileLoading = <String, Booking>{};
+    var directPending = true;
+
+    // A slow initial REST read cannot resurrect an already answered proposal.
+    // Keep REST-only rows, and prefer the newest trusted row for shared IDs.
     try {
       _repository.getUserBookingsDirectly(userId).then((directList) {
-        if (directList.isNotEmpty) {
-          // Full server refresh → update last-known baseline.
-          _lastKnownUserBookings = directList;
+        if (generation != _userSyncGeneration) return;
+        directPending = false;
+        final direct = {
+          for (final b in directList)
+            if (_isUserBooking(b, lowerUserId)) b.id: b,
+        };
+        if (direct.isNotEmpty) {
+          for (final entry in observedWhileLoading.entries) {
+            direct[entry.key] = _preferNewer(direct[entry.key], entry.value);
+          }
+          final merged = direct.values.toList()
+            ..sort((a, b) => b.startTime.compareTo(a.startTime));
+          _lastKnownUserBookings = merged;
           final categorized = BookingCategorizationService.categorizeUserBookings(
-            bookings: directList,
+            bookings: merged,
             now: DateTime.now(),
           );
-          onData(directList, categorized);
+          onData(merged, categorized);
         }
+        observedWhileLoading.clear();
       }).catchError((e) {
+        if (generation != _userSyncGeneration) return;
+        directPending = false;
+        observedWhileLoading.clear();
         // Direct fetch failed — do NOT clear existing state.
         VSPLogger.w('Direct user bookings fetch failed (keeping existing state): $e');
       });
     } catch (e, stack) {
+      directPending = false;
       VSPLogger.e('Error loading direct user bookings in BookingSyncCoordinator', e, stack);
     }
 
@@ -90,11 +134,19 @@ class BookingSyncCoordinator {
     _subscription?.cancel();
     _subscription = _repository.getUserBookings(userId).listen(
       (incoming) {
+        if (generation != _userSyncGeneration) return;
+        if (directPending) {
+          for (final b in incoming) {
+            if (_isUserBooking(b, lowerUserId)) {
+              observedWhileLoading[b.id] =
+                  _preferNewer(observedWhileLoading[b.id], b);
+            }
+          }
+        }
         // Merge incoming with last known — never replace if incoming is partial.
         final merged = _mergeWithLastKnown(incoming: incoming, userId: userId);
         // Update baseline only when incoming actually contains this user's bookings
         // (i.e. it's a meaningful non-empty result, not an empty reconnect event).
-        final lowerUserId = userId.trim().toLowerCase();
         final incomingHasUserBookings = incoming.any((b) => _isUserBooking(b, lowerUserId));
         if (incomingHasUserBookings || incoming.isNotEmpty) {
           _lastKnownUserBookings = merged;
@@ -106,6 +158,7 @@ class BookingSyncCoordinator {
         onData(merged, categorized);
       },
       onError: (e) {
+        if (generation != _userSyncGeneration) return;
         // Transport error — preserve existing state, report error to UI.
         VSPLogger.w('Realtime stream error in syncUserBookings (keeping existing state): $e');
         // Re-emit last known so UI doesn't go blank.
@@ -130,6 +183,7 @@ class BookingSyncCoordinator {
     required void Function(List<Booking> mergedBookings, CategorizedOwnerBookings categorized) onData,
     required void Function(String error) onError,
   }) async {
+    _userSyncGeneration++;
     // 1. Direct REST fetch for immediate UI population
     try {
       final repo = _repository;

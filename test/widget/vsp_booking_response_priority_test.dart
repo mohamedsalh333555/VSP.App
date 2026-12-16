@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/providers/booking_provider.dart';
+import 'package:vsp_application/core/repositories/booking_repository.dart';
 import 'package:vsp_application/core/repositories/team_repository.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
 import 'package:vsp_application/data/models.dart';
@@ -61,16 +65,42 @@ class _Bookings extends ChangeNotifier implements BookingProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _ColdBookingRepository implements BookingRepository {
+  final snapshot = Completer<List<Booking>>();
+  final realtime = StreamController<List<Booking>>();
+  final directRequests = <String>[];
+
+  void dispose() => unawaited(realtime.close());
+
+  @override
+  Future<List<Booking>> getUserBookingsDirectly(String userId) {
+    directRequests.add(userId);
+    return snapshot.future;
+  }
+
+  @override
+  Stream<List<Booking>> getUserBookings(String userId) => realtime.stream;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Booking _booking(
   String id,
   DateTime start, {
   String owner = fixtureUser,
   String proposal = 'none',
   bool hasEnd = true,
+  DateTime? updatedAt,
 }) => Booking.fromMap({
   'stadium_name': 'Fixture ${id.toUpperCase()}',
   'stadium_id': 'fixture-pitch',
   'created_by_user_id': owner,
+  'created_at': start
+      .subtract(const Duration(days: 5))
+      .toUtc()
+      .toIso8601String(),
+  if (updatedAt != null) 'updated_at': updatedAt.toUtc().toIso8601String(),
   'status': 'confirmed',
   'booking_type': 'personal',
   'total_price': 200.0,
@@ -127,6 +157,102 @@ void main() {
   });
 
   for (final ar in [false, true]) {
+    testWidgets(
+      'fresh bookings route restores due response without stale resurrection: ar=$ar',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final auth = _Player();
+        final repository = _ColdBookingRepository();
+        final provider = BookingProvider(repository: repository);
+        addTearDown(auth.dispose);
+        addTearDown(provider.dispose);
+        addTearDown(() {
+          unawaited(repository.realtime.close());
+        });
+        await tester.pumpWidget(
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+              ChangeNotifierProvider<BookingProvider>.value(value: provider),
+              Provider<TeamRepository>.value(value: _Teams()),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.darkTheme,
+              locale: Locale(ar ? 'ar' : 'en'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const BookingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final priority = find.byKey(
+          const ValueKey('booking-needs-response-cold-reply'),
+        );
+        expect(repository.directRequests, [fixtureUser]);
+        expect(priority, findsNothing);
+        final start = DateTime.now().add(const Duration(days: 3));
+        repository.realtime.add([
+          _booking(
+            'cold-reply',
+            start,
+            proposal: 'pending',
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+        ]);
+        await tester.pumpAndSettle();
+        expect(priority.hitTestable(), findsOneWidget);
+
+        // A partial reconnect event must neither hide nor duplicate the action.
+        repository.realtime.add([_booking('ordinary', start)]);
+        await tester.pumpAndSettle();
+        expect(priority.hitTestable(), findsOneWidget);
+        repository.realtime.add([
+          _booking(
+            'cold-reply',
+            start,
+            proposal: 'accepted',
+            updatedAt: DateTime(2026, 1, 2),
+          ),
+        ]);
+        await tester.pumpAndSettle();
+        expect(priority, findsNothing);
+
+        repository.snapshot.complete([
+          _booking('rest-only', start),
+          _booking(
+            'cold-reply',
+            start,
+            proposal: 'pending',
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+        ]);
+        await tester.pumpAndSettle();
+        expect(priority, findsNothing);
+        expect(
+          provider.upcomingBookings.map((b) => b.id),
+          contains('rest-only'),
+        );
+        expect(
+          provider.upcomingBookings
+              .firstWhere((b) => b.id == 'cold-reply')
+              .rescheduleStatus,
+          'accepted',
+        );
+        repository.realtime.add([
+          _booking(
+            'cold-reply',
+            start,
+            proposal: 'pending',
+            updatedAt: DateTime(2026, 1, 1),
+          ),
+        ]);
+        await tester.pumpAndSettle();
+        expect(priority, findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('one due booking above five upcoming cards: ar=$ar', (
       tester,
     ) async {
