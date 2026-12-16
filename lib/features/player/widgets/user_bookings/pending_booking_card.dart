@@ -9,7 +9,7 @@ import '../../../../data/models.dart';
 import '../../screens/payment_gateway_screen.dart';
 
 /// Card showing a pending booking that is awaiting payment confirmation or checkout completion.
-class PendingBookingCard extends StatelessWidget {
+class PendingBookingCard extends StatefulWidget {
   final Booking pendingBooking;
   final bool isArabic;
 
@@ -18,6 +18,103 @@ class PendingBookingCard extends StatelessWidget {
     required this.pendingBooking,
     required this.isArabic,
   });
+
+  @override
+  State<PendingBookingCard> createState() => _PendingBookingCardState();
+}
+
+class _PendingBookingCardState extends State<PendingBookingCard> {
+  Booking get pendingBooking => widget.pendingBooking;
+  bool get isArabic => widget.isArabic;
+  bool _checking = false;
+
+  Future<void> _check({bool resume = false}) async {
+    if (_checking) return;
+    final bookingId = pendingBooking.id;
+    setState(() => _checking = true);
+    Booking? updated;
+    try {
+      updated = await context.read<BookingProvider>().getBookingById(bookingId);
+    } catch (_) {
+      // No fresh data means no checkout attempt; the player can retry the check.
+    }
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (pendingBooking.id != bookingId) return;
+    if (resume &&
+        updated != null &&
+        updated.status == BookingStatus.pending &&
+        updated.effectivePaymentState == 'unpaid' &&
+        !updated.isPaid) {
+      _resume(updated);
+      return;
+    }
+    final (message, color) = switch (updated) {
+      null => (
+        isArabic
+            ? 'تعذّر التحقق. حاول مرة أخرى.'
+            : 'Could not check the booking. Try again.',
+        VSPColors.warning,
+      ),
+      Booking(status: BookingStatus.confirmed || BookingStatus.upcoming) => (
+        isArabic ? 'تم تأكيد موعد الحجز.' : 'Your booking time is confirmed.',
+        VSPColors.accent,
+      ),
+      Booking(effectivePaymentState: 'fully_paid' || 'partially_paid') => (
+        isArabic
+            ? 'تم تسجيل دفعة، لكن الموعد غير مؤكد. لا تدفع مرة أخرى.'
+            : 'A payment was recorded, but the slot is not confirmed. Do not pay again.',
+        VSPColors.warning,
+      ),
+      Booking(status: BookingStatus.cancelled || BookingStatus.expired) => (
+        isArabic
+            ? 'الحجز لم يعد متاحًا للدفع.'
+            : 'This booking is no longer available for payment.',
+        VSPColors.warning,
+      ),
+      _ => (
+        isArabic
+            ? 'الموعد غير مؤكد. تحقّق مرة أخرى لو كنت دفعت بالفعل.'
+            : 'The booking is not confirmed. Check again if you already paid.',
+        VSPColors.warning,
+      ),
+    };
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: color));
+  }
+
+  void _resume(Booking booking) {
+    final draft = BookingDraft(
+      stadiumId: booking.stadiumId,
+      stadiumName: booking.stadiumName,
+      stadiumImageUrl: booking.stadiumImageUrl,
+      ownerId: booking.ownerId,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+      bookingType: booking.bookingType,
+      totalPrice: booking.totalPrice,
+      depositPaid: booking.depositPaid,
+      needsDeposit: booking.depositPaid > 0,
+      isPaid: false,
+      isPrivate: booking.isPrivate,
+      rentBall: booking.rentBall,
+      playerTeamId: booking.playerTeamId,
+      playerTeamName: booking.playerTeamName,
+      opponentTeamId: booking.opponentTeamId,
+      opponentTeamName: booking.opponentTeamName,
+    );
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => PaymentGatewayScreen(
+          bookingDraft: draft,
+          existingBookingId: booking.id,
+          existingBooking: booking,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,30 +131,54 @@ class PendingBookingCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Iconsax.timer_1_copy, color: VSPColors.warning, size: 20),
+              const Icon(
+                Iconsax.timer_1_copy,
+                color: VSPColors.warning,
+                size: 20,
+              ),
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
-                  isArabic ? 'لديك حجز معلق في انتظار السداد' : 'Pending Booking Awaiting Payment',
-                  style: const TextStyle(color: VSPColors.textPrimary, fontWeight: FontWeight.bold, fontSize: VspTypeSize.body),
+                  isArabic
+                      ? 'لديك حجز معلق في انتظار السداد'
+                      : 'Pending Booking Awaiting Payment',
+                  style: const TextStyle(
+                    color: VSPColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.body,
+                  ),
                 ),
               ),
               IconButton(
                 constraints: const BoxConstraints(),
                 padding: EdgeInsets.zero,
-                icon: const Icon(Iconsax.trash_copy, color: VSPColors.error, size: 18),
-                tooltip: isArabic ? 'إلغاء الحجز المعلق' : 'Cancel Pending Booking',
+                icon: const Icon(
+                  Iconsax.trash_copy,
+                  color: VSPColors.error,
+                  size: 18,
+                ),
+                tooltip: isArabic
+                    ? 'إلغاء الحجز المعلق'
+                    : 'Cancel Pending Booking',
                 onPressed: () async {
-                  final bp = Provider.of<BookingProvider>(context, listen: false);
+                  final bp = Provider.of<BookingProvider>(
+                    context,
+                    listen: false,
+                  );
                   final success = await bp.cancelBooking(pendingBooking.id);
                   if (context.mounted) {
                     if (!success && bp.errorMessage != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(bp.errorMessage!),
-                        backgroundColor: VSPColors.error,
-                      ));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(bp.errorMessage!),
+                          backgroundColor: VSPColors.error,
+                        ),
+                      );
                     }
-                    final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
+                    final auth = Provider.of<app_auth.AuthProvider>(
+                      context,
+                      listen: false,
+                    );
                     if (auth.currentUser?.uid != null) {
                       bp.loadUserBookings(auth.currentUser!.uid);
                     }
@@ -71,89 +192,61 @@ class PendingBookingCard extends StatelessWidget {
             isArabic
                 ? 'الحجز لملعب "${pendingBooking.stadiumName}" مثبت لك مؤقتاً. يمكنك الاستعلام عن الدفع أو استكماله الآن.'
                 : 'Booking held for "${pendingBooking.stadiumName}". Verify status or complete checkout now.',
-            style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label, height: 1.4),
+            style: const TextStyle(
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.label,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: VSPSpacing.md),
           Row(
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () async {
-                    final bp = Provider.of<BookingProvider>(context, listen: false);
-                    final updated = await bp.getBookingById(pendingBooking.id);
-                    if (context.mounted) {
-                      if (updated != null && (updated.status == BookingStatus.confirmed || updated.isPaid)) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(isArabic ? ' تم تأكيد حجزك بنجاح!' : ' Booking Confirmed!'),
-                            backgroundColor: VSPColors.accent,
-                          ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(isArabic
-                                ? 'لم يتم تأكيد السداد بعد، يرجى استكمال عملية التثبيت.'
-                                : 'Payment pending. Complete checkout.'),
-                            backgroundColor: VSPColors.warning,
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  icon: const Icon(Iconsax.refresh_copy, size: 14, color: Colors.white),
+                  onPressed: _checking ? null : () => _check(),
+                  icon: const Icon(
+                    Iconsax.refresh_copy,
+                    size: 14,
+                    color: Colors.white,
+                  ),
                   label: Text(
                     isArabic ? 'استعلم ' : 'Check Status ',
-                    style: const TextStyle(color: Colors.white, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: VspTypeSize.label,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VSPColors.surfaceAlt,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.chip)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(VSPRadius.chip),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    final draft = BookingDraft(
-                      stadiumId: pendingBooking.stadiumId,
-                      stadiumName: pendingBooking.stadiumName,
-                      stadiumImageUrl: pendingBooking.stadiumImageUrl,
-                      ownerId: pendingBooking.ownerId,
-                      startTime: pendingBooking.startTime,
-                      endTime: pendingBooking.endTime,
-                      bookingType: pendingBooking.bookingType,
-                      totalPrice: pendingBooking.totalPrice,
-                      depositPaid: pendingBooking.depositPaid,
-                      needsDeposit: pendingBooking.depositPaid > 0,
-                      isPaid: false,
-                      isPrivate: pendingBooking.isPrivate,
-                      rentBall: pendingBooking.rentBall,
-                      playerTeamId: pendingBooking.playerTeamId,
-                      playerTeamName: pendingBooking.playerTeamName,
-                      opponentTeamId: pendingBooking.opponentTeamId,
-                      opponentTeamName: pendingBooking.opponentTeamName,
-                    );
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (ctx) => PaymentGatewayScreen(
-                          bookingDraft: draft,
-                          existingBookingId: pendingBooking.id,
-                          existingBooking: pendingBooking,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Iconsax.card_copy, size: 14, color: Colors.black),
+                  onPressed: _checking ? null : () => _check(resume: true),
+                  icon: const Icon(
+                    Iconsax.card_copy,
+                    size: 14,
+                    color: Colors.black,
+                  ),
                   label: Text(
                     isArabic ? 'استكمل الدفع ' : 'Resume Checkout ',
-                    style: const TextStyle(color: Colors.black, fontSize: VspTypeSize.label, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontSize: VspTypeSize.label,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: VSPColors.accent,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.chip)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(VSPRadius.chip),
+                    ),
                   ),
                 ),
               ),

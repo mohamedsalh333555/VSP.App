@@ -25,14 +25,15 @@ class OtpResendSection extends StatelessWidget {
 
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               isAr ? 'لم يصلك الرمز؟ ' : "Didn't receive it? ",
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: VSPColors.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary),
             ),
             GestureDetector(
               onTap: canResend ? onResend : null,
@@ -62,7 +63,9 @@ class OtpResendSection extends StatelessWidget {
                     : Text(
                         canResend
                             ? (isAr ? 'إعادة إرسال الرمز' : 'Resend Code')
-                            : (isAr ? 'إعادة إرسال خلال $countdown ثانية' : 'Resend in ${countdown}s'),
+                            : (isAr
+                                  ? 'إعادة إرسال خلال $countdown ثانية'
+                                  : 'Resend in ${countdown}s'),
                       ),
               ),
             ),

@@ -23,96 +23,118 @@ class SelectRoleScreen extends StatelessWidget {
       backgroundColor: VSPColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 48),
+          padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.xxl),
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 48),
 
-              // أيقونة VSP
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: VSPColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(VSPRadius.md),
-                  border: Border.all(color: VSPColors.divider, width: 1),
-                ),
-                child: const Icon(
-                  Iconsax.cup_copy,
-                  color: VSPColors.accent,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: VSPSpacing.xxxl),
-
-              // العنوان
-              Text(
-                isAr ? 'اختر نوع الحساب' : 'Choose account type',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: VSPColors.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: VspTypeSize.hero,
+                    // أيقونة VSP
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: VSPColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(VSPRadius.md),
+                        border: Border.all(color: VSPColors.divider, width: 1),
+                      ),
+                      child: const Icon(
+                        Iconsax.cup_copy,
+                        color: VSPColors.accent,
+                        size: 24,
+                      ),
                     ),
-              ),
-              const SizedBox(height: VspSpace.compact),
-              Text(
-                isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: VSPColors.textSecondary,
-                      fontSize: VspTypeSize.subtitle,
-                    ),
-              ),
-              const SizedBox(height: 48),
+                    const SizedBox(height: VSPSpacing.xxxl),
 
-              // بطاقة لاعب
-              _RoleCard(
-                icon: Iconsax.cup_copy,
-                title: isAr ? 'لاعب' : 'Player',
-                subtitle: isAr ? 'احجز والعب ونافس' : 'Book, play and compete',
-                onTap: () => _selectRole(context, 'player'),
-              ),
-              const SizedBox(height: VSPSpacing.lg),
-
-              // بطاقة صاحب ملعب
-              _RoleCard(
-                icon: Iconsax.building_3_copy,
-                title: isAr ? 'صاحب ملعب' : 'Stadium Owner',
-                subtitle: isAr ? 'سجّل ملعبك وابدأ استقبال الحجوزات' : 'Register your pitch and start receiving bookings',
-                onTap: () => _selectRole(context, 'owner'),
-              ),
-
-              const Spacer(),
-
-              // رابط تسجيل دخول لو عنده حساب تاني
-              Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: () {
-                    context.read<AuthProvider>().signOut();
-                    context.go('/login');
-                  },
-                  child: RichText(
-                    text: TextSpan(
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: VSPColors.textSecondary,
-                            fontSize: VspTypeSize.body,
-                          ),
-                      children: [
-                        TextSpan(text: isAr ? 'لديك حساب آخر؟ ' : 'Have another account? '),
-                        TextSpan(
-                          text: isAr ? 'تسجيل الدخول' : 'Log in',
-                          style: const TextStyle(
-                            color: VSPColors.accent,
+                    // العنوان
+                    Text(
+                      isAr ? 'اختر نوع الحساب' : 'Choose account type',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: VSPColors.textPrimary,
                             fontWeight: FontWeight.bold,
+                            fontSize: VspTypeSize.hero,
+                          ),
+                    ),
+                    const SizedBox(height: VspSpace.compact),
+                    Text(
+                      isAr
+                          ? 'اختر نوع حسابك للمتابعة'
+                          : 'Choose your account type to continue',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: VSPColors.textSecondary,
+                        fontSize: VspTypeSize.subtitle,
+                      ),
+                    ),
+                    const SizedBox(height: 48),
+
+                    // بطاقة لاعب
+                    _RoleCard(
+                      icon: Iconsax.cup_copy,
+                      title: isAr ? 'لاعب' : 'Player',
+                      subtitle: isAr
+                          ? 'احجز والعب ونافس'
+                          : 'Book, play and compete',
+                      onTap: () => _selectRole(context, 'player'),
+                    ),
+                    const SizedBox(height: VSPSpacing.lg),
+
+                    // بطاقة صاحب ملعب
+                    _RoleCard(
+                      icon: Iconsax.building_3_copy,
+                      title: isAr ? 'صاحب ملعب' : 'Stadium Owner',
+                      subtitle: isAr
+                          ? 'سجّل ملعبك وابدأ استقبال الحجوزات'
+                          : 'Register your pitch and start receiving bookings',
+                      onTap: () => _selectRole(context, 'owner'),
+                    ),
+
+                    const Spacer(),
+
+                    // رابط تسجيل دخول لو عنده حساب تاني
+                    Center(
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () {
+                          context.read<AuthProvider>().signOut();
+                          context.go('/login');
+                        },
+                        child: RichText(
+                          textScaler: MediaQuery.textScalerOf(context),
+                          text: TextSpan(
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: VSPColors.textSecondary,
+                                  fontSize: VspTypeSize.body,
+                                ),
+                            children: [
+                              TextSpan(
+                                text: isAr
+                                    ? 'لديك حساب آخر؟ '
+                                    : 'Have another account? ',
+                              ),
+                              TextSpan(
+                                text: isAr ? 'تسجيل الدخول' : 'Log in',
+                                style: const TextStyle(
+                                  color: VSPColors.accent,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: VSPSpacing.xxxl),
+                  ],
                 ),
               ),
-              const SizedBox(height: VSPSpacing.xxxl),
             ],
           ),
         ),
@@ -169,18 +191,18 @@ class _RoleCard extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: VSPColors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: VspTypeSize.title,
-                        ),
+                      color: VSPColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: VspTypeSize.title,
+                    ),
                   ),
                   const SizedBox(height: VSPSpacing.xs),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: VSPColors.textSecondary,
-                          fontSize: VspTypeSize.bodySmall,
-                        ),
+                      color: VSPColors.textSecondary,
+                      fontSize: VspTypeSize.bodySmall,
+                    ),
                   ),
                 ],
               ),

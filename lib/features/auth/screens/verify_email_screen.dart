@@ -28,8 +28,10 @@ class VerifyEmailScreen extends StatefulWidget {
 class _VerifyEmailScreenState extends State<VerifyEmailScreen>
     with SingleTickerProviderStateMixin {
   // ── OTP controllers (one per digit) ───────────────────────────────────────
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
   // ── State ──────────────────────────────────────────────────────────────────
@@ -101,7 +103,9 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
   }
 
   Future<void> _loadEmailFromPrefs() async {
-    final savedEmail = await SecureStorageService.readSecure('pending_verification_email');
+    final savedEmail = await SecureStorageService.readSecure(
+      'pending_verification_email',
+    );
     if (!mounted) return;
     if (savedEmail != null && savedEmail.isNotEmpty) {
       setState(() {
@@ -142,7 +146,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       _shakeController.forward(from: 0);
       final isAr = Localizations.localeOf(context).languageCode == 'ar';
       setState(() {
-        _errorMessage = auth.errorMessage ??
+        _errorMessage =
+            auth.errorMessage ??
             (isAr
                 ? 'رمز التفعيل خاطئ أو انتهت صلاحيته. يرجى المحاولة مجدداً'
                 : 'Invalid or expired code. Please try again.');
@@ -172,16 +177,20 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
       _startCountdown();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(isAr
-              ? ' تم إرسال رمز تفعيل جديد إلى بريدك الإلكتروني.'
-              : ' A new code has been sent to your email.'),
+          content: Text(
+            isAr
+                ? ' تم إرسال رمز تفعيل جديد إلى بريدك الإلكتروني.'
+                : ' A new code has been sent to your email.',
+          ),
           backgroundColor: VSPColors.accent,
         ),
       );
     } else {
-      setState(() => _errorMessage = isAr
-          ? 'فشل إعادة إرسال الرمز. يرجى المحاولة لاحقاً.'
-          : 'Failed to resend OTP. Try again.');
+      setState(
+        () => _errorMessage = isAr
+            ? 'فشل إعادة إرسال الرمز. يرجى المحاولة لاحقاً.'
+            : 'Failed to resend OTP. Try again.',
+      );
     }
   }
 
@@ -234,10 +243,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                 const SizedBox(height: 40),
 
                 // ── Header (Icon, Title, Subtitle, Masked Email) ───────────
-                VerifyEmailHeader(
-                  email: _resolvedEmail,
-                  isAr: isAr,
-                ),
+                VerifyEmailHeader(email: _resolvedEmail, isAr: isAr),
 
                 const SizedBox(height: VSPSpacing.xxl),
 
@@ -254,12 +260,14 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: List.generate(
                         6,
-                        (i) => OtpBox(
-                          controller: _controllers[i],
-                          focusNode: _focusNodes[i],
-                          hasError: _errorMessage != null,
-                          onChanged: (v) => _onDigitChanged(i, v),
-                          onKey: (e) => _onKeyDown(i, e),
+                        (i) => Flexible(
+                          child: OtpBox(
+                            controller: _controllers[i],
+                            focusNode: _focusNodes[i],
+                            hasError: _errorMessage != null,
+                            onChanged: (v) => _onDigitChanged(i, v),
+                            onKey: (e) => _onKeyDown(i, e),
+                          ),
                         ),
                       ),
                     ),
@@ -307,7 +315,10 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen>
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.remove('pending_verification_email');
                     if (context.mounted) {
-                      await Provider.of<AuthProvider>(context, listen: false).signOut();
+                      await Provider.of<AuthProvider>(
+                        context,
+                        listen: false,
+                      ).signOut();
                     }
                   },
                 ),

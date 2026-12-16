@@ -12,10 +12,7 @@ import '../../../../data/models.dart';
 class RescheduleActionBanner extends StatefulWidget {
   final Booking booking;
 
-  const RescheduleActionBanner({
-    super.key,
-    required this.booking,
-  });
+  const RescheduleActionBanner({super.key, required this.booking});
 
   @override
   State<RescheduleActionBanner> createState() => _RescheduleActionBannerState();
@@ -29,32 +26,41 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
     setState(() => _isLoading = true);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     try {
-      final success = await Provider.of<BookingProvider>(context, listen: false).respondToReschedule(
-        bookingId: widget.booking.id,
-        accept: accept,
-      );
+      final success = await Provider.of<BookingProvider>(
+        context,
+        listen: false,
+      ).respondToReschedule(bookingId: widget.booking.id, accept: accept);
       if (mounted) {
         setState(() => _isLoading = false);
         if (success) {
           VSPFeedback.showSuccess(
             context,
             accept
-                ? (isArabic ? 'تمت الموافقة وتعديل توقيت الحجز بنجاح ' : 'Reschedule accepted successfully ')
-                : (isArabic ? 'تم رفض الموعد وإلغاء الحجز وإعادة المبلغ 100% ' : 'Reschedule rejected & 100% refunded '),
+                ? (isArabic
+                      ? 'تم قبول الموعد المقترح.'
+                      : 'Proposed time accepted.')
+                : (isArabic
+                      ? 'تم رفض الموعد المقترح.'
+                      : 'Proposed time declined.'),
           );
-        } else if (accept) {
+        } else {
           VSPFeedback.showError(
             context,
             isArabic
-                ? 'عذراً، هذا الموعد المقترح تم حجزه للاعب آخر أثناء الانتظار. تم إلغاء الحجز وإعادة أموالك بالكامل.'
-                : 'Sorry, this slot was taken by another player in the meantime. Booking cancelled & fully refunded.',
+                ? 'لم يتم تأكيد التغيير. راجع حالة حجزك قبل المحاولة مرة أخرى.'
+                : 'The change was not confirmed. Check your booking status before trying again.',
           );
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        VSPFeedback.showError(context, isArabic ? 'حدث خطأ أثناء معالجة الطلب' : 'Failed to respond to reschedule');
+        VSPFeedback.showError(
+          context,
+          isArabic
+              ? 'حدث خطأ أثناء معالجة الطلب'
+              : 'Failed to respond to reschedule',
+        );
       }
     }
   }
@@ -62,6 +68,11 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final proposed = widget.booking.proposedStartTime;
+    if (proposed == null) return const SizedBox.shrink();
+    final locale = Localizations.localeOf(context).languageCode;
+    String format(DateTime time) =>
+        '${AppDateFormatter.formatDayMonth(time, locale)} • ${AppDateFormatter.formatTime(time, locale)}';
     return Container(
       padding: const EdgeInsets.all(VSPSpacing.md),
       decoration: BoxDecoration(
@@ -74,20 +85,42 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
         children: [
           Row(
             children: [
-              const Icon(Iconsax.clock_copy, color: VSPColors.warning, size: 20),
+              const Icon(
+                Iconsax.clock_copy,
+                color: VSPColors.warning,
+                size: 20,
+              ),
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: Text(
-                  isArabic ? ' اقتراح من المالك بنقل موعد المباراة:' : ' Pitch owner proposed a new match time:',
-                  style: const TextStyle(color: VSPColors.warning, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
+                  isArabic
+                      ? ' اقتراح من المالك بنقل موعد المباراة:'
+                      : ' Pitch owner proposed a new match time:',
+                  style: const TextStyle(
+                    color: VSPColors.warning,
+                    fontWeight: FontWeight.bold,
+                    fontSize: VspTypeSize.bodySmall,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: VspSpace.tight),
           Text(
-            '${isArabic ? "الموعد المقترح: " : "Proposed time: "}${AppDateFormatter.formatDayMonth(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)} • ${AppDateFormatter.formatTime(widget.booking.proposedStartTime!, Localizations.localeOf(context).languageCode)}',
-            style: const TextStyle(color: VSPColors.textPrimary, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
+            '${isArabic ? "الموعد الحالي: " : "Current time: "}${format(widget.booking.startTime)}',
+            style: const TextStyle(
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.label,
+            ),
+          ),
+          const SizedBox(height: VspSpace.tight),
+          Text(
+            '${isArabic ? "الموعد المقترح: " : "Proposed time: "}${format(proposed)}',
+            style: const TextStyle(
+              color: VSPColors.textPrimary,
+              fontSize: VspTypeSize.label,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: VspSpace.compact),
           if (_isLoading)
@@ -95,7 +128,10 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
               child: SizedBox(
                 height: 28,
                 width: 28,
-                child: CircularProgressIndicator(strokeWidth: 2.5, color: VSPColors.warning),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: VSPColors.warning,
+                ),
               ),
             )
           else
@@ -103,22 +139,34 @@ class _RescheduleActionBannerState extends State<RescheduleActionBanner> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: VSPColors.accent, foregroundColor: Colors.black),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: VSPColors.accent,
+                      foregroundColor: Colors.black,
+                    ),
                     onPressed: () => _respond(true),
                     child: Text(
                       isArabic ? ' موافقة على الموعد' : ' Accept New Time',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: VspTypeSize.caption,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: VSPSpacing.sm),
                 Expanded(
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: VSPColors.error, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: VSPColors.surfaceAlt,
+                      foregroundColor: VSPColors.textPrimary,
+                    ),
                     onPressed: () => _respond(false),
                     child: Text(
-                      isArabic ? ' رفض واسترداد كامل' : ' Reject & Refund',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.caption),
+                      isArabic ? 'رفض الموعد' : 'Decline new time',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: VspTypeSize.caption,
+                      ),
                     ),
                   ),
                 ),
