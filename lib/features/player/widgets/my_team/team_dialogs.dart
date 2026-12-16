@@ -13,24 +13,45 @@ class TeamDialogs {
   const TeamDialogs._();
 
   /// Displays confirmation dialog for leaving a team.
-  static void showLeaveConfirmation(
+  static Future<void> showLeaveConfirmation(
     BuildContext context, {
     required Team team,
     required String userId,
     required bool isCaptain,
     required VoidCallback onSavingStarted,
     required VoidCallback onSavingFinished,
-  }) {
+  }) async {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final auth = context.read<AuthProvider>();
+    if (auth.currentUser?.uid != userId) return;
+    final repository = context.read<TeamRepository?>() ?? TeamRepository();
+    ({String id, String name})? successor;
+    if (isCaptain) {
+      onSavingStarted();
+      try {
+        successor = await repository.previewCaptainDeparture(team.id);
+      } catch (error) {
+        if (context.mounted && auth.currentUser?.uid == userId) {
+          final message = error is StateError
+              ? TeamManagementService.formatTeamErrorMessage(error, isArabic: isArabic)
+              : (isArabic ? 'معاينة تسليم الكابتنة مش متاحة. جرّب تاني.' : 'Captaincy preview is unavailable. Try again.');
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        }
+        return;
+      } finally {
+        if (context.mounted) onSavingFinished();
+      }
+    }
+    if (!context.mounted || auth.currentUser?.uid != userId) return;
     final String contentText = isCaptain
         ? (isArabic
-            ? 'أنت كابتن الفريق. لو المغادرة تمت، القيادة تنتقل لأول عضو مؤهل حسب تاريخ الانضمام، ومش هتفضل لك صلاحيات الكابتن.'
-            : 'You are the captain. If you leave, the first eligible member by join date takes over. You no longer have captain permissions.')
+            ? 'لو أكدت المغادرة، ${successor!.name} هيتسلّم الكابتنة ومش هتفضل لك صلاحيات الكابتن.'
+            : 'If you confirm, ${successor!.name} will take over. You will no longer have captain permissions.')
         : (isArabic
             ? 'هل أنت متأكد من رغبتك في مغادرة هذا الفريق؟'
             : 'Are you sure you want to leave this team?');
 
-    showDialog(
+    await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
@@ -67,9 +88,7 @@ class TeamDialogs {
                   color: VSPColors.error,
                   textColor: Colors.white,
                   onPressed: () async {
-                    final auth = context.read<AuthProvider>();
-                    if (auth.currentUser?.uid != userId) return;
-                    final repository = context.read<TeamRepository?>() ?? TeamRepository();
+                    if (!context.mounted || auth.currentUser?.uid != userId) return;
                     Navigator.pop(ctx);
                     onSavingStarted();
                     try {
@@ -83,7 +102,11 @@ class TeamDialogs {
                       if (current.rosterCount <= 1) {
                         throw StateError('team_last_member');
                       }
-                      await repository.removeMemberFromTeam(team.id, userId, '');
+                      if (isCaptain) {
+                        await repository.confirmCaptainDeparture(team.id, successor!.id);
+                      } else {
+                        await repository.removeMemberFromTeam(team.id, userId, '');
+                      }
                       if (!context.mounted || auth.currentUser?.uid != userId) return;
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content: Text(isArabic ? 'تمت مغادرة الفريق.' : 'You left the team.'),
@@ -92,13 +115,13 @@ class TeamDialogs {
                       if (!context.mounted) return;
                       Navigator.pop(context);
                     } catch (e) {
-                      if (!context.mounted) return;
+                      if (!context.mounted || auth.currentUser?.uid != userId) return;
                       final displayMsg = TeamManagementService.formatTeamErrorMessage(e, isArabic: isArabic);
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(displayMsg), backgroundColor: VSPColors.error),
                       );
                     } finally {
-                      onSavingFinished();
+                      if (context.mounted) onSavingFinished();
                     }
                   },
                 ),

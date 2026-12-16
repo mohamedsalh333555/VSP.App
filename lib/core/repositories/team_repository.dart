@@ -285,7 +285,13 @@ class TeamRepository {
   Future<void> addMemberToTeam(String teamId, String userId, String imageUrl) =>
       _rosterCoordinator.addMemberToTeam(teamId, userId, imageUrl);
 
-  Future<void> removeMemberFromTeam(String teamId, String userId, String imageUrl) =>
+  Future<({String id, String name})> previewCaptainDeparture(String teamId) =>
+     _rosterCoordinator.previewCaptainDeparture(teamId);
+
+ Future<void> confirmCaptainDeparture(String teamId, String successorId) =>
+     _rosterCoordinator.confirmCaptainDeparture(teamId, successorId);
+
+ Future<void> removeMemberFromTeam(String teamId, String userId, String imageUrl) =>
       _rosterCoordinator.removeMemberFromTeam(teamId, userId, imageUrl);
 
   /// نقل شارة قيادة الفريق ذرياً

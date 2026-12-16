@@ -62,6 +62,14 @@ class TeamManagementService {
   /// Formats and localizes team error messages, especially tournament lockout constraints.
   static String formatTeamErrorMessage(dynamic error, {required bool isArabic}) {
     final errStr = error.toString().replaceAll('Exception:', '').trim();
+    if (errStr.contains('team_preview_unavailable')) {
+      return isArabic ? 'معاينة تسليم الكابتنة مش متاحة. جرّب تاني.'
+          : 'Captaincy preview is unavailable. Try again.';
+    }
+    if (errStr.contains('team_successor_changed')) {
+      return isArabic ? 'الكابتن اللي هيتسلّم اتغيّر. راجع الاسم تاني قبل المغادرة.'
+          : 'The next captain changed. Review their name again before leaving.';
+    }
     if (errStr.contains('team_role_changed')) {
       return isArabic ? 'راجع بيانات الفريق قبل ما تحاول تاني.'
           : 'Refresh your team details before trying again.';
