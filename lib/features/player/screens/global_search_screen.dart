@@ -152,7 +152,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     await CollectiveMatchInviteSheet.showForInvite(
       context,
       inviteToken: token,
-      initialInviteData: data,
     );
   }
 

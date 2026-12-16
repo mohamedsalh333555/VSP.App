@@ -88,8 +88,8 @@ class BookingBottomBar extends StatelessWidget {
                           children: [
                             Text(
                               isArabic
-                                  ? 'حجز تجميعي خاص'
-                                  : 'Private Collective Booking',
+                                  ? 'مباراة خاصة'
+                                  : 'Private match',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: VspTypeSize.subtitle,
@@ -99,8 +99,8 @@ class BookingBottomBar extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               isArabic
-                                  ? 'بعد دفع قيمة الحجز كاملة أونلاين وتأكيدها ستحصل على رابط وكود لإرسالهما لمن تريد'
-                                  : 'After full online payment is confirmed, you will get a link and code to send to invited players.',
+                                  ? 'أنت هتدفع قيمة الحجز كاملة أونلاين. بعد التأكيد تقدر تبعت الرابط أو تنسخ الكود. أصحابك مش هيدفعوا عند الانضمام.'
+                                  : 'You pay the full booking online. Once confirmed, you can share the link or copy the code. Invited players do not pay when joining.',
                               style: const TextStyle(
                                 color: VSPColors.textSecondary,
                                 fontSize: VspTypeSize.caption,

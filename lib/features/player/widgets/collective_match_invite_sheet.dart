@@ -17,6 +17,7 @@ import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../data/models.dart';
+import 'collective_invite_credentials.dart';
 
 // ignore_for_file: prefer_interpolation_to_compose_strings
 
@@ -24,9 +25,8 @@ class CollectiveMatchInviteSheet extends StatefulWidget {
   final String? bookingId;
   final String? inviteToken;
   final Booking? initialBooking;
-  final Map<String, dynamic>? initialInviteData;
 
-  const CollectiveMatchInviteSheet({super.key, this.bookingId, this.inviteToken, this.initialBooking, this.initialInviteData})
+  const CollectiveMatchInviteSheet({super.key, this.bookingId, this.inviteToken, this.initialBooking})
       : assert(bookingId != null || inviteToken != null);
 
   static Future<void> showForBooking(BuildContext context, {required String bookingId, Booking? initialBooking}) => showModalBottomSheet<void>(
@@ -34,9 +34,9 @@ class CollectiveMatchInviteSheet extends StatefulWidget {
         builder: (_) => CollectiveMatchInviteSheet(bookingId: bookingId, initialBooking: initialBooking),
       );
 
-  static Future<void> showForInvite(BuildContext context, {required String inviteToken, Map<String, dynamic>? initialInviteData}) => showModalBottomSheet<void>(
+  static Future<void> showForInvite(BuildContext context, {required String inviteToken}) => showModalBottomSheet<void>(
         context: context, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent,
-        builder: (_) => CollectiveMatchInviteSheet(inviteToken: inviteToken, initialInviteData: initialInviteData),
+        builder: (_) => CollectiveMatchInviteSheet(inviteToken: inviteToken),
       );
 
   @override
@@ -49,7 +49,8 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
   Booking? _booking;
   Stadium? _stadium;
   String? _inviteToken;
-  String? _inviteCode;
+  CollectiveInviteCredentials? _hostInvite;
+  bool _usingHostInvite = false;
   bool _loading = true;
   bool _joining = false;
   bool _leaving = false;
@@ -61,21 +62,23 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     super.initState();
     _booking = widget.initialBooking;
     _inviteToken = widget.inviteToken;
-    if (widget.initialInviteData != null) _applyInviteData(widget.initialInviteData!);
+    // A deep link must be freshly checked before rendering private details.
     _load();
   }
 
   void _applyInviteData(Map<String, dynamic> data) {
     final id = data['id']?.toString();
-    if (id == null || id.isEmpty) return;
-    _booking = Booking.fromFirestore(data, id);
+    if (id == null || id.isEmpty || data['status'] != 'confirmed') return;
+    final booking = Booking.fromFirestore(data, id);
+    if (!booking.endTime.isAfter(DateTime.now())) return;
+    _booking = booking;
     _inviteToken ??= data['invite_token']?.toString();
-    _inviteCode ??= data['collective_invite_code']?.toString();
   }
 
   Future<void> _load() async {
     try {
       if (_inviteToken != null && _inviteToken!.isNotEmpty) {
+        _booking = null;
         final data = await _repo.getPrivateCollectiveInviteDetails(_inviteToken!);
         if (data != null) _applyInviteData(data);
       } else if (widget.bookingId != null) {
@@ -86,11 +89,8 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
         if (!mounted) return;
         _stadium = await context.read<StadiumProvider>().getStadiumById(booking.stadiumId);
         await _loadUsers(booking.joinedUserIds);
-        if (_inviteToken == null) {
-          final credentials = await _repo.getCollectiveInviteCredentials(booking.id);
-          _inviteToken = credentials?['invite_token']?.toString();
-          _inviteCode = credentials?['invite_code']?.toString();
-        }
+        final invite = await _readHostInvite(booking);
+        if (mounted && _booking?.id == booking.id) _hostInvite = invite;
       }
     } catch (e) {
       VSPLogger.w('Collective invite load failed: $e');
@@ -103,7 +103,14 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     if (id == null || id.isEmpty) return;
     final booking = await _repo.getPrivateCollectiveMatchDetails(id);
     if (!mounted || booking == null) return;
-    setState(() => _booking = booking);
+    setState(() {
+      _booking = booking;
+      _hostInvite = null;
+    });
+    final invite = await _readHostInvite(booking);
+    if (mounted && identical(_booking, booking)) {
+      setState(() => _hostInvite = invite);
+    }
     await _loadUsers(booking.joinedUserIds);
   }
 
@@ -233,20 +240,60 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     }
   }
 
-  Future<void> _share() async {
-    final booking = _booking;
-    if (booking == null) return;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+  bool _canUseHostInvite(Booking booking) =>
+      mounted &&
+      !_cancelling &&
+      _booking?.id == booking.id &&
+      booking.endTime.isAfter(DateTime.now()) &&
+      context.read<AuthProvider>().currentUser?.uid == booking.createdByUserId;
+
+  Future<CollectiveInviteCredentials?> _readHostInvite(Booking booking) async {
+    if (!_canUseHostInvite(booking)) return null;
     final credentials = await _repo.getCollectiveInviteCredentials(booking.id);
-    final token = credentials?['invite_token']?.toString();
-    final code = credentials?['invite_code']?.toString();
-    final active = credentials?['active'] == true && credentials?['status'] == 'confirmed';
-    if (token == null || token.isEmpty || code == null || code.isEmpty || !active) {
-      if (mounted) VSPFeedback.showInfo(context, ar ? 'يمكن مشاركة الدعوة بعد تأكيد الحجز.' : 'The invitation becomes available after confirmation.');
-      return;
+    if (!_canUseHostInvite(booking)) return null;
+    return CollectiveInviteCredentials.fromConfirmed(
+      credentials, bookingId: booking.id,
+    );
+  }
+
+  Future<void> _useHostInvite({required bool copyCode}) async {
+    final booking = _booking;
+    if (booking == null || _usingHostInvite || !_canUseHostInvite(booking)) return;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    setState(() => _usingHostInvite = true);
+    try {
+      final invite = await _readHostInvite(booking);
+      if (!mounted || !_canUseHostInvite(booking)) return;
+      setState(() => _hostInvite = invite);
+      if (invite == null) {
+        VSPFeedback.showInfo(context, ar
+            ? 'الدعوة مش متاحة دلوقتي.'
+            : 'The invitation is not available right now.');
+        return;
+      }
+      if (copyCode) {
+        await Clipboard.setData(ClipboardData(text: invite.code));
+        if (mounted) {
+          VSPFeedback.showSuccess(context, ar ? 'تم نسخ الكود.' : 'Code copied.');
+        }
+      } else {
+        await SharingService.shareCollectiveInvite(
+          inviteToken: invite.token,
+          inviteCode: invite.code,
+          stadiumName: booking.stadiumName,
+          date: booking.formattedDate + ' - ' + booking.formattedTimeRange,
+          hostName: booking.hostName ?? (ar ? 'المنظم' : 'Host'),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        VSPFeedback.showError(context, ar
+            ? 'ما قدرناش نفتح الدعوة. جرّب تاني.'
+            : 'Could not open the invitation. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => _usingHostInvite = false);
     }
-    _inviteToken = token; _inviteCode = code;
-    await SharingService.shareCollectiveInvite(inviteToken: token, inviteCode: code, stadiumName: booking.stadiumName, date: booking.formattedDate + ' - ' + booking.formattedTimeRange, hostName: booking.hostName ?? (ar ? 'المنشئ' : 'Host'));
   }
 
   Future<void> _cancel() async {
@@ -289,7 +336,7 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final booking = _booking;
-    final uid = context.read<AuthProvider>().currentUser?.uid;
+    final uid = context.watch<AuthProvider>().currentUser?.uid;
     if (_loading && booking == null) return const SizedBox(height: 420, child: Center(child: CircularProgressIndicator(color: VSPColors.accent)));
     if (booking == null) return _empty(ar);
     final isHost = uid != null && booking.createdByUserId == uid;
@@ -306,7 +353,7 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
         Container(width: 40, height: 4, decoration: BoxDecoration(color: VSPColors.divider, borderRadius: BorderRadius.circular(4))),
         Padding(padding: const EdgeInsets.fromLTRB(20, 14, 12, 8), child: Row(children: [
           const Icon(Iconsax.people_copy, color: VSPColors.accent, size: 22), const SizedBox(width: VspSpace.compact),
-          Expanded(child: Text(ar ? 'التجميعية الخاصة' : 'Private Collective Match', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
+          Expanded(child: Text(ar ? 'مباراة خاصة' : 'Private match', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900))),
           IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary)),
         ])),
         Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), children: [
@@ -343,7 +390,10 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
           if (isHost) ...[
             const SizedBox(height: VspSpace.inset),
             _manualCounter(ar, booking.manualPlayerCount, maxManual),
-            if (_inviteCode?.isNotEmpty == true) ...[const SizedBox(height: VspSpace.inset), _codeCard(ar)],
+            if (!ended) ...[
+              const SizedBox(height: VspSpace.inset),
+              _inviteActions(ar, _hostInvite),
+            ],
           ],
           const SizedBox(height: VspSpace.compact),
           Container(padding: const EdgeInsets.all(VSPSpacing.md), decoration: BoxDecoration(color: VSPColors.accent.withValues(alpha: .08), borderRadius: BorderRadius.circular(VSPRadius.md), border: Border.all(color: VSPColors.accent.withValues(alpha: .18))), child: Text(ar ? 'لا يوجد دفع منفصل عند الانضمام. تكلفة الحجز كاملة على منشئ التجميعية.' : 'There is no separate payment when joining. The host is responsible for the full booking cost.', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption, height: 1.45))),
@@ -363,14 +413,69 @@ class _CollectiveMatchInviteSheetState extends State<CollectiveMatchInviteSheet>
     Center(child: Text(ar ? 'الإجمالي: ' + (_booking?.currentPlayers.toString() ?? '0') + ' من ' + (_booking?.totalFieldCapacity.toString() ?? '0') : 'Total: ' + (_booking?.currentPlayers.toString() ?? '0') + ' of ' + (_booking?.totalFieldCapacity.toString() ?? '0'), style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.label, fontWeight: FontWeight.w800))),
   ]));
 
-  Widget _codeCard(bool ar) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.lg), border: Border.all(color: VSPColors.divider)), child: Row(children: [
-    const Icon(Iconsax.key_copy, color: VSPColors.accent), const SizedBox(width: VspSpace.compact),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(ar ? 'كود الدعوة' : 'Invite code', style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.caption)), const SizedBox(height: VspSpace.hairline), Text(_inviteCode ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 1.2))])),
-    IconButton(onPressed: () { Clipboard.setData(ClipboardData(text: _inviteCode ?? '')); VSPFeedback.showSuccess(context, ar ? 'تم نسخ الكود.' : 'Code copied.'); }, icon: const Icon(Iconsax.copy_copy, color: VSPColors.accent)),
-  ]));
+  Widget _inviteActions(bool ar, CollectiveInviteCredentials? invite) {
+    if (invite == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            ar
+                ? 'الرابط والكود بيظهروا بعد تأكيد الحجز.'
+                : 'The link and code are available after confirmation.',
+            style: const TextStyle(color: VSPColors.textSecondary),
+          ),
+          OutlinedButton(
+            style: _outline(VSPColors.textSecondary),
+            onPressed: _usingHostInvite || _cancelling ? null : () async {
+              final booking = _booking;
+              if (booking == null) return;
+              setState(() => _usingHostInvite = true);
+              try {
+                final refreshed = await _readHostInvite(booking);
+                if (_canUseHostInvite(booking)) setState(() => _hostInvite = refreshed);
+              } finally {
+                if (mounted) setState(() => _usingHostInvite = false);
+              }
+            },
+            child: Text(ar ? 'تحديث حالة الدعوة' : 'Refresh invitation status'),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(ar ? 'كود الدعوة' : 'Invite code'),
+        Text(invite.code, textDirection: TextDirection.ltr),
+        const SizedBox(height: VspSpace.compact),
+        OutlinedButton.icon(
+          style: _outline(VSPColors.accent),
+          onPressed: _usingHostInvite || _cancelling
+              ? null : () => _useHostInvite(copyCode: false),
+          icon: const Icon(Iconsax.share_copy, size: 18),
+          label: Text(ar ? 'مشاركة رابط الدعوة' : 'Share invite link'),
+        ),
+        OutlinedButton.icon(
+          style: _outline(VSPColors.accent),
+          onPressed: _usingHostInvite || _cancelling
+              ? null : () => _useHostInvite(copyCode: true),
+          icon: const Icon(Iconsax.copy_copy, size: 18),
+          label: Text(ar ? 'نسخ الكود' : 'Copy code'),
+        ),
+      ],
+    );
+  }
 
   Widget _bottomActions(bool ar, bool isHost, bool joined, bool full, bool ended) {
-    if (isHost) return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _share, icon: const Icon(Iconsax.share_copy, size: 18), label: Text(ar ? 'مشاركة الدعوة' : 'Share invite'), style: _outline(VSPColors.accent))), const SizedBox(width: VspSpace.compact), Expanded(child: OutlinedButton(onPressed: _cancelling ? null : _cancel, style: _outline(VSPColors.error), child: _cancelling ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'إلغاء الحجز' : 'Cancel booking')))]);
+    if (isHost) {
+      return OutlinedButton(
+        onPressed: _cancelling || _usingHostInvite || ended ? null : _cancel,
+        style: _outline(VSPColors.error),
+        child: _cancelling
+            ? const SizedBox(width: VspSpace.roomy, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            : Text(ar ? 'إلغاء الحجز' : 'Cancel booking'),
+      );
+    }
     if (joined) return OutlinedButton(onPressed: _leaving ? null : _leave, style: _outline(VSPColors.error), child: _leaving ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'مغادرة' : 'Leave'));
     if (ended || full) return OutlinedButton(onPressed: null, style: _outline(VSPColors.textSecondary), child: Text(ended ? (ar ? 'انتهت' : 'Ended') : (ar ? 'اكتملت' : 'Full')));
     return ElevatedButton(onPressed: _inviteToken == null || _joining ? null : _join, style: ElevatedButton.styleFrom(backgroundColor: VSPColors.accent, foregroundColor: VSPColors.background, minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.button))), child: _joining ? const SizedBox(width: VSPSpacing.xl, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(ar ? 'انضمام' : 'Join', style: const TextStyle(fontWeight: FontWeight.w900)));

@@ -19,6 +19,7 @@ import '../../../core/utils/vsp_match_invite_formatter.dart';
 import '../../../core/repositories/user_repository.dart';
 import '../../../core/repositories/match_repository.dart';
 import '../../../core/models/user_model.dart';
+import '../widgets/collective_match_invite_sheet.dart';
 import 'chat_screen.dart';
 
 class MatchDetailsScreen extends StatefulWidget {
@@ -593,20 +594,8 @@ class _MatchDetailsScreenState extends State<MatchDetailsScreen> {
  final isAr = Localizations.localeOf(context).languageCode == 'ar';
  if (_booking!.isOpenJoin) {
    if (!isHost) return;
-   final credentials = await MatchRepository().getCollectiveInviteCredentials(widget.bookingId);
-   final token = credentials?['invite_token']?.toString();
-   final code = credentials?['invite_code']?.toString();
-   if (!context.mounted) return;
-   if (token == null || code == null || token.isEmpty || code.isEmpty || credentials?['active'] != true) {
-     VSPFeedback.showInfo(context, isAr ? 'يمكن مشاركة الدعوة بعد تأكيد الحجز.' : 'The invite can be shared after confirmation.');
-     return;
-   }
-   await SharingService.shareCollectiveInvite(
-     inviteToken: token,
-     inviteCode: code,
-     stadiumName: _booking!.stadiumName,
-     date: '${_booking!.formattedDate} - ${_booking!.formattedTimeRange}',
-     hostName: _booking!.hostName ?? (isAr ? 'المنشئ' : 'Host'),
+   await CollectiveMatchInviteSheet.showForBooking(
+     context, bookingId: widget.bookingId, initialBooking: _booking,
    );
    return;
  }
