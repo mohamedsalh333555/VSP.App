@@ -55,42 +55,50 @@ class StadiumRepository {
   }
 
   // Get stadiums for a specific owner
+  Future<List<Stadium>> _readOwnerStadiums(String ownerId) async {
+    final response = await _supabase
+        .from('stadiums')
+        .select()
+        .eq('owner_id', ownerId)
+        .eq('is_deleted_by_owner', false)
+        .order('created_at', ascending: false);
+    return (response as List)
+        .map((data) => Stadium.fromFirestore(
+              data as Map<String, dynamic>, data['id'].toString(),
+            ))
+        .toList();
+  }
+
+  Stream<List<Stadium>> _watchOwnerStadiums(String ownerId) => _supabase
+      .from('stadiums')
+      .stream(primaryKey: ['id'])
+      .eq('owner_id', ownerId)
+      .map((list) => list
+          .where((data) => data['is_deleted_by_owner'] != true)
+          .map((data) => Stadium.fromFirestore(data, data['id'].toString()))
+          .toList());
+
+  /// Onboarding may offer a first-stadium action only after a successful read.
+  Stream<List<Stadium>> watchOwnerStadiumsForSetup(String ownerId) async* {
+    final uid = ownerId.trim();
+    if (uid.isEmpty) throw StateError('Owner session required');
+    yield await _readOwnerStadiums(uid).timeout(const Duration(seconds: 8));
+    yield* _watchOwnerStadiums(uid);
+  }
+
   Stream<List<Stadium>> getOwnerStadiums(String ownerId) async* {
-    final cleanOwnerId = ownerId.trim();
-    if (cleanOwnerId.isEmpty) {
+    final uid = ownerId.trim();
+    if (uid.isEmpty) {
       yield <Stadium>[];
       return;
     }
-
-    // 1. Immediate REST API fetch for instant UI load
     try {
-      final response = await _supabase
-          .from('stadiums')
-          .select()
-          .eq('owner_id', cleanOwnerId)
-          .eq('is_deleted_by_owner', false)
-          .order('created_at', ascending: false);
-
-      final initialList = (response as List)
-          .map((data) => Stadium.fromFirestore(data as Map<String, dynamic>, data['id'].toString()))
-          .toList();
-      yield initialList;
+      yield await _readOwnerStadiums(uid);
     } catch (e) {
       VSPLogger.w('Initial REST fetch for owner stadiums notice: $e');
     }
-
-    // 2. Realtime Stream updates with error handling
-    yield* _supabase
-        .from('stadiums')
-        .stream(primaryKey: ['id'])
-        .eq('owner_id', cleanOwnerId)
-        .map((list) => list
-            .where((data) => data['is_deleted_by_owner'] != true)
-            .map((data) => Stadium.fromFirestore(data, data['id'].toString()))
-            .toList())
-        .handleError((error) {
+    yield* _watchOwnerStadiums(uid).handleError((error) {
       VSPLogger.w('Realtime stream error for owner stadiums (handled): $error');
-      return <Stadium>[];
     });
   }
 
