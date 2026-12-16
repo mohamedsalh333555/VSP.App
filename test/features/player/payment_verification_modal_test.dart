@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vsp_application/features/player/widgets/payment/payment_verification_modal.dart';
 
 void main() {
-  group('PaymentVerificationModal Psychological Reassurance Tests', () {
-    testWidgets('Renders 3-step verification modal with Arabic texts', (tester) async {
+  group('PaymentVerificationModal honest status', () {
+    testWidgets('Renders 3-step verification modal with Arabic texts', (
+      tester,
+    ) async {
       bool goToBookingsCalled = false;
 
       await tester.pumpWidget(
@@ -20,26 +22,31 @@ void main() {
       );
 
       // Initial active state
-      expect(find.text('تأكيد حجز الملعب'), findsOneWidget);
-      expect(find.text('استلام تفويض السداد البنكي'), findsOneWidget);
-      expect(find.text('تثبيت وحجز الساعة بجدول الملعب'), findsOneWidget);
-      expect(find.text('إصدار تذكرة الحجز الرسمية'), findsOneWidget);
+      expect(find.text('جاري التحقق من الدفع'), findsOneWidget);
+      expect(find.text('طلب التحقق من الدفع'), findsOneWidget);
+      expect(find.text('استلام تفويض السداد البنكي'), findsNothing);
+      expect(find.text('التحقق من حالة الدفع'), findsOneWidget);
+      expect(find.text('تأكيد الحجز وإصدار التذكرة'), findsOneWidget);
       expect(goToBookingsCalled, isFalse);
 
       // Wait 40 seconds for prolonged wait state to activate (threshold: 38s)
       await tester.pump(const Duration(seconds: 40));
 
       // After 38s prolonged wait, reassurance and quick actions should appear
-      expect(find.text('طلبك قيد المعالجة والتأكيد'), findsOneWidget);
-      expect(find.text('متابعة في قائمة حجوزاتي'), findsOneWidget);
-      expect(find.text('مساعدة فورية عبر واتساب'), findsOneWidget);
+      expect(find.text('الدفع قيد التحقق'), findsOneWidget);
+      expect(find.text('حجوزاتي'), findsOneWidget);
+      expect(find.text('دعم واتساب'), findsOneWidget);
+      expect(find.textContaining('ما تدفعش تاني'), findsOneWidget);
 
       // Tap Go to Bookings
-      await tester.tap(find.text('متابعة في قائمة حجوزاتي'));
+      await tester.ensureVisible(find.text('حجوزاتي'));
+      await tester.tap(find.text('حجوزاتي'));
       expect(goToBookingsCalled, isTrue);
     });
 
-    testWidgets('Renders English verification modal and transitions smoothly', (tester) async {
+    testWidgets('Renders English verification modal and transitions smoothly', (
+      tester,
+    ) async {
       bool goToBookingsCalled = false;
 
       await tester.pumpWidget(
@@ -55,19 +62,22 @@ void main() {
       );
 
       // Initial English state
-      expect(find.text('Securing Stadium Booking'), findsOneWidget);
-      expect(find.text('Bank payment authorized'), findsOneWidget);
-      expect(find.text('Locking pitch slot in calendar'), findsOneWidget);
-      expect(find.text('Issuing official match pass'), findsOneWidget);
+      expect(find.text('Verifying payment'), findsOneWidget);
+      expect(find.text('Verification requested'), findsOneWidget);
+      expect(find.text('Bank payment authorized'), findsNothing);
+      expect(find.text('Check payment status'), findsOneWidget);
+      expect(find.text('Confirm booking and issue ticket'), findsOneWidget);
 
       // Advance clock past 38 seconds
       await tester.pump(const Duration(seconds: 40));
 
-      expect(find.text('Processing Confirmation'), findsOneWidget);
-      expect(find.text('Go to My Bookings'), findsOneWidget);
-      expect(find.text('WhatsApp Instant Support'), findsOneWidget);
+      expect(find.text('Payment still pending'), findsOneWidget);
+      expect(find.text('My Bookings'), findsOneWidget);
+      expect(find.text('WhatsApp support'), findsOneWidget);
+      expect(find.textContaining('don’t pay again'), findsOneWidget);
 
-      await tester.tap(find.text('Go to My Bookings'));
+      await tester.ensureVisible(find.text('My Bookings'));
+      await tester.tap(find.text('My Bookings'));
       expect(goToBookingsCalled, isTrue);
     });
   });
