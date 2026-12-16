@@ -6,7 +6,7 @@ import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 
-/// Section showing the team roster chips (Captain + active members, max 8 players) with addition/removal controls.
+/// Section showing the team roster (confirmed captain and active members) with addition/removal controls.
 class TeamMembersSection extends StatelessWidget {
   final Team? team;
   final UserModel? captainUser;
@@ -66,13 +66,17 @@ class TeamMembersSection extends StatelessWidget {
           )
         else
           Column(children: [
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Iconsax.user_copy),
-              title: Text(team?.captainName ?? captainUser?.name ?? ''),
-              subtitle: Text(isArabic ? 'كابتن الفريق' : 'Captain'),
-            ),
-            if (team != null && totalCount > teamMembers.length + 1)
+            if (team == null || team!.captainId.isNotEmpty)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Iconsax.user_copy),
+                title: Text(team?.captainName ?? captainUser?.name ?? ''),
+                subtitle: Text(isArabic ? 'كابتن الفريق' : 'Captain'),
+              )
+            else
+              Text(isArabic ? 'تعذّر تأكيد كابتن الفريق' : 'Captain could not be confirmed'),
+            if (team != null &&
+                totalCount > teamMembers.length + (team!.captainId.isEmpty ? 0 : 1))
               Padding(padding: const EdgeInsets.symmetric(vertical: VSPSpacing.sm), child: Text(isArabic ? 'تعذر عرض بعض بيانات الأعضاء' : 'Some roster details are unavailable', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary))),
             for (final member in teamMembers)
               ListTile(

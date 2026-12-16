@@ -224,6 +224,7 @@ class Team {
  pricePerPerson: pricePerPerson ?? this.pricePerPerson,
  currentPlayers: currentPlayers ?? this.currentPlayers,
  maxPlayers: maxPlayers ?? this.maxPlayers,
+ memberUids: memberUids,
  playerImages: playerImages ?? this.playerImages,
  points: points ?? this.points,
  trend: trend ?? this.trend,

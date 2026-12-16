@@ -183,16 +183,20 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
     isSavingValue = true;
     setState(() {});
     try {
-      final user = Provider.of<AuthProvider>(context, listen: false).userModel;
-      final logoUrl = await _uploadLogoIfSelected(user?.uid ?? 'unknown');
+      final auth = context.read<AuthProvider>();
+      final userId = auth.currentUser?.uid;
+      if (userId == null ||
+          !TeamManagementService.isConfirmedCaptain(team, userId)) {
+        return;
+      }
+      final logoUrl = await _uploadLogoIfSelected(userId);
+      if (!mounted || auth.currentUser?.uid != userId) return;
 
       final payload = TeamManagementService.buildUpdateTeamPayload(
         name: teamNameText,
         sportType: selectedSport,
         existingTeam: team,
-        user: user,
         logoUrl: logoUrl,
-        members: teamMembers,
       );
 
       final saved = await TeamRepository().updateTeam(team.id, payload);

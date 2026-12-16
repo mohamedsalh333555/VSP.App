@@ -6,6 +6,13 @@ import '../../../../data/models.dart';
 class TeamManagementService {
   const TeamManagementService._();
 
+  static bool isConfirmedCaptain(Team team, String? userId) =>
+      team.captainId.isNotEmpty && userId == team.captainId;
+
+  static Set<String> nonCaptainRosterIds(Team team) => team.memberUids
+      .where((id) => id.isNotEmpty && id != team.captainId)
+      .toSet();
+
   /// Builds creation payload for a brand new team.
   static Map<String, dynamic> buildCreateTeamPayload({
     required String name,
@@ -40,38 +47,29 @@ class TeamManagementService {
     };
   }
 
-  /// Builds update payload for an existing team while preserving captain primacy.
+  /// Profile edits must not infer, order, or overwrite team membership.
   static Map<String, dynamic> buildUpdateTeamPayload({
     required String name,
     required String sportType,
     required Team existingTeam,
-    UserModel? user,
     String? logoUrl,
-    required List<UserModel> members,
-  }) {
-    final List<String> memberUids = [
-      existingTeam.memberUids.isNotEmpty ? existingTeam.memberUids.first : (user?.uid ?? ''),
-      ...members.map((m) => m.uid),
-    ];
-    final List<String> playerImages = [
-      user?.profileImageUrl ?? (existingTeam.playerImages.isNotEmpty ? existingTeam.playerImages.first : ''),
-      ...members.map((m) => m.profileImageUrl ?? ''),
-    ];
-
-    return {
-      'name': name.trim(),
-      'sportType': sportType,
-      'logoUrl': logoUrl ?? existingTeam.logoUrl,
-      'captainImageUrl': user?.profileImageUrl ?? existingTeam.captainImageUrl,
-      'memberUids': memberUids,
-      'playerImages': playerImages,
-      'playersCount': memberUids.length,
-    };
-  }
+  }) => {
+    'name': name.trim(),
+    'sportType': sportType,
+    'logoUrl': logoUrl ?? existingTeam.logoUrl,
+  };
 
   /// Formats and localizes team error messages, especially tournament lockout constraints.
   static String formatTeamErrorMessage(dynamic error, {required bool isArabic}) {
     final errStr = error.toString().replaceAll('Exception:', '').trim();
+    if (errStr.contains('team_role_changed')) {
+      return isArabic ? 'راجع بيانات الفريق قبل ما تحاول تاني.'
+          : 'Refresh your team details before trying again.';
+    }
+    if (errStr.contains('team_last_member')) {
+      return isArabic ? 'أنت آخر عضو. حذف الفريق له تأكيد منفصل.'
+          : 'You are the last member. Deleting the team needs separate confirmation.';
+    }
     if (errStr.contains('active_match_or_tournament_error') || errStr.contains('team_in_tournament')) {
       return isArabic
           ? 'لا يمكن إتمام العملية لوجود مباريات قادمة أو بطولة نشطة!'

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
@@ -22,8 +24,8 @@ class TeamDialogs {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final String contentText = isCaptain
         ? (isArabic
-            ? 'أنت كابتن الفريق. عند مغادرتك، سيتم نقل شارة الكابتنة وقيادة الفريق تلقائياً إلى العضو التالي. هل أنت متأكد؟'
-            : 'You are the captain. Leaving will automatically transfer captaincy to the next member. Are you sure?')
+            ? 'أنت كابتن الفريق. لو المغادرة تمت، القيادة تنتقل لأول عضو مؤهل حسب تاريخ الانضمام، ومش هتفضل لك صلاحيات الكابتن.'
+            : 'You are the captain. If you leave, the first eligible member by join date takes over. You no longer have captain permissions.')
         : (isArabic
             ? 'هل أنت متأكد من رغبتك في مغادرة هذا الفريق؟'
             : 'Are you sure you want to leave this team?');
@@ -31,6 +33,7 @@ class TeamDialogs {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         backgroundColor: VSPColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.lg)),
         title: Text(
@@ -64,15 +67,26 @@ class TeamDialogs {
                   color: VSPColors.error,
                   textColor: Colors.white,
                   onPressed: () async {
+                    final auth = context.read<AuthProvider>();
+                    if (auth.currentUser?.uid != userId) return;
+                    final repository = context.read<TeamRepository?>() ?? TeamRepository();
                     Navigator.pop(ctx);
                     onSavingStarted();
                     try {
-                      await TeamRepository().removeMemberFromTeam(team.id, userId, '');
-                      if (!context.mounted) return;
+                      final currentTeams = await repository.getUserTeams(userId);
+                      if (!context.mounted || auth.currentUser?.uid != userId) return;
+                      final current = currentTeams.where((t) => t.id == team.id).firstOrNull;
+                      if (current == null || current.captainId.isEmpty ||
+                          TeamManagementService.isConfirmedCaptain(current, userId) != isCaptain) {
+                        throw StateError('team_role_changed');
+                      }
+                      if (current.rosterCount <= 1) {
+                        throw StateError('team_last_member');
+                      }
+                      await repository.removeMemberFromTeam(team.id, userId, '');
+                      if (!context.mounted || auth.currentUser?.uid != userId) return;
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(isCaptain
-                            ? (isArabic ? 'تمت مغادرة الفريق ونقل شارة الكابتنة بنجاح.' : 'Left team and transferred captaincy.')
-                            : (isArabic ? 'تمت مغادرة الفريق بنجاح.' : 'Left team successfully.')),
+                        content: Text(isArabic ? 'تمت مغادرة الفريق.' : 'You left the team.'),
                         backgroundColor: VSPColors.success,
                       ));
                       if (!context.mounted) return;

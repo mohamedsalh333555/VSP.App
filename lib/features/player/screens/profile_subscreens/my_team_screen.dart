@@ -31,6 +31,7 @@ import '../../widgets/my_team/team_achievements_section.dart';
 import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
 import '../../widgets/my_team/team_members_section.dart';
+import '../../widgets/my_team/team_management_service.dart';
 import '../../widgets/my_team/team_overview_card.dart';
 import '../../widgets/my_team/team_profile_form.dart';
 import '../../widgets/my_team/team_stats_header.dart';
@@ -87,6 +88,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
 
   StreamSubscription? _teamSubscription;
   StreamSubscription? _membershipSubscription;
+  int _rosterRevision = 0;
   TeamRepository get _teamRepository =>
       context.read<TeamRepository?>() ?? TeamRepository();
   UserRepository get _userRepository =>
@@ -97,11 +99,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   bool _isCaptain(Team? currentTeam) {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     if (currentTeam == null) return true;
-    final uid = auth.currentUser?.uid;
-    if (currentTeam.captainId.isNotEmpty) {
-      return uid == currentTeam.captainId;
-    }
-    return currentTeam.memberUids.isNotEmpty && uid == currentTeam.memberUids.first;
+    return TeamManagementService.isConfirmedCaptain(
+      currentTeam, auth.currentUser?.uid,
+    );
   }
 
   @override
@@ -174,14 +174,24 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
       if (data.isNotEmpty && mounted) {
         final updatedTeam = await _teamRepository.getTeam(team.id);
         if (updatedTeam != null && mounted && localTeam?.id == team.id) {
+          final captainChanged = localTeam?.captainId != updatedTeam.captainId;
           setState(() {
             if (!_editing) {
               _teamNameController.text = updatedTeam.name;
               _selectedSport = updatedTeam.sportType;
             }
+            if (captainChanged) {
+              _editing = false;
+              _selectedLogo = null;
+              teamMembers.clear();
+              _isLoadingMembers = true;
+            }
             localTeam = updatedTeam;
           });
-          await _loadGamificationProfile(team.id);
+          await Future.wait([
+            if (captainChanged) _loadMemberDetails(updatedTeam),
+            _loadGamificationProfile(team.id),
+          ]);
         }
       }
     }, onError: (err) {
@@ -234,7 +244,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   }
 
   Future<void> _loadMemberDetails(Team team) async {
-    final ids = team.memberUids.toSet()..remove(team.captainId.isEmpty ? team.memberUids.firstOrNull : team.captainId);
+    final revision = ++_rosterRevision;
+    final auth = context.read<AuthProvider>();
+    final accountId = auth.currentUser?.uid;
+    final ids = TeamManagementService.nonCaptainRosterIds(team);
     final members = ids.isEmpty ? <UserModel>[] : await _userRepository.getUsersByIds(ids.toList());
     // The public projection can be incomplete in staging or during profile sync.
     // Fall back to the existing authenticated, membership-gated roster RPC.
@@ -255,7 +268,10 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         }
       }
     }
-    if (!mounted || localTeam?.id != team.id) return;
+    if (!mounted || revision != _rosterRevision || localTeam?.id != team.id ||
+        localTeam?.captainId != team.captainId || auth.currentUser?.uid != accountId) {
+      return;
+    }
     setState(() {
       teamMembers..clear()..addAll(ids.map((id) => byId[id]).whereType<UserModel>());
       _isLoadingMembers = false;
@@ -455,7 +471,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           children: [
         TeamMembersSection(
           team: team,
-          captainUser: auth.userModel,
+          captainUser: team == null || isCaptain ? auth.userModel : null,
           teamMembers: teamMembers,
           isLoadingMembers: _isLoadingMembers,
           isCaptain: isCaptain,

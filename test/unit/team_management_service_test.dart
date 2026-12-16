@@ -54,7 +54,7 @@ void main() {
       expect(payload.containsKey('governorate'), isFalse);
     });
 
-    test('buildUpdateTeamPayload preserves original captain and updates roster', () {
+    test('profile edits do not write or reorder the roster', () {
       final existingTeam = Team(
         id: 'team_xyz',
         name: 'Old Name',
@@ -76,32 +76,66 @@ void main() {
         name: 'Updated Pharaohs',
         sportType: 'Padel',
         existingTeam: existingTeam,
-        user: captainUser,
-        members: [member1],
       );
 
       expect(payload['name'], 'Updated Pharaohs');
       expect(payload['sportType'], 'Padel');
-      expect(payload['memberUids'], ['capt_123', 'mem_1']);
-      expect(payload['playersCount'], 2);
+      expect(payload.keys, isNot(contains('memberUids')));
+      expect(payload.keys, isNot(contains('playersCount')));
+      expect(payload.keys, isNot(contains('captainId')));
+
+      final reordered = Team.fromMap({
+        ...existingTeam.toMap(),
+        'memberUids': ['mem_old', 'capt_123'],
+      }, existingTeam.id);
+      expect(
+        TeamManagementService.isConfirmedCaptain(reordered, 'mem_old'),
+        isFalse,
+      );
+      expect(
+        TeamManagementService.isConfirmedCaptain(reordered, 'capt_123'),
+        isTrue,
+      );
+      expect(TeamManagementService.nonCaptainRosterIds(reordered), ['mem_old']);
+      final transitioned = reordered.copyWith(captainId: 'mem_old');
+      expect(
+        TeamManagementService.isConfirmedCaptain(transitioned, 'capt_123'),
+        isFalse,
+      );
+      expect(
+        TeamManagementService.isConfirmedCaptain(transitioned, 'mem_old'),
+        isTrue,
+      );
+      final unknown = reordered.copyWith(captainId: '');
+      expect(
+        TeamManagementService.isConfirmedCaptain(unknown, 'mem_old'),
+        isFalse,
+      );
+      expect(TeamManagementService.nonCaptainRosterIds(unknown), [
+        'mem_old',
+        'capt_123',
+      ]);
     });
 
-    test('formatTeamErrorMessage formats active tournament lockout correctly', () {
-      expect(
-        TeamManagementService.formatTeamErrorMessage(
-          'Exception: active_match_or_tournament_error locked',
-          isArabic: true,
-        ),
-        contains('لا يمكن إتمام العملية'),
-      );
+    test(
+      'formatTeamErrorMessage formats active tournament lockout correctly',
+      () {
+        expect(
+          TeamManagementService.formatTeamErrorMessage(
+            'Exception: active_match_or_tournament_error locked',
+            isArabic: true,
+          ),
+          contains('لا يمكن إتمام العملية'),
+        );
 
-      expect(
-        TeamManagementService.formatTeamErrorMessage(
-          'team_in_tournament',
-          isArabic: false,
-        ),
-        contains('Cannot complete operation'),
-      );
-    });
+        expect(
+          TeamManagementService.formatTeamErrorMessage(
+            'team_in_tournament',
+            isArabic: false,
+          ),
+          contains('Cannot complete operation'),
+        );
+      },
+    );
   });
 }
