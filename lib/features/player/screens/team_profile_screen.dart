@@ -143,15 +143,23 @@ class _TeamProfileScreenState extends State<TeamProfileScreen> {
     setState(() => _isGeneratingCode = true);
     try {
       final res = await MatchupRepository().generateTeamInviteCode(team.id);
-      final code = res['invite_code']?.toString() ?? '';
-
+      final code = res['invite_code']?.toString().trim() ?? '';
       if (!mounted) return;
-
-      await showTeamMatchupInviteModal(context, code);
-    } catch (e) {
-      debugPrint('Error generating invite code: $e');
+      if (res['success'] != true || code.isEmpty) {
+        throw StateError('Team invitation code was not confirmed');
+      }
+      final rawExpiry = res['expires_at']?.toString() ?? '';
+      final parsed = DateTime.tryParse(rawExpiry);
+      // The RPC returns a UTC timestamp; older payloads omit the UTC marker.
+      final expiry = parsed == null || parsed.isUtc
+          ? parsed : DateTime.tryParse('${rawExpiry}Z');
+      await showTeamMatchupInviteModal(context, code, expiresAt: expiry);
+    } catch (_) {
       if (mounted) {
-        VSPFeedback.showError(context, 'تعذر توليد كود الدعوة: $e');
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        VSPFeedback.showError(context, ar
+            ? 'تعذّر إنشاء كود الدعوة. جرّب تاني.'
+            : 'Could not create an invite code. Try again.');
       }
     } finally {
       if (mounted) setState(() => _isGeneratingCode = false);

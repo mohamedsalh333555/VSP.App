@@ -15,7 +15,7 @@ import '../../../shared/widgets/primary_button.dart';
 import '../../../core/constants/egypt_governorates.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../services/signup_validation_service.dart';
-import '../../../shared/widgets/vsp_date_picker_dialog.dart';
+import '../../../shared/widgets/vsp_adaptive_date_picker.dart';
 import '../widgets/owner_onboarding/owner_onboarding_exit_dialog.dart';
 import '../widgets/owner_onboarding/owner_onboarding_location_section.dart';
 
@@ -80,7 +80,7 @@ class _OwnerOnboardingScreenState extends State<OwnerOnboardingScreen> {
   }
 
   Future<void> _pickDateOfBirth() async {
-    final picked = await showVSPDatePicker(
+    final picked = await showVSPAdaptiveDatePicker(
       context,
       initialDate: _dateOfBirth ?? DateTime(1990),
       minYear: 1940,

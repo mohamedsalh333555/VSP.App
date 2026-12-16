@@ -13,7 +13,7 @@ import '../../../core/utils/vsp_feedback.dart';
 import '../../../shared/widgets/custom_text_field.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/vsp_auth_header.dart';
-import '../../../shared/widgets/vsp_date_picker_dialog.dart';
+import '../../../shared/widgets/vsp_adaptive_date_picker.dart';
 import '../../../shared/widgets/vsp_position_selector.dart';
 import '../../../shared/widgets/vsp_terms_checkbox.dart';
 import '../services/signup_validation_service.dart';
@@ -75,7 +75,7 @@ class _SignupScreenState extends State<SignupScreen> {
  }
 
  Future<void> _pickDateOfBirth() async {
- final picked = await showVSPDatePicker(
+ final picked = await showVSPAdaptiveDatePicker(
  context,
  initialDate: _dateOfBirth ?? DateTime(2000),
  minYear: 1940,
