@@ -112,7 +112,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     final userId = authProvider.currentUser?.uid;
     if (userId != null) {
       final teams = await TeamRepository().getUserTeams(userId);
-      final primaryTeam = teams.isNotEmpty ? teams.first : null;
+      final draftTeamId = mounted ? context.read<BookingProvider>().currentDraft?.playerTeamId : null;
+      final primaryTeam = _isChallenge
+          ? teams.where((team) => team.captainId == userId && team.id == draftTeamId).firstOrNull
+          : (teams.isNotEmpty ? teams.first : null);
       MonthlyFreeHourAward? matchingAward;
       var hasIssuedAward = false;
       if (!_isOpenJoin && !_isChallenge) {

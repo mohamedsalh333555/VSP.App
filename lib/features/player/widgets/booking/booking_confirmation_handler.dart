@@ -76,6 +76,23 @@ class BookingConfirmationHandler {
     final isOnlineEnabled = config.isFeatureEnabled('online_payment_enabled', defaultValue: true);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
+    final verifiedDraft = bookingProvider.currentDraft;
+    final initialUid = authProvider.currentUser?.uid;
+    final challenge = isChallenge(bookingType);
+    if (challenge &&
+        (initialUid == null || userTeamId == null || opponentTeam == null ||
+            verifiedDraft?.stadiumId != stadium.id ||
+            verifiedDraft?.bookingType != BookingType.challenge ||
+            verifiedDraft?.playerTeamId != userTeamId ||
+            verifiedDraft?.opponentTeamId != opponentTeam.id ||
+            (verifiedDraft?.challengeCode?.trim().isEmpty ?? true))) {
+      onLoadingChanged(false);
+      VSPFeedback.showInfo(context, isArabic
+          ? 'ارجع واتحقق من فريقك وكود الخصم قبل الدفع.'
+          : 'Go back and verify your team and opponent code before paying.');
+      return;
+    }
+
     if (!isOnlineEnabled) {
       onLoadingChanged(false);
       VSPFeedback.showError(
@@ -94,6 +111,11 @@ class BookingConfirmationHandler {
           .first
           .timeout(const Duration(seconds: 4));
       if (!context.mounted) return;
+      if (challenge && (initialUid != authProvider.currentUser?.uid ||
+          !identical(verifiedDraft, bookingProvider.currentDraft))) {
+        onLoadingChanged(false);
+        return;
+      }
 
       final result = BookingSlotCalculator.reviewSelection(
         selected: selectedTimeSlots,

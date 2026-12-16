@@ -27,7 +27,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.byType(VSPPrimaryButton), findsOneWidget);
-      expect(find.text(locale.languageCode == 'ar' ? 'موافق' : 'OK'), findsOneWidget);
+      expect(find.byKey(const ValueKey('staging-reward-wardrobe')), findsOneWidget);
+      expect(find.text(locale.languageCode == 'ar' ? 'الدولاب' : 'Wardrobe'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

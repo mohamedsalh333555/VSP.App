@@ -10,6 +10,14 @@ class ChallengeTeamService {
   /// Minimum FairPlay score required to participate in challenges and matches.
   static const int minFairPlayScore = 40;
 
+  /// The legacy booking RPC does not accept a team ID. Only a single
+  /// unambiguous captain team can be previewed safely on the client.
+  static Team? singleCaptainTeam(Iterable<Team> teams, String actorId) {
+    if (actorId.isEmpty) return null;
+    final eligible = teams.where((team) => team.captainId == actorId).take(2);
+    return eligible.length == 1 ? eligible.single : null;
+  }
+
   /// Checks whether a team meets the minimum FairPlay threshold.
   static bool isFairPlayEligible(Team? team) {
     if (team == null) return false;

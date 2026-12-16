@@ -44,6 +44,8 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
   Team? _selectedTeam;
   Team? _userTeam;
   String? _appliedChallengeCode;
+  String? _verifiedUserId;
+  bool _isContinuing = false;
   bool _isLookingUpCode = false;
   bool _isGeneratingCode = false;
   Map<String, int>? _h2hStats;
@@ -70,8 +72,9 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
     final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
     final uid = auth.currentUser?.uid;
     if (uid != null) {
-      final team = await TeamRepository().getUserTeam(uid);
-      if (mounted) {
+      final teams = await TeamRepository().getUserTeams(uid);
+      final team = ChallengeTeamService.singleCaptainTeam(teams, uid);
+      if (mounted && auth.currentUser?.uid == uid) {
         setState(() {
           _userTeam = team;
         });
@@ -101,6 +104,14 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
   }
 
   Future<void> _handleLookupCode() async {
+    if (_isLookingUpCode || _isContinuing) return;
+    final auth = context.read<app_auth.AuthProvider>();
+    final uid = auth.currentUser?.uid;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    if (uid == null) {
+      VSPFeedback.showInfo(context, ar ? 'سجّل دخولك الأول.' : 'Sign in first.');
+      return;
+    }
     final code = _challengeCodeController.text.trim();
     if (code.isEmpty) {
       VSPFeedback.showInfo(
@@ -113,22 +124,37 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
     }
 
     FocusScope.of(context).unfocus();
-    setState(() => _isLookingUpCode = true);
+    setState(() {
+      _isLookingUpCode = true;
+      _selectedTeam = null;
+      _appliedChallengeCode = null;
+      _verifiedUserId = null;
+      _h2hStats = null;
+    });
 
     try {
       final res = await TeamRepository().lookupChallengeCode(code);
       if (!mounted) return;
+      if (auth.currentUser?.uid != uid || _challengeCodeController.text.trim() != code) {
+        setState(() => _isLookingUpCode = false);
+        return;
+      }
 
       if (res['success'] == true && res['opponent_team_id'] != null) {
         final oppId = res['opponent_team_id'].toString();
         final oppTeam = await TeamRepository().getTeam(oppId);
         if (!mounted) return;
+      if (auth.currentUser?.uid != uid || _challengeCodeController.text.trim() != code) {
+        setState(() => _isLookingUpCode = false);
+        return;
+      }
 
         if (oppTeam != null) {
           final validatedCode = (res['code']?.toString() ?? code).toUpperCase();
           setState(() {
             _selectedTeam = oppTeam;
             _appliedChallengeCode = validatedCode;
+            _verifiedUserId = uid;
             _isLookingUpCode = false;
             _isLoadingH2H = true;
             _h2hStats = null;
@@ -143,7 +169,7 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                 opponentTeamId: oppTeam.id,
               ),
             ]);
-            if (mounted) {
+            if (mounted && auth.currentUser?.uid == uid && _appliedChallengeCode == validatedCode) {
               setState(() {
                 _h2hStats = results[0] as Map<String, int>;
                 _repeatStatusMap[oppTeam.id] =
@@ -162,10 +188,10 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
             if (mounted) setState(() => _isLoadingH2H = false);
           }
 
-          if (mounted) {
+          if (mounted && auth.currentUser?.uid == uid && _appliedChallengeCode == validatedCode) {
             VSPFeedback.showSuccess(
               context,
-              'تم التحقق بنجاح من الفريق المنافس: ${oppTeam.name}',
+              ar ? 'تم التحقق من الفريق المنافس: ${oppTeam.name}' : 'Opponent verified: ${oppTeam.name}',
             );
           }
           return;
@@ -173,13 +199,17 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
       }
 
       if (!mounted) return;
+      if (auth.currentUser?.uid != uid || _challengeCodeController.text.trim() != code) {
+        setState(() => _isLookingUpCode = false);
+        return;
+      }
       setState(() => _isLookingUpCode = false);
       final err = res['error']?.toString() ?? '';
       String errorMsg;
       if (err == 'CODE_INVALID_OR_USED') {
         errorMsg = 'كود التحدي غير صالح أو تم استخدامه مسبقاً.';
       } else if (err == 'CODE_EXPIRED') {
-        errorMsg = 'كود التحدي منتهي الصلاحية.';
+        errorMsg = ar ? 'كود التحدي منتهي الصلاحية.' : 'This challenge code has expired.';
       } else if (err == 'CALLER_NOT_A_CAPTAIN') {
         errorMsg = 'يجب أن تكون كابتن فريق لتحدي هذا الكود.';
       } else if (err == 'CANNOT_CHALLENGE_OWN_TEAM') {
@@ -198,10 +228,68 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
     }
   }
 
+  Future<void> _continueToBooking() async {
+    if (_isContinuing) return;
+    final opponent = _selectedTeam;
+    final code = _appliedChallengeCode;
+    final auth = context.read<app_auth.AuthProvider>();
+    final uid = auth.currentUser?.uid;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    if (opponent == null || code == null || uid == null || uid != _verifiedUserId) {
+      VSPFeedback.showInfo(context, ar ? 'اتحقق من كود الخصم تاني.' : 'Verify the opponent code again.');
+      return;
+    }
+
+    setState(() => _isContinuing = true);
+    try {
+      final repository = TeamRepository();
+      final teams = await repository.getUserTeams(uid);
+      if (!mounted || auth.currentUser?.uid != uid || _appliedChallengeCode != code) return;
+      final team = ChallengeTeamService.singleCaptainTeam(teams, uid);
+      if (team == null) {
+        VSPFeedback.showInfo(context, ar
+            ? 'لازم نحدد فريق واحد أنت كابتنه قبل ما تكمّل الحجز.'
+            : 'We need to verify one team you captain before continuing.');
+        return;
+      }
+      final checked = await repository.lookupChallengeCode(code);
+      if (!mounted || auth.currentUser?.uid != uid || _appliedChallengeCode != code) return;
+      if (checked['success'] != true || checked['opponent_team_id']?.toString() != opponent.id) {
+        _clearSelectedOpponent();
+        VSPFeedback.showError(context, ar
+            ? 'كود الخصم بقى غير متاح. اتأكد منه قبل الحجز.'
+            : 'This opponent code is no longer available. Check it before booking.');
+        return;
+      }
+      if (team.id == opponent.id || !ChallengeTeamService.isFairPlayEligible(team) ||
+          !ChallengeTeamService.isFairPlayEligible(opponent)) {
+        VSPFeedback.showError(context, AppLocalizations.of(context)!.fairPlayBannedError);
+        return;
+      }
+      final booking = context.read<BookingProvider>();
+      if (booking.currentDraft?.stadiumId != widget.stadium.id ||
+          booking.currentDraft?.bookingType != BookingType.challenge) {
+        return;
+      }
+      booking.updateDraft(
+        opponentTeamId: opponent.id, opponentTeamName: opponent.name,
+        playerTeamId: team.id, playerTeamName: team.name, challengeCode: code,
+      );
+      await Navigator.push<void>(context, MaterialPageRoute<void>(
+        builder: (_) => BookingConfirmationScreen(
+          stadium: widget.stadium, bookingType: widget.bookingType, opponentTeam: opponent,
+        ),
+      ));
+    } finally {
+      if (mounted) setState(() => _isContinuing = false);
+    }
+  }
+
   void _clearSelectedOpponent() {
     setState(() {
       _selectedTeam = null;
       _appliedChallengeCode = null;
+      _verifiedUserId = null;
       _h2hStats = null;
       _challengeCodeController.clear();
     });
@@ -590,7 +678,17 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
                                   controller: _challengeCodeController,
                                   textCapitalization:
                                       TextCapitalization.characters,
-                                  enabled: !_isLookingUpCode,
+                                  enabled: !_isLookingUpCode && !_isContinuing,
+                                  onChanged: (_) {
+                                    if (_appliedChallengeCode != null) {
+                                      setState(() {
+                                        _appliedChallengeCode = null;
+                                        _verifiedUserId = null;
+                                        _selectedTeam = null;
+                                        _h2hStats = null;
+                                      });
+                                    }
+                                  },
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: VspTypeSize.subtitle,
@@ -748,84 +846,9 @@ class _ChallengeSelectTeamScreenState extends State<ChallengeSelectTeamScreen> {
             child: SafeArea(
               child: PrimaryButton(
                 text: AppLocalizations.of(context)!.continueButton,
-                onPressed:
-                    (_selectedTeam == null || _appliedChallengeCode == null)
-                    ? null
-                    : () async {
-                        // Server-side FairPlay is authoritative, but show quick user feedback if ineligible
-                        if (!ChallengeTeamService.isFairPlayEligible(
-                          _selectedTeam,
-                        )) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.fairPlayBannedError,
-                                ),
-                                backgroundColor: VSPColors.error,
-                              ),
-                            );
-                          }
-                          return;
-                        }
-
-                        final auth = Provider.of<app_auth.AuthProvider>(
-                          context,
-                          listen: false,
-                        );
-                        final uid = auth.currentUser?.uid;
-                        if (uid != null) {
-                          final team = await TeamRepository().getUserTeam(uid);
-                          if (team != null) {
-                            if (!ChallengeTeamService.isFairPlayEligible(
-                              team,
-                            )) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.fairPlayBannedError,
-                                    ),
-                                    backgroundColor: VSPColors.error,
-                                  ),
-                                );
-                              }
-                              return;
-                            }
-                            if (context.mounted) {
-                              context.read<BookingProvider>().updateDraft(
-                                opponentTeamId: _selectedTeam!.id,
-                                opponentTeamName: _selectedTeam!.name,
-                                playerTeamId: team.id,
-                                playerTeamName: team.name,
-                                challengeCode: _appliedChallengeCode,
-                              );
-                            }
-                          }
-                        } else if (context.mounted) {
-                          context.read<BookingProvider>().updateDraft(
-                            opponentTeamId: _selectedTeam!.id,
-                            opponentTeamName: _selectedTeam!.name,
-                            challengeCode: _appliedChallengeCode,
-                          );
-                        }
-
-                        if (!context.mounted) return;
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BookingConfirmationScreen(
-                              stadium: widget.stadium,
-                              bookingType: widget.bookingType,
-                              opponentTeam: _selectedTeam,
-                            ),
-                          ),
-                        );
-                      },
+                isLoading: _isContinuing,
+                onPressed: _selectedTeam == null || _appliedChallengeCode == null ||
+                    _isContinuing || _isLookingUpCode ? null : _continueToBooking,
               ),
             ),
           ),
