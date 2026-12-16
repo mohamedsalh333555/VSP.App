@@ -191,7 +191,12 @@ class BookingProvider with ChangeNotifier {
       notifyListeners();
       return booking;
     } catch (e) {
-      _errorMessage = BookingListModifier.formatCreationError(e);
+      _errorMessage = draft.bookingType == BookingType.challenge &&
+              e is StateError &&
+              (e.message == 'CHALLENGE_SELECTION_CHANGED' ||
+                  e.message == 'CHALLENGE_SELECTION_UNAVAILABLE')
+          ? e.message.toString()
+          : BookingListModifier.formatCreationError(e);
       _isLoading = false;
       notifyListeners();
       return null;

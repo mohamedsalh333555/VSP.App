@@ -189,8 +189,18 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         }
       } else if (!widget.isTournamentPayment) {
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-        final errorMsg = bookingProvider.errorMessage ??
-            (isArabic ? 'تعذر إنشاء الحجز في قاعدة البيانات' : 'Failed to create booking in database');
+        final reason = bookingProvider.errorMessage;
+        final errorMsg = switch (reason) {
+          'CHALLENGE_SELECTION_CHANGED' => isArabic
+              ? 'ارجع واتحقق من فريقك وكود الخصم قبل الدفع.'
+              : 'Go back and verify your team and opponent code before paying.',
+          'CHALLENGE_SELECTION_UNAVAILABLE' => isArabic
+              ? 'حجز التحدي مش متاح دلوقتي. ما تمش أي دفع.'
+              : 'Challenge booking is unavailable right now. No payment was made.',
+          _ => reason ?? (isArabic
+              ? 'تعذر إنشاء الحجز في قاعدة البيانات'
+              : 'Failed to create booking in database'),
+        };
         VSPFeedback.showError(context, errorMsg);
         Navigator.pop(context);
       }
