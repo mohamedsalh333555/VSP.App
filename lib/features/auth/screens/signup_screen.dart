@@ -211,7 +211,7 @@ class _SignupScreenState extends State<SignupScreen> {
  // Header Nav
               const VSPAuthHeader(showLogo: true),
 
- const SizedBox(height: VSPSpacing.xl),
+ const SizedBox(height: VSPSpacing.xxxl),
 
  Text(
  AppLocalizations.of(context)!.createNewAccount,
