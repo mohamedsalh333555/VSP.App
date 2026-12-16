@@ -66,10 +66,10 @@ jobs:
               except subprocess.SubprocessError:
                   raise RuntimeError('ADB request did not complete') from None
           def sh(*v): return a('shell',*v)
-          def tree():
+          def tree(all_packages=False):
               sh('uiautomator','dump','/sdcard/vspqa.xml')
               xml=a('exec-out','cat','/sdcard/vspqa.xml')
-              return [n for n in ET.fromstring(xml).iter('node') if n.get('package')==p]
+              return [n for n in ET.fromstring(xml).iter('node') if all_packages or n.get('package')==p]
           def find(nodes,labels):
               return next((n for n in nodes if labels.intersection(n.get('text','').splitlines()+n.get('content-desc','').splitlines())),None)
           def wait(pred,seconds=55):
@@ -137,8 +137,22 @@ jobs:
           for role,pw in zip(('player','owner'),creds):
               sh('am','force-stop',p)
               assert sh('pm','clear',p).strip()=='Success'
+              sh('input','keyevent','224')
+              sh('wm','dismiss-keyguard')
               sh('am','start','-W','-n',comp)
-              button({'Skip','تخطي'})
+              for entry in range(2):
+                  try:
+                      button({'Skip','تخطي'})
+                      break
+                  except RuntimeError:
+                      ui=tree(True)
+                      launcher=any(n.get('package')=='android' and "Launcher isn" in n.get('text','') and 'responding' in n.get('text','') for n in ui)
+                      close=next((n for n in ui if n.get('package')=='android' and n.get('text')=='Close app'),None)
+                      print('Entry diagnostics: app nodes='+str(sum(n.get('package')==p for n in ui))+'; launcher ANR='+str(launcher)+'; focused package='+str(next((n.get('package') for n in ui if n.get('focused')=='true'),None)),flush=True)
+                      if entry or not launcher or close is None: raise
+                      tap(close)
+                      sh('am','force-stop',p)
+                      sh('am','start','-W','-n',comp)
               button({'Login','تسجيل دخول'})
               field('false'); enter(f'vsp-qa-{r}-{role}@fixture.invalid')
               field('true'); enter(pw)
