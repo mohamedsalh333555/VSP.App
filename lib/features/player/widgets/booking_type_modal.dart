@@ -37,81 +37,20 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
   Future<void> _handleOptionSelect(String typeId) async {
     if (_isLoading) return;
     setState(() => _isLoading = true);
-
+    final type = switch (typeId) {
+      'Open Join Match' => BookingType.openJoin,
+      'Challenge Match' => BookingType.challenge,
+      _ => BookingType.personal,
+    };
     try {
-      final authProvider = context.read<app_auth.AuthProvider>();
-      final bookingProvider = context.read<BookingProvider>();
-      final uid = authProvider.currentUser?.uid;
-
-      if (typeId == 'Challenge Match') {
-        if (uid != null) {
-          final team = await TeamRepository().getUserTeam(uid);
-          if (team == null) {
-            if (!mounted) return;
-            final created = await showModalBottomSheet<bool>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (_) => const CreateTeamSheet(),
-            );
-            if (!mounted) return;
-            if (created != true) {
-              setState(() => _isLoading = false);
-              return;
-            }
-          }
-        }
-      }
-
-      BookingType type = BookingType.personal;
-      String typeString = 'Personal';
-
-      if (typeId == 'Open Join Match') {
-        type = BookingType.openJoin;
-        typeString = 'OpenJoin';
-      } else if (typeId == 'Challenge Match') {
-        type = BookingType.challenge;
-        typeString = 'Challenge';
-      }
-
-      bookingProvider.setDraft(BookingDraft(
-        stadiumId: widget.stadium.id,
-        stadiumName: widget.stadium.name,
-        stadiumImageUrl: widget.stadium.imageUrl,
-        ownerId: widget.stadium.ownerId,
-        hostName: authProvider.userModel?.name,
-        hostAvatarUrl: authProvider.userModel?.profileImageUrl,
-        startTime: DateTime.now(),
-        endTime: DateTime.now().add(const Duration(hours: 1)),
-        bookingType: type,
-        isPrivate: true,
-        rentBall: false,
-        totalPrice: 0,
-        needsDeposit: widget.stadium.needsDeposit,
-      ));
-
-      if (!mounted) return;
-      Navigator.pop(context); // Close Bottom Sheet
-
-      if (type == BookingType.challenge) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ChallengeSelectTeamScreen(stadium: widget.stadium, bookingType: typeString),
-          ),
-        );
-      } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => BookingConfirmationScreen(stadium: widget.stadium, bookingType: typeString),
-          ),
-        );
-      }
+      await BookingEntryFlow.open(
+        context,
+        widget.stadium,
+        type,
+        closeSheet: true,
+      );
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -155,12 +94,19 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                 Expanded(
                   child: Text(
                     isArabic ? 'خيارات المباراة الأخرى' : 'Other match options',
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: VspTypeSize.section, fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      fontSize: VspTypeSize.section,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary, size: 20),
+                  icon: const Icon(
+                    Iconsax.close_circle_copy,
+                    color: VSPColors.textSecondary,
+                    size: 20,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -233,7 +179,9 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
                     decoration: BoxDecoration(
                       color: VSPColors.iconBadgeBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: VSPColors.accent.withValues(alpha: 0.25)),
+                      border: Border.all(
+                        color: VSPColors.accent.withValues(alpha: 0.25),
+                      ),
                     ),
                     child: Icon(iconData, color: VSPColors.accent, size: 22),
                   ),
@@ -277,5 +225,73 @@ class _BookingTypeModalState extends State<BookingTypeModal> {
         ),
       ),
     );
+  }
+}
+
+/// Shared entry paths for both stadium actions and the optional type sheet.
+abstract final class BookingEntryFlow {
+  static Future<void> open(
+    BuildContext context,
+    Stadium stadium,
+    BookingType type, {
+    bool closeSheet = false,
+  }) async {
+    final auth = context.read<app_auth.AuthProvider>();
+    final booking = context.read<BookingProvider>();
+    final navigator = Navigator.of(context);
+    final uid = auth.currentUser?.uid;
+    if (type == BookingType.challenge && uid != null) {
+      final team = await TeamRepository().getUserTeam(uid);
+      if (!context.mounted) return;
+      if (team == null) {
+        final created = await showModalBottomSheet<bool>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => const CreateTeamSheet(),
+        );
+        if (created != true || !context.mounted) return;
+      }
+    }
+
+    if (!context.mounted || !navigator.mounted) return;
+    final now = DateTime.now();
+    booking.setDraft(
+      BookingDraft(
+        stadiumId: stadium.id,
+        stadiumName: stadium.name,
+        stadiumImageUrl: stadium.imageUrl,
+        ownerId: stadium.ownerId,
+        hostName: auth.userModel?.name,
+        hostAvatarUrl: auth.userModel?.profileImageUrl,
+        startTime: now,
+        endTime: now.add(const Duration(hours: 1)),
+        bookingType: type,
+        isPrivate: true,
+        rentBall: false,
+        totalPrice: 0,
+        needsDeposit: stadium.needsDeposit,
+      ),
+    );
+    if (closeSheet) navigator.pop();
+    if (type == BookingType.challenge) {
+      await navigator.push<void>(
+        MaterialPageRoute(
+          builder: (_) => ChallengeSelectTeamScreen(
+            stadium: stadium,
+            bookingType: 'Challenge',
+          ),
+        ),
+      );
+    } else {
+      await navigator.push<void>(
+        MaterialPageRoute(
+          builder: (_) => BookingConfirmationScreen(
+            stadium: stadium,
+            bookingType: type == BookingType.openJoin ? 'OpenJoin' : 'Personal',
+          ),
+        ),
+      );
+    }
   }
 }

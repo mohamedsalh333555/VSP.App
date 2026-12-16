@@ -291,9 +291,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           style: Theme.of(context).textTheme.displaySmall,
         ),
       ),
-      body: Column(
-        children: [
-          BookingDateSelector(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final stickyDates = constraints.maxHeight >= 260;
+          final dateSelector = BookingDateSelector(
             selectedDate: _selectedDate,
             operationalBaseDate: _operationalBaseDate,
             onDateChanged: (date) {
@@ -302,102 +303,123 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 _selectedTimeSlots.clear();
               });
             },
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, VSPSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.selectTime,
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  BookingSlotStreamSection(
-                    key: ValueKey(_selectedDate),
-                    repeatSuggestion: widget.repeatSuggestion?.date == _selectedDate
-                        ? widget.repeatSuggestion
-                        : null,
-                    onSuggestedSlotsSelected: (slots) => setState(() {
-                      _selectedTimeSlots
-                        ..clear()
-                        ..addAll(slots);
-                    }),
-                    stadiumId: widget.stadium.id,
-                    stadium: widget.stadium,
-                    selectedDate: _selectedDate,
-                    timeSlots: _timeSlots,
-                    selectedTimeSlots: List.unmodifiable(_selectedTimeSlots),
-                    onSlotTap: _onTimeSlotTap,
-                    onRetry: () => setState(() {}),
-                  ),
-                  if (_eligibleFreeHourAward != null &&
-                      !_isOpenJoin &&
-                      !_isChallenge) ...[
-                    const SizedBox(height: VSPSpacing.md),
-                    Builder(
-                      builder: (context) {
-                        final isArabic =
-                            Localizations.localeOf(context).languageCode ==
-                            'ar';
-                        return Container(
-                          padding: const EdgeInsets.all(VSPSpacing.md),
-                          decoration: BoxDecoration(
+          );
+          final content = SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, VSPSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!stickyDates) dateSelector,
+                Text(
+                  l10n.selectTime,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
+                BookingSlotStreamSection(
+                  key: ValueKey(_selectedDate),
+                  repeatSuggestion:
+                      widget.repeatSuggestion?.date == _selectedDate
+                      ? widget.repeatSuggestion
+                      : null,
+                  onSuggestedSlotsSelected: (slots) => setState(() {
+                    _selectedTimeSlots
+                      ..clear()
+                      ..addAll(slots);
+                  }),
+                  stadiumId: widget.stadium.id,
+                  stadium: widget.stadium,
+                  selectedDate: _selectedDate,
+                  timeSlots: _timeSlots,
+                  selectedTimeSlots: List.unmodifiable(_selectedTimeSlots),
+                  onSlotTap: _onTimeSlotTap,
+                  onRetry: () => setState(() {}),
+                ),
+                if (_eligibleFreeHourAward != null &&
+                    !_isOpenJoin &&
+                    !_isChallenge) ...[
+                  const SizedBox(height: VSPSpacing.md),
+                  Builder(
+                    builder: (context) {
+                      final isArabic =
+                          Localizations.localeOf(context).languageCode == 'ar';
+                      return Container(
+                        padding: const EdgeInsets.all(VSPSpacing.md),
+                        decoration: BoxDecoration(
+                          color: _useFreeHourAward
+                              ? VSPColors.accent.withValues(alpha: 0.14)
+                              : VSPColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(VSPRadius.md),
+                          border: Border.all(
                             color: _useFreeHourAward
-                                ? VSPColors.accent.withValues(alpha: 0.14)
-                                : VSPColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(VSPRadius.md),
-                            border: Border.all(
-                              color: _useFreeHourAward
-                                  ? VSPColors.accent
-                                  : VSPColors.divider,
+                                ? VSPColors.accent
+                                : VSPColors.divider,
+                          ),
+                        ),
+                        child: SwitchListTile.adaptive(
+                          contentPadding: EdgeInsets.zero,
+                          activeTrackColor: VSPColors.accent,
+                          secondary: const Icon(
+                            Iconsax.gift_copy,
+                            color: VSPColors.accent,
+                          ),
+                          title: Text(
+                            isArabic
+                                ? 'استخدام جائزة الساعة المجانية (بطل ${_eligibleFreeHourAward!.monthKey})'
+                                : 'Redeem Monthly Champion Free Hour (${_eligibleFreeHourAward!.monthKey})',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: VspTypeSize.bodySmall,
                             ),
                           ),
-                          child: SwitchListTile.adaptive(
-                            contentPadding: EdgeInsets.zero,
-                            activeTrackColor: VSPColors.accent,
-                            secondary: const Icon(
-                              Iconsax.gift_copy,
-                              color: VSPColors.accent,
+                          subtitle: Text(
+                            isArabic
+                                ? 'ساعة مجانية 100% مدفوعة من VSP (اختر ساعة واحدة = فترتين).'
+                                : '100% VSP-funded 1 hour (select exactly 2 slots).',
+                            style: const TextStyle(
+                              color: VSPColors.textSecondary,
+                              fontSize: VspTypeSize.label,
                             ),
-                            title: Text(
-                              isArabic
-                                  ? 'استخدام جائزة الساعة المجانية (بطل ${_eligibleFreeHourAward!.monthKey})'
-                                  : 'Redeem Monthly Champion Free Hour (${_eligibleFreeHourAward!.monthKey})',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: VspTypeSize.bodySmall,
-                              ),
-                            ),
-                            subtitle: Text(
-                              isArabic
-                                  ? 'ساعة مجانية 100% مدفوعة من VSP (اختر ساعة واحدة = فترتين).'
-                                  : '100% VSP-funded 1 hour (select exactly 2 slots).',
-                              style: const TextStyle(
-                                color: VSPColors.textSecondary,
-                                fontSize: VspTypeSize.label,
-                              ),
-                            ),
-                            value: _useFreeHourAward,
-                            onChanged: (val) =>
-                                setState(() => _useFreeHourAward = val),
                           ),
-                        );
-                      },
-                    ),
-                  ],
-                  BookingFinancialSummary(
-                    stadium: widget.stadium,
-                    totalPrice: _totalPrice,
+                          value: _useFreeHourAward,
+                          onChanged: (val) =>
+                              setState(() => _useFreeHourAward = val),
+                        ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: VSPSpacing.xl),
                 ],
-              ),
+                BookingFinancialSummary(
+                  stadium: widget.stadium,
+                  totalPrice: _totalPrice,
+                  bookingTypeLabel: switch ((_isOpenJoin, _isChallenge)) {
+                    (true, _) =>
+                      l10n.localeName.startsWith('ar')
+                          ? 'حجز خاص بدعوة'
+                          : 'Private match',
+                    (_, true) =>
+                      l10n.localeName.startsWith('ar')
+                          ? 'تحدي فريق'
+                          : 'Team challenge',
+                    _ =>
+                      l10n.localeName.startsWith('ar')
+                          ? 'حجز ملعب عادي'
+                          : 'Standard pitch booking',
+                  },
+                ),
+                const SizedBox(height: VSPSpacing.xl),
+              ],
             ),
-          ),
-        ],
+          );
+          return stickyDates
+              ? Column(
+                  children: [
+                    dateSelector,
+                    Expanded(child: content),
+                  ],
+                )
+              : content;
+        },
       ),
       bottomNavigationBar: BookingBottomBar(
         isOpenJoin: _isOpenJoin,

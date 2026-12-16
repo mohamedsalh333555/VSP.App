@@ -9,7 +9,9 @@ import 'package:vsp_application/core/repositories/stadium_repository.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/player/screens/all_stadiums_screen.dart';
 import 'package:vsp_application/features/player/screens/stadium_details_screen.dart';
-import 'package:vsp_application/features/player/widgets/booking_type_modal.dart';
+import 'package:vsp_application/core/providers/booking_provider.dart';
+import 'package:vsp_application/features/player/screens/booking_confirmation_screen.dart';
+import 'package:vsp_application/features/player/screens/challenge_select_team_screen.dart';
 import 'package:vsp_application/features/player/widgets/stadium_details/stadium_pitch_conditions_tab.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/shared/widgets/stadium_card.dart';
@@ -19,6 +21,25 @@ import 'vsp_journey_capture.dart';
 class _FixtureAuth extends ChangeNotifier implements AuthProvider {
   @override
   UserModel? get userModel => null;
+
+  @override
+  Null get currentUser => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FixtureBookings extends ChangeNotifier implements BookingProvider {
+  BookingDraft? draft;
+
+  @override
+  void setDraft(BookingDraft value) => draft = value;
+
+  @override
+  Stream<List<Booking>> getBookingsForStadium(
+    String stadiumId,
+    DateTime date,
+  ) => Stream.value(const []);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -143,6 +164,8 @@ Future<GlobalKey> _pumpFixture(
   addTearDown(tester.view.resetDevicePixelRatio);
   final auth = _FixtureAuth();
   final stadiums = _FixtureStadiums();
+  final bookings = _FixtureBookings();
+  addTearDown(bookings.dispose);
   addTearDown(auth.dispose);
   addTearDown(stadiums.dispose);
   final captureKey = GlobalKey();
@@ -152,6 +175,7 @@ Future<GlobalKey> _pumpFixture(
         Provider<StadiumRepository>(create: (_) => _FixtureStadiumRepository()),
         ChangeNotifierProvider<AuthProvider>.value(value: auth),
         ChangeNotifierProvider<StadiumProvider>.value(value: stadiums),
+        ChangeNotifierProvider<BookingProvider>.value(value: bookings),
       ],
       child: MaterialApp(
         locale: locale,
@@ -181,24 +205,40 @@ Future<void> _checkDetailsAndBookingOptions(
   String suffix,
 ) async {
   final details = find.byType(StadiumDetailsScreen);
-  final ar = locale.languageCode == 'ar';
   await captureJourney(tester, captureKey, 'stadium-details-$locale-$suffix');
   final l10n = AppLocalizations.of(tester.element(details))!;
   await tester.tap(find.text(l10n.pitchConditions));
   await tester.pumpAndSettle();
   expect(find.byType(StadiumPitchConditionsTab), findsOneWidget);
-  await tester.tap(find.text(ar ? 'احجز الآن' : 'Book Now'));
-  await tester.pumpAndSettle();
-  expect(find.byType(BookingTypeModal), findsOneWidget);
-  await captureJourney(tester, captureKey, 'booking-types-$locale-$suffix');
-  final challenge = find.text(ar ? 'مباراة تحدي فرق' : 'Team Challenge Match');
-  await tester.ensureVisible(challenge);
-  await tester.pumpAndSettle();
+  final stadiumId = tester.widget<StadiumDetailsScreen>(details).stadium.id;
+  final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+  for (final (key, type) in [
+    ('stadium-choose-time', 'Personal'),
+    ('stadium-private-booking', 'OpenJoin'),
+  ]) {
+    final button = find.byKey(ValueKey(key));
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(button.hitTestable(), findsOneWidget);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    final page = find.byType(BookingConfirmationScreen);
+    expect(page, findsOneWidget);
+    final booking = tester.widget<BookingConfirmationScreen>(page);
+    expect(booking.bookingType, type);
+    expect(booking.stadium.id, stadiumId);
+    navigator.pop();
+    await tester.pumpAndSettle();
+  }
+  final challenge = find.byKey(const ValueKey('stadium-team-challenge'));
   expect(challenge.hitTestable(), findsOneWidget);
-  await captureJourney(
-    tester,
-    captureKey,
-    'booking-types-scrolled-$locale-$suffix',
+  await tester.tap(challenge);
+  await tester.pumpAndSettle();
+  final challengePage = find.byType(ChallengeSelectTeamScreen);
+  expect(challengePage, findsOneWidget);
+  expect(
+    tester.widget<ChallengeSelectTeamScreen>(challengePage).stadium.id,
+    stadiumId,
   );
   expect(tester.takeException(), isNull);
 }

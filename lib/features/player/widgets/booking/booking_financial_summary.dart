@@ -8,11 +8,13 @@ import '../../../../data/models.dart';
 class BookingFinancialSummary extends StatelessWidget {
   final Stadium stadium;
   final double totalPrice;
+  final String? bookingTypeLabel;
 
   const BookingFinancialSummary({
     super.key,
     required this.stadium,
     required this.totalPrice,
+    this.bookingTypeLabel,
   });
 
   @override
@@ -28,13 +30,20 @@ class BookingFinancialSummary extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Iconsax.card_pos_copy, color: VSPColors.textSecondary, size: 18),
+          const Icon(
+            Iconsax.card_pos_copy,
+            color: VSPColors.textSecondary,
+            size: 18,
+          ),
           const SizedBox(width: VSPSpacing.sm),
           Expanded(
             child: Text(
-              isArabic
-                  ? 'الدفع الإلكتروني فقط. يُؤكد الحجز بعد التحقق من الدفع.'
-                  : 'Online payment only. Booking is confirmed after payment verification.',
+              [
+                if (bookingTypeLabel != null) bookingTypeLabel!,
+                isArabic
+                    ? 'الدفع الإلكتروني فقط. يُؤكد الحجز بعد التحقق من الدفع.'
+                    : 'Online payment only. Booking is confirmed after payment verification.',
+              ].join('\n'),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

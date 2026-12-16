@@ -4,88 +4,106 @@ import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../core/utils/vsp_financial_formatter.dart';
+import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../booking_type_modal.dart';
 
 /// Fixed bottom bar for StadiumDetailsScreen displaying hourly price, deposit info, and "Book Now" button.
-class StadiumBottomBookingBar extends StatelessWidget {
+class StadiumBottomBookingBar extends StatefulWidget {
   final Stadium stadium;
 
-  const StadiumBottomBookingBar({
-    super.key,
-    required this.stadium,
-  });
+  const StadiumBottomBookingBar({super.key, required this.stadium});
+
+  @override
+  State<StadiumBottomBookingBar> createState() =>
+      _StadiumBottomBookingBarState();
+}
+
+class _StadiumBottomBookingBarState extends State<StadiumBottomBookingBar> {
+  bool _opening = false;
+
+  Future<void> _open(BookingType type) async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    try {
+      await BookingEntryFlow.open(context, widget.stadium, type);
+    } catch (_) {
+      if (mounted) {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        VSPFeedback.showError(
+          context,
+          ar
+              ? 'تعذّر فتح خيارات الحجز. حاول تاني.'
+              : 'Could not open booking. Try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final price = Text(
+      '${l10n.pricePerHour}: ${VSPFinancialFormatter.formatCurrency(widget.stadium.basePrice, isArabic: ar)}',
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        color: VSPColors.textPrimary,
+        fontWeight: FontWeight.bold,
+        fontSize: VspTypeSize.subtitle,
+      ),
+    );
     return Container(
-      padding: const EdgeInsets.fromLTRB(VSPSpacing.lg, VSPSpacing.md, VSPSpacing.lg, VSPSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        VSPSpacing.lg,
+        VSPSpacing.md,
+        VSPSpacing.lg,
+        VSPSpacing.md,
+      ),
       decoration: const BoxDecoration(
         color: VSPColors.surface,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(VSPRadius.xl),
-          topRight: Radius.circular(VSPRadius.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(VSPRadius.xl)),
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.pricePerHour,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: VSPColors.textSecondary),
-                    ),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${stadium.basePrice.toStringAsFixed(0)} ',
-                              style: Theme.of(context).textTheme.displayLarge,
-                            ),
-                            TextSpan(
-                              text: isArabic ? 'ج.م' : 'EGP',
-                              style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        const Icon(Iconsax.card_pos_copy, color: VSPColors.accent, size: 11),
-                        const SizedBox(width: VSPSpacing.xs),
-                        Text(
-                          isArabic ? 'دفع إلكتروني فوري 100%' : '100% Instant Online Payment',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: VSPColors.accent,
-                                fontSize: VspTypeSize.micro,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(width: VSPSpacing.lg),
-                Expanded(
-                  child: PrimaryButton(
-                    text: isArabic ? 'احجز الآن' : 'Book Now',
-                    onPressed: () => BookingTypeModal.show(context, stadium),
+        top: false,
+        child: SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              price,
+              const SizedBox(height: VSPSpacing.xs),
+              PrimaryButton(
+                key: const ValueKey('stadium-choose-time'),
+                text: ar ? 'اختار الميعاد' : 'Choose a time',
+                onPressed: _opening ? null : () => _open(BookingType.personal),
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: VSPSpacing.sm,
+                children: [
+                  TextButton.icon(
+                    key: const ValueKey('stadium-private-booking'),
+                    onPressed: _opening
+                        ? null
+                        : () => _open(BookingType.openJoin),
+                    icon: const Icon(Iconsax.people_copy, size: 16),
+                    label: Text(ar ? 'حجز خاص بدعوة' : 'Private match'),
                   ),
-                ),
-              ],
-            ),          ],
+                  TextButton.icon(
+                    key: const ValueKey('stadium-team-challenge'),
+                    onPressed: _opening
+                        ? null
+                        : () => _open(BookingType.challenge),
+                    icon: const Icon(Iconsax.cup_copy, size: 16),
+                    label: Text(ar ? 'تحدي فريق' : 'Team challenge'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
