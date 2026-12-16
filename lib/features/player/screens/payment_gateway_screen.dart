@@ -59,8 +59,9 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   /// Client-side countdown only — server is the authoritative enforcer.
   int _remainingSeconds = BookingDomainRules.kPendingPaymentWindowMinutes * 60;
   bool _paymentCompleted = false;
+  bool _ordinaryPaymentFailed = false;
   bool _isVerificationModalShowing = false;
-  BuildContext? _verificationModalContext;
+  DialogRoute<void>? _verificationModalRoute;
   final String _selectedMethod = 'card';
   PaymobFeePolicy? _feePolicy;
   late Future<PaymobFeePolicy?> _feePolicyFuture;
@@ -104,6 +105,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     return booking != null &&
         booking.status == BookingStatus.pending &&
         !booking.isPaid &&
+        !booking.isAwaitingPaymobConfirmation &&
+        !_ordinaryPaymentFailed &&
         booking.effectivePaymentState == 'unpaid' &&
         !_ordinaryHoldExpired;
   }
@@ -147,7 +150,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
 
   @override
   void dispose() {
-    _closeVerificationModalIfShowing();
+    _closeVerificationModalIfShowing(afterFrame: true);
     _coordinator.dispose();
     super.dispose();
   }
@@ -180,6 +183,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       if (booking != null) {
         if (!widget.isTournamentPayment) _startCountdownTimer();
         _initBookingRealtimeListener(booking.id);
+        if (!widget.isTournamentPayment && booking.isAwaitingPaymobConfirmation) {
+          final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+          _watchOrdinaryPayment(isArabic);
+        }
       } else if (!widget.isTournamentPayment) {
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
         final errorMsg = bookingProvider.errorMessage ??
@@ -206,22 +213,23 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         final status = bookingData['status'] as String?;
         final paymentStatus = bookingData['payment_status'] as String?;
 
-        if (PaymentCheckoutService.isPaymentConfirmed(status: status, paymentStatus: paymentStatus)) {
-          HapticFeedback.heavyImpact();
-          if (mounted) {
-            final bookingProvider = Provider.of<BookingProvider>(context, listen: false);
-            final updatedBooking = await bookingProvider.getBookingById(bookingId);
-            if (updatedBooking != null && mounted) {
-              _paymentCompleted = true;
-              _closeVerificationModalIfShowing();
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => BookingSuccessScreen(booking: updatedBooking),
-                ),
-              );
-            }
-          }
+        if (!mounted || _paymentCompleted) return;
+        if (status == 'cancelled' && paymentStatus == 'failed' &&
+            !widget.isTournamentPayment && _isAwaitingWebhook) {
+          _handleOrdinaryPaymentFailure();
+          return;
+        }
+        if (!PaymentCheckoutService.isPaymentConfirmed(status: status, paymentStatus: paymentStatus)) {
+          return;
+        }
+        final bookingProvider = context.read<BookingProvider>();
+        final updatedBooking = await bookingProvider.getBookingById(bookingId);
+        if (updatedBooking != null && mounted && !_paymentCompleted &&
+            PaymentCheckoutService.isPaymentConfirmed(
+              status: updatedBooking.status.toDbValue(),
+              paymentStatus: updatedBooking.paymentStatus,
+            )) {
+          _showBookingSuccess(updatedBooking);
         }
       },
       onError: (err) => debugPrint('Real-time listener error: $err'),
@@ -232,20 +240,46 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
     _coordinator.startFallbackPolling(
       bookingId: bookingId,
       fetchBooking: (id) => Provider.of<BookingProvider>(context, listen: false).getBookingById(id),
-      onConfirmed: (booking) {
-        if (mounted && !_paymentCompleted) {
-          _paymentCompleted = true;
-          _closeVerificationModalIfShowing();
-          HapticFeedback.heavyImpact();
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => BookingSuccessScreen(booking: booking),
-            ),
-          );
-        }
-      },
+      onConfirmed: _showBookingSuccess,
+      onFailed: (_) => _handleOrdinaryPaymentFailure(),
     );
+  }
+
+  void _showBookingSuccess(Booking booking) {
+    if (!mounted || _paymentCompleted) return;
+    _paymentCompleted = true;
+    _coordinator.cancelAllTimers();
+    _closeVerificationModalIfShowing();
+    HapticFeedback.heavyImpact();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => BookingSuccessScreen(booking: booking)),
+    );
+  }
+
+  void _handleOrdinaryPaymentFailure() {
+    if (!mounted || _paymentCompleted || _ordinaryPaymentFailed) return;
+    _coordinator.cancelAllTimers();
+    _closeVerificationModalIfShowing();
+    setState(() {
+      _ordinaryPaymentFailed = true;
+      _isAwaitingWebhook = false;
+      _isLoading = false;
+    });
+  }
+
+  void _watchOrdinaryPayment(bool isArabic) {
+    final booking = _booking;
+    if (!mounted || _paymentCompleted || _ordinaryPaymentFailed || booking == null) return;
+    _coordinator.cancelCountdownTimer();
+    _coordinator.cancelWebhookTimeout();
+    setState(() {
+      _isAwaitingWebhook = true;
+      _isLoading = true;
+    });
+    // Closing the gateway does not tell us whether funds were collected.
+    _showVerificationModal(booking.id, isArabic);
+    _startFallbackPollingTimer(booking.id);
   }
 
   Future<void> _startPaymobCheckout() async {
@@ -324,7 +358,12 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
           ),
         );
 
-        if (mounted && (isPaidSuccess == true)) {
+        if (!mounted || _paymentCompleted) return;
+        if (!widget.isTournamentPayment) {
+          _watchOrdinaryPayment(isArabic);
+          return;
+        }
+        if (isPaidSuccess == true) {
           if (widget.isTournamentPayment) {
             final orderReference = widget.existingBookingId;
             if (orderReference == null || orderReference.isEmpty) {
@@ -392,16 +431,6 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             return;
           }
 
-          setState(() {
-            _isAwaitingWebhook = true;
-            _isLoading = true;
-          });
-
-          if (_booking != null) {
-            final bookingId = _booking!.id;
-            _showVerificationModal(bookingId, isArabic);
-            _startFallbackPollingTimer(bookingId);
-          }
         } else if (mounted && !_paymentCompleted) {
           _startCountdownTimer();
           setState(() {
@@ -417,6 +446,10 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         }
       } catch (e) {
         debugPrint('Paymob Launch notice: $e');
+        if (mounted && !widget.isTournamentPayment && !_paymentCompleted) {
+          _watchOrdinaryPayment(isArabic);
+          return;
+        }
         if (mounted) {
           if (!_paymentCompleted) _startCountdownTimer();
           setState(() {
@@ -472,39 +505,49 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
   void _showVerificationModal(String bookingId, bool isArabic) {
     if (_isVerificationModalShowing || !mounted) return;
     _isVerificationModalShowing = true;
-    showDialog(
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = DialogRoute<void>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.85),
-      builder: (modalCtx) {
-        _verificationModalContext = modalCtx;
-        return PaymentVerificationModal(
-          bookingId: bookingId,
-          isArabic: isArabic,
-          onGoToBookings: () {
-            _closeVerificationModalIfShowing();
-            _paymentCompleted = true;
-            _coordinator.cancelCountdownTimer();
-            Navigator.of(context).popUntil((route) => route.isFirst);
-            playerHomeScreenKey.currentState?.switchToTab(3);
-          },
-        );
-      },
-    ).then((_) {
-      _verificationModalContext = null;
-      _isVerificationModalShowing = false;
+      themes: InheritedTheme.capture(from: context, to: navigator.context),
+      builder: (_) => PaymentVerificationModal(
+        bookingId: bookingId,
+        isArabic: isArabic,
+        onGoToBookings: () {
+          if (!mounted) return;
+          _closeVerificationModalIfShowing();
+          _paymentCompleted = true;
+          _coordinator.cancelCountdownTimer();
+          Navigator.of(context).popUntil((route) => route.isFirst);
+          playerHomeScreenKey.currentState?.switchToTab(3);
+        },
+      ),
+    );
+    _verificationModalRoute = route;
+    navigator.push(route).whenComplete(() {
+      if (identical(_verificationModalRoute, route)) {
+        _verificationModalRoute = null;
+        _isVerificationModalShowing = false;
+      }
     });
   }
 
-  void _closeVerificationModalIfShowing() {
-    if (_isVerificationModalShowing) {
-      _isVerificationModalShowing = false;
-      if (_verificationModalContext != null && _verificationModalContext!.mounted) {
-        Navigator.of(_verificationModalContext!).pop();
-        _verificationModalContext = null;
-      } else if (mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
+  void _closeVerificationModalIfShowing({bool afterFrame = false}) {
+    final route = _verificationModalRoute;
+    _verificationModalRoute = null;
+    _isVerificationModalShowing = false;
+    if (route == null) return;
+    void removeExactRoute() {
+      final navigator = route.navigator;
+      if (navigator != null && navigator.mounted && route.isActive) {
+        navigator.removeRoute(route);
       }
+    }
+    if (afterFrame) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => removeExactRoute());
+    } else {
+      removeExactRoute();
     }
   }
 
@@ -514,7 +557,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       elevation: 0,
       leading: VSPBackButton(
         onTap: () async {
-          if (_ordinaryHoldExpired) {
+          if (_ordinaryHoldExpired || _ordinaryPaymentFailed ||
+              (!widget.isTournamentPayment && _isAwaitingWebhook)) {
             Navigator.pop(context);
             return;
           }
@@ -546,7 +590,8 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
-        if (_ordinaryHoldExpired) {
+        if (_ordinaryHoldExpired || _ordinaryPaymentFailed ||
+              (!widget.isTournamentPayment && _isAwaitingWebhook)) {
           Navigator.pop(context);
           return;
         }
@@ -635,6 +680,17 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                       ),
                     ),
                     const SizedBox(height: VSPSpacing.lg),
+                    if (_ordinaryPaymentFailed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: VSPSpacing.md),
+                        child: Text(
+                          isArabic
+                              ? 'الخادم أكد إن الدفع ما تمّش. تقدر تختار موعد متاح من جديد.'
+                              : 'The server confirmed that payment did not complete. Choose an available slot to book again.',
+                          style: const TextStyle(color: VSPColors.warning),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     if (_ordinaryHoldExpired)
                       Padding(
                         padding: const EdgeInsets.only(bottom: VSPSpacing.md),

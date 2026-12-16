@@ -51,7 +51,8 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
         !deadlineElapsed &&
         updated.status == BookingStatus.pending &&
         updated.effectivePaymentState == 'unpaid' &&
-        !updated.isPaid) {
+        !updated.isPaid &&
+        !updated.isAwaitingPaymobConfirmation) {
       _resume(updated);
       return;
     }
@@ -70,6 +71,12 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
         isArabic
             ? 'تم تسجيل دفعة، لكن الموعد غير مؤكد. لا تدفع مرة أخرى.'
             : 'A payment was recorded, but the slot is not confirmed. Do not pay again.',
+        VSPColors.warning,
+      ),
+      Booking(isAwaitingPaymobConfirmation: true) => (
+        isArabic
+            ? 'الدفع قيد التحقق. ما تدفعش تاني دلوقتي.'
+            : 'Payment is still being verified. Do not pay again now.',
         VSPColors.warning,
       ),
       Booking(status: BookingStatus.cancelled || BookingStatus.expired) => (
@@ -141,7 +148,9 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
         pendingBooking.isPaid ||
         status == 'fully_paid' ||
         status == 'partially_paid';
-    final canShowPaymentActions = !paymentWindowEnded && !paymentRecorded;
+    final awaitingPayment = pendingBooking.isAwaitingPaymobConfirmation;
+    final canShowPaymentActions =
+        !paymentWindowEnded && !paymentRecorded && !awaitingPayment;
     return Container(
       margin: const EdgeInsets.only(bottom: VSPSpacing.md),
       padding: const EdgeInsets.all(VspSpace.inset),
@@ -165,6 +174,8 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
                 child: Text(
                   paymentRecorded
                       ? (isArabic ? 'تم تسجيل دفعة' : 'Payment recorded')
+                      : awaitingPayment
+                      ? (isArabic ? 'الدفع قيد التحقق' : 'Payment under review')
                       : paymentWindowEnded
                       ? (isArabic ? 'انتهت مهلة الدفع' : 'Payment window ended')
                       : (isArabic
@@ -222,6 +233,10 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
                 ? (isArabic
                       ? 'راجع حالة الموعد من غير ما تدفع مرة تانية.'
                       : 'Check the booking status without paying again.')
+                : awaitingPayment
+                ? (isArabic
+                      ? 'لسه بنتحقق من نتيجة الدفع. تابع حالة الحجز من غير ما تعيد الدفع.'
+                      : 'We are checking the result. Check your booking status without paying again.')
                 : paymentWindowEnded
                 ? (isArabic
                       ? 'لو كنت دفعت، راجع حالة الحجز قبل أي محاولة جديدة.'

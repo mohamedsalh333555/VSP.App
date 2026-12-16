@@ -10,6 +10,7 @@ import 'package:vsp_application/features/player/screens/payment_gateway_screen.d
 import 'package:vsp_application/features/player/widgets/payment/payment_countdown_header.dart';
 import 'package:vsp_application/features/player/widgets/payment/payment_breakdown_card.dart';
 import 'package:vsp_application/features/player/widgets/payment/payment_security_footer.dart';
+import 'package:vsp_application/features/player/widgets/payment/payment_verification_modal.dart';
 import 'package:vsp_application/core/utils/vsp_financial_formatter.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:vsp_application/shared/widgets/vsp_back_button.dart';
@@ -38,8 +39,99 @@ class _NoBookingWrites extends ChangeNotifier implements BookingProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _ReadOnlyPaymentStatus extends ChangeNotifier implements BookingProvider {
+  _ReadOnlyPaymentStatus(this.booking);
+  Booking booking;
+  int reads = 0;
+
+  @override
+  Future<Booking?> getBookingById(String bookingId) async {
+    expect(bookingId, booking.id);
+    reads++;
+    return booking;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   setUpAll(loadJourneyFonts);
+  testWidgets(
+    'resume an existing gateway order and wait for server-confirmed failure',
+    (tester) async {
+      final auth = _NoSession();
+      final now = DateTime.now();
+      final draft = BookingDraft(
+        stadiumId: 'fixture-stadium',
+        stadiumName: 'Fixture Pitch',
+        ownerId: 'fixture-owner',
+        startTime: now.add(const Duration(days: 1)),
+        endTime: now.add(const Duration(days: 1, hours: 1)),
+        bookingType: BookingType.personal,
+        isPrivate: true,
+        rentBall: false,
+        totalPrice: 200,
+      );
+      final pending =
+          Booking.fromDraft(
+            id: 'mock_checkout_order_exists',
+            draft: draft,
+            userId: 'fixture-player',
+            status: BookingStatus.pending,
+          ).copyWith(
+            hasPaymobOrder: true,
+            lockedUntil: now.add(const Duration(minutes: 2)),
+          );
+      final bookings = _ReadOnlyPaymentStatus(pending);
+      addTearDown(auth.dispose);
+      addTearDown(bookings.dispose);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: auth),
+            ChangeNotifierProvider<BookingProvider>.value(value: bookings),
+            Provider<CheckoutFeePolicyLoader>.value(value: () async => null),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: PaymentGatewayScreen(
+              bookingDraft: draft,
+              existingBookingId: pending.id,
+              existingBooking: pending,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(PaymentVerificationModal), findsOneWidget);
+
+      bookings.booking = pending.copyWith(
+        status: BookingStatus.cancelled,
+        paymentStatus: 'failed',
+      );
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(bookings.reads, greaterThan(0));
+      expect(find.byType(PaymentVerificationModal), findsNothing);
+      expect(
+        find.textContaining(
+          'The server confirmed that payment did not complete',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<PaymentSecurityFooter>(find.byType(PaymentSecurityFooter))
+            .canProceed,
+        isFalse,
+      );
+    },
+  );
+
   for (final expired in [false, true]) {
     testWidgets(
       'ordinary checkout initializes from server lock: expired=$expired',

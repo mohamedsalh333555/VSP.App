@@ -77,6 +77,7 @@ class PaymentCheckoutCoordinator {
     required String bookingId,
     required Future<Booking?> Function(String) fetchBooking,
     required void Function(Booking booking) onConfirmed,
+    void Function(Booking booking)? onFailed,
     Duration interval = const Duration(seconds: 10),
   }) {
     _fallbackPollingTimer?.cancel();
@@ -92,6 +93,13 @@ class PaymentCheckoutCoordinator {
           _webhookTimeoutTimer?.cancel();
           _fallbackPollingTimer?.cancel();
           onConfirmed(booking);
+        } else if (booking != null &&
+            booking.status == BookingStatus.cancelled &&
+            booking.paymentStatus.toLowerCase().trim() == 'failed' &&
+            onFailed != null) {
+          timer.cancel();
+          _webhookTimeoutTimer?.cancel();
+          onFailed(booking);
         }
       } catch (e) {
         debugPrint('Fallback polling notice: $e');

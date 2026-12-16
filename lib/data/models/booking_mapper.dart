@@ -169,6 +169,7 @@ class BookingMapper {
               );
               return DateTime.fromMillisecondsSinceEpoch(0);
             }(),
+      hasPaymobOrder: (data['paymob_order_id'] ?? '').toString().trim().isNotEmpty,
       lockedUntil: lockedUntilVal is DateTime
           ? lockedUntilVal
           : DateTime.tryParse(lockedUntilVal?.toString() ?? ''),

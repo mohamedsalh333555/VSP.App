@@ -50,6 +50,8 @@ class Booking {
  final DateTime createdAt;
  /// Server payment hold deadline, when available on the booking row.
  final DateTime? lockedUntil;
+ /// Read-only marker: a gateway order was created, not necessarily paid.
+ final bool hasPaymobOrder;
  final DateTime? updatedAt;
  final String? playerPhone;
  final String? notes;
@@ -156,6 +158,7 @@ class Booking {
  required this.createdByUserId,
  required this.createdAt,
  this.lockedUntil,
+ this.hasPaymobOrder = false,
  this.updatedAt,
  this.homeScore,
  this.awayScore,
@@ -293,6 +296,7 @@ class Booking {
  String? createdByUserId,
  DateTime? createdAt,
  DateTime? lockedUntil,
+ bool? hasPaymobOrder,
  DateTime? updatedAt,
  int? homeScore,
  int? awayScore,
@@ -344,6 +348,7 @@ class Booking {
  createdByUserId: createdByUserId ?? this.createdByUserId,
  createdAt: createdAt ?? this.createdAt,
  lockedUntil: lockedUntil ?? this.lockedUntil,
+ hasPaymobOrder: hasPaymobOrder ?? this.hasPaymobOrder,
  updatedAt: updatedAt ?? this.updatedAt,
  homeScore: homeScore ?? this.homeScore,
  awayScore: awayScore ?? this.awayScore,
@@ -400,6 +405,12 @@ class Booking {
 
   /// الحالة المالية الموحدة للحجز (Single Source of Truth)
   /// Canonical Payment States: unpaid, partially_paid, fully_paid, refunded, refund_pending, refund_failed
+  bool get isAwaitingPaymobConfirmation =>
+      status == BookingStatus.pending &&
+      hasPaymobOrder &&
+      !isPaid &&
+      effectivePaymentState == 'unpaid';
+
   String get effectivePaymentState {
     if (paymentReconcileState != null && paymentReconcileState!.isNotEmpty) {
       return paymentReconcileState!;
