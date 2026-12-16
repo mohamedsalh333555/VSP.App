@@ -1,4 +1,7 @@
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +41,8 @@ class LoginSocialAuthRow extends StatelessWidget {
       final isAr = Localizations.localeOf(context).languageCode == 'ar';
       VSPFeedback.showError(
         context,
-        authProvider.errorMessage ?? (isAr ? 'فشل تسجيل الدخول عبر Apple' : 'Apple Sign-In failed'),
+        authProvider.errorMessage ??
+            (isAr ? 'فشل تسجيل الدخول عبر Apple' : 'Apple Sign-In failed'),
       );
     }
   }
@@ -60,68 +64,72 @@ class LoginSocialAuthRow extends StatelessWidget {
       final isAr = Localizations.localeOf(context).languageCode == 'ar';
       VSPFeedback.showError(
         context,
-        authProvider.errorMessage ?? (isAr ? 'فشل تسجيل الدخول عبر Google' : 'Google Sign-In failed'),
+        authProvider.errorMessage ??
+            (isAr ? 'فشل تسجيل الدخول عبر Google' : 'Google Sign-In failed'),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final height = math.max(
+      56.0,
+      20 + 2 * MediaQuery.textScalerOf(context).scale(VspTypeSize.label),
+    );
+    return Column(
       children: [
         if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
-          Expanded(
-            child: SocialAuthButton(
-              height: 56,
-              iconWidget: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/apple_logo.png',
-                    width: 20,
-                    height: 20,
-                    color: VSPColors.textPrimary,
-                  ),
-                  const SizedBox(width: VspSpace.compact),
-                  Text(
-                    'Apple',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: VSPColors.textPrimary,
-                        ),
-                  ),
-                ],
-              ),
-              onPressed: isLoading ? null : () => _handleAppleSignIn(context),
-            ),
-          ),
-          const SizedBox(width: VSPSpacing.md),
-        ],
-        Expanded(
-          child: SocialAuthButton(
-            height: 56,
+          SocialAuthButton(
+            height: height,
             iconWidget: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(
-                  'assets/images/google_logo.png',
-                  width: 22,
-                  height: 22,
+                  'assets/images/apple_logo.png',
+                  width: 20,
+                  height: 20,
+                  color: VSPColors.textPrimary,
                 ),
                 const SizedBox(width: VspSpace.compact),
                 Text(
-                  AppLocalizations.of(context)!.continueWithGoogle,
+                  'Apple',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: VSPColors.textPrimary,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: VSPColors.textPrimary,
+                  ),
                 ),
               ],
             ),
-            onPressed: isLoading ? null : () => _handleGoogleSignIn(context),
+            onPressed: isLoading ? null : () => _handleAppleSignIn(context),
           ),
+          const SizedBox(height: VSPSpacing.sm),
+        ],
+        SocialAuthButton(
+          height: height,
+          iconWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/google_logo.png',
+                width: 22,
+                height: 22,
+              ),
+              const SizedBox(width: VspSpace.compact),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context)!.continueWithGoogle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: VSPColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          onPressed: isLoading ? null : () => _handleGoogleSignIn(context),
         ),
       ],
     );

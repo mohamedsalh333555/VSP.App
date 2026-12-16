@@ -13,39 +13,44 @@ class LoginFooter extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => const _RoleSelectionSheet(),
+      useSafeArea: true,
+      builder: (_) => const SingleChildScrollView(child: _RoleSelectionSheet()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.dontHaveAccount,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: VSPColors.textSecondary,
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: VspSpace.hairline,
+        children: [
+          Text(
+            AppLocalizations.of(context)!.dontHaveAccount,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.body,
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
+            onPressed: () => _showRoleSheet(context),
+            child: Text(
+              AppLocalizations.of(context)!.signUp,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: VSPColors.accent,
+                fontWeight: FontWeight.bold,
                 fontSize: VspTypeSize.body,
               ),
-        ),
-        const SizedBox(width: VspSpace.hairline),
-        TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            ),
           ),
-          onPressed: () => _showRoleSheet(context),
-          child: Text(
-            AppLocalizations.of(context)!.signUp,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: VSPColors.accent,
-                  fontWeight: FontWeight.bold,
-                  fontSize: VspTypeSize.body,
-                ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -82,18 +87,20 @@ class _RoleSelectionSheet extends StatelessWidget {
           Text(
             AppLocalizations.of(context)!.createNewAccount,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: VSPColors.textPrimary,
-                  fontWeight: FontWeight.bold,
-                  fontSize: VspTypeSize.headline,
-                ),
+              color: VSPColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              fontSize: VspTypeSize.headline,
+            ),
           ),
           const SizedBox(height: VSPSpacing.sm),
           Text(
-            isAr ? 'اختر نوع حسابك للمتابعة' : 'Choose your account type to continue',
+            isAr
+                ? 'اختر نوع حسابك للمتابعة'
+                : 'Choose your account type to continue',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: VSPColors.textSecondary,
-                  fontSize: VspTypeSize.body,
-                ),
+              color: VSPColors.textSecondary,
+              fontSize: VspTypeSize.body,
+            ),
           ),
           const SizedBox(height: 28),
 
@@ -113,7 +120,9 @@ class _RoleSelectionSheet extends StatelessWidget {
           _RoleCard(
             icon: Iconsax.building_3_copy,
             title: isAr ? 'صاحب ملعب' : 'Stadium Owner',
-            subtitle: isAr ? 'سجّل ملعبك وابدأ استقبال الحجوزات' : 'Register your pitch and start receiving bookings',
+            subtitle: isAr
+                ? 'سجّل ملعبك وابدأ استقبال الحجوزات'
+                : 'Register your pitch and start receiving bookings',
             onTap: () {
               Navigator.pop(context);
               context.push('/create-account-owner');
@@ -165,11 +174,7 @@ class _RoleCard extends StatelessWidget {
                 ),
               ),
               child: Center(
-                child: Icon(
-                  icon,
-                  color: VSPColors.accent,
-                  size: 22,
-                ),
+                child: Icon(icon, color: VSPColors.accent, size: 22),
               ),
             ),
             const SizedBox(width: VSPSpacing.lg),
@@ -180,18 +185,18 @@ class _RoleCard extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: VSPColors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: VspTypeSize.title,
-                        ),
+                      color: VSPColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: VspTypeSize.title,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: VSPColors.textSecondary,
-                          fontSize: VspTypeSize.bodySmall,
-                        ),
+                      color: VSPColors.textSecondary,
+                      fontSize: VspTypeSize.bodySmall,
+                    ),
                   ),
                 ],
               ),

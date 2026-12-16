@@ -147,11 +147,13 @@ class _LoginScreenState extends State<LoginScreen> {
  ),
  ),
  const SizedBox(width: VSPSpacing.md),
- Text(
+ Expanded(
+ child: Text(
  AppLocalizations.of(context)!.credentialAccess,
  style: Theme.of(context).textTheme.titleSmall?.copyWith(
  letterSpacing: 1.1,
  color: VSPColors.textPrimary,
+ ),
  ),
  ),
  ],

@@ -271,13 +271,13 @@ class _SignupScreenState extends State<SignupScreen> {
  ),
  ),
  const SizedBox(width: VSPSpacing.md),
- Text(
+ Expanded(child: Text(
  AppLocalizations.of(context)!.personalInformation,
  style: Theme.of(context).textTheme.titleSmall?.copyWith(
  letterSpacing: 1.1,
  color: VSPColors.textPrimary,
  ),
- ),
+ )),
  ],
  ),
 
@@ -311,11 +311,10 @@ class _SignupScreenState extends State<SignupScreen> {
  const SizedBox(height: VSPSpacing.lg),
  Row(
  children: [
- Text(
+ Expanded(child: Text(
  AppLocalizations.of(context)!.governorate,
  style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500),
- ),
- const Spacer(),
+ )),
  if (_isFetchingLocation)
  const SizedBox(
  width: 16,
