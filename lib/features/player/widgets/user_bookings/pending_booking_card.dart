@@ -28,9 +28,103 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
   Booking get pendingBooking => widget.pendingBooking;
   bool get isArabic => widget.isArabic;
   bool _checking = false;
+  bool _releasing = false;
+  String? _releasedBookingId;
+
+  Future<void> _confirmRelease() async {
+    if (_checking || _releasing) return;
+    final bookingId = pendingBooking.id;
+    final ar = isArabic;
+    setState(() => _releasing = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(ar ? 'تحرير الموعد؟' : 'Release this slot?'),
+          content: Text(
+            ar
+                ? 'الحجز المؤقت هيتلغي، وممكن حد تاني يحجز نفس الموعد.'
+                : 'This cancels the temporary hold. Someone else may book the same time.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(ar ? 'احتفظ بالموعد' : 'Keep slot'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(ar ? 'حرّر الموعد' : 'Release slot'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted || pendingBooking.id != bookingId) {
+        return;
+      }
+      final provider = context.read<BookingProvider>();
+      final latest = await provider.getBookingById(bookingId);
+      if (!mounted || pendingBooking.id != bookingId) return;
+      final messenger = ScaffoldMessenger.of(context);
+      if (latest == null ||
+          latest.id != bookingId ||
+          latest.status != BookingStatus.pending ||
+          latest.effectivePaymentState != 'unpaid' ||
+          latest.isPaid ||
+          latest.isAwaitingPaymobConfirmation ||
+          BookingDomainRules.pendingCheckoutSeconds(latest, DateTime.now()) ==
+              0) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              ar
+                  ? 'تعذّر تأكيد إن الموعد لسه متاح للتحرير. راجع حالة الحجز.'
+                  : 'Could not confirm that the slot can still be released. Check the booking status.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final released = await provider.cancelBooking(bookingId);
+      if (!mounted || pendingBooking.id != bookingId) return;
+      setState(() {
+        if (released) _releasedBookingId = bookingId;
+      });
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            released
+                ? (ar ? 'تم إلغاء الحجز المؤقت.' : 'Temporary hold cancelled.')
+                : (provider.errorMessage ??
+                      (ar
+                          ? 'تعذّر تحرير الموعد.'
+                          : 'Could not release the slot.')),
+          ),
+        ),
+      );
+      if (released) {
+        final uid = context.read<app_auth.AuthProvider?>()?.currentUser?.uid;
+        if (uid != null) provider.loadUserBookings(uid);
+      }
+    } catch (_) {
+      if (mounted && pendingBooking.id == bookingId) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ar
+                  ? 'لم يتم تأكيد النتيجة. راجع حالة الحجز قبل تكرار المحاولة.'
+                  : 'The result could not be confirmed. Check the booking status before trying again.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _releasing = false);
+    }
+  }
 
   Future<void> _check({bool resume = false}) async {
-    if (_checking) return;
+    if (_checking || _releasing) return;
     final bookingId = pendingBooking.id;
     setState(() => _checking = true);
     Booking? updated;
@@ -137,6 +231,7 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (_releasedBookingId == pendingBooking.id) return const SizedBox.shrink();
     final paymentWindowEnded =
         BookingDomainRules.pendingCheckoutSeconds(
           pendingBooking,
@@ -188,43 +283,6 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
                   ),
                 ),
               ),
-              if (canShowPaymentActions)
-                IconButton(
-                  constraints: const BoxConstraints(),
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Iconsax.trash_copy,
-                    color: VSPColors.error,
-                    size: 18,
-                  ),
-                  tooltip: isArabic
-                      ? 'إلغاء الحجز المعلق'
-                      : 'Cancel Pending Booking',
-                  onPressed: () async {
-                    final bp = Provider.of<BookingProvider>(
-                      context,
-                      listen: false,
-                    );
-                    final success = await bp.cancelBooking(pendingBooking.id);
-                    if (context.mounted) {
-                      if (!success && bp.errorMessage != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(bp.errorMessage!),
-                            backgroundColor: VSPColors.error,
-                          ),
-                        );
-                      }
-                      final auth = Provider.of<app_auth.AuthProvider>(
-                        context,
-                        listen: false,
-                      );
-                      if (auth.currentUser?.uid != null) {
-                        bp.loadUserBookings(auth.currentUser!.uid);
-                      }
-                    }
-                  },
-                ),
             ],
           ),
           const SizedBox(height: VspSpace.tight),
@@ -255,7 +313,7 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
             children: [
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _checking ? null : () => _check(),
+                  onPressed: _checking || _releasing ? null : () => _check(),
                   icon: const Icon(
                     Iconsax.refresh_copy,
                     size: 14,
@@ -280,7 +338,7 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
               const SizedBox(width: VSPSpacing.sm),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: _checking || !canShowPaymentActions
+                  onPressed: _checking || _releasing || !canShowPaymentActions
                       ? null
                       : () => _check(resume: true),
                   icon: const Icon(
@@ -306,6 +364,11 @@ class _PendingBookingCardState extends State<PendingBookingCard> {
               ),
             ],
           ),
+          if (canShowPaymentActions)
+            TextButton(
+              onPressed: _checking || _releasing ? null : _confirmRelease,
+              child: Text(isArabic ? 'تحرير الموعد' : 'Release slot'),
+            ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:vsp_application/core/providers/booking_provider.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/player/widgets/user_bookings/pending_booking_card.dart';
+import 'package:vsp_application/features/player/widgets/user_bookings/player_booking_cancel_dialog.dart';
 import 'package:vsp_application/features/player/widgets/user_bookings/reschedule_action_banner.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
 
@@ -13,6 +14,8 @@ Booking fixture({
   bool isPaid = false,
   DateTime? lockedUntil,
   bool hasPaymobOrder = false,
+  String paymentStatus = 'pending',
+  double? refundAmount,
 }) => Booking(
   id: 'mock_status_only',
   stadiumId: 'mock_pitch',
@@ -25,6 +28,8 @@ Booking fixture({
   createdAt: DateTime.now(),
   lockedUntil: lockedUntil,
   hasPaymobOrder: hasPaymobOrder,
+  paymentStatus: paymentStatus,
+  refundAmount: refundAmount,
   paymentMethod: 'card',
   bookingType: BookingType.personal,
   isPrivate: true,
@@ -38,6 +43,16 @@ class FixtureProvider extends ChangeNotifier implements BookingProvider {
   Booking? booking;
   bool acceptResult = true;
   bool? response;
+  Booking? afterCancellation;
+  int cancellationCalls = 0;
+
+  @override
+  Future<bool> cancelBooking(String bookingId) async {
+    expect(bookingId, 'mock_status_only');
+    cancellationCalls++;
+    booking = afterCancellation;
+    return true;
+  }
 
   @override
   Future<Booking?> getBookingById(String bookingId) async => booking;
@@ -71,6 +86,114 @@ void main() {
   setUpAll(() => initializeDateFormatting());
   for (final ar in [false, true]) {
     final locale = Locale(ar ? 'ar' : 'en');
+    testWidgets(
+      'do not cancel a pending slot until confirmed and rechecked: $locale',
+      (tester) async {
+        final pending = fixture();
+        final provider = FixtureProvider()..booking = pending;
+        addTearDown(provider.dispose);
+        await tester.pumpWidget(
+          harness(
+            provider,
+            PendingBookingCard(pendingBooking: pending, isArabic: ar),
+            locale,
+          ),
+        );
+        final release = find.text(ar ? 'تحرير الموعد' : 'Release slot');
+        final confirm = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(ar ? 'حرّر الموعد' : 'Release slot'),
+        );
+
+        await tester.tap(release);
+        await tester.pumpAndSettle();
+        expect(provider.cancellationCalls, 0);
+        await tester.tap(find.text(ar ? 'احتفظ بالموعد' : 'Keep slot'));
+        await tester.pumpAndSettle();
+        expect(provider.cancellationCalls, 0);
+
+        await tester.tap(release);
+        await tester.pumpAndSettle();
+        provider.booking = fixture(hasPaymobOrder: true);
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(provider.cancellationCalls, 0);
+        expect(
+          find.textContaining(ar ? 'تعذّر تأكيد' : 'Could not confirm'),
+          findsOneWidget,
+        );
+
+        provider.booking = pending;
+        await tester.tap(release);
+        await tester.pumpAndSettle();
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(provider.cancellationCalls, 1);
+        expect(find.byType(AlertDialog), findsNothing);
+      },
+    );
+
+    for (final refund in ['refund_pending', 'refunded', 'unpaid', 'unknown']) {
+      testWidgets(
+        'cancellation displays only the authoritative refund state: $locale $refund',
+        (tester) async {
+          final start = fixture(
+            status: BookingStatus.confirmed,
+            isPaid: true,
+            paymentStatus: 'paid',
+          );
+          final provider = FixtureProvider()..booking = start;
+          if (refund != 'unknown') {
+            provider.afterCancellation = fixture(
+              status: BookingStatus.cancelled,
+              paymentStatus: refund,
+              refundAmount: 29.75,
+            );
+          }
+          addTearDown(provider.dispose);
+          await tester.pumpWidget(
+            harness(
+              provider,
+              Builder(
+                builder: (ctx) => TextButton(
+                  onPressed: () => PlayerBookingCancelDialog.show(ctx, start),
+                  child: const Text('Open cancel fixture'),
+                ),
+              ),
+              locale,
+            ),
+          );
+          await tester.tap(find.text('Open cancel fixture'));
+          await tester.pumpAndSettle();
+          expect(find.textContaining('29.75'), findsNothing);
+          final action = find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text(ar ? 'إلغاء' : 'Cancel'),
+          );
+          await tester.tap(action);
+          await tester.pumpAndSettle();
+          await tester.pump(const Duration(seconds: 2));
+          await tester.pumpAndSettle();
+          expect(provider.cancellationCalls, 1);
+          if (refund == 'refunded') {
+            expect(find.textContaining('29.75'), findsOneWidget);
+          } else {
+            expect(find.textContaining('29.75'), findsNothing);
+          }
+          if (refund == 'refund_pending') {
+            expect(
+              find.textContaining(ar ? 'قيد المعالجة' : 'being processed'),
+              findsOneWidget,
+            );
+          }
+          expect(
+            find.textContaining(ar ? 'أيام عمل' : 'business days'),
+            findsNothing,
+          );
+        },
+      );
+    }
+
     testWidgets('paid-but-pending never claims a confirmed slot: $locale', (
       tester,
     ) async {
