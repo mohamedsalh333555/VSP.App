@@ -178,6 +178,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The original artwork is framed against the full window, not the
+    // space left over once the account actions have been laid out.
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -192,128 +195,123 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         body: Column(
           children: [
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) => Stack(
-                  children: [
-                    // 1. PageView for sliding onboarding content
-                    PageView(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentPage = index;
-                        });
-                      },
-                      children: [
-                        WelcomeOnboardingSlide(
-                          index: 0,
-                          screenHeight: constraints.maxHeight,
-                        ),
-                        WelcomeOnboardingSlide(
-                          index: 1,
-                          screenHeight: constraints.maxHeight,
-                        ),
-                        WelcomeOnboardingSlide(
-                          index: 2,
-                          screenHeight: constraints.maxHeight,
-                        ),
-                      ],
-                    ),
+              child: Stack(
+                children: [
+                  // 1. PageView for sliding onboarding content
+                  PageView(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    children: [
+                      WelcomeOnboardingSlide(
+                        index: 0,
+                        screenHeight: screenHeight,
+                      ),
+                      WelcomeOnboardingSlide(
+                        index: 1,
+                        screenHeight: screenHeight,
+                      ),
+                      WelcomeOnboardingSlide(
+                        index: 2,
+                        screenHeight: screenHeight,
+                      ),
+                    ],
+                  ),
 
-                    // 2. Fixed Top Safe Bar
+                  // 2. Fixed Top Safe Bar
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: 24.0,
+                          right: 24.0,
+                          top: 12.0,
+                          bottom: 4.0,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Glass Back Arrow (Only visible when page > 0)
+                            _currentPage > 0
+                                ? VSPBackButton(
+                                    onTap: () {
+                                      _pageController.previousPage(
+                                        duration: const Duration(
+                                          milliseconds: 300,
+                                        ),
+                                        curve: Curves.easeInOut,
+                                      );
+                                    },
+                                  )
+                                : const SizedBox(width: 38, height: 38),
+
+                            // Language switch button + Skip button
+                            Row(
+                              children: [
+                                const WelcomeLanguageButton(),
+                                if (_currentPage < 2) ...[
+                                  const SizedBox(width: VSPSpacing.sm),
+                                  TextButton(
+                                    onPressed: () =>
+                                        _pageController.animateToPage(
+                                          2,
+                                          duration: const Duration(
+                                            milliseconds: 350,
+                                          ),
+                                          curve: Curves.easeInOut,
+                                        ),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: VSPColors.textSecondary
+                                          .withValues(alpha: 0.7),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      minimumSize: const Size(48, 48),
+                                    ),
+                                    child: Text(
+                                      l10n.skipButton,
+                                      style: const TextStyle(
+                                        fontSize: VspTypeSize.bodySmall,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 3. Fixed Bottom indicators & FAB (Only on Pages 0 & 1)
+                  if (_currentPage < 2)
                     Positioned(
-                      top: 0,
+                      bottom: 0,
                       left: 0,
                       right: 0,
                       child: SafeArea(
                         child: Padding(
-                          padding: const EdgeInsets.only(
-                            left: 24.0,
-                            right: 24.0,
-                            top: 12.0,
-                            bottom: 4.0,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24.0,
+                            vertical: 16.0,
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Glass Back Arrow (Only visible when page > 0)
-                              _currentPage > 0
-                                  ? VSPBackButton(
-                                      onTap: () {
-                                        _pageController.previousPage(
-                                          duration: const Duration(
-                                            milliseconds: 300,
-                                          ),
-                                          curve: Curves.easeInOut,
-                                        );
-                                      },
-                                    )
-                                  : const SizedBox(width: 38, height: 38),
-
-                              // Language switch button + Skip button
-                              Row(
-                                children: [
-                                  const WelcomeLanguageButton(),
-                                  if (_currentPage < 2) ...[
-                                    const SizedBox(width: VSPSpacing.sm),
-                                    TextButton(
-                                      onPressed: () =>
-                                          _pageController.animateToPage(
-                                            2,
-                                            duration: const Duration(
-                                              milliseconds: 350,
-                                            ),
-                                            curve: Curves.easeInOut,
-                                          ),
-                                      style: TextButton.styleFrom(
-                                        foregroundColor: VSPColors.textSecondary
-                                            .withValues(alpha: 0.7),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 8,
-                                        ),
-                                        minimumSize: const Size(48, 48),
-                                      ),
-                                      child: Text(
-                                        l10n.skipButton,
-                                        style: const TextStyle(
-                                          fontSize: VspTypeSize.bodySmall,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
+                            children: [_buildPageIndicator(), _buildNextFAB()],
                           ),
                         ),
                       ),
                     ),
-
-                    // 3. Fixed Bottom indicators & FAB (Only on Pages 0 & 1)
-                    if (_currentPage < 2)
-                      Positioned(
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        child: SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24.0,
-                              vertical: 16.0,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                _buildPageIndicator(),
-                                _buildNextFAB(),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                ],
               ),
             ),
             _buildAuthActions(l10n),

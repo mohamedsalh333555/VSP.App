@@ -38,57 +38,56 @@ class WelcomeOnboardingSlide extends StatelessWidget {
 
     final compact = screenHeight < 700;
     final imageFraction = index == 2 ? (compact ? 0.37 : 0.46) : 0.52;
-    final imageHeight = (screenHeight * imageFraction).clamp(0.0, 480.0);
+    final imageHeight = (screenHeight * imageFraction).clamp(160.0, 480.0);
+    const topPadding = 8.0;
     final bottomPadding =
         MediaQuery.paddingOf(context).bottom + (index == 2 ? 16.0 : 86.0);
 
-    return Column(
-      children: [
-        // 1. Hero Stadium Header Image with Gradient Blend
-        SizedBox(
-          height: imageHeight,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // At rest the image and fade keep their original window-based
+        // bounds. When there is less room, scroll the slide instead of
+        // cutting the artwork or letting copy sit under the action bar.
+        final copyMinHeight =
+            (constraints.maxHeight - imageHeight - topPadding - bottomPadding)
+                .clamp(0.0, double.infinity);
+        return SingleChildScrollView(
+          key: PageStorageKey('welcome-slide-$index'),
+          child: Column(
             children: [
-              Image.asset(imagePath, fit: BoxFit.cover),
-              // Premium Dark Gradient Mask
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      VSPColors.black80,
-                      Colors.transparent,
-                      VSPColors.background.withValues(alpha: 0.5),
-                      VSPColors.background,
-                    ],
-                    stops: const [0.0, 0.3, 0.75, 1.0],
-                  ),
+              SizedBox(
+                height: imageHeight,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(imagePath, fit: BoxFit.cover),
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            VSPColors.black80,
+                            Colors.transparent,
+                            VSPColors.background.withValues(alpha: 0.5),
+                            VSPColors.background,
+                          ],
+                          stops: const [0.0, 0.3, 0.75, 1.0],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-
-        // 2. Centered Onboarding Content
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) => ColoredBox(
-              color: VSPColors.background,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24, 8, 24, bottomPadding),
+              Padding(
+                padding: EdgeInsets.fromLTRB(24, topPadding, 24, bottomPadding),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: (constraints.maxHeight - bottomPadding - 8)
-                        .clamp(0.0, double.infinity),
-                  ),
+                  constraints: BoxConstraints(minHeight: copyMinHeight),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (index == 2) ...[
-                        // VSP Logo
                         Hero(
                           tag: 'app_logo',
                           child: Image.asset(
@@ -100,8 +99,6 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                         ),
                         const SizedBox(height: VSPSpacing.lg),
                       ],
-
-                      // Title
                       Text(
                         title,
                         style: const TextStyle(
@@ -113,10 +110,7 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                         ),
                         textAlign: TextAlign.center,
                       ),
-
                       const SizedBox(height: VSPSpacing.md),
-
-                      // Subtitle
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12.0),
                         child: Text(
@@ -134,10 +128,10 @@ class WelcomeOnboardingSlide extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
