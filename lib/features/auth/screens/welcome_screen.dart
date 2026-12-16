@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/ui/vsp_ui.dart';
 import '../../../core/config/app_env.dart';
@@ -33,7 +34,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       if (!mounted) return;
       if (AppEnv.isDemo) debugPrint('VSP_DEMO_WELCOME_RENDERED');
       final auth = Provider.of<AuthProvider>(context, listen: false);
-      final hasError = auth.errorMessage != null && auth.errorMessage!.isNotEmpty;
+      final hasError =
+          auth.errorMessage != null && auth.errorMessage!.isNotEmpty;
 
       if (hasError) {
         VSPFeedback.showError(context, auth.errorMessage!);
@@ -59,7 +61,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           height: 6,
           width: isActive ? 28.0 : 8.0,
           decoration: BoxDecoration(
-            color: isActive ? VSPColors.accent : VSPColors.textSecondary.withValues(alpha: 0.3),
+            color: isActive
+                ? VSPColors.accent
+                : VSPColors.textSecondary.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(3),
           ),
         );
@@ -105,10 +109,75 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
+  void _startAs(String type) {
+    context.read<AuthProvider>().setUserType(type);
+    context.push(
+      type == 'owner' ? '/create-account-owner' : '/create-account-player',
+    );
+  }
+
+  Widget _buildAuthActions(AppLocalizations l10n) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return ColoredBox(
+      color: VSPColors.background,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey('welcome-owner'),
+                      onPressed: () => _startAs('owner'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        foregroundColor: VSPColors.textPrimary,
+                        backgroundColor: VSPColors.surface,
+                      ),
+                      child: Text(
+                        ar ? 'أنا صاحب ملعب' : 'I own a venue',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: VSPSpacing.sm),
+                  Expanded(
+                    child: FilledButton(
+                      key: const ValueKey('welcome-player'),
+                      onPressed: () => _startAs('player'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        backgroundColor: VSPColors.accent,
+                        foregroundColor: VSPColors.background,
+                      ),
+                      child: Text(
+                        ar ? 'ابدأ كلاعب' : 'Start as a player',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              TextButton(
+                key: const ValueKey('welcome-login'),
+                onPressed: () => context.push('/login'),
+                style: TextButton.styleFrom(foregroundColor: VSPColors.accent),
+                child: Text(l10n.login, textAlign: TextAlign.center),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final double screenHeight = MediaQuery.of(context).size.height;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -120,98 +189,134 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       ),
       child: VSPScaffold(
         backgroundColor: VSPColors.background,
-        body: Stack(
+        body: Column(
           children: [
-            // 1. PageView for sliding onboarding content
-            PageView(
-              controller: _pageController,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentPage = index;
-                });
-              },
-              children: [
-                WelcomeOnboardingSlide(index: 0, screenHeight: screenHeight),
-                WelcomeOnboardingSlide(index: 1, screenHeight: screenHeight),
-                WelcomeOnboardingSlide(index: 2, screenHeight: screenHeight),
-              ],
-            ),
-
-            // 2. Fixed Top Safe Bar
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 24.0, right: 24.0, top: 12.0, bottom: 4.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Glass Back Arrow (Only visible when page > 0)
-                      _currentPage > 0
-                          ? VSPBackButton(
-                              onTap: () {
-                                _pageController.previousPage(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeInOut,
-                                );
-                              },
-                            )
-                          : const SizedBox(width: 38, height: 38),
-
-            // Language switch button + Skip button
-              Row(
-                children: [
-                  const WelcomeLanguageButton(),
-                  if (_currentPage < 2) ...[
-                    const SizedBox(width: VSPSpacing.sm),
-                    TextButton(
-                      onPressed: () => _pageController.animateToPage(
-                        2,
-                        duration: const Duration(milliseconds: 350),
-                        curve: Curves.easeInOut,
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: VSPColors.textSecondary.withValues(alpha: 0.7),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        minimumSize: const Size(48, 48),
-                      ),
-                      child: Text(
-                        l10n.skipButton,
-                        style: const TextStyle(fontSize: VspTypeSize.bodySmall, fontWeight: FontWeight.w500),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // 3. Fixed Bottom indicators & FAB (Only on Pages 0 & 1)
-            if (_currentPage < 2)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0, vertical: 16.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  children: [
+                    // 1. PageView for sliding onboarding content
+                    PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) {
+                        setState(() {
+                          _currentPage = index;
+                        });
+                      },
                       children: [
-                        _buildPageIndicator(),
-                        _buildNextFAB(),
+                        WelcomeOnboardingSlide(
+                          index: 0,
+                          screenHeight: constraints.maxHeight,
+                        ),
+                        WelcomeOnboardingSlide(
+                          index: 1,
+                          screenHeight: constraints.maxHeight,
+                        ),
+                        WelcomeOnboardingSlide(
+                          index: 2,
+                          screenHeight: constraints.maxHeight,
+                        ),
                       ],
                     ),
-                  ),
+
+                    // 2. Fixed Top Safe Bar
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        child: Padding(
+                          padding: const EdgeInsets.only(
+                            left: 24.0,
+                            right: 24.0,
+                            top: 12.0,
+                            bottom: 4.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Glass Back Arrow (Only visible when page > 0)
+                              _currentPage > 0
+                                  ? VSPBackButton(
+                                      onTap: () {
+                                        _pageController.previousPage(
+                                          duration: const Duration(
+                                            milliseconds: 300,
+                                          ),
+                                          curve: Curves.easeInOut,
+                                        );
+                                      },
+                                    )
+                                  : const SizedBox(width: 38, height: 38),
+
+                              // Language switch button + Skip button
+                              Row(
+                                children: [
+                                  const WelcomeLanguageButton(),
+                                  if (_currentPage < 2) ...[
+                                    const SizedBox(width: VSPSpacing.sm),
+                                    TextButton(
+                                      onPressed: () =>
+                                          _pageController.animateToPage(
+                                            2,
+                                            duration: const Duration(
+                                              milliseconds: 350,
+                                            ),
+                                            curve: Curves.easeInOut,
+                                          ),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: VSPColors.textSecondary
+                                            .withValues(alpha: 0.7),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 8,
+                                        ),
+                                        minimumSize: const Size(48, 48),
+                                      ),
+                                      child: Text(
+                                        l10n.skipButton,
+                                        style: const TextStyle(
+                                          fontSize: VspTypeSize.bodySmall,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // 3. Fixed Bottom indicators & FAB (Only on Pages 0 & 1)
+                    if (_currentPage < 2)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24.0,
+                              vertical: 16.0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildPageIndicator(),
+                                _buildNextFAB(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
+            ),
+            _buildAuthActions(l10n),
           ],
         ),
       ),
