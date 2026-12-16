@@ -5,7 +5,7 @@ on:
     branches: ['feat/vsp-recovery-gamification-ds']
   workflow_dispatch:
   push:
-    branches: ['dot/ux-emulator-fixture-20261216']
+    branches: ['dot/avatar-staging-v3-20261212', 'dot/ux-emulator-fixture-20261216']
 
 permissions:
   contents: read
@@ -78,6 +78,14 @@ jobs:
             --dart-define=PAYMOB_PUBLIC_KEY=offline_visual_fixture \
             --dart-define=OAUTH_REDIRECT_SCHEME=io.supabase.fluttervsp.staging
           find build/app/outputs -name '*.apk' -print
+      - name: Verify fixture APK identity and signature
+        run: |
+          build_tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk=build/app/outputs/flutter-apk/app-staging-release.apk
+          mkdir -p android-visual-evidence
+          test "$("$build_tools/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")" = "$VSP_VISUAL_PACKAGE"
+          "$build_tools/apksigner" verify --verbose --print-certs "$apk" > android-visual-evidence/apk-signature.txt
+          sha256sum "$apk" > android-visual-evidence/apk-sha256.txt
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
