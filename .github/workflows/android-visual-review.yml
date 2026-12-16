@@ -5,7 +5,7 @@ on:
     branches: ['feat/vsp-recovery-gamification-ds']
   workflow_dispatch:
   push:
-    branches: ['dot/avatar-staging-v3-20261212']
+    branches: ['dot/ux-emulator-fixture-20261216']
 
 permissions:
   contents: read
