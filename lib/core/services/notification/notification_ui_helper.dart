@@ -76,14 +76,13 @@ class NotificationUiHelper {
       final prefs = await SharedPreferences.getInstance();
       final soundEnabled = prefs.getBool('notif_sound') ?? true;
 
-      if (soundEnabled) {
-        HapticFeedback.heavyImpact();
-      }
-
       if (!context.mounted) return;
       final recipient = message.data['recipient_user_id']?.toString();
-      if (recipient == null || context.read<AuthProvider>().currentUser?.id != recipient) {
+      if (recipient == null || context.read<AuthProvider?>()?.currentUser?.id != recipient) {
         return;
+      }
+      if (soundEnabled) {
+        HapticFeedback.heavyImpact();
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -129,7 +128,8 @@ class NotificationUiHelper {
     String bookingId, {
     BookingRepository? repository,
   }) async {
-    final auth = context.read<AuthProvider>();
+    final auth = context.read<AuthProvider?>();
+    if (auth == null) return;
     final userId = auth.currentUser?.id;
     if (userId == null || bookingId.trim().isEmpty) return;
     final owner = auth.isOwner;
@@ -198,7 +198,8 @@ class NotificationUiHelper {
     BookingRepository? repository,
     bool isRescheduleRequest = false,
   }) async {
-    final auth = context.read<AuthProvider>();
+    final auth = context.read<AuthProvider?>();
+    if (auth == null) return;
     final userId = auth.currentUser?.id;
     if (userId == null || bookingId.trim().isEmpty) return;
     final owner = auth.isOwner;
