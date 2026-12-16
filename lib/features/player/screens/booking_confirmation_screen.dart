@@ -61,6 +61,10 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   String? _userTeamName;
   MonthlyFreeHourAward? _eligibleFreeHourAward;
   bool _useFreeHourAward = false;
+  bool _awardUnavailableForVenue = false;
+  bool _awardOutcomeUncertain = false;
+  bool _awardConfirmed = false;
+  String? _awardSelectionMessage;
   List<TimeSlotItem> _timeSlots = [];
   bool _isSlotsInitialized = false;
 
@@ -77,7 +81,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
       widget.stadium.ballPrice > 0 ? widget.stadium.ballPrice : 0;
 
   double get _totalPrice {
-    if (_useFreeHourAward && _selectedTimeSlots.length == 2) return 0.0;
+    if (_useFreeHourAward) return 0.0;
     double total = _selectedTimeSlots.length * _slotPrice;
     if (_isBallRented) total += _ballPrice;
     return total;
@@ -110,6 +114,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
       final teams = await TeamRepository().getUserTeams(userId);
       final primaryTeam = teams.isNotEmpty ? teams.first : null;
       MonthlyFreeHourAward? matchingAward;
+      var hasIssuedAward = false;
       if (!_isOpenJoin && !_isChallenge) {
         final stadiumGov = (widget.stadium.governorate ?? '')
             .trim()
@@ -119,7 +124,11 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
               .getTeamGamificationProfile(t.id);
           if (profile == null) continue;
           for (final award in profile.freeHourAwards) {
-            if (award.status == 'issued' &&
+            if (award.status != 'issued' || award.id.isEmpty) continue;
+            hasIssuedAward = true;
+            if (stadiumGov.isNotEmpty &&
+                widget.stadium.isVerified &&
+                !widget.stadium.isBlocked &&
                 award.governorate.trim().toLowerCase() == stadiumGov) {
               matchingAward = award;
               break;
@@ -128,8 +137,9 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
           if (matchingAward != null) break;
         }
       }
-      if (mounted) {
+      if (mounted && authProvider.currentUser?.uid == userId) {
         setState(() {
+          _awardUnavailableForVenue = hasIssuedAward && matchingAward == null;
           _userTeamId = primaryTeam?.id;
           _userTeamName = primaryTeam?.name;
           _eligibleFreeHourAward = matchingAward;
@@ -149,6 +159,31 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   }
 
   void _onTimeSlotTap(String slotKey, List<Booking> existingBookings) {
+    if (_isLoading || _awardConfirmed || _awardOutcomeUncertain) return;
+    if (_useFreeHourAward) {
+      final slots = BookingSlotCalculator.availableFreeHour(
+        startKey: slotKey,
+        schedule: _timeSlots,
+        stadium: widget.stadium,
+        selectedDate: _selectedDate,
+        existingBookings: existingBookings,
+        now: DateTime.now(),
+      );
+      setState(() {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        _awardSelectionMessage = slots.isEmpty
+            ? (ar
+                  ? 'الميعاد ده مفيهوش ساعة كاملة متاحة. اختار بداية تانية.'
+                  : 'A full hour is not available at that time. Choose another start.')
+            : null;
+        if (slots.isNotEmpty) {
+          _selectedTimeSlots
+            ..clear()
+            ..addAll(slots);
+        }
+      });
+      return;
+    }
     setState(() {
       final updated = BookingSlotCalculator.calculateNewSelectedSlots(
         slotKey: slotKey,
@@ -163,90 +198,128 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
     });
   }
 
-  Future<void> _handleBookingConfirmation() async {
-    if (_isLoading) return;
-    if (_useFreeHourAward && _eligibleFreeHourAward != null) {
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      if (_selectedTimeSlots.length != 2) {
-        VSPFeedback.showInfo(
-          context,
-          isArabic
-              ? 'جائزة الساعة المجانية تغطي ساعة واحدة بالضبط (فترتين متتاليتين).'
-              : 'Free hour award covers exactly 1 hour (2 consecutive slots).',
+  String _awardError(String? code, bool ar) => switch (code) {
+    'SLOT_ALREADY_BOOKED' || 'INVALID_STADIUM_WINDOW' =>
+      ar
+          ? 'الساعة المختارة ما بقتش متاحة.'
+          : 'The selected hour is no longer available.',
+    'STADIUM_UNAVAILABLE' || 'GOVERNORATE_MISMATCH_WITH_AWARD' =>
+      ar
+          ? 'الجائزة مش متاحة للملعب ده.'
+          : 'This venue is not eligible for the award.',
+    'AWARD_NOT_FOUND' || 'AWARD_ALREADY_USED_OR_VOID' || 'CAPTAIN_ONLY' =>
+      ar
+          ? 'الجائزة مش متاحة للاستخدام دلوقتي.'
+          : 'This award is no longer available.',
+    _ => ar ? 'تعذّر استخدام الجائزة.' : 'Could not redeem the award.',
+  };
+
+  Future<void> _confirmFreeHour() async {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final award = _eligibleFreeHourAward;
+    final selected = List<String>.of(_selectedTimeSlots);
+    final selectedDate = _selectedDate;
+    final auth = context.read<AuthProvider>();
+    final owner = auth.currentUser?.uid;
+    if (award == null || owner == null || selected.length != 2) {
+      VSPFeedback.showInfo(
+        context,
+        ar
+            ? 'اختار بداية ساعة متاحة لاستخدام الجائزة.'
+            : 'Choose the start of an available hour to use the award.',
+      );
+      return;
+    }
+
+    final bookingProvider = context.read<BookingProvider>();
+    setState(() => _isLoading = true);
+    var submitted = false;
+    try {
+      final existing = await bookingProvider
+          .getBookingsForStadium(widget.stadium.id, selectedDate)
+          .first
+          .timeout(const Duration(seconds: 4));
+      if (!mounted || auth.currentUser?.uid != owner) return;
+      final pair = BookingSlotCalculator.availableFreeHour(
+        startKey: selected.first,
+        schedule: _timeSlots,
+        stadium: widget.stadium,
+        selectedDate: selectedDate,
+        existingBookings: existing,
+        now: DateTime.now(),
+      );
+      if (pair.length != 2 || pair[1] != selected[1]) {
+        setState(
+          () => _awardSelectionMessage = _awardError('SLOT_ALREADY_BOOKED', ar),
         );
+        VSPFeedback.showInfo(context, _awardSelectionMessage!);
         return;
       }
-      setState(() => _isLoading = true);
-      try {
-        final sortedSlots = List<String>.from(_selectedTimeSlots)
-          ..sort(
-            (a, b) =>
-                BookingSlotCalculator.getSlotDateTime(
-                  slotKey: a,
-                  stadium: widget.stadium,
-                  selectedDate: _selectedDate,
-                ).compareTo(
-                  BookingSlotCalculator.getSlotDateTime(
-                    slotKey: b,
-                    stadium: widget.stadium,
-                    selectedDate: _selectedDate,
-                  ),
-                ),
+      final start = BookingSlotCalculator.getSlotDateTime(
+        slotKey: pair.first,
+        stadium: widget.stadium,
+        selectedDate: selectedDate,
+      );
+      submitted = true;
+      final reply = await GamificationRepository.instance
+          .bookStadiumWithMonthlyAward(
+            awardId: award.id,
+            stadiumId: widget.stadium.id,
+            startTime: start,
+            endTime: start.add(const Duration(hours: 1)),
           );
-        final startTime = BookingSlotCalculator.getSlotDateTime(
-          slotKey: sortedSlots.first,
-          stadium: widget.stadium,
-          selectedDate: _selectedDate,
-        );
-        final endTime = startTime.add(const Duration(hours: 1));
-        final bookingProvider = Provider.of<BookingProvider>(
-          context,
-          listen: false,
-        );
-        final res = await GamificationRepository.instance
-            .bookStadiumWithMonthlyAward(
-              awardId: _eligibleFreeHourAward!.id,
-              stadiumId: widget.stadium.id,
-              startTime: startTime,
-              endTime: endTime,
-            );
-        if (!mounted) return;
-        if (res['success'] == true && res['booking_id'] != null) {
-          final booking = await bookingProvider.getBookingById(
-            res['booking_id'].toString(),
-          );
-          if (!mounted) return;
-          setState(() => _isLoading = false);
-          if (booking != null) {
-            VSPFeedback.showSuccess(
-              context,
-              isArabic
-                  ? 'تم حجز الساعة المجانية بنجاح!'
-                  : 'Free hour booked successfully!',
-            );
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => BookingSuccessScreen(booking: booking),
-              ),
-            );
-            return;
-          }
+      if (!mounted || auth.currentUser?.uid != owner) return;
+      if (reply['success'] != true) {
+        if (reply['success'] != false || reply['error'] == 'UNKNOWN_ERROR') {
+          throw StateError('Award redemption was not acknowledged.');
         }
-        setState(() => _isLoading = false);
-        VSPFeedback.showError(
-          context,
-          res['error']?.toString() ??
-              (isArabic
-                  ? 'تعذر استبدال الساعة المجانية.'
-                  : 'Failed to redeem free hour.'),
+        setState(
+          () => _awardSelectionMessage = _awardError(
+            reply['error']?.toString(),
+            ar,
+          ),
         );
-      } catch (e) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          VSPFeedback.showError(context, e.toString());
-        }
+        VSPFeedback.showError(context, _awardSelectionMessage!);
+        return;
       }
+      setState(() {
+        _awardConfirmed = true;
+        _awardSelectionMessage = ar
+            ? 'الساعة اتحجزت. هتلاقي الحجز في حجوزاتي.'
+            : 'Your free hour is booked. Find it in My Bookings.';
+      });
+      final bookingId = reply['booking_id']?.toString();
+      if (bookingId == null || bookingId.isEmpty) return;
+      final booking = await bookingProvider.getBookingById(bookingId);
+      if (!mounted || auth.currentUser?.uid != owner || booking == null) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BookingSuccessScreen(booking: booking),
+        ),
+      );
+    } catch (_) {
+      if (!mounted || _awardConfirmed || auth.currentUser?.uid != owner) return;
+      setState(() {
+        _awardOutcomeUncertain = submitted;
+        _awardSelectionMessage = submitted
+            ? (ar
+                  ? 'النتيجة لسه مش مؤكدة. راجع حجوزاتي قبل ما تحاول تاني.'
+                  : 'The result is not confirmed. Check My Bookings before trying again.')
+            : (ar
+                  ? 'تعذّر التحقق من المواعيد. جرّب تاني.'
+                  : 'Could not check availability. Try again.');
+      });
+      VSPFeedback.showError(context, _awardSelectionMessage!);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _handleBookingConfirmation() async {
+    if (_isLoading || _awardConfirmed || _awardOutcomeUncertain) return;
+    if (_useFreeHourAward) {
+      await _confirmFreeHour();
       return;
     }
 
@@ -273,7 +346,14 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isSlotSelected = _selectedTimeSlots.isNotEmpty;
+    final canEditAward =
+        !_isLoading && !_awardConfirmed && !_awardOutcomeUncertain;
+    final isAr = l10n.localeName.startsWith('ar');
+    final isSlotSelected =
+        canEditAward &&
+        (_useFreeHourAward
+            ? _selectedTimeSlots.length == 2
+            : _selectedTimeSlots.isNotEmpty);
     final hasBallOption = widget.stadium.hasBall || _ballPrice > 0;
     final maxPlayers = widget.stadium.totalFieldCapacity > 1
         ? widget.stadium.totalFieldCapacity - 1
@@ -298,9 +378,11 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
             selectedDate: _selectedDate,
             operationalBaseDate: _operationalBaseDate,
             onDateChanged: (date) {
+              if (!canEditAward) return;
               setState(() {
                 _selectedDate = date;
                 _selectedTimeSlots.clear();
+                _awardSelectionMessage = null;
               });
             },
           );
@@ -318,7 +400,8 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                 BookingSlotStreamSection(
                   key: ValueKey(_selectedDate),
                   repeatSuggestion:
-                      widget.repeatSuggestion?.date == _selectedDate
+                      !_useFreeHourAward &&
+                          widget.repeatSuggestion?.date == _selectedDate
                       ? widget.repeatSuggestion
                       : null,
                   onSuggestedSlotsSelected: (slots) => setState(() {
@@ -334,6 +417,17 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                   onSlotTap: _onTimeSlotTap,
                   onRetry: () => setState(() {}),
                 ),
+                if (_awardSelectionMessage != null || _awardUnavailableForVenue)
+                  Padding(
+                    padding: const EdgeInsets.only(top: VSPSpacing.sm),
+                    child: Text(
+                      _awardSelectionMessage ??
+                          (isAr
+                              ? 'جائزة فريقك مش متاحة للملعب ده.'
+                              : 'Your team award is not available at this venue.'),
+                      style: const TextStyle(color: VSPColors.textSecondary),
+                    ),
+                  ),
                 if (_eligibleFreeHourAward != null &&
                     !_isOpenJoin &&
                     !_isChallenge) ...[
@@ -374,16 +468,24 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
                           ),
                           subtitle: Text(
                             isArabic
-                                ? 'ساعة مجانية 100% مدفوعة من VSP (اختر ساعة واحدة = فترتين).'
-                                : '100% VSP-funded 1 hour (select exactly 2 slots).',
+                                ? 'اختار وقت البداية. الجائزة بتغطي ساعة كاملة للملعب من غير إضافات.'
+                                : 'Choose a start time. The award covers one pitch hour, without extras.',
                             style: const TextStyle(
                               color: VSPColors.textSecondary,
                               fontSize: VspTypeSize.label,
                             ),
                           ),
                           value: _useFreeHourAward,
-                          onChanged: (val) =>
-                              setState(() => _useFreeHourAward = val),
+                          onChanged: !canEditAward
+                              ? null
+                              : (val) => setState(() {
+                                  _useFreeHourAward = val;
+                                  _awardSelectionMessage = null;
+                                  if (val) {
+                                    _selectedTimeSlots.clear();
+                                    _isBallRented = false;
+                                  }
+                                }),
                         ),
                       );
                     },
@@ -429,7 +531,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
         maxPlayersCount: maxPlayers,
         onPlayersCountChanged: (count) =>
             setState(() => _initialPlayersCount = count),
-        hasBallOption: hasBallOption,
+        hasBallOption: hasBallOption && !_useFreeHourAward,
         isBallRented: _isBallRented,
         onBallRentedChanged: (val) => setState(() => _isBallRented = val),
         ballPrice: _ballPrice,

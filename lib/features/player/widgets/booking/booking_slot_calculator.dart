@@ -137,6 +137,37 @@ class BookingSlotCalculator {
     return false;
   }
 
+  /// Selects exactly one hour starting at [startKey], without skipping a gap.
+  static List<String> availableFreeHour({
+    required String startKey,
+    required List<TimeSlotItem> schedule,
+    required Stadium stadium,
+    required DateTime selectedDate,
+    required List<Booking> existingBookings,
+    required DateTime now,
+  }) {
+    if (!schedule.any((entry) => entry.key == startKey)) return const [];
+    final start = getSlotDateTime(
+      slotKey: startKey, stadium: stadium, selectedDate: selectedDate,
+    );
+    final second = start.add(const Duration(minutes: 30));
+    for (final entry in schedule) {
+      if (getSlotDateTime(
+        slotKey: entry.key, stadium: stadium, selectedDate: selectedDate,
+      ) != second) {
+        continue;
+      }
+      final pair = [startKey, entry.key];
+      final review = reviewSelection(
+        selected: pair, schedule: schedule, stadium: stadium,
+        selectedDate: selectedDate, existingBookings: existingBookings, now: now,
+      );
+      return review.valid && review.conflict == null
+          ? List<String>.unmodifiable(pair) : const [];
+    }
+    return const [];
+  }
+
   /// Checks the client selection against fresh availability without changing
   /// its duration. The booking RPC still holds the entire interval atomically.
   static ({bool valid, DateTime? conflict, DateTime? laterStart}) reviewSelection({

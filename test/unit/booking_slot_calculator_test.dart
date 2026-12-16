@@ -77,6 +77,61 @@ void main() {
       expect(gap.valid, isFalse);
     });
 
+    test('free-hour pairs use the requested exact start and reject occupied halves or gaps', () {
+      final day = DateTime(2027, 2, 12);
+      final schedule = BookingSlotCalculator.generateDynamicTimeSlots(
+        stadium: testStadium, isArabic: false,
+      );
+      final start = schedule.first.key;
+      List<String> freeHour({
+        List<Booking> occupied = const [],
+        List<TimeSlotItem>? available,
+        DateTime? now,
+      }) => BookingSlotCalculator.availableFreeHour(
+        startKey: start, schedule: available ?? schedule, stadium: testStadium,
+        selectedDate: day, existingBookings: occupied, now: now ?? day,
+      );
+
+      expect(freeHour(), [start, schedule[1].key]);
+      expect(freeHour(available: [schedule[0], ...schedule.skip(2)]), isEmpty);
+      expect(freeHour(now: DateTime(2027, 2, 12, 16, 1)), isEmpty);
+      for (final hour in [DateTime(2027, 2, 12, 16), DateTime(2027, 2, 12, 16, 30)]) {
+        final occupied = Booking.fromDraft(
+          id: 'fixture-booked', userId: 'fixture-user',
+          status: BookingStatus.confirmed,
+          draft: BookingDraft(
+            stadiumId: testStadium.id, stadiumName: testStadium.name,
+            ownerId: testStadium.ownerId, startTime: hour,
+            endTime: hour.add(const Duration(minutes: 30)),
+            bookingType: BookingType.personal, totalPrice: 200,
+            isPrivate: true, rentBall: false,
+          ),
+        );
+        expect(freeHour(occupied: [occupied]), isEmpty, reason: 'Conflict at $hour, fixture ${occupied.startTime} to ${occupied.endTime}');
+      }
+    });
+
+    test('free-hour pair crosses midnight without moving to a different shift', () {
+      final stadium = Stadium(
+        id: 'fixture-overnight', name: 'Overnight', location: 'Aswan',
+        ownerId: 'fixture-owner', imageUrl: '', type: 'Football', size: '5 VS 5',
+        baths: 0, cafeteria: 0, playersPerTeam: 5, totalFieldCapacity: 10, pricePerHour: 400,
+        basePrice: 400, area: '', openingTime: '11:00 PM', closingTime: '01:00 AM',
+      );
+      final day = DateTime(2027, 2, 12);
+      final schedule = BookingSlotCalculator.generateDynamicTimeSlots(
+        stadium: stadium, isArabic: true,
+      );
+      final pair = BookingSlotCalculator.availableFreeHour(
+        startKey: schedule[1].key, schedule: schedule, stadium: stadium,
+        selectedDate: day, existingBookings: const [], now: day,
+      );
+      expect(pair, [schedule[1].key, schedule[2].key]);
+      expect(BookingSlotCalculator.getSlotDateTime(
+        slotKey: pair.last, stadium: stadium, selectedDate: day,
+      ), DateTime(2027, 2, 13));
+    });
+
     test('generateDynamicTimeSlots creates 30-min intervals correctly', () {
       final slots = BookingSlotCalculator.generateDynamicTimeSlots(
         stadium: testStadium,
