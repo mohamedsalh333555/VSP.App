@@ -11,7 +11,7 @@ import '../../utils/vsp_feedback.dart';
 import '../logger_service.dart';
 import '../../repositories/booking_repository.dart';
 import '../../repositories/chat_repository.dart';
-import '../../../features/owner/screens/owner_bookings_screen.dart';
+import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../features/owner/screens/owner_ledger_screen.dart';
 import '../../../data/models.dart';
 import '../../../features/player/screens/match_details_screen.dart';
@@ -21,6 +21,43 @@ import '../../../features/player/screens/chat_screen.dart';
 /// Helper for presenting in-app notification snackbars and performing target screen navigation.
 class NotificationUiHelper {
   const NotificationUiHelper._();
+
+  static final _activeBookingRoutes = <(String, String)>{};
+
+  static bool isRescheduleRequest(String? type) => const {
+    'reschedule_request',
+    'reschedule_requested',
+    'booking_reschedule_request',
+  }.contains(type?.trim().toLowerCase());
+
+  static int inboxPriority(AppNotification notification) {
+    if (notification.isRead) return 2;
+    final type = notification.type.trim().toLowerCase();
+    if (isRescheduleRequest(type) || const {
+      'challenge',
+      'match_result_pending',
+      'stadium_verification_needed',
+      'no_show_dispute',
+    }.contains(type)) {
+      return 0;
+    }
+    return 1;
+  }
+
+
+  static bool _mayViewBooking(Booking booking, String userId, bool isOwner) {
+    if (isOwner) return booking.ownerId == userId;
+    return booking.createdByUserId == userId ||
+        booking.joinedUserIds.contains(userId);
+  }
+
+  static bool _sameSession(
+    BuildContext context,
+    AuthProvider auth,
+    String userId,
+    bool owner,
+  ) => context.mounted && auth.currentUser?.id == userId && auth.isOwner == owner;
+
 
   /// Displays foreground in-app floating banner when not currently on the active chat screen.
   static Future<void> showInAppAlert({
@@ -44,6 +81,10 @@ class NotificationUiHelper {
       }
 
       if (!context.mounted) return;
+      final recipient = message.data['recipient_user_id']?.toString();
+      if (recipient == null || context.read<AuthProvider>().currentUser?.id != recipient) {
+        return;
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -83,15 +124,25 @@ class NotificationUiHelper {
   }
 
   /// Navigates to the chat screen for a given booking ID.
-  static Future<void> navigateToChat(BuildContext context, String bookingId, {BookingRepository? repository}) async {
+  static Future<void> navigateToChat(
+    BuildContext context,
+    String bookingId, {
+    BookingRepository? repository,
+  }) async {
+    final auth = context.read<AuthProvider>();
+    final userId = auth.currentUser?.id;
+    if (userId == null || bookingId.trim().isEmpty) return;
+    final owner = auth.isOwner;
+    final key = (userId, bookingId);
+    if (!_activeBookingRoutes.add(key)) return;
     try {
       final repo = repository ?? SupabaseBookingRepository();
       final booking = await repo.getBookingById(bookingId);
-      if (booking == null || !context.mounted) return;
-
-      final auth = Provider.of<AuthProvider>(context, listen: false);
-      final userId = auth.currentUser?.id;
-      if (userId == null) return;
+      if (!context.mounted || !_sameSession(context, auth, userId, owner) ||
+          booking == null || booking.id != bookingId ||
+          !_mayViewBooking(booking, userId, owner)) {
+        return;
+      }
 
       final otherUserId = <String>[
         booking.ownerId,
@@ -103,7 +154,7 @@ class NotificationUiHelper {
       );
 
       if (otherUserId.isEmpty) {
-        Navigator.push(
+        await Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => booking.bookingType == BookingType.openJoin
               ? MatchDetailsScreen(bookingId: booking.id)
@@ -119,11 +170,11 @@ class NotificationUiHelper {
         contextId: booking.id,
       );
 
-      if (!context.mounted) return;
+      if (!context.mounted || !_sameSession(context, auth, userId, owner)) return;
       final conversationId = chat['id']?.toString();
       if (conversationId == null || conversationId.isEmpty) return;
 
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => ChatScreen(
@@ -135,35 +186,122 @@ class NotificationUiHelper {
       );
     } catch (e) {
       VSPLogger.e('Error navigating to chat', e);
+    } finally {
+      _activeBookingRoutes.remove(key);
     }
   }
 
-  /// Navigates to the proper booking details screen based on the user role.
-  static Future<void> navigateToBooking(BuildContext context, String bookingId, {BookingRepository? repository}) async {
+  /// Rechecks the booking and signed-in actor before opening an exact record.
+  static Future<void> navigateToBooking(
+    BuildContext context,
+    String bookingId, {
+    BookingRepository? repository,
+    bool isRescheduleRequest = false,
+  }) async {
+    final auth = context.read<AuthProvider>();
+    final userId = auth.currentUser?.id;
+    if (userId == null || bookingId.trim().isEmpty) return;
+    final owner = auth.isOwner;
+    final key = (userId, bookingId);
+    if (!_activeBookingRoutes.add(key)) return;
     try {
       final repo = repository ?? SupabaseBookingRepository();
       final booking = await repo.getBookingById(bookingId);
-      if (booking != null && context.mounted) {
-        final auth = Provider.of<AuthProvider>(context, listen: false);
-        if (auth.isOwner) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const OwnerBookingsScreen()),
-          );
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => booking.bookingType == BookingType.openJoin
-                  ? MatchDetailsScreen(bookingId: booking.id)
-                  : PlayerBookingDetailsScreen(booking: booking),
-            ),
-          );
-        }
+      if (!context.mounted || !_sameSession(context, auth, userId, owner)) return;
+      if (booking == null || booking.id != bookingId ||
+          !_mayViewBooking(booking, userId, owner)) {
+        _bookingUnavailable(context);
+        return;
+      }
+      if (isRescheduleRequest &&
+          (booking.rescheduleStatus == 'accepted' ||
+           booking.rescheduleStatus == 'rejected' ||
+           booking.status == BookingStatus.cancelled)) {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+          content: Text(ar ? 'تم التعامل مع الطلب' : 'This request has already been handled'),
+        ));
+      }
+      if (owner) {
+        await _showOwnerBooking(context, booking, userId);
+      } else {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => booking.bookingType == BookingType.openJoin
+                ? MatchDetailsScreen(bookingId: booking.id)
+                : PlayerBookingDetailsScreen(booking: booking),
+          ),
+        );
       }
     } catch (e) {
       VSPLogger.e('Error navigating to booking', e);
+      if (context.mounted && _sameSession(context, auth, userId, owner)) _bookingUnavailable(context);
+    } finally {
+      _activeBookingRoutes.remove(key);
     }
+  }
+
+  static void _bookingUnavailable(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      content: Text(ar ? 'تفاصيل الحجز مش متاحة دلوقتي' : 'Booking details are not available right now'),
+    ));
+  }
+
+  static Future<void> _showOwnerBooking(
+    BuildContext context,
+    Booking booking,
+    String ownerId,
+  ) async {
+    final auth = context.read<AuthProvider>();
+    await showDialog<void>(
+      context: context,
+      builder: (_) => ListenableBuilder(
+        listenable: auth,
+        builder: (dialogContext, _) {
+        final labels = AppLocalizations.of(dialogContext)!;
+        final material = MaterialLocalizations.of(dialogContext);
+        final ar = Localizations.localeOf(dialogContext).languageCode == 'ar';
+        final allowed = auth.isOwner && auth.currentUser?.id == ownerId;
+        final start = booking.startTime.toLocal();
+        final end = booking.endTime.toLocal();
+        final status = switch (booking.status) {
+          BookingStatus.confirmed || BookingStatus.upcoming => labels.confirmed,
+          BookingStatus.pending => labels.pending,
+          BookingStatus.completed => labels.completed,
+          BookingStatus.cancelled => ar ? 'ملغي' : 'Cancelled',
+          BookingStatus.expired => ar ? 'منتهي' : 'Expired',
+          BookingStatus.noShow => ar ? 'لم يحضر' : 'No show',
+        };
+        return AlertDialog(
+          scrollable: true,
+          title: Text(labels.bookingDetailsTitle),
+          content: allowed
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(booking.stadiumName, key: const ValueKey('notification-booking-stadium')),
+                    const SizedBox(height: VSPSpacing.sm),
+                    Text(material.formatFullDate(start)),
+                    Text('${material.formatTimeOfDay(TimeOfDay.fromDateTime(start))} – '
+                         '${material.formatTimeOfDay(TimeOfDay.fromDateTime(end))}'),
+                    const SizedBox(height: VSPSpacing.sm),
+                    Text(status),
+                  ],
+                )
+              : Text(ar ? 'تفاصيل الحجز مش متاحة دلوقتي' : 'Booking details are not available right now'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(labels.close),
+            ),
+          ],
+        );
+        },
+      ),
+    );
   }
 
   /// Navigates to championship details and reports async/sync route failures cleanly.

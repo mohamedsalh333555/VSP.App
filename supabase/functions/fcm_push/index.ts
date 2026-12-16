@@ -39,8 +39,10 @@ serve(async (req: Request) => {
     }
 
     const userId = record.user_id || record.userId;
-    const title = record.title || "VSP Sports";
-    const body = record.body || record.message || "";
+    // Lock-screen notifications must not carry amounts, contact data or chat text.
+    // The signed-in app inbox continues to show the full notification record.
+    const title = "VSP";
+    const body = "Open VSP to see your update. افتح VSP لمراجعة التنبيه.";
     const type = record.type || "info";
 
     const [{ data: deviceRows }, { data: userData }] = await Promise.all([
@@ -104,6 +106,7 @@ serve(async (req: Request) => {
             click_action: "FLUTTER_NOTIFICATION_CLICK",
             type: String(type),
             notification_id: String(record.id || ""),
+            recipient_user_id: String(userId),
             bookingId,
             tournamentId,
             championship_id: tournamentId,

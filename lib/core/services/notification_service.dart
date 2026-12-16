@@ -64,6 +64,24 @@ class NotificationService {
  }
 
  GlobalKey<NavigatorState>? _navigatorKey;
+ final _seenDeliveryIds = <(String, String)>{};
+ bool _claimDelivery(String userId, Object? rawId) {
+   final rowId = rawId?.toString().trim();
+   if (rowId == null || rowId.isEmpty) return true;
+   final key = (userId, rowId);
+   if (!_seenDeliveryIds.add(key)) return false;
+   if (_seenDeliveryIds.length > 256) {
+     _seenDeliveryIds.remove(_seenDeliveryIds.first);
+   }
+   return true;
+ }
+
+ bool _isCurrentUser(String userId) =>
+     Supabase.instance.client.auth.currentUser?.id == userId;
+
+ bool _matchesRecipient(Map<String, dynamic> data, String userId) =>
+     data['recipient_user_id']?.toString() == userId;
+
 
  Future<void> _storeDeviceToken(String userId, String token) async {
    if (token.trim().isEmpty) return;
@@ -117,13 +135,17 @@ class NotificationService {
    });
 
    _foregroundMessageSubscription ??= FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+     final userId = Supabase.instance.client.auth.currentUser?.id;
+     if (userId == null || !_matchesRecipient(message.data, userId)) return;
      final bookingId = message.data['bookingId']?.toString();
      final type = message.data['type']?.toString();
      if (type == 'chat' && ChatScreen.activeBookingId == bookingId) return;
-     if (!await _shouldShowNotification(type)) return;
-     if (message.notification != null) {
+     if (!await _shouldShowNotification(type) || !_isCurrentUser(userId)) return;
+     if (message.notification != null && _claimDelivery(userId, message.data['notification_id'])) {
        await _showLocalNotification(message);
-       NotificationUiHelper.showInAppAlert(context: _navigatorKey?.currentContext, message: message);
+       if (_isCurrentUser(userId)) {
+         NotificationUiHelper.showInAppAlert(context: _navigatorKey?.currentContext, message: message);
+       }
      }
    });
 
@@ -188,6 +210,8 @@ class NotificationService {
    if (kIsWeb) return;
    final prefs = await SharedPreferences.getInstance();
    if (!(prefs.getBool('notif_general') ?? true) || !(prefs.getBool('notif_match_reminders') ?? true)) return;
+   final userId = Supabase.instance.client.auth.currentUser?.id;
+   if (userId == null) return;
    final reminderTime = matchTime.subtract(const Duration(hours: 2));
    if (reminderTime.isBefore(DateTime.now())) return;
    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
@@ -199,7 +223,7 @@ class NotificationService {
      bookingId.hashCode, 'Match Reminder',
      'Your match at $stadiumName starts in 2 hours! Don\'t forget your gear.',
      const NotificationDetails(android: androidDetails),
-     payload: jsonEncode({'type': 'booking', 'id': bookingId}),
+     payload: jsonEncode({'type': 'booking', 'bookingId': bookingId, 'recipient_user_id': userId}),
    );
    VSPLogger.i('Scheduled reminder for $bookingId at $reminderTime');
  }
@@ -207,23 +231,29 @@ class NotificationService {
  void _handleNotificationClick(Map<String, dynamic> data) async {
    final context = _navigatorKey?.currentContext;
    if (context == null) return;
-   final type = data['type']?.toString();
-   final bookingId = (data['bookingId'] ?? data['booking_id'])?.toString();
-   final teamId = (data['teamId'] ?? data['team_id'])?.toString();
-   final tournamentId = (data['tournamentId'] ?? data['tournament_id'] ?? data['championship_id'] ?? data['championshipId'])?.toString();
-   VSPLogger.i('Handling notification click: type=$type, bookingId=$bookingId, teamId=$teamId, tournamentId=$tournamentId');
+   final auth = context.read<AuthProvider>();
+   final userId = auth.currentUser?.id;
+   if (userId == null) return;
+   final type = data['type']?.toString().toLowerCase();
+   final assertedRecipient = data['recipient_user_id']?.toString();
+   if (assertedRecipient != null && assertedRecipient != userId) return;
+   final qualified = assertedRecipient == userId && type != 'subscription';
+   final bookingId = qualified ? (data['bookingId'] ?? data['booking_id'])?.toString() : null;
+   final teamId = qualified ? (data['teamId'] ?? data['team_id'])?.toString() : null;
+   final tournamentId = qualified
+       ? (data['tournamentId'] ?? data['tournament_id'] ?? data['championship_id'] ?? data['championshipId'])?.toString()
+       : null;
    if (bookingId != null && bookingId.isNotEmpty) {
      if (type == 'chat') {
-       NotificationUiHelper.navigateToChat(context, bookingId);
-       return;
+       await NotificationUiHelper.navigateToChat(context, bookingId);
+     } else {
+       await NotificationUiHelper.navigateToBooking(
+         context,
+         bookingId,
+         isRescheduleRequest: NotificationUiHelper.isRescheduleRequest(type),
+       );
      }
-     try {
-       GoRouter.of(context).push('/match/$bookingId');
-       return;
-     } catch (_) {
-       NotificationUiHelper.navigateToBooking(context, bookingId);
-       return;
-     }
+     return;
    }
    if (teamId != null && teamId.isNotEmpty) {
      try { GoRouter.of(context).push('/team/$teamId'); return; } catch (_) {}
@@ -232,7 +262,7 @@ class NotificationService {
       NotificationUiHelper.navigateToChampionship(context, tournamentId);
       return;
     }
-    if (type == 'payout' || type == 'ledger') {
+    if (qualified && (type == 'payout' || type == 'ledger')) {
       final isOwner = context.read<AuthProvider>().isOwner;
       if (isOwner) {
         NotificationUiHelper.navigateToOwnerLedger(context, useRouter: true);
@@ -260,8 +290,8 @@ class NotificationService {
    );
    await _localNotifications.show(
      message.hashCode,
-     message.notification?.title,
-     message.notification?.body,
+     'VSP',
+     'Open VSP to see your update. افتح VSP لمراجعة التنبيه.',
      details,
      payload: jsonEncode(message.data),
    );
@@ -308,7 +338,14 @@ class NotificationService {
          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: userId),
          callback: (payload) async {
            final record = payload.newRecord;
-           if (record.isEmpty || !await _shouldShowNotification(record['type']?.toString())) return;
+           if (record.isEmpty ||
+               record['user_id']?.toString() != userId ||
+               !_isCurrentUser(userId) ||
+               !await _shouldShowNotification(record['type']?.toString()) ||
+               !_isCurrentUser(userId) ||
+               !_claimDelivery(userId, record['id'])) {
+             return;
+           }
            const androidDetails = AndroidNotificationDetails(
              'vsp_default_channel', 'VSP General Notifications',
              importance: Importance.max, priority: Priority.high, icon: 'ic_notification',
@@ -320,11 +357,12 @@ class NotificationService {
            );
            await _localNotifications.show(
              record['id'].hashCode,
-             record['title']?.toString() ?? 'إشعار جديد',
-             record['body']?.toString() ?? '',
+             'VSP',
+             'Open VSP to see your update. افتح VSP لمراجعة التنبيه.',
              details,
              payload: jsonEncode({
                'type': record['type']?.toString() ?? 'info',
+               'recipient_user_id': userId,
                if (record['booking_id'] != null) 'bookingId': record['booking_id'].toString(),
                if (record['team_id'] != null) 'teamId': record['team_id'].toString(),
                if (record['tournament_id'] != null) 'tournamentId': record['tournament_id'].toString(),

@@ -39,10 +39,16 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
   @override
   Widget build(BuildContext context) {
     final labels = AppLocalizations.of(context)!;
+    final isCurrent = _userId.isNotEmpty &&
+        context.watch<AuthProvider>().currentUser?.id == _userId;
     final stackedActions = MediaQuery.sizeOf(context).width < 370 &&
         MediaQuery.textScalerOf(context).scale(1) > 1.25;
     final markAll = TextButton(
-      onPressed: () => _repository.markAllAsRead(_userId),
+      onPressed: !isCurrent ? null : () {
+        if (context.read<AuthProvider>().currentUser?.id == _userId) {
+          _repository.markAllAsRead(_userId);
+        }
+      },
       child: Text(
         labels.markAll,
         style: const TextStyle(color: VSPColors.accent, fontSize: VspTypeSize.bodySmall),
@@ -70,7 +76,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
               )
             : null,
       ),
-      body: StreamBuilder<List<AppNotification>>(
+      body: !isCurrent ? const SizedBox.shrink() : StreamBuilder<List<AppNotification>>(
         stream: _notificationsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -87,7 +93,13 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
             );
           }
 
-          final notifications = snapshot.data ?? [];
+          final notifications = [...?snapshot.data]..sort((left, right) {
+            final rank = NotificationUiHelper.inboxPriority(left)
+                .compareTo(NotificationUiHelper.inboxPriority(right));
+            if (rank != 0) return rank;
+            final recency = right.createdAt.compareTo(left.createdAt);
+            return recency == 0 ? left.id.compareTo(right.id) : recency;
+          });
 
           if (notifications.isEmpty) {
             final auth = Provider.of<AuthProvider>(context, listen: false);
@@ -135,6 +147,7 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                     ),
                   ),
                   onDismissed: (_) {
+                    if (context.read<AuthProvider>().currentUser?.id != _userId) return;
                     final deletedItem = notification;
                     final isArabic =
                         Localizations.localeOf(context).languageCode == 'ar';
@@ -158,6 +171,10 @@ class _NotificationsCenterScreenState extends State<NotificationsCenterScreen> {
                           label: isArabic ? 'تراجع' : 'Undo',
                           textColor: VSPColors.accent,
                           onPressed: () {
+                            if (!mounted ||
+                                this.context.read<AuthProvider>().currentUser?.id != _userId) {
+                              return;
+                            }
                             _repository.sendNotification(
                               _userId,
                               deletedItem,
@@ -273,16 +290,7 @@ class _NotificationCard extends StatelessWidget {
                           ? 'عرض تفاصيل التحدي'
                           : 'View Challenge Details',
                       height: 44,
-                      onPressed: () {
-                        repository.markNotificationAsRead(
-                          userId,
-                          notification.id,
-                        );
-                        NotificationUiHelper.navigateToBooking(
-                          context,
-                          notification.bookingId!,
-                        );
-                      },
+                      onPressed: () => _onNotificationTap(context),
                     ),
                   ],
                 ],
@@ -295,6 +303,7 @@ class _NotificationCard extends StatelessWidget {
   }
 
   void _onNotificationTap(BuildContext context) {
+    if (userId.isEmpty || context.read<AuthProvider>().currentUser?.id != userId) return;
     if (!notification.isRead) {
       repository.markNotificationAsRead(userId, notification.id);
     }
@@ -304,12 +313,16 @@ class _NotificationCard extends StatelessWidget {
     final bookingId = notification.bookingId;
     final metadata = notification.metadata ?? {};
 
-    if (bookingId != null && bookingId.isNotEmpty) {
+    if (type != 'subscription' && bookingId != null && bookingId.isNotEmpty) {
       if (type == 'chat') {
         NotificationUiHelper.navigateToChat(context, bookingId);
         return;
       }
-      NotificationUiHelper.navigateToBooking(context, bookingId);
+      NotificationUiHelper.navigateToBooking(
+        context,
+        bookingId,
+        isRescheduleRequest: NotificationUiHelper.isRescheduleRequest(type),
+      );
       return;
     }
 
@@ -324,7 +337,7 @@ class _NotificationCard extends StatelessWidget {
     // Historical 'subscription' notifications fall through safely to the informational dialog.
     final tournamentId =
         (metadata['tournament_id'] ?? metadata['championship_id'])?.toString();
-    if (tournamentId != null && tournamentId.isNotEmpty) {
+    if (type != 'subscription' && tournamentId != null && tournamentId.isNotEmpty) {
       NotificationUiHelper.navigateToChampionship(context, tournamentId);
       return;
     }
