@@ -24,6 +24,7 @@ import 'package:app_links/app_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/services/vsp_time_service.dart';
 import 'core/navigation/app_router.dart';
+import 'core/navigation/deep_link_replay_queue.dart';
 import 'dart:async';
 
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -280,6 +281,10 @@ class _MaterialAppWithRouter extends StatefulWidget {
 
 class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  late final GoRouter _router;
+ late final app_auth.AuthProvider _authProvider;
+ final _deepLinkQueue = DeepLinkReplayQueue();
+ bool _replayScheduled = false;
+ static const _pendingLinkKey = 'pending_deep_link';
  late final AppLinks _appLinks;
  StreamSubscription<Uri>? _linkSubscription;
  StreamSubscription<AuthState>? _authSub;
@@ -287,8 +292,10 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  @override
  void initState() {
  super.initState();
- final authProvider = Provider.of<app_auth.AuthProvider>(context, listen: false);
- _router = AppRouter.createRouter(authProvider, navigatorKey);
+ _authProvider = context.read<app_auth.AuthProvider>();
+ _router = AppRouter.createRouter(_authProvider, navigatorKey);
+ _authProvider.addListener(_schedulePendingDeepLink);
+ _router.routeInformationProvider.addListener(_schedulePendingDeepLink);
  _initDeepLinks();
 
     // Listen to Supabase Auth State changes for Password Recovery
@@ -300,7 +307,7 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
           return;
         }
         if (data.event == AuthChangeEvent.signedIn || data.event == AuthChangeEvent.tokenRefreshed) {
-          unawaited(_replayPendingDeepLink());
+          _schedulePendingDeepLink();
         }
       });
     } catch (e) {
@@ -309,77 +316,121 @@ class _MaterialAppWithRouterState extends State<_MaterialAppWithRouter> {
  }
 
  void _initDeepLinks() {
- _appLinks = AppLinks();
-
- // Check for initial link when app starts
- _appLinks.getInitialLink().then((uri) {
- if (uri != null) _handleDeepLink(uri);
-   unawaited(_replayPendingDeepLink());
- });
-
- // Listen to incoming links while app is running
- _linkSubscription = _appLinks.uriLinkStream.listen((uri) {
- _handleDeepLink(uri);
- });
+   _appLinks = AppLinks();
+   unawaited(_appLinks.getInitialLink().then((uri) {
+     if (!mounted) return;
+     if (uri != null) _queueIncomingLink(uri);
+     _schedulePendingDeepLink();
+   }, onError: (Object _) => VSPLogger.w('Could not read the initial app link')));
+   _linkSubscription = _appLinks.uriLinkStream.listen(
+     _queueIncomingLink,
+     onError: (Object _) => VSPLogger.w('App link stream unavailable'),
+   );
  }
 
-  Future<void> _replayPendingDeepLink() async {
-   // Links opened from WhatsApp can arrive before authentication/profile loading
-   // finishes. Replay exactly once after the authenticated player is ready.
-   for (var attempt = 0; attempt < 20; attempt++) {
+ bool get _canDeliverDeepLink {
+   if (!mounted || _authProvider.isInitializing ||
+       !_authProvider.isAuthenticated || _authProvider.isGhostUser ||
+       navigatorKey.currentContext == null ||
+       context.read<RemoteConfigService>().isMaintenanceMode) {
+     return false;
+   }
+   final user = _authProvider.userModel;
+   if (user == null || !user.isRegistrationComplete ||
+       !user.isEmailVerified || user.isBlocked) {
+     return false;
+   }
+   if (!_authProvider.isAdmin) {
+     final phoneDigits = (user.phone ?? '').replaceAll(RegExp(r'\D'), '');
+     if (phoneDigits.length < 9 || phoneDigits.length > 12) return false;
+     if (_authProvider.isOwner && (!user.hasStadium || !user.isOnboardingConfirmed)) return false;
+   }
+   return _router.routeInformationProvider.value.uri.path != '/set-new-password';
+ }
+
+ void _schedulePendingDeepLink() {
+   if (!mounted || _replayScheduled) return;
+   _replayScheduled = true;
+   WidgetsBinding.instance.addPostFrameCallback((_) {
+     _replayScheduled = false;
+     if (mounted) _queueDeepLinkWork(_replayPendingDeepLink);
+   });
+ }
+
+ void _queueDeepLinkWork(Future<void> Function() action) {
+   unawaited(_deepLinkQueue.serialize(action).catchError((Object _) {
+     // Never log invitation codes or OAuth URL parameters.
+     VSPLogger.w('App link could not be delivered');
+   }));
+ }
+
+ void _queueIncomingLink(Uri uri) {
+   _queueDeepLinkWork(() async {
      if (!mounted) return;
-     final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
-     if (auth.isAuthenticated && auth.userModel?.isRegistrationComplete == true) {
-       final prefs = await SharedPreferences.getInstance();
-       final raw = prefs.getString('pending_deep_link');
-       if (raw == null || raw.isEmpty) return;
-       await prefs.remove('pending_deep_link');
-       final uri = Uri.tryParse(raw);
-       if (uri == null) return;
-       _handleDeepLink(uri);
+     if (DeepLinkHelper.isOAuthCallback(uri)) {
+       final role = uri.queryParameters['role'];
+       if (role == 'owner' || role == 'player') {
+         _authProvider.setUserType(role!);
+         final prefs = await SharedPreferences.getInstance();
+         await prefs.setString('pending_oauth_role', role);
+         await SecureStorageService.writeSecure('pending_oauth_role', role);
+       }
        return;
      }
-     await Future<void>.delayed(const Duration(milliseconds: 250));
-   }
+
+     final parsed = DeepLinkHelper.parse(uri);
+     final valid = _isDeliverableLink(parsed);
+     if (!_canDeliverDeepLink) {
+       if (valid) {
+         final prefs = await SharedPreferences.getInstance();
+         await prefs.setString(_pendingLinkKey, uri.toString());
+         if (mounted) _schedulePendingDeepLink();
+       }
+       return;
+     }
+
+     _dispatchDeepLink(valid ? parsed : null);
+     if (valid) {
+       final prefs = await SharedPreferences.getInstance();
+       await prefs.remove(_pendingLinkKey);
+     }
+   });
  }
 
- void _handleDeepLink(Uri uri) {
-    debugPrint('⚡ Handling deep link: scheme=${uri.scheme}, host=${uri.host}, path=${uri.path}');
-    final auth = Provider.of<app_auth.AuthProvider>(context, listen: false);
+ static bool _isDeliverableLink(ParsedDeepLink? parsed) =>
+     parsed != null &&
+     (parsed.id.isNotEmpty || parsed.type == 'open' || parsed.type == 'payment-complete');
 
- // 1. Supabase OAuth callback bypass
- if (DeepLinkHelper.isOAuthCallback(uri)) {
- debugPrint(' OAuth callback detected — forwarding to Supabase auth handler.');
- final role = uri.queryParameters['role'];
- if (role != null && (role == 'owner' || role == 'player')) {
- auth.setUserType(role);
- SharedPreferences.getInstance().then((prefs) => prefs.setString('pending_oauth_role', role));
- SecureStorageService.writeSecure('pending_oauth_role', role);
- }
- return;
- }
-
- // 2. Auth Guard: حفظ الرابط لوقت لاحق إن لم يكن مسجلاً
- if (!auth.isAuthenticated || auth.userModel?.isRegistrationComplete != true) {
- debugPrint(' Saving pending deep link for after login: $uri');
- SharedPreferences.getInstance().then((prefs) => prefs.setString('pending_deep_link', uri.toString()));
- return;
+ Future<void> _replayPendingDeepLink() async {
+   if (!_canDeliverDeepLink) return;
+   final prefs = await SharedPreferences.getInstance();
+   if (!_canDeliverDeepLink) return;
+   final raw = prefs.getString(_pendingLinkKey);
+   if (raw == null || raw.isEmpty) return;
+   final uri = Uri.tryParse(raw);
+   final parsed = uri == null ? null : DeepLinkHelper.parse(uri);
+   _dispatchDeepLink(_isDeliverableLink(parsed) ? parsed : null);
+   await prefs.remove(_pendingLinkKey);
  }
 
- // 3. التحليل والتوجيه الآمن
- final parsed = DeepLinkHelper.parse(uri);
- if (parsed != null) {
- _router.push(parsed.routePath);
- } else {
- debugPrint(' Invalid or unrecognized deep link: $uri');
- _router.go('/');
- }
+ void _dispatchDeepLink(ParsedDeepLink? parsed) {
+   final target = parsed?.routePath ?? '/link-unavailable';
+   final now = DateTime.now();
+   if (_deepLinkQueue.wasJustDispatched(target, now)) return;
+   final pushed = _router.push<void>(target);
+   _deepLinkQueue.markDispatched(target, now);
+   unawaited(pushed.then<void>((_) {}, onError: (Object _, StackTrace _) {
+     VSPLogger.w('Navigation could not open a shared link');
+   }));
  }
 
  @override
  void dispose() {
  _linkSubscription?.cancel();
  _authSub?.cancel();
+ _authProvider.removeListener(_schedulePendingDeepLink);
+ _router.routeInformationProvider.removeListener(_schedulePendingDeepLink);
+ _router.dispose();
  super.dispose();
  }
 

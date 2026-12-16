@@ -10,13 +10,10 @@ import '../../features/player/screens/player_home_screen.dart';
 import '../../core/ui/tokens/vsp_tokens.dart';
 import 'dart:async';
 import '../services/remote_config_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../utils/deep_link_helper.dart';
 import '../services/logger_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'offline_error_screen.dart';
 
-import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class RootScreen extends StatefulWidget {
@@ -28,7 +25,6 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
  Timer? _loadingTimeout;
- bool _deepLinkChecked = false;
  // ignore: unused_field
  bool _loadingTimedOut = false;
 
@@ -36,15 +32,9 @@ class _RootScreenState extends State<RootScreen> {
  void initState() {
  super.initState();
  _initRemoteConfig();
- // Trigger location check and pending deep link check after first frame
  WidgetsBinding.instance.addPostFrameCallback((_) {
- final auth = Provider.of<AuthProvider>(context, listen: false);
- // معالجة الرابط العميق المعلق بعد نجاح التحقق والدخول
- if (auth.isAuthenticated && auth.userModel != null) {
- _deepLinkChecked = true;
- _handlePendingDeepLink();
- }
-
+ if (!mounted) return;
+ final auth = context.read<AuthProvider>();
  // Safety Net: If user is authenticated but userModel never loads within
  // 5 seconds (e.g. Firestore offline), show a Connection Error screen.
  if (auth.isAuthenticated && auth.userModel == null) {
@@ -55,26 +45,6 @@ class _RootScreenState extends State<RootScreen> {
  });
  }
  });
- }
-
- // دالة استرجاع وتوجيه المستخدم للرابط العميق المعلق بشكل آمن ومتوافق مع جميع الهياكل
- Future<void> _handlePendingDeepLink() async {
- try {
- final prefs = await SharedPreferences.getInstance();
- final String? pendingLink = prefs.getString('pending_deep_link');
- if (pendingLink != null && mounted) {
- VSPLogger.i('Recovering pending deep link');
- await prefs.remove('pending_deep_link'); // حذف الرابط فوراً لمنع التكرار
-
- final uri = Uri.parse(pendingLink);
- final parsed = DeepLinkHelper.parse(uri);
- if (parsed != null && mounted) {
- GoRouter.of(context).push(parsed.routePath);
- }
- }
- } catch (e, stackTrace) {
- VSPLogger.e('Failed to process pending deep link', e, stackTrace);
- }
  }
 
  Future<void> _initRemoteConfig() async {
@@ -149,18 +119,6 @@ class _RootScreenState extends State<RootScreen> {
      backgroundColor: VSPColors.background,
      body: Center(child: CircularProgressIndicator(color: VSPColors.accent)),
    );
- }
-
- // Reactive Deep Link recovery safety net
- if (auth.isAuthenticated && auth.userModel != null && !_deepLinkChecked) {
- _deepLinkChecked = true;
- WidgetsBinding.instance.addPostFrameCallback((_) {
- if (mounted) {
- _handlePendingDeepLink();
- }
- });
- } else if (!auth.isAuthenticated && _deepLinkChecked) {
- _deepLinkChecked = false;
  }
 
  return AnnotatedRegion<SystemUiOverlayStyle>(

@@ -124,6 +124,12 @@ class AppRouter {
  builder: (context, state) => const SuspendedAccountScreen(),
  ),
  GoRoute(
+ path: '/link-unavailable',
+ builder: (context, state) => _LinkUnavailableScreen(
+   playerOnly: state.uri.queryParameters['reason'] == 'player-only',
+ ),
+ ),
+ GoRoute(
  path: '/collective/:inviteToken',
  builder: (context, state) {
    final inviteToken = state.pathParameters['inviteToken'] ?? '';
@@ -200,7 +206,7 @@ class AppRouter {
  return StadiumDetailsScreen(stadium: snapshot.data!);
  }
  if (snapshot.connectionState == ConnectionState.done && snapshot.data == null) {
- return const RootScreen();
+ return const _LinkUnavailableScreen();
  }
  return const Scaffold(
  backgroundColor: VSPColors.background,
@@ -324,6 +330,7 @@ class AppRouter {
 
   // 8. Owner flow gating
  if (isOwner) {
+ if (path.startsWith('/collective/')) return '/link-unavailable?reason=player-only';
  if (path.startsWith('/match/') || path.startsWith('/team/')) {
  return '/owner';
  }
@@ -354,4 +361,40 @@ class AppRouter {
 
  return null;
  }
+}
+
+class _LinkUnavailableScreen extends StatelessWidget {
+  const _LinkUnavailableScreen({this.playerOnly = false});
+  final bool playerOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Scaffold(
+      appBar: AppBar(title: Text(ar ? 'الرابط غير متاح' : 'Link unavailable')),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(VSPSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  playerOnly
+                      ? (ar ? 'افتح دعوة المباراة بحساب لاعب.' : 'Open this match invitation with a player account.')
+                      : (ar ? 'تعذّر فتح الرابط. اتأكد إن الرابط صحيح وجرب تاني.' : 'Could not open this link. Check it and try again.'),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: VSPSpacing.md),
+                TextButton(
+                  onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+                  child: Text(ar ? 'رجوع' : 'Back'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
