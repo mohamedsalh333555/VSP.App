@@ -35,6 +35,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  bool _governorateMismatch = false;
 
  Future<void> _searchPlayer() async {
+ if (_isSearching) return;
  final phone = _phoneController.text.trim();
  if (phone.isEmpty) return;
 
@@ -109,11 +110,14 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  Row(
  mainAxisAlignment: MainAxisAlignment.spaceBetween,
  children: [
- Text(
- isArabic ? 'إضافة لاعب للفريق' : 'Add Team Member',
- style: Theme.of(context).textTheme.displaySmall,
+ Expanded(
+   child: Text(
+     isArabic ? 'إضافة لاعب للفريق' : 'Add Team Member',
+     style: Theme.of(context).textTheme.displaySmall,
+   ),
  ),
  IconButton(
+ tooltip: isArabic ? 'إغلاق' : 'Close',
  onPressed: () => Navigator.pop(context),
  icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary),
  ),
@@ -128,6 +132,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  child: TextField(
  controller: _phoneController,
  keyboardType: TextInputType.phone,
+ textDirection: TextDirection.ltr,
  style: Theme.of(context).textTheme.bodyMedium,
  decoration: InputDecoration(
  hintText: isArabic ? 'مثال: 01012345678' : 'e.g. 01012345678',

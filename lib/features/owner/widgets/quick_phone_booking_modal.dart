@@ -322,25 +322,28 @@ class _QuickPhoneBookingModalState extends State<QuickPhoneBookingModal> {
               ),
               const SizedBox(height: VspSpace.tight),
 
-              // Unified Subtitle Line
-              Row(
+              Wrap(
+                spacing: VSPSpacing.sm,
+                runSpacing: VSPSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 13),
-                  const SizedBox(width: VSPSpacing.xs),
-                  Text(
-                    widget.stadium.name,
-                    style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Iconsax.location_copy, color: VSPColors.textSecondary, size: 13),
+                      const SizedBox(width: VSPSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          widget.stadium.name,
+                          style: const TextStyle(color: Colors.white70, fontSize: VspTypeSize.label, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: VspSpace.tight),
-                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dateStr,
                     style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label),
                   ),
-                  const SizedBox(width: VspSpace.tight),
-                  const Text('•', style: TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
-                  const SizedBox(width: VspSpace.tight),
                   Text(
                     dynamicSlotWindow,
                     style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.w700, fontSize: VspTypeSize.label),

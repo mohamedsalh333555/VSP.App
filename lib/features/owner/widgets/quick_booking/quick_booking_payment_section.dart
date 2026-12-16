@@ -64,8 +64,10 @@ class QuickBookingPaymentSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Payment & Received Amount Section
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: VSPSpacing.sm,
+          runSpacing: VSPSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               isAr ? 'المبلغ المستلم / المدفوع (ج.م)' : 'Amount Received (EGP)',
