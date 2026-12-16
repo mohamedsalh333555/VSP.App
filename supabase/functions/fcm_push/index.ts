@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { SignJWT, importPKCS8 } from "https://deno.land/x/jose@v4.14.4/index.ts";
+import { privacyEnvelope } from "./privacy_envelope.ts";
 declare const Deno: any;
 
 serve(async (req: Request) => {
@@ -33,17 +34,11 @@ serve(async (req: Request) => {
     }
 
     const payload = await req.json();
-    const record = payload.record || payload;
-    if (!record || (!record.user_id && !record.userId)) {
-      return new Response(JSON.stringify({ error: "Invalid payload: missing user_id" }), { status: 400 });
+    const envelope = privacyEnvelope(payload?.record ?? payload);
+    if (!envelope) {
+      return new Response(JSON.stringify({ error: "Invalid notification recipient" }), { status: 400 });
     }
-
-    const userId = record.user_id || record.userId;
-    // Lock-screen notifications must not carry amounts, contact data or chat text.
-    // The signed-in app inbox continues to show the full notification record.
-    const title = "VSP";
-    const body = "Open VSP to see your update. افتح VSP لمراجعة التنبيه.";
-    const type = record.type || "info";
+    const { userId, notification, data } = envelope;
 
     const [{ data: deviceRows }, { data: userData }] = await Promise.all([
       supabase.from("user_device_tokens").select("token").eq("user_id", userId),
@@ -58,11 +53,6 @@ serve(async (req: Request) => {
     if (fcmTokens.length === 0) {
       return new Response(JSON.stringify({ status: "skipped", reason: "no_fcm_token" }), { status: 200 });
     }
-
-    const metadata = typeof record.metadata === "object" && record.metadata !== null ? record.metadata : {};
-    const bookingId = String(record.booking_id || record.bookingId || metadata.booking_id || metadata.bookingId || "");
-    const tournamentId = String(metadata.championship_id || metadata.tournament_id || metadata.tournamentId || record.championship_id || record.tournament_id || "");
-    const teamId = String(metadata.team_id || metadata.teamId || record.team_id || record.teamId || "");
 
     const firebaseJsonStr = Deno.env.get("FIREBASE_JSON") || Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
     if (!firebaseJsonStr) throw new Error("FIREBASE_JSON secret is missing");
@@ -101,17 +91,8 @@ serve(async (req: Request) => {
       const fcmMessage = {
         message: {
           token: fcmToken,
-          notification: { title, body },
-          data: {
-            click_action: "FLUTTER_NOTIFICATION_CLICK",
-            type: String(type),
-            notification_id: String(record.id || ""),
-            recipient_user_id: String(userId),
-            bookingId,
-            tournamentId,
-            championship_id: tournamentId,
-            teamId,
-          },
+          notification,
+          data,
           android: {
             priority: "HIGH",
             notification: {
@@ -148,7 +129,7 @@ serve(async (req: Request) => {
     }
 
     if (invalidTokens.length) {
-      await supabase.from("user_device_tokens").delete().in("token", invalidTokens);
+      await supabase.from("user_device_tokens").delete().eq("user_id", userId).in("token", invalidTokens);
     }
 
     return new Response(JSON.stringify({
