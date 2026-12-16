@@ -11,6 +11,7 @@ import '../../../data/models.dart';
 import '../../../shared/widgets/vsp_empty_state.dart';
 import '../../../shared/widgets/vsp_error_state.dart';
 import '../../../shared/widgets/vsp_fade_in_item.dart';
+import '../widgets/user_bookings/booking_response_priority.dart';
 import '../widgets/user_bookings/pending_booking_card.dart';
 import '../widgets/user_bookings/open_join_booking_card.dart';
 import '../widgets/user_bookings/player_booking_card.dart';
@@ -40,8 +41,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
     final userId = authProvider.currentUser?.uid;
     if (userId != null) {
       bookingProvider.loadUserBookings(userId);
-      final team = await TeamRepository().getUserTeam(userId);
-      if (mounted) {
+      final repository = context.read<TeamRepository?>() ?? TeamRepository();
+      final team = await repository.getUserTeam(userId);
+      if (mounted && authProvider.currentUser?.uid == userId) {
         setState(() => _myTeamId = team?.id);
       }
     }
@@ -66,6 +68,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final currentUserId = context.watch<app_auth.AuthProvider>().currentUser?.uid;
 
     return VSPScaffold(
       backgroundColor: VSPDSSemanticColors.background,
@@ -142,22 +145,55 @@ class _BookingsScreenState extends State<BookingsScreen> {
               color: VSPDSSemanticColors.accent,
               backgroundColor: VSPDSSemanticColors.surface,
               child: Builder(builder: (context) {
-                final pendingCount = data.pending.length;
-                final upcomingCount = data.upcoming.length;
-                final historyCount = data.history.length;
+                final response = BookingResponsePriority.nextReschedule(
+                  data.upcoming, userId: currentUserId, now: DateTime.now(),
+                );
+                final responseId = response?.id;
+                final upcoming = data.upcoming.where((booking) => booking.id != responseId).toList();
+                final pending = data.pending.where((booking) => booking.id != responseId).toList();
+                final history = data.history.where((booking) => booking.id != responseId).toList();
+                final pendingCount = pending.length;
+                final upcomingCount = upcoming.length;
+                final historyCount = history.length;
                 final hasUpcoming = upcomingCount > 0;
                 final hasHistory = historyCount > 0;
 
                 return ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: VSPDSScrollPadding.forList(context, hasFloatingNavBar: true, top: VSPDSSpacing.sm),
-                  itemCount: pendingCount +
+                  itemCount: (response == null ? 0 : 1) + pendingCount +
                       (hasUpcoming ? 1 + upcomingCount : 0) +
                       (hasHistory ? 1 + historyCount : 0),
                   itemBuilder: (context, index) {
                     var cursor = index;
 
-                    // Visual priority: Upcoming → Pending → History.
+                    if (response != null) {
+                      if (cursor == 0) {
+                        return Padding(
+                          key: ValueKey('booking-needs-response-${response.id}'),
+                          padding: const EdgeInsets.only(bottom: VSPDSSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isArabic ? 'محتاج ردّك' : 'Needs your response',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: VSPDSSpacing.sm),
+                              if (response.bookingType == BookingType.openJoin)
+                                OpenJoinBookingCard(booking: response, isHistory: false)
+                              else
+                                PlayerBookingCard(
+                                  booking: response, isHistory: false, myTeamId: _myTeamId,
+                                ),
+                            ],
+                          ),
+                        );
+                      }
+                      cursor--;
+                    }
+
+                    // Ordinary order remains upcoming, pending, then history.
                     if (hasUpcoming) {
                       if (cursor == 0) {
                         return Padding(
@@ -171,7 +207,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       cursor -= 1;
 
                       if (cursor < upcomingCount) {
-                        final booking = data.upcoming[cursor];
+                        final booking = upcoming[cursor];
                         return VSPFadeInItem(
                           index: cursor,
                           child: Padding(
@@ -198,7 +234,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: VSPDSSpacing.sm),
                         child: PendingBookingCard(
-                          pendingBooking: data.pending[cursor],
+                          pendingBooking: pending[cursor],
                           isArabic: isArabic,
                         ),
                       );
@@ -217,7 +253,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                       }
                       cursor -= 1;
 
-                      final booking = data.history[cursor];
+                      final booking = history[cursor];
                       return VSPFadeInItem(
                         index: cursor + upcomingCount,
                         child: Padding(
