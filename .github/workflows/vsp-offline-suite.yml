@@ -1,0 +1,82 @@
+name: VSP isolated Flutter regression
+
+on:
+  push:
+    branches: ['dot/ux-offline-suite-20261216']
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline partition ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Prepare synthetic-only configuration and dependencies
+        run: |
+          cat > lib/core/config/app_env.dart <<'DART'
+          class AppEnv {
+            static bool get isDemo => true;
+            static String get supabaseUrl => 'http://127.0.0.1:1';
+            static String get supabaseAnonKey => 'offline_visual_fixture_not_a_real_key';
+            static String get paymobPublicKey => 'offline_visual_fixture';
+            static String? get googleWebClientId => null;
+            static String? get googleIosClientId => null;
+            static String get oauthRedirectScheme => 'io.supabase.fluttervsp.staging';
+          }
+          DART
+          flutter pub get
+          flutter gen-l10n
+          node scripts/check_mobile_design_contract.mjs
+          node scripts/design_lint.mjs
+      - name: Run tests with only loopback available
+        shell: bash
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          FLUTTER_SUPPRESS_ANALYTICS: 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p offline-suite-evidence
+          git rev-parse HEAD > offline-suite-evidence/source-sha.txt
+          git ls-files 'test/*_test.dart' |
+            grep -Ev '/(db_live_verification_test|simulate_human_traffic_test|app_core_logic_test|tournament_logic_test)\.dart$' |
+            awk -v part="$SHARD_INDEX" '(NR-1)%4 == part' > offline-suite-evidence/cases.txt
+          test -s offline-suite-evidence/cases.txt
+          cat > "$RUNNER_TEMP/vsp-offline-run.sh" <<'BASH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          namespace_owner="$1"
+          shift
+          ip link set lo up
+          test "$(ip -o link show | awk -F': ' '{print $2}')" = lo
+          ip route show > offline-suite-evidence/network.txt
+          test ! -s offline-suite-evidence/network.txt
+          printf '%s\n' 'Loopback only; no IPv4 or IPv6 egress' >> offline-suite-evidence/network.txt
+          exec sudo -u "$namespace_owner" --preserve-env=PATH,HOME,PUB_CACHE,FLUTTER_ROOT,FLUTTER_SUPPRESS_ANALYTICS bash -c '
+            set -euo pipefail
+            mapfile -t cases < offline-suite-evidence/cases.txt
+            flutter --no-version-check test --no-pub --reporter expanded --concurrency 3 "${cases[@]}"
+          '
+          BASH
+          sudo --preserve-env=PATH,HOME,PUB_CACHE,FLUTTER_ROOT,FLUTTER_SUPPRESS_ANALYTICS             unshare --net bash "$RUNNER_TEMP/vsp-offline-run.sh" "$(id -un)" 2>&1 |
+            tee offline-suite-evidence/results.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vsp-offline-regression-partition-${{ matrix.shard }}
+          path: offline-suite-evidence/
+          if-no-files-found: warn
+          retention-days: 7
