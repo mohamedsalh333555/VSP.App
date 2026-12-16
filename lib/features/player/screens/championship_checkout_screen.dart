@@ -16,6 +16,7 @@ import '../../../data/models.dart';
 import '../../../shared/widgets/primary_button.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../widgets/championship_checkout/checkout_championship_header.dart';
+import '../widgets/championship_checkout/tournament_lineup_session.dart';
 import '../widgets/championship_checkout/checkout_financial_card.dart';
 import '../widgets/championship_checkout/checkout_guest_players_section.dart';
 import '../widgets/championship_checkout/checkout_squad_requirement_card.dart';
@@ -49,18 +50,40 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   bool _isCheckingExistingOrder = false;
   String? _orderToken;
   String? _orderReference;
+  late final TournamentLineupSession _lineupSession;
+  late final TournamentLineupScope _lineupScope;
+  late final int _lineupGeneration;
 
   bool get _checkingPaymentOnly => _orderReference != null ||
       (_checkoutReceipt != null && !_checkoutReceipt!.canStartPayment);
 
   bool _isSameCaptain(String? id) => mounted && id != null &&
-      id == widget.team.captainId && context.read<AuthProvider>().currentUser?.uid == id;
+      id == widget.team.captainId && id == _lineupScope.captainId &&
+      widget.team.id == _lineupScope.teamId &&
+      widget.championship.id == _lineupScope.tournamentId &&
+      context.read<AuthProvider>().currentUser?.uid == id &&
+      _lineupSession.owns(_lineupScope, _lineupGeneration);
+
+  void _saveLineup() {
+    if (!_isSameCaptain(_lineupScope.captainId)) return;
+    _lineupSession.save(_lineupScope, _lineupGeneration,
+        memberIds: _selectedPlayerIds, guests: _offlineGuestNames);
+  }
+
+  void _forgetLineup() => _lineupSession.forget(_lineupScope, _lineupGeneration);
 
   PaymobFeePolicy? _feePolicy;
 
   @override
   void initState() {
     super.initState();
+    final auth = context.read<AuthProvider>();
+    _lineupSession = TournamentLineupSession.bind(auth,
+        currentAccount: () => auth.currentUser?.uid, addAuthListener: auth.addListener);
+    _lineupScope = (captainId: widget.team.captainId, teamId: widget.team.id,
+        tournamentId: widget.championship.id);
+    _lineupGeneration = _lineupSession.generation;
+    if (!_isSameCaptain(auth.currentUser?.uid)) return;
     _loadTeamMembers();
     _loadFeePolicy();
     if (widget.championship.entryFee > 0) _loadCheckoutStatus();
@@ -85,6 +108,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       if (!_isSameCaptain(captain)) return;
       final receipt = await _readCheckout(captain!);
       if (!_isSameCaptain(captain)) return;
+      if (receipt.state == TournamentCheckoutState.registered) _forgetLineup();
       setState(() => _checkoutReceipt = receipt);
     } catch (_) {
       if (mounted) {
@@ -104,6 +128,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   Future<void> _loadTeamMembers() async {
     try {
       final response = await UserRepository().getUserSummariesByIds(widget.team.memberUids);
+      if (!_isSameCaptain(_lineupScope.captainId)) return;
       _teamMembers = List<Map<String, dynamic>>.from(response);
     } catch (e) {
       debugPrint('Error loading team members: $e');
@@ -119,9 +144,19 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       }
     }
 
-    if (!mounted) return;
+    if (!_isSameCaptain(_lineupScope.captainId)) return;
     final captainId = widget.team.captainId;
-    if (widget.team.memberUids.contains(captainId) && !_selectedPlayerIds.contains(captainId)) {
+    final restored = _checkoutReceipt?.state == TournamentCheckoutState.registered
+        ? null
+        : _lineupSession.restore(_lineupScope, _lineupGeneration,
+            availableMembers: widget.team.memberUids,
+            maximum: widget.championship.maxPlayersPerTeam);
+    if (restored != null) {
+      _selectedPlayerIds.addAll(restored.memberIds);
+      _offlineGuestNames.addAll(restored.guests);
+    }
+    if (widget.championship.maxPlayersPerTeam > 0 &&
+        widget.team.memberUids.contains(captainId) && !_selectedPlayerIds.contains(captainId)) {
       _selectedPlayerIds.add(captainId);
     }
 
@@ -143,12 +178,13 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       _offlineGuestNames.add(name);
       _guestController.clear();
     });
+    _saveLineup();
   }
 
   Future<void> _pasteFromWhatsApp() async {
     final captain = context.read<AuthProvider>().currentUser?.uid;
     final parsedNames = await RosterParserUtils.showImportSquadDialog(context);
-    if (!_isSameCaptain(captain) || _checkingPaymentOnly || _isSubmitting) return;
+    if (!_isSameCaptain(captain) || _checkingPaymentOnly || _isCheckingExistingOrder || _isSubmitting) return;
     if (parsedNames.isEmpty) {
       if (mounted) VSPFeedback.showError(context, 'لم يتم العثور على أسماء واضحة في النص الملصوق.');
       return;
@@ -168,6 +204,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     });
 
     if (addedCount > 0 && mounted) {
+      _saveLineup();
       HapticFeedback.mediumImpact();
       final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       VSPFeedback.showSuccess(
@@ -315,6 +352,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     if (!mounted) return;
     setState(() => _checkoutReceipt = receipt);
     if (receipt.state == TournamentCheckoutState.registered) {
+      _forgetLineup();
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -363,7 +401,9 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       isPaid: false,
     );
 
-    if (success && mounted) {
+    if (!mounted || !_isSameCaptain(_lineupScope.captainId)) return;
+    if (success) {
+      _forgetLineup();
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -376,7 +416,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
           ),
         ),
       );
-    } else if (mounted) {
+    } else {
       final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       VSPFeedback.showError(
         context,
@@ -391,10 +431,21 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final auth = Provider.of<AuthProvider>(context, listen: false);
+    final auth = context.watch<AuthProvider>();
     final captainId = widget.team.captainId;
-    final canManage = captainId.isNotEmpty && captainId == auth.currentUser?.uid;
-    final canEditSquad = canManage && !_checkingPaymentOnly && !_isSubmitting;
+    final canManage = _isSameCaptain(auth.currentUser?.uid);
+    if (!canManage) {
+      return Scaffold(
+        appBar: AppBar(title: Text(isArabic ? 'تسجيل البطولة' : 'Tournament registration')),
+        body: Center(child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(isArabic
+              ? 'افتح التسجيل من الحساب الحالي لكابتن الفريق.'
+              : 'Open registration from the current team captain account.'),
+        )),
+      );
+    }
+    final canEditSquad = !_checkingPaymentOnly && !_isCheckingExistingOrder && !_isSubmitting;
 
     final minPlayers = widget.championship.minPlayersPerTeam;
     final maxPlayers = widget.championship.maxPlayersPerTeam;
@@ -483,6 +534,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
                     _selectedPlayerIds.add(memberId);
                   }
                 });
+                _saveLineup();
               },
             ),
             const SizedBox(height: VSPSpacing.lg),
@@ -495,7 +547,11 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
               totalCount: totalCount,
               onAddGuest: () { if (canEditSquad) _addGuestPlayer(); },
               onPasteFromWhatsApp: () async { if (canEditSquad) await _pasteFromWhatsApp(); },
-              onRemoveGuest: (name) { if (canEditSquad) setState(() => _offlineGuestNames.remove(name)); },
+              onRemoveGuest: (name) {
+                if (!canEditSquad) return;
+                setState(() => _offlineGuestNames.remove(name));
+                _saveLineup();
+              },
             ),
             const SizedBox(height: VSPSpacing.xl),
 
