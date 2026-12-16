@@ -26,8 +26,14 @@ class GlobalSearchScreen extends StatefulWidget {
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   late TextEditingController _searchController;
   bool _isSearching = false;
-  Map<String, List<dynamic>> _results = {'stadiums': [], 'teams': [], 'championships': []};
-  
+  bool _searchFailed = false;
+  int _searchRevision = 0;
+  Map<String, List<dynamic>> _results = {
+    'stadiums': [],
+    'teams': [],
+    'championships': [],
+  };
+
   // Recent searches will be populated from user interaction
   final List<String> _recentSearches = [];
   Timer? _debounce;
@@ -37,34 +43,45 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     super.initState();
     _searchController = TextEditingController(text: widget.initialQuery);
     if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
-      _performSearch(widget.initialQuery!);
+      _requestSearch(widget.initialQuery!, debounce: false);
     }
   }
 
-  void _onSearchChanged(String query) {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      _performSearch(query);
+  void _requestSearch(String raw, {bool debounce = true}) {
+    _debounce?.cancel();
+    final query = raw.trim();
+    final revision = ++_searchRevision;
+    setState(() {
+      _results = const {'stadiums': [], 'teams': [], 'championships': []};
+      _searchFailed = false;
+      _isSearching = query.isNotEmpty;
     });
+    if (query.isEmpty) return;
+    if (debounce) {
+      _debounce = Timer(const Duration(milliseconds: 500), () {
+        _performSearch(query, revision);
+      });
+    } else {
+      _performSearch(query, revision);
+    }
   }
 
-  Future<void> _performSearch(String query) async {
-    if (query.isEmpty) {
-      setState(() {
-        _results = {'stadiums': [], 'teams': [], 'championships': []};
-        _isSearching = false;
-      });
-      return;
-    }
-
-    setState(() => _isSearching = true);
-    
-    final repository = context.read<SearchRepository?>() ?? SearchRepository();
-    final results = await repository.globalUnifiedSearch(query);
-    
-    if (mounted) {
+  Future<void> _performSearch(String query, int revision) async {
+    try {
+      final repository =
+          context.read<SearchRepository?>() ?? SearchRepository();
+      final results = await repository
+          .globalUnifiedSearch(query)
+          .timeout(const Duration(seconds: 10));
+      if (!mounted || revision != _searchRevision) return;
       setState(() {
         _results = results;
+        _isSearching = false;
+      });
+    } catch (_) {
+      if (!mounted || revision != _searchRevision) return;
+      setState(() {
+        _searchFailed = true;
         _isSearching = false;
       });
     }
@@ -77,7 +94,6 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     super.dispose();
   }
 
-
   Future<void> _openCollectiveInviteCode() async {
     var enteredCode = '';
     final ar = Localizations.localeOf(context).languageCode == 'ar';
@@ -85,14 +101,16 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text(
-          ar ? 'كود التجميعية' : 'Collective match code',
-        ),
+        title: Text(ar ? 'كود التجميعية' : 'Collective match code'),
         content: TextField(
           onChanged: (value) => enteredCode = value,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.2),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.2,
+          ),
           decoration: InputDecoration(
             hintText: ar ? 'مثال: AB12CD34' : 'e.g. AB12CD34',
             hintStyle: const TextStyle(color: VSPColors.textSecondary),
@@ -105,9 +123,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ar ? 'إلغاء' : 'Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(ar ? 'إلغاء' : 'Cancel'),
+          ),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, enteredCode.trim().toUpperCase()),
+            onPressed: () =>
+                Navigator.pop(ctx, enteredCode.trim().toUpperCase()),
             child: Text(ar ? 'فتح' : 'Open'),
           ),
         ],
@@ -119,7 +141,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     if (!mounted) return;
     final token = data?['invite_token']?.toString();
     if (token == null || token.isEmpty) {
-      VSPFeedback.showError(context, ar ? 'كود التجميعية غير صالح أو انتهى.' : 'The collective match code is invalid or expired.');
+      VSPFeedback.showError(
+        context,
+        ar
+            ? 'كود التجميعية غير صالح أو انتهى.'
+            : 'The collective match code is invalid or expired.',
+      );
       return;
     }
     await CollectiveMatchInviteSheet.showForInvite(
@@ -139,7 +166,9 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       appBar: AppBar(
         backgroundColor: VSPColors.background,
         elevation: 0,
-        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 72 : null,
+        toolbarHeight: MediaQuery.textScalerOf(context).scale(1) > 1.3
+            ? 72
+            : null,
         title: TextField(
           controller: _searchController,
           autofocus: widget.initialQuery == null,
@@ -149,34 +178,48 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             hintStyle: const TextStyle(color: VSPColors.textSecondary),
             border: InputBorder.none,
           ),
-          onChanged: (val) => _onSearchChanged(val),
+          onChanged: _requestSearch,
+          onSubmitted: (value) {
+            final term = value.trim();
+            if (term.isEmpty) return;
+            _recentSearches.remove(term);
+            _recentSearches.insert(0, term);
+            if (_recentSearches.length > 6) _recentSearches.removeLast();
+            _requestSearch(term, debounce: false);
+          },
         ),
         actions: [
           if (_searchController.text.isNotEmpty)
             IconButton(
-              icon: const Icon(Iconsax.close_circle_copy, color: VSPColors.textSecondary),
+              icon: const Icon(
+                Iconsax.close_circle_copy,
+                color: VSPColors.textSecondary,
+              ),
               tooltip: ar ? 'مسح البحث' : 'Clear search',
               onPressed: () {
                 _searchController.clear();
-                _performSearch('');
+                _requestSearch('', debounce: false);
               },
             ),
         ],
       ),
       body: _isSearching
-          ? const Center(child: CircularProgressIndicator(color: VSPColors.accent))
+          ? const Center(
+              child: CircularProgressIndicator(color: VSPColors.accent),
+            )
           : SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, 
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(
                 left: VSPSpacing.md,
                 right: VSPSpacing.md,
                 top: VSPSpacing.md,
-                bottom: MediaQuery.of(context).viewInsets.bottom + VSPSpacing.md,
+                bottom:
+                    MediaQuery.of(context).viewInsets.bottom + VSPSpacing.md,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_searchController.text.isEmpty) ...[
+                  if (_searchController.text.trim().isEmpty) ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(VspSpace.inset),
@@ -195,45 +238,109 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               color: VSPColors.surfaceAlt,
                               borderRadius: BorderRadius.circular(VSPRadius.md),
                             ),
-                            child: const Icon(Iconsax.key_copy, color: VSPColors.accent),
+                            child: const Icon(
+                              Iconsax.key_copy,
+                              color: VSPColors.accent,
+                            ),
                           ),
                           const SizedBox(width: VSPSpacing.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(ar ? 'كود التجميعية' : 'Collective match code', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                                Text(
+                                  ar
+                                      ? 'كود التجميعية'
+                                      : 'Collective match code',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          TextButton(onPressed: _openCollectiveInviteCode, child: Text(ar ? 'فتح' : 'Open')),
+                          TextButton(
+                            onPressed: _openCollectiveInviteCode,
+                            child: Text(ar ? 'فتح' : 'Open'),
+                          ),
                         ],
                       ),
                     ),
-                    Text(AppLocalizations.of(context)!.recentSearches, style: const TextStyle(color: VSPColors.textSecondary, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: VSPSpacing.md),
-                    Wrap(
-                      spacing: 8,
-                      children: _recentSearches.map((s) => ActionChip(
-                        label: Text(s, style: const TextStyle(color: Colors.black)),
-                        backgroundColor: VSPColors.accent.withValues(alpha: 0.8),
-                        onPressed: () {
-                          _searchController.text = s;
-                          _performSearch(s);
-                        },
-                      )).toList(),
+                    if (_recentSearches.isNotEmpty) ...[
+                      Text(
+                        AppLocalizations.of(context)!.recentSearches,
+                        style: const TextStyle(
+                          color: VSPColors.textSecondary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: VSPSpacing.md),
+                      Wrap(
+                        spacing: 8,
+                        children: _recentSearches
+                            .map(
+                              (s) => ActionChip(
+                                label: Text(
+                                  s,
+                                  style: const TextStyle(color: Colors.black),
+                                ),
+                                backgroundColor: VSPColors.accent.withValues(
+                                  alpha: 0.8,
+                                ),
+                                onPressed: () {
+                                  _searchController.text = s;
+                                  _requestSearch(s, debounce: false);
+                                },
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
+                  ] else if (_searchFailed) ...[
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            ar
+                                ? 'تعذّر تحميل نتائج البحث.'
+                                : 'Could not load search results.',
+                          ),
+                          TextButton(
+                            onPressed: () => _requestSearch(
+                              _searchController.text,
+                              debounce: false,
+                            ),
+                            child: Text(ar ? 'حاول تاني' : 'Try again'),
+                          ),
+                        ],
+                      ),
                     ),
                   ] else if (!hasResults) ...[
                     Center(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 100),
-                        child: Text(AppLocalizations.of(context)!.noResults, style: const TextStyle(color: VSPColors.textSecondary)),
+                        child: Text(
+                          AppLocalizations.of(context)!.noResults,
+                          style: const TextStyle(
+                            color: VSPColors.textSecondary,
+                          ),
+                        ),
                       ),
                     ),
                   ] else ...[
-                    _buildCategory(AppLocalizations.of(context)!.stadiumsCategory, _results['stadiums'] as List<Stadium>),
-                    _buildCategory(AppLocalizations.of(context)!.teamsCategory, _results['teams'] as List<Team>),
-                    _buildCategory(AppLocalizations.of(context)!.championshipsCategory, _results['championships'] as List<Championship>),
+                    _buildCategory(
+                      AppLocalizations.of(context)!.stadiumsCategory,
+                      _results['stadiums'] ?? const [],
+                    ),
+                    _buildCategory(
+                      AppLocalizations.of(context)!.teamsCategory,
+                      _results['teams'] ?? const [],
+                    ),
+                    _buildCategory(
+                      AppLocalizations.of(context)!.championshipsCategory,
+                      _results['championships'] ?? const [],
+                    ),
                   ],
                 ],
               ),
@@ -249,7 +356,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text(title, style: const TextStyle(color: VSPColors.accent, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title)),
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: VSPColors.accent,
+              fontWeight: FontWeight.bold,
+              fontSize: VspTypeSize.title,
+            ),
+          ),
         ),
         ListView.builder(
           shrinkWrap: true,
@@ -266,28 +380,60 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               name = item.name;
               sub = item.location;
               icon = Iconsax.location_copy;
-              onTap = () => Navigator.push(context, MaterialPageRoute(builder: (c) => StadiumDetailsScreen(stadium: item)));
+              onTap = () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => StadiumDetailsScreen(stadium: item),
+                ),
+              );
             } else if (item is Team) {
               name = item.name;
               sub = '${item.sportType} - ${item.governorate}';
               icon = Iconsax.people_copy;
-              onTap = () => Navigator.push(context, MaterialPageRoute(builder: (c) => TeamProfileScreen(team: item)));
+              onTap = () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => TeamProfileScreen(team: item),
+                ),
+              );
             } else if (item is Championship) {
               name = item.name;
-              sub = AppLocalizations.of(context)!.prizeLabel(item.grandPrize.toString());
+              sub = AppLocalizations.of(
+                context,
+              )!.prizeLabel(item.grandPrize.toString());
               icon = Iconsax.cup_copy;
-              onTap = () => Navigator.push(context, MaterialPageRoute(builder: (c) => ChampionshipDetailsScreen(championship: item)));
+              onTap = () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (c) => ChampionshipDetailsScreen(championship: item),
+                ),
+              );
             }
 
             return ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Container(
                 padding: const EdgeInsets.all(VSPSpacing.sm),
-                decoration: BoxDecoration(color: VSPColors.surface, borderRadius: BorderRadius.circular(VSPRadius.sm)),
+                decoration: BoxDecoration(
+                  color: VSPColors.surface,
+                  borderRadius: BorderRadius.circular(VSPRadius.sm),
+                ),
                 child: Icon(icon, color: VSPColors.textSecondary, size: 20),
               ),
-              title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-              subtitle: Text(sub, style: const TextStyle(color: VSPColors.textSecondary, fontSize: VspTypeSize.label)),
+              title: Text(
+                name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: Text(
+                sub,
+                style: const TextStyle(
+                  color: VSPColors.textSecondary,
+                  fontSize: VspTypeSize.label,
+                ),
+              ),
               onTap: onTap,
             );
           },
