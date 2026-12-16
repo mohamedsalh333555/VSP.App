@@ -101,14 +101,14 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
             ),
             onTap: () => _open(team),
           ),
-          Text('${_number(team.xp)} XP', textDirection: TextDirection.ltr),
+          Text(ar ? 'خبرة الموسم: ${_number(team.xp)} XP' : 'Season XP: ${_number(team.xp)}'),
           if (next != null) ...[
             const SizedBox(height: VspSpace.sm),
             LinearProgressIndicator(
               value: (team.xp / next.requiredXp).clamp(0.0, 1.0).toDouble(),
               color: VSPColors.textPrimary,
               backgroundColor: VSPColors.surfaceAlt,
-              semanticsLabel: ar ? 'التقدم للدرع التالي' : 'Progress to next shield',
+              semanticsLabel: ar ? 'خبرة الموسم للدرع التالي' : 'Season XP toward the next shield',
             ),
             const SizedBox(height: VspSpace.sm),
             Text(ar
@@ -116,8 +116,19 @@ class _SeasonXpBoardState extends State<SeasonXpBoard> {
                 : 'Next shield: ${next.label(false)}'),
             if (gap > 0)
               Text(ar ? 'باقي ${_number(gap)} XP' : '${_number(gap)} XP to go'),
-            if (left > 0)
-              Text(ar ? 'باقي ${_number(left)} تحدي موزون' : '${_number(left)} weighted challenges to go'),
+            if (next.requiredWeightedChallenges > 0) ...[
+              if (team.hasEligibleChallengeBalance) ...[
+                Text(ar
+                    ? 'رصيد التحديات المؤهّلة (موزون): ${_number(team.challenges)} من ${next.requiredWeightedChallenges}'
+                    : 'Weighted eligible challenges: ${_number(team.challenges)} of ${next.requiredWeightedChallenges}'),
+                if (left > 0)
+                  Text(ar ? 'باقي ${_number(left)} من رصيد التحديات' : '${_number(left)} weighted challenges to go'),
+              ] else
+                Text(ar ? 'رصيد التحديات المؤهّلة مش متاح دلوقتي' : 'Eligible challenge balance is unavailable'),
+            ],
+            if (gap == 0 && left == 0 &&
+                (next.requiredWeightedChallenges == 0 || team.hasEligibleChallengeBalance))
+              Text(ar ? 'الدرع بيتحدّث بعد تأكيد الأهلية' : 'The shield updates after eligibility is confirmed'),
           ],
         ]),
       ),

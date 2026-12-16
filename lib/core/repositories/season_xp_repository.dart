@@ -10,6 +10,7 @@ class SeasonXpEntry {
     required this.shield,
     required this.xp,
     required this.challenges,
+    this.hasEligibleChallengeBalance = true,
     required this.rank,
   });
 
@@ -19,10 +20,13 @@ class SeasonXpEntry {
   final TeamShieldTier shield;
   final double xp;
   final double challenges;
+  final bool hasEligibleChallengeBalance;
   final int? rank;
 
   factory SeasonXpEntry.fromRow(Map<String, dynamic> row, int? rank) {
     final team = row['team'] as Map;
+    final count = row['weighted_challenges_count'];
+    final verifiedCount = count is num && count.isFinite && count >= 0;
     return SeasonXpEntry(
       id: row['team_id'] as String,
       name: ((team['name'] ?? '') as String)
@@ -30,7 +34,8 @@ class SeasonXpEntry {
       logoUrl: team['logo_url'] as String?,
       shield: TeamShieldTier.fromCode(row['current_shield'] as String?),
       xp: (row['total_xp'] as num).toDouble(),
-      challenges: (row['weighted_challenges_count'] as num?)?.toDouble() ?? 0,
+      challenges: verifiedCount ? count.toDouble() : 0,
+      hasEligibleChallengeBalance: verifiedCount,
       rank: rank,
     );
   }
