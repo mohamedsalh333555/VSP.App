@@ -117,6 +117,18 @@ void main() {
       ]);
     });
 
+    test('keeps the team when there is no eligible next captain', () {
+      final error = StateError('team_no_eligible_successor');
+      expect(
+        TeamManagementService.formatTeamErrorMessage(error, isArabic: true),
+        contains('الفريق لسه زي ما هو'),
+      );
+      expect(
+        TeamManagementService.formatTeamErrorMessage(error, isArabic: false),
+        contains('Your team is unchanged'),
+      );
+    });
+
     test(
       'formatTeamErrorMessage formats active tournament lockout correctly',
       () {

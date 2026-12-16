@@ -66,6 +66,10 @@ class TeamManagementService {
       return isArabic ? 'راجع بيانات الفريق قبل ما تحاول تاني.'
           : 'Refresh your team details before trying again.';
     }
+    if (errStr.contains('team_no_eligible_successor')) {
+      return isArabic ? 'مفيش عضو مؤهل يستلم الكابتنة دلوقتي. الفريق لسه زي ما هو.'
+          : 'No eligible member can take over captaincy yet. Your team is unchanged.';
+    }
     if (errStr.contains('team_last_member')) {
       return isArabic ? 'أنت آخر عضو. حذف الفريق له تأكيد منفصل.'
           : 'You are the last member. Deleting the team needs separate confirmation.';
