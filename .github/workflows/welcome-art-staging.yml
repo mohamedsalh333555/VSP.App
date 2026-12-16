@@ -1,0 +1,84 @@
+name: VSP three welcome screens staging preview
+on:
+  push:
+    branches: ['dot/welcome-art-staging-20261216']
+    paths: ['.github/workflows/welcome-art-staging.yml']
+permissions:
+  contents: read
+concurrency:
+  group: welcome-art-staging
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      VSP_TEST_RELEASE_APK: 'true'
+      VSP_DEMO_PACKAGE_SUFFIX: .designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact staging-only source
+        run: |
+          set -euo pipefail
+          git diff --exit-code 'ed4ab669bccbdf0388bb12b211d622acb5223720' HEAD -- lib android supabase pubspec.yaml pubspec.lock || exit 1
+          grep -Fq "https://vtwgqyxglevcsxwdmhop.supabase.co" lib/core/config/app_env.dart
+          grep -Fq 'static bool get isDemo => true' lib/core/config/app_env.dart
+          grep -Fq 'demo_payments_disabled' lib/core/config/app_env.dart
+          if grep -Fq 'mktqkddbcddrxjxabdua' lib/core/config/app_env.dart; then exit 1; fi
+          node scripts/check_mobile_design_contract.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Set build-only Firebase stub
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<EOF
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          EOF
+          cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+            <application>
+              <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
+              <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+              <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+              <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+            </application>
+          </manifest>
+          EOF
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Verify welcome artwork and retained routes
+        run: flutter test --no-pub test/widget/vsp_welcome_first_actions_test.dart
+      - name: Build Android ARM64 only, without publishing
+        run: flutter build apk --release --flavor staging --target-platform android-arm64
+      - name: Check package, exact runtime and signature
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-staging-release.apk
+          test -s "$apk"
+          mkdir candidate
+          cp "$apk" candidate/VSP-Demo-ARM64.apk
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" > candidate/PACKAGE.txt
+          grep -Fq "package: name='app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}'" candidate/PACKAGE.txt
+          grep -Fq "'arm64-v8a'" candidate/PACKAGE.txt
+          if grep -Fq 'application-debuggable' candidate/PACKAGE.txt; then exit 1; fi
+          "$(dirname "$aapt")/apksigner" verify --verbose --print-certs "$apk" > candidate/SIGNATURE.txt
+          printf 'Runtime: ed4ab669bccbdf0388bb12b211d622acb5223720\nEnvironment: vsp-staging only\nSigning: temporary QA, not Play Store\n' > candidate/SOURCE.txt
+          (cd candidate; sha256sum VSP-Demo-ARM64.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-Demo-ARM64-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 7
