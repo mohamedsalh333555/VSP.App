@@ -84,3 +84,77 @@ jobs:
           path: candidate/
           if-no-files-found: error
           retention-days: 7
+
+  installed-smoke:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      VSP_VISUAL_PACKAGE: app.vsp.sports.designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VSP-Demo-X64-candidate
+          path: candidate/
+      - name: Verify signed fixture checksum
+        run: cd candidate && sha256sum -c SHA256SUMS
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install exact staging candidate with egress blocked
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            set -euo pipefail
+            adb root
+            timeout 60 adb wait-for-device
+            for i in $(seq 1 25); do [ "$(adb shell id -u | tr -d '\r')" = 0 ] && break; sleep 2; done
+            test "$(adb shell id -u | tr -d '\r')" = 0
+            adb shell "iptables -I OUTPUT 1 ! -o lo -j REJECT"
+            adb shell "ip6tables -I OUTPUT 1 ! -o lo -j REJECT"
+            adb shell "iptables -C OUTPUT ! -o lo -j REJECT"
+            adb shell "ip6tables -C OUTPUT ! -o lo -j REJECT"
+            adb install -r -g candidate/VSP-Demo-X64.apk
+            component="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$VSP_VISUAL_PACKAGE" | tr -d '\r' | tail -1)"
+            case "$component" in "$VSP_VISUAL_PACKAGE"/*) ;; *) exit 1;; esac
+            adb shell am start -W -n "$component"
+            python3 - <<'PY'
+            import os, re, subprocess, time, xml.etree.ElementTree as ET
+            package = os.environ['VSP_VISUAL_PACKAGE']
+            def call(*parts):
+                return subprocess.check_output(['adb', *parts], timeout=30).decode(errors='replace')
+            def wait_for(choices):
+                stop=time.monotonic()+65
+                while time.monotonic()<stop:
+                    try:
+                        call('shell','uiautomator','dump','/sdcard/vsp-qa.xml')
+                        raw=call('exec-out','cat','/sdcard/vsp-qa.xml')
+                        for node in ET.fromstring(raw).iter('node'):
+                            if node.get('package') != package:
+                                continue
+                            keys = node.get('text','').splitlines()+node.get('content-desc','').splitlines()
+                            if any(key.strip() in choices for key in keys):
+                                return node
+                    except (subprocess.SubprocessError, ET.ParseError):
+                        pass
+                    time.sleep(2)
+                raise RuntimeError('Actual APK label not visible: '+str(choices))
+            def tap(node):
+                x1,y1,x2,y2=map(int,re.findall(r'\d+',node.get('bounds','')))
+                call('shell','input','tap',str((x1+x2)//2),str((y1+y2)//2))
+            wait_for({'Live the Pro Vibe','عِش أجواء الاحتراف'})
+            tap(wait_for({'Skip','تخطي'}))
+            wait_for({'Ready to Start?!','جاهز للبداية؟!'})
+            tap(wait_for({'Login','تسجيل دخول'}))
+            wait_for({'Email Address','البريد الإلكتروني'})
+            wait_for({'Password','كلمة المرور'})
+            print('Verified actual x64 staging APK: installed, welcome, role choice, login fields. Egress blocked; credentials and authenticated routes untested.')
+            PY
