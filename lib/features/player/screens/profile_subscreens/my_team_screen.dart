@@ -356,16 +356,16 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     bool isArabic,
     String uid,
   ) {
+    final invitations = TeamInvitationInbox(
+      key: ValueKey('team-invitations-$uid'),
+      userId: uid,
+      repository: _teamRepository,
+      onAccepted: _initialLoad,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!_editing)
-          TeamInvitationInbox(
-            key: ValueKey('team-invitations-$uid'),
-            userId: uid,
-            repository: _teamRepository,
-            onAccepted: _initialLoad,
-          ),
+        if (!_editing && team == null) invitations,
         if (!_editing && _userTeams.length > 1) ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -419,6 +419,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
             Text(isArabic ? 'ينقص فريقك ${5-team.rosterCount} لاعبين لبدء تحدٍّ' : '${5-team.rosterCount} more players needed for a challenge'),
           ],
           const SizedBox(height: VSPSpacing.md),
+          invitations,
         ],
         if (team != null && !_editing)
           OutlinedButton.icon(

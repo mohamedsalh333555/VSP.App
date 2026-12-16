@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -49,8 +50,12 @@ UserModel _profile(String id) => UserModel(
 );
 
 class _FixtureTeam extends TeamRepository {
+  final invitations = Completer<List<TeamMembershipInvitation>>();
+
   @override
-  Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(String userId) async => const [];
+  Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(
+    String userId,
+  ) => invitations.future;
 
   final team = Team(
     id: 'fictional-team',
@@ -200,11 +205,12 @@ void main() {
         ))!;
         addTearDown(() => tester.runAsync(client.dispose));
         final captureKey = GlobalKey();
+        final teamFixture = _FixtureTeam();
         await tester.pumpWidget(
           MultiProvider(
             providers: [
               ChangeNotifierProvider<AuthProvider>.value(value: auth),
-              Provider<TeamRepository>(create: (_) => _FixtureTeam()),
+              Provider<TeamRepository>.value(value: teamFixture),
               Provider<UserRepository>(create: (_) => _FixtureRoster()),
               Provider<GamificationRepository>(
                 create: (_) => _FixtureSeason(isCaptain),
@@ -232,8 +238,27 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 150));
         });
         await tester.pumpAndSettle();
-        expect(find.text('Aswan Fixture Five'), findsOneWidget);
+        final title = find.text('Aswan Fixture Five');
+        expect(title, findsOneWidget);
         final wardrobe = find.byKey(const ValueKey('open-my-character'));
+        final titleFrame = tester.getRect(title);
+        final wardrobeFrame = tester.getRect(wardrobe);
+        teamFixture.invitations.complete([
+          TeamMembershipInvitation(
+            id: 'fixture-invite',
+            teamName: 'Fixture invitation',
+            expiresAt: DateTime.utc(2099, 1, 1),
+          ),
+        ]);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(title), titleFrame);
+        expect(tester.getRect(wardrobe), wardrobeFrame);
+        final invite = find.text(
+          locale.languageCode == 'ar' ? 'قبول الدعوة' : 'Accept invitation',
+        );
+        await tester.ensureVisible(invite);
+        await tester.pumpAndSettle();
+        expect(invite.hitTestable(), findsOneWidget);
         await tester.ensureVisible(wardrobe);
         await tester.pumpAndSettle();
         await captureJourney(
