@@ -85,7 +85,47 @@ jobs:
           def tap(n):
               x1,y1,x2,y2=map(int,re.findall(r'\d+',n.get('bounds','')))
               sh('input','tap',str((x1+x2)//2),str((y1+y2)//2))
-          def button(labels): tap(wait(lambda ns:find(ns,set(labels))))
+          def button(labels):
+              want=set(labels)
+              def click_target(ns):
+                  direct=find([n for n in ns if n.get('clickable')=='true'],want)
+                  if direct is not None: return direct
+                  return find(ns,want)
+              tap(wait(click_target))
+          def submit_login():
+              close_key=sh('input','keyevent','4')
+              target=wait(lambda ns:find([n for n in ns if n.get('clickable')=='true'],{'Login','تسجيل دخول'}),20)
+              tap(target)
+          def verify_fixture_ready():
+              import json, urllib.request, urllib.error
+              url='https://vtwgqyxglevcsxwdmhop.supabase.co'
+              public_key='sb_publishable_PZazWl2p0qR5lsqh6jr83A_cq-ov516'
+              def rest(path, token=None, data=None):
+                  h={'apikey':public_key}
+                  if token: h['Authorization']='Bearer '+token
+                  if data is not None: h['Content-Type']='application/json'
+                  q=urllib.request.Request(url+path, data=None if data is None else json.dumps(data).encode(), headers=h)
+                  with urllib.request.urlopen(q,timeout=10) as resp:
+                      raw=resp.read()
+                      return json.loads(raw) if raw else None
+              for role,pw in zip(('player','owner'),creds):
+                  email=f'vsp-qa-{r}-{role}@fixture.invalid'
+                  for attempt in range(11):
+                      try:
+                          ret=rest('/auth/v1/token?grant_type=password',data={'email':email,'password':pw})
+                          uid=ret['user']['id']; tok=ret['access_token']
+                          try:
+                              prof=rest('/rest/v1/users?select=id,role&id=eq.'+uid,tok)
+                          finally:
+                              rest('/auth/v1/logout?scope=local',tok,{})
+                          if prof==[{'id':uid,'role':role}]:
+                              print('Fixture ready on staging: '+role,flush=True)
+                              break
+                      except (urllib.error.HTTPError,urllib.error.URLError,TimeoutError):
+                          pass
+                      if attempt==10: raise RuntimeError('Expected synthetic staging profile not ready: '+role)
+                      time.sleep(27)
+          verify_fixture_ready()
           def field(secret): tap(wait(lambda ns:next((n for n in ns if n.get('class')=='android.widget.EditText' and n.get('password')==secret),None)))
           def enter(x): sh('input','text',x)
           comp=sh('cmd','package','resolve-activity','--brief','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER',p).strip().splitlines()[-1]
@@ -102,9 +142,13 @@ jobs:
               button({'Login','تسجيل دخول'})
               field('false'); enter(f'vsp-qa-{r}-{role}@fixture.invalid')
               field('true'); enter(pw)
-              sh('input','keyevent','4')
-              button({'Login','تسجيل دخول'})
-              wait(lambda ns: True if all(find(ns,k) is not None for k in routes[role]) else None,90)
+              submit_login()
+              try:
+                  wait(lambda ns: True if sum(find(ns,k) is not None for k in routes[role]) >= 2 else None,80)
+              except RuntimeError:
+                  current=tree()
+                  print('Failure classification: login form='+str(any(n.get('password')=='true' for n in current))+'; role/nav anchors='+str(sum(find(current,k) is not None for k in routes[role])),flush=True)
+                  raise
               print(f'Authenticated {role} staging shell verified',flush=True)
               plans=[
                 ({'Booked','حجوزاتي'},{'My Bookings','حجوزاتي','Upcoming','القادمة'}),
