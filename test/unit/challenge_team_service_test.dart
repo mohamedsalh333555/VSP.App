@@ -20,6 +20,15 @@ void main() {
       );
     }
 
+    test('requires exactly one server-confirmed captain team', () {
+      final membership = createMockTeam(fairPlay: 100).copyWith(captainId: 'other');
+      final captainTeam = createMockTeam(fairPlay: 100).copyWith(captainId: 'me');
+      expect(ChallengeTeamService.singleCaptainTeam([membership, captainTeam], 'me'), captainTeam);
+      expect(ChallengeTeamService.singleCaptainTeam([membership], 'me'), isNull);
+      expect(ChallengeTeamService.singleCaptainTeam([captainTeam, captainTeam], 'me'), isNull);
+      expect(ChallengeTeamService.singleCaptainTeam([captainTeam], ''), isNull);
+    });
+
     test('isFairPlayEligible enforces minimum score threshold of 40', () {
       expect(ChallengeTeamService.isFairPlayEligible(createMockTeam(fairPlay: 100)), isTrue);
       expect(ChallengeTeamService.isFairPlayEligible(createMockTeam(fairPlay: 40)), isTrue);

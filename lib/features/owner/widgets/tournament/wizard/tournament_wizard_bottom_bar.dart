@@ -39,7 +39,7 @@ class TournamentWizardBottomBar extends StatelessWidget {
               child: SizedBox(
                 height: 56,
                 child: OutlinedButton(
-                  onPressed: onPrev,
+                  onPressed: isLoading ? null : onPrev,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: VSPColors.textSecondary,
                     side: const BorderSide(color: VSPColors.divider),
@@ -59,12 +59,11 @@ class TournamentWizardBottomBar extends StatelessWidget {
               height: 56,
               child: PrimaryButton(
                 text: currentStep == 2
-                    ? (isEditing
-                        ? l10n.updateChanges
-                        : l10n.createTournamentTitle)
+                    ? (Localizations.localeOf(context).languageCode == 'ar'
+                        ? 'راجع قبل الحفظ' : 'Review before saving')
                     : l10n.nextButton,
                 isLoading: isLoading,
-                onPressed: isLoading ? () {} : onNext,
+                onPressed: isLoading ? null : onNext,
               ),
             ),
           ),
