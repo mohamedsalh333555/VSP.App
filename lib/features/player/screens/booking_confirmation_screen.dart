@@ -164,6 +164,7 @@ class _BookingConfirmationScreenState extends State<BookingConfirmationScreen> {
   }
 
   Future<void> _handleBookingConfirmation() async {
+    if (_isLoading) return;
     if (_useFreeHourAward && _eligibleFreeHourAward != null) {
       final isArabic = Localizations.localeOf(context).languageCode == 'ar';
       if (_selectedTimeSlots.length != 2) {

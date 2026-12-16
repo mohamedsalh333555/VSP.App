@@ -137,6 +137,56 @@ class BookingSlotCalculator {
     return false;
   }
 
+  /// Checks the client selection against fresh availability without changing
+  /// its duration. The booking RPC still holds the entire interval atomically.
+  static ({bool valid, DateTime? conflict, DateTime? laterStart}) reviewSelection({
+    required List<String> selected,
+    required List<TimeSlotItem> schedule,
+    required Stadium stadium,
+    required DateTime selectedDate,
+    required List<Booking> existingBookings,
+    required DateTime now,
+  }) {
+    const slot = Duration(minutes: 30);
+    DateTime toTime(String key) => getSlotDateTime(
+      slotKey: key, stadium: stadium, selectedDate: selectedDate,
+    );
+    final scheduleKeys = schedule.map((item) => item.key).toSet();
+    if (selected.isEmpty || selected.any((key) => !scheduleKeys.contains(key))) {
+      return (valid: false, conflict: null, laterStart: null);
+    }
+    final ordered = List<String>.of(selected)
+      ..sort((a, b) => toTime(a).compareTo(toTime(b)));
+    final start = toTime(ordered.first);
+    if (start.isBefore(now) ||
+        ordered.indexed.any((entry) => toTime(entry.$2) != start.add(slot * entry.$1))) {
+      return (valid: false, conflict: null, laterStart: null);
+    }
+
+    bool occupied(String key) => isSlotBooked(
+      slotKey: key, stadium: stadium, selectedDate: selectedDate,
+      existingBookings: existingBookings,
+    );
+    DateTime? conflict;
+    for (final key in ordered) {
+      if (occupied(key)) {
+        conflict = toTime(key);
+        break;
+      }
+    }
+    if (conflict == null) return (valid: true, conflict: null, laterStart: null);
+
+    final scheduled = {for (final key in scheduleKeys) toTime(key): key};
+    final starts = scheduled.keys.where((time) => time.isAfter(start)).toList()..sort();
+    for (final candidate in starts) {
+      final contiguous = List.generate(ordered.length, (i) => scheduled[candidate.add(slot * i)]);
+      if (contiguous.every((key) => key != null && !occupied(key))) {
+        return (valid: true, conflict: conflict, laterStart: candidate);
+      }
+    }
+    return (valid: true, conflict: conflict, laterStart: null);
+  }
+
   static List<String> calculateNewSelectedSlots({
     required String slotKey,
     required List<String> currentSelectedSlots,

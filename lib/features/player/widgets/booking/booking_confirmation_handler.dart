@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/providers/booking_provider.dart';
-import '../../../../core/repositories/booking_repository.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/services/remote_config_service.dart';
 import '../../../../core/utils/vsp_feedback.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../data/models.dart';
 import 'booking_slot_calculator.dart';
 import 'booking_slot_models.dart';
@@ -89,55 +89,54 @@ class BookingConfirmationHandler {
 
     // ── Pre-confirmation double-check ────────────────────────────────────────
     try {
-      List<Booking> currentBookings = [];
-      try {
-        currentBookings = await bookingProvider
-            .getBookingsForStadium(stadium.id, selectedDate)
-            .first
-            .timeout(const Duration(seconds: 4));
-      } catch (_) {
-        final repo = SupabaseBookingRepository();
-        currentBookings = await repo.fetchStadiumBookingsDirectly(stadium.id, selectedDate);
-      }
-
+      final currentBookings = await bookingProvider
+          .getBookingsForStadium(stadium.id, selectedDate)
+          .first
+          .timeout(const Duration(seconds: 4));
       if (!context.mounted) return;
 
-      final sortedCheck = List<String>.from(selectedTimeSlots)
-        ..sort((a, b) => BookingSlotCalculator.getSlotDateTime(
-              slotKey: a,
-              stadium: stadium,
-              selectedDate: selectedDate,
-            ).compareTo(BookingSlotCalculator.getSlotDateTime(
-              slotKey: b,
-              stadium: stadium,
-              selectedDate: selectedDate,
-            )));
-
-      final isConflict = BookingSlotCalculator.isSlotBooked(
-        slotKey: sortedCheck.first,
+      final result = BookingSlotCalculator.reviewSelection(
+        selected: selectedTimeSlots,
+        schedule: timeSlots,
         stadium: stadium,
         selectedDate: selectedDate,
         existingBookings: currentBookings,
+        now: DateTime.now(),
       );
-
-      if (isConflict) {
+      if (!result.valid || result.conflict != null) {
         HapticFeedback.vibrate();
         onSlotsCleared();
         onLoadingChanged(false);
-        if (context.mounted) {
-          final isAr = Localizations.localeOf(context).languageCode == 'ar';
-          VSPFeedback.showError(
-            context,
-            isAr
-                ? 'عذراً، تم حجز وتأكيد هذه الساعة للتو بواسطة لاعب آخر. تم تحديث الجدول تلقائياً.'
-                : 'Sorry, this slot was just booked by another player! Schedule updated automatically.',
-          );
-        }
+        final locale = isArabic ? 'ar' : 'en';
+        final conflict = result.conflict;
+        final alternative = result.laterStart;
+        final message = conflict == null
+            ? (isArabic ? 'اختار فترات متتالية ومتاحة قبل المتابعة.' : 'Choose adjacent available times before continuing.')
+            : (isArabic
+                ? 'فترة ${AppDateFormatter.formatTime(conflict, locale)} لم تعد متاحة. لم نغيّر مدة الحجز.'
+                : 'The ${AppDateFormatter.formatTime(conflict, locale)} slot is no longer available. Your duration was not changed.');
+        final suggestion = alternative == null
+            ? ''
+            : (isArabic
+                ? ' أول بداية لاحقة بنفس المدة: ${AppDateFormatter.formatTime(alternative, locale)}.'
+                : ' Next later start for the same duration: ${AppDateFormatter.formatTime(alternative, locale)}.');
+        VSPFeedback.showError(context, '$message$suggestion');
         return;
       }
     } catch (e, stack) {
-      VSPLogger.e('Error checking slot availability before booking', e, stack);
+      VSPLogger.e('Could not verify the selected booking interval', e, stack);
+      if (context.mounted) {
+        onLoadingChanged(false);
+        VSPFeedback.showError(
+          context,
+          isArabic
+              ? 'تعذّر التحقق من المواعيد. اختياراتك لسه زي ما هي، جرّب تاني.'
+              : 'Could not check availability. Your selection is unchanged; try again.',
+        );
+      }
+      return;
     }
+
 
     HapticFeedback.mediumImpact();
 

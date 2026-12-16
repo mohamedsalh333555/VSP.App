@@ -30,6 +30,53 @@ void main() {
       },
     );
 
+    test('fresh preflight finds a conflict in the second half-hour and keeps the same duration', () {
+      final day = DateTime(2027, 2, 12);
+      final schedule = BookingSlotCalculator.generateDynamicTimeSlots(
+        stadium: testStadium,
+        isArabic: false,
+      );
+      final conflictStart = DateTime(2027, 2, 12, 16, 30);
+      final concurrentBooking = Booking.fromDraft(
+        id: 'fixture-concurrent-booking',
+        draft: BookingDraft(
+          stadiumId: testStadium.id,
+          stadiumName: testStadium.name,
+          ownerId: testStadium.ownerId,
+          startTime: conflictStart,
+          endTime: conflictStart.add(const Duration(minutes: 30)),
+          bookingType: BookingType.personal,
+          totalPrice: 200,
+          isPrivate: true,
+          rentBall: false,
+        ),
+        userId: 'fixture-other-user',
+        status: BookingStatus.confirmed,
+      );
+
+      final result = BookingSlotCalculator.reviewSelection(
+        selected: [schedule[0].key, schedule[1].key],
+        schedule: schedule,
+        stadium: testStadium,
+        selectedDate: day,
+        now: day,
+        existingBookings: [concurrentBooking],
+      );
+      expect(result.valid, isTrue);
+      expect(result.conflict, conflictStart);
+      expect(result.laterStart, DateTime(2027, 2, 12, 17));
+
+      final gap = BookingSlotCalculator.reviewSelection(
+        selected: [schedule[0].key, schedule[2].key],
+        schedule: schedule,
+        stadium: testStadium,
+        selectedDate: day,
+        now: day,
+        existingBookings: const [],
+      );
+      expect(gap.valid, isFalse);
+    });
+
     test('generateDynamicTimeSlots creates 30-min intervals correctly', () {
       final slots = BookingSlotCalculator.generateDynamicTimeSlots(
         stadium: testStadium,
