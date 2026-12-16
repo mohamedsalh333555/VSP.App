@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/config/app_env.dart';
 import '../../../../core/providers/booking_provider.dart';
+import '../../../../core/repositories/booking/challenge_result_receipt.dart';
 import '../../../../core/repositories/staging_match_reward_receipts.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
@@ -57,7 +58,7 @@ class ChallengeResultActions extends StatelessWidget {
     if (booking.matchResultStatus == MatchResultStatus.waitingOpponent) {
       return buildStatusBadge(
         Localizations.localeOf(context).languageCode == 'ar'
-            ? 'في انتظار تطابق النتيجة'
+            ? 'في انتظار تطابق النتيجتين'
             : 'Waiting for matching result',
         VSPColors.warning,
       );
@@ -124,25 +125,32 @@ class ChallengeResultActions extends StatelessWidget {
                 review: review,
               );
 
-              if (!context.mounted) return;
+              if (!context.mounted || !dialogContext.mounted) return;
               Navigator.of(dialogContext).pop();
 
               if (success) {
-                if (await _showNewWardrobeReward(context) || !context.mounted) return;
-                final summary = provider.lastGamificationSummary;
-                if (summary != null) {
-                  await showChallengeResultBreakdownDialog(
-                    context,
-                    summary: summary,
-                    teamId: teamId,
-                  );
-                } else {
-                  VSPFeedback.showSuccess(
-                    context,
-                    isArabic
-                        ? 'تم تسجيل نتيجتك. لن تُعتمد المباراة إلا عند تطابق النتيجتين.'
-                        : 'Your result was recorded. The match is finalized only when both results match.',
-                  );
+                final receipt = provider.challengeResultFor(booking.id, teamId);
+                switch (receipt?.state) {
+                  case ChallengeResultState.confirmed:
+                    final summary = receipt?.summary;
+                    if (await _showNewWardrobeReward(context) || !context.mounted) return;
+                    if (summary != null) {
+                      await showChallengeResultBreakdownDialog(context, summary: summary, teamId: teamId);
+                    } else {
+                      VSPFeedback.showSuccess(context, isArabic ? 'تم اعتماد النتيجة.' : 'Result confirmed.');
+                    }
+                  case ChallengeResultState.mismatch:
+                    VSPFeedback.showInfo(context, isArabic
+                        ? 'النتيجتان مختلفتان. في انتظار تطابق النتيجتين، ولم تُضف نقاط.'
+                        : 'The results differ. Waiting for matching results; no points were added.');
+                  case ChallengeResultState.awaitingOpponent:
+                    VSPFeedback.showInfo(context, isArabic
+                        ? 'تم تسجيل نتيجتك. في انتظار تطابق النتيجتين.'
+                        : 'Your result was recorded. Waiting for matching results.');
+                  case null:
+                    VSPFeedback.showInfo(context, isArabic
+                        ? 'حدّث صفحة الحجز للتأكد من حالة النتيجة.'
+                        : 'Refresh the booking to check the result status.');
                 }
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -218,8 +226,8 @@ class ChallengeResultActions extends StatelessWidget {
                   child: Text(
                     submittedByMe
                         ? (isArabic
-                            ? 'تم تسجيل نتيجتك. في انتظار نتيجة الفريق المنافس.'
-                            : 'Your result is recorded. Waiting for the opponent.')
+                            ? 'تم تسجيل نتيجتك. في انتظار تطابق النتيجتين.'
+                            : 'Your result is recorded. Waiting for matching results.')
                         : (isArabic
                             ? 'الفريق المنافس سجل: ${outcomeText(pending)}'
                             : 'Opponent recorded: ${outcomeText(pending)}'),

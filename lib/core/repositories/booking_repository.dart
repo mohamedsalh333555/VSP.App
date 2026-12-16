@@ -9,6 +9,7 @@ import 'booking/booking_cancellation_preview.dart';
 import 'booking/booking_creation_coordinator.dart';
 import 'booking/booking_query_coordinator.dart';
 import 'booking/booking_reconciliation_service.dart';
+import 'booking/challenge_result_receipt.dart';
 import 'booking/booking_schedule_coordinator.dart';
 import 'notification_repository.dart';
 import 'team_repository.dart';
@@ -204,6 +205,8 @@ class SupabaseBookingRepository
   @override
   Stream<List<Booking>> getBookingHistory(String userId) =>
       _queryCoordinator.getBookingHistory(userId);
+
+  ChallengeResultReceipt? get lastChallengeResult => _reconciliationService.lastChallengeResult;
 
   Map<String, dynamic>? get lastGamificationSummary =>
       _reconciliationService.lastGamificationSummary;

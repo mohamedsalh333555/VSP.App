@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../data/models.dart';
 import '../repositories/booking/booking_cancellation_preview.dart';
+import '../repositories/booking/challenge_result_receipt.dart';
 import '../repositories/booking_repository.dart';
 import 'booking/booking_categorization_service.dart';
 import 'booking/booking_draft_storage.dart';
@@ -26,6 +27,12 @@ class BookingProvider with ChangeNotifier {
   bool _hasMoreMatches = true;
   String? _errorMessage;
   Map<String, dynamic>? _lastGamificationSummary;
+  ChallengeResultReceipt? _lastChallengeResult;
+  final Set<String> _submittingResultIds = {};
+  ChallengeResultReceipt? challengeResultFor(String bookingId, String teamId) {
+    final receipt = _lastChallengeResult;
+    return receipt?.bookingId == bookingId && receipt?.teamId == teamId ? receipt : null;
+  }
   final Set<String> _cancellingIds = {};
 
   // Getters - _userBookings is the Single Source of Truth (SSOT)
@@ -360,8 +367,10 @@ class BookingProvider with ChangeNotifier {
     double? rating,
     String? review,
   }) async {
+    if (!_submittingResultIds.add(bookingId)) return false;
     _errorMessage = null;
     _lastGamificationSummary = null;
+    _lastChallengeResult = null;
 
     try {
       final success = await _repository.submitMatchResult(
@@ -375,6 +384,7 @@ class BookingProvider with ChangeNotifier {
       final repo = _repository;
       if (repo is SupabaseBookingRepository) {
         _lastGamificationSummary = repo.lastGamificationSummary;
+        if (success) _lastChallengeResult = repo.lastChallengeResult;
       }
 
       if (!success) {
@@ -386,6 +396,8 @@ class BookingProvider with ChangeNotifier {
       _errorMessage = 'Error submitting result: $e';
       notifyListeners();
       return false;
+    } finally {
+      _submittingResultIds.remove(bookingId);
     }
   }
 

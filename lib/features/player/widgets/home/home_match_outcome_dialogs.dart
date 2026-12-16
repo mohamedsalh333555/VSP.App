@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/booking_provider.dart';
+import '../../../../core/repositories/booking/challenge_result_receipt.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
-import '../../screens/player_home_screen.dart';
 import '../challenge_result_breakdown_dialog.dart';
 import '../match_result_modal.dart';
 
@@ -63,39 +63,14 @@ void showPostMatchAddResultDialog(
                 Navigator.pop(ctx);
                 showDialog(
                   context: context,
-                  builder: (_) => MatchResultModal(
+                  builder: (resultContext) => MatchResultModal(
                     booking: booking,
                     submittingTeamId: resolvedTeamId,
                     onConfirm: (outcome, rating, review) async {
-                      final provider = Provider.of<BookingProvider>(context, listen: false);
-                      final ok = await provider.submitMatchResult(
-                        bookingId: booking.id,
-                        teamId: resolvedTeamId,
-                        outcome: outcome,
-                        rating: rating,
-                        review: review,
+                      await _submitChallengeResult(
+                        context, booking, resolvedTeamId, outcome,
+                        rating: rating, review: review, resultContext: resultContext,
                       );
-                      if (!context.mounted) return;
-                      if (ok && provider.lastGamificationSummary != null) {
-                        await showChallengeResultBreakdownDialog(
-                          context,
-                          summary: provider.lastGamificationSummary!,
-                          teamId: resolvedTeamId,
-                        );
-                      } else if (ok) {
-                        VSPFeedback.showSuccess(
-                          context,
-                          isArabic
-                              ? 'تم تسجيل النتيجة بنجاح وفي انتظار تأكيد الخصم.'
-                              : 'Result submitted & waiting opponent confirmation.',
-                        );
-                      } else {
-                        VSPFeedback.showError(
-                          context,
-                          provider.errorMessage ??
-                              (isArabic ? 'تعذر تسجيل النتيجة.' : 'Failed to submit result.'),
-                        );
-                      }
                     },
                   ),
                 );
@@ -134,25 +109,21 @@ void showPostMatchConfirmResultDialog(
       : (booking.resultSubmittedByTeamId == booking.playerTeamId
           ? (booking.opponentTeamId ?? '')
           : (booking.playerTeamId ?? ''));
-  if (currentTeamId.isEmpty) return;
+  if (currentTeamId.isEmpty || pending == null) return;
   final isHome = currentTeamId == booking.playerTeamId;
 
   String claimText;
   MatchOutcome agreeOutcome;
-  MatchOutcome disputeOutcome;
 
   if (pending == MatchOutcome.draw) {
     claimText = isArabic ? 'أدخل كابتن الخصم أن المباراة انتهت بالتعادل ' : 'Opponent reported a DRAW ';
     agreeOutcome = MatchOutcome.draw;
-    disputeOutcome = isHome ? MatchOutcome.homeWin : MatchOutcome.awayWin;
   } else if ((pending == MatchOutcome.homeWin && !isHome) || (pending == MatchOutcome.awayWin && isHome)) {
     claimText = isArabic ? 'أدخل كابتن الخصم أن فريقه فاز بالمباراة ' : 'Opponent reported THEY WON ';
-    agreeOutcome = pending!;
-    disputeOutcome = isHome ? MatchOutcome.homeWin : MatchOutcome.awayWin;
+    agreeOutcome = pending;
   } else {
     claimText = isArabic ? 'أدخل كابتن الخصم أن فريقك هو الفائز ' : 'Opponent reported YOU WON ';
-    agreeOutcome = pending!;
-    disputeOutcome = isHome ? MatchOutcome.awayWin : MatchOutcome.homeWin;
+    agreeOutcome = pending;
   }
 
   showDialog(
@@ -199,37 +170,7 @@ void showPostMatchConfirmResultDialog(
                     ),
                     onPressed: () async {
                       Navigator.pop(ctx);
-                      final provider = Provider.of<BookingProvider>(context, listen: false);
-                      final ok = await provider.submitMatchResult(
-                        bookingId: booking.id,
-                        teamId: currentTeamId,
-                        outcome: agreeOutcome,
-                      );
-                      if (!context.mounted) return;
-                      if (ok && provider.lastGamificationSummary != null) {
-                        await showChallengeResultBreakdownDialog(
-                          context,
-                          summary: provider.lastGamificationSummary!,
-                          teamId: currentTeamId,
-                        );
-                      } else if (ok) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: VSPColors.accent,
-                            behavior: SnackBarBehavior.floating,
-                            duration: const Duration(seconds: 6),
-                            content: Text(
-                              isArabic ? 'تم تأكيد النتيجة وتحديث ترتيب الدوري!' : 'Result confirmed & rankings updated!',
-                              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-                            ),
-                            action: SnackBarAction(
-                              label: isArabic ? '🏆 جدول الترتيب' : '🏆 Standings',
-                              textColor: Colors.black,
-                              onPressed: () => navigateToTeamsStandings(context),
-                            ),
-                          ),
-                        );
-                      }
+                      await _submitChallengeResult(context, booking, currentTeamId, agreeOutcome);
                     },
                     child: Text(
                       isArabic ? ' تأكيد النتيجة' : ' Confirm',
@@ -246,23 +187,24 @@ void showPostMatchConfirmResultDialog(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(VSPRadius.md)),
                     ),
-                    onPressed: () async {
+                    onPressed: () {
                       Navigator.pop(ctx);
-                      final provider = Provider.of<BookingProvider>(context, listen: false);
-                      await provider.submitMatchResult(
-                        bookingId: booking.id,
-                        teamId: currentTeamId,
-                        outcome: disputeOutcome,
+                      showDialog(
+                        context: context,
+                        builder: (resultContext) => MatchResultModal(
+                          booking: booking,
+                          submittingTeamId: currentTeamId,
+                          onConfirm: (outcome, rating, review) async {
+                            await _submitChallengeResult(
+                              context, booking, currentTeamId, outcome,
+                              rating: rating, review: review, resultContext: resultContext,
+                            );
+                          },
+                        ),
                       );
-                      if (context.mounted) {
-                        VSPFeedback.showWarning(
-                          context,
-                          isArabic ? 'تم تسجيل النزاع للمراجعة الإدارية ' : 'Dispute recorded for review ',
-                        );
-                      }
                     },
                     child: Text(
-                      isArabic ? ' اعتراض' : ' Dispute',
+                      isArabic ? 'سجّل نتيجتك' : 'Enter your result',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: VspTypeSize.label),
                     ),
                   ),
@@ -279,4 +221,54 @@ void showPostMatchConfirmResultDialog(
       );
     },
   );
+}
+
+Future<void> _submitChallengeResult(
+  BuildContext context,
+  Booking booking,
+  String teamId,
+  MatchOutcome outcome, {
+  double? rating,
+  String? review,
+  BuildContext? resultContext,
+}) async {
+  if (!context.mounted) return;
+  final ar = Localizations.localeOf(context).languageCode == 'ar';
+  final provider = context.read<BookingProvider>();
+  final ok = await provider.submitMatchResult(
+    bookingId: booking.id, teamId: teamId, outcome: outcome, rating: rating, review: review,
+  );
+  if (!context.mounted) return;
+  if (!ok) {
+    VSPFeedback.showError(
+      context,
+      ar ? 'تعذّر تسجيل النتيجة. حدّث الحجز وحاول تاني.' : 'Could not record the result. Refresh the booking and try again.',
+    );
+    return;
+  }
+  if (resultContext != null && resultContext.mounted && ModalRoute.of(resultContext)?.isCurrent == true) {
+    Navigator.of(resultContext).pop();
+  }
+  final receipt = provider.challengeResultFor(booking.id, teamId);
+  switch (receipt?.state) {
+    case ChallengeResultState.confirmed:
+      final summary = receipt?.summary;
+      if (summary != null) {
+        await showChallengeResultBreakdownDialog(context, summary: summary, teamId: teamId);
+      } else {
+        VSPFeedback.showSuccess(context, ar ? 'تم اعتماد النتيجة.' : 'Result confirmed.');
+      }
+    case ChallengeResultState.mismatch:
+      VSPFeedback.showInfo(context, ar
+          ? 'النتيجتان مختلفتان. في انتظار التطابق، ولم تُضف نقاط.'
+          : 'The results differ. Waiting for them to match; no points were added.');
+    case ChallengeResultState.awaitingOpponent:
+      VSPFeedback.showInfo(context, ar
+          ? 'تم تسجيل نتيجتك. في انتظار تطابق النتيجتين.'
+          : 'Your result was recorded. Waiting for matching results.');
+    case null:
+      VSPFeedback.showInfo(context, ar
+          ? 'حدّث صفحة الحجز للتأكد من حالة النتيجة.'
+          : 'Refresh the booking to check the result status.');
+  }
 }

@@ -8,7 +8,7 @@ import 'package:vsp_application/core/ui/components/vsp_card.dart';
 class MatchResultModal extends StatefulWidget {
  final Booking booking;
  final String submittingTeamId;
- final Function(MatchOutcome outcome, double? rating, String? review) onConfirm;
+ final Future<void> Function(MatchOutcome outcome, double? rating, String? review) onConfirm;
 
  const MatchResultModal({
  super.key, 
@@ -22,6 +22,7 @@ class MatchResultModal extends StatefulWidget {
 }
 
 class _MatchResultModalState extends State<MatchResultModal> {
+ bool _isSubmitting = false;
  int _selectedIndex = -1; // -1: None, 0: We Won, 1: Draw, 2: We Lost
  double _rating = 0;
  final TextEditingController _reviewController = TextEditingController();
@@ -146,8 +147,8 @@ class _MatchResultModalState extends State<MatchResultModal> {
  child: PrimaryButton(
  text: isArabic ? 'إرسال النتيجة' : 'Submit Result',
  height: 48,
- onPressed: _selectedIndex == -1 ? null : _handleSubmit,
- isLoading: false,
+ onPressed: _selectedIndex == -1 || _isSubmitting ? null : _handleSubmit,
+ isLoading: _isSubmitting,
  ),
  ),
  ],
@@ -158,7 +159,9 @@ class _MatchResultModalState extends State<MatchResultModal> {
  );
  }
 
- void _handleSubmit() {
+ Future<void> _handleSubmit() async {
+ if (_isSubmitting || _selectedIndex == -1) return;
+ setState(() => _isSubmitting = true);
  late MatchOutcome outcome;
 
  final isHome = widget.submittingTeamId == widget.booking.playerTeamId;
@@ -171,14 +174,16 @@ class _MatchResultModalState extends State<MatchResultModal> {
  outcome = isHome ? MatchOutcome.awayWin : MatchOutcome.homeWin;
  }
 
- widget.onConfirm(
- outcome,
- _rating > 0 ? _rating : null,
- _reviewController.text.trim().isNotEmpty ? _reviewController.text.trim() : null,
- );
- 
- // Trigger rating update logic (could be passed back via the callback in a future iteration,
- // but for now, we assume the callback handles the outcome and the provider handles the rating)
+ try {
+   await widget.onConfirm(
+     outcome,
+     _rating > 0 ? _rating : null,
+     _reviewController.text.trim().isNotEmpty ? _reviewController.text.trim() : null,
+   );
+ } finally {
+   if (mounted) setState(() => _isSubmitting = false);
+ }
+
  }
 
  Widget _buildRatingSection(bool isArabic) {
