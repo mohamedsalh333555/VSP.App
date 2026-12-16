@@ -235,14 +235,15 @@ abstract final class BookingEntryFlow {
     Stadium stadium,
     BookingType type, {
     bool closeSheet = false,
+    Future<Team?> Function(String)? lookupTeam,
   }) async {
     final auth = context.read<app_auth.AuthProvider>();
     final booking = context.read<BookingProvider>();
     final navigator = Navigator.of(context);
     final uid = auth.currentUser?.uid;
     if (type == BookingType.challenge && uid != null) {
-      final team = await TeamRepository().getUserTeam(uid);
-      if (!context.mounted) return;
+      final team = await (lookupTeam ?? TeamRepository().getUserTeam)(uid);
+      if (!context.mounted || auth.currentUser?.uid != uid) return;
       if (team == null) {
         final created = await showModalBottomSheet<bool>(
           context: context,
@@ -254,7 +255,9 @@ abstract final class BookingEntryFlow {
       }
     }
 
-    if (!context.mounted || !navigator.mounted) return;
+    if (!context.mounted || !navigator.mounted || auth.currentUser?.uid != uid) {
+      return;
+    }
     final now = DateTime.now();
     booking.setDraft(
       BookingDraft(
