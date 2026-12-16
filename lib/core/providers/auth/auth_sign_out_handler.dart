@@ -18,10 +18,7 @@ class AuthSignOutHandler {
   }) async {
     if (user != null) {
       try {
-        await Supabase.instance.client
-            .from('users')
-            .update({'fcm_token': null})
-            .eq('id', user.id);
+        await notificationService.detachCurrentDevice(user.id);
       } catch (_) {}
     }
 

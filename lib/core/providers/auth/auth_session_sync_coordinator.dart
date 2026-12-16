@@ -36,8 +36,7 @@ class AuthSessionSyncCoordinator {
   }
 
   Future<void> updateFcmToken(String uid) async {
-    final token = await notificationService.getToken();
-    await _userDataFetcher.updateFcmToken(uid, token);
+    await notificationService.registerCurrentDevice(uid);
   }
 
   void listenToRealtimeNotifications(String uid) {
