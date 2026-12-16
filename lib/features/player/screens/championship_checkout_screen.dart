@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/repositories/tournament_repository.dart';
+import '../../../core/repositories/tournament/tournament_checkout_receipt.dart';
 import '../../../core/repositories/user_repository.dart';
 import '../../../core/services/paymob_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
@@ -43,7 +45,17 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   List<Map<String, dynamic>> _teamMembers = [];
   bool _isLoadingMembers = true;
   bool _isSubmitting = false;
-  bool _hasPaid = false;
+  TournamentCheckoutReceipt? _checkoutReceipt;
+  bool _isCheckingExistingOrder = false;
+  String? _orderToken;
+  String? _orderReference;
+
+  bool get _checkingPaymentOnly => _orderReference != null ||
+      (_checkoutReceipt != null && !_checkoutReceipt!.canStartPayment);
+
+  bool _isSameCaptain(String? id) => mounted && id != null &&
+      id == widget.team.captainId && context.read<AuthProvider>().currentUser?.uid == id;
+
   PaymobFeePolicy? _feePolicy;
 
   @override
@@ -51,6 +63,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     super.initState();
     _loadTeamMembers();
     _loadFeePolicy();
+    if (widget.championship.entryFee > 0) _loadCheckoutStatus();
   }
 
   @override
@@ -64,6 +77,29 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     if (!mounted) return;
     setState(() => _feePolicy = policy);
   }
+
+  Future<void> _loadCheckoutStatus() async {
+    setState(() => _isCheckingExistingOrder = true);
+    try {
+      final captain = context.read<AuthProvider>().currentUser?.uid;
+      if (!_isSameCaptain(captain)) return;
+      final receipt = await _readCheckout(captain!);
+      if (!_isSameCaptain(captain)) return;
+      setState(() => _checkoutReceipt = receipt);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _checkoutReceipt =
+            const TournamentCheckoutReceipt(TournamentCheckoutState.unavailable));
+      }
+    } finally {
+      if (mounted) setState(() => _isCheckingExistingOrder = false);
+    }
+  }
+
+  Future<TournamentCheckoutReceipt> _readCheckout(String captain) =>
+      TournamentRepository().readTournamentCheckout(
+        championshipId: widget.championship.id, teamId: widget.team.id, captainId: captain,
+      );
 
   Future<void> _loadTeamMembers() async {
     try {
@@ -84,22 +120,12 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     }
 
     if (!mounted) return;
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    final currentUserId = auth.currentUser?.uid;
-
-    final effectiveCaptainId = widget.team.captainId.isNotEmpty
-        ? widget.team.captainId
-        : (currentUserId ?? '');
-
-    if (effectiveCaptainId.isNotEmpty && !_selectedPlayerIds.contains(effectiveCaptainId)) {
-      _selectedPlayerIds.add(effectiveCaptainId);
-    } else if (widget.team.memberUids.isNotEmpty && _selectedPlayerIds.isEmpty) {
-      _selectedPlayerIds.add(widget.team.memberUids.first);
+    final captainId = widget.team.captainId;
+    if (widget.team.memberUids.contains(captainId) && !_selectedPlayerIds.contains(captainId)) {
+      _selectedPlayerIds.add(captainId);
     }
 
-    if (mounted) {
-      setState(() => _isLoadingMembers = false);
-    }
+    setState(() => _isLoadingMembers = false);
   }
 
   void _addGuestPlayer() {
@@ -120,7 +146,9 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   }
 
   Future<void> _pasteFromWhatsApp() async {
+    final captain = context.read<AuthProvider>().currentUser?.uid;
     final parsedNames = await RosterParserUtils.showImportSquadDialog(context);
+    if (!_isSameCaptain(captain) || _checkingPaymentOnly || _isSubmitting) return;
     if (parsedNames.isEmpty) {
       if (mounted) VSPFeedback.showError(context, 'لم يتم العثور على أسماء واضحة في النص الملصوق.');
       return;
@@ -152,24 +180,28 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   }
 
   Future<void> _handleConfirmAndPay() async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || _isCheckingExistingOrder) return;
+    final captain = context.read<AuthProvider>().currentUser?.uid;
+    if (!_isSameCaptain(captain)) return;
 
     final minPlayers = widget.championship.minPlayersPerTeam;
     final maxPlayers = widget.championship.maxPlayersPerTeam;
+    final entryFee = widget.championship.entryFee;
     final totalCount = _selectedPlayerIds.length + _offlineGuestNames.length;
 
-    if (totalCount < minPlayers) {
-      VSPFeedback.showError(context, 'يرجى اختيار ${ArabicPluralUtils.formatPlayerCount(minPlayers, isArabic: true)} على الأقل للتشكيلة.');
-      return;
-    }
-    if (totalCount > maxPlayers) {
-      VSPFeedback.showError(context, 'التشكيلة تجاوزت الحد الأقصى (${ArabicPluralUtils.formatPlayerCount(maxPlayers, isArabic: true)}).');
-      return;
-    }
-
     setState(() => _isSubmitting = true);
-
     try {
+      if (entryFee > 0) {
+        final receipt = await _readCheckout(captain!);
+        if (!_isSameCaptain(captain)) return;
+        if (!receipt.canStartPayment || _orderReference != null) {
+          _displayCheckout(receipt);
+          return;
+        }
+        setState(() => _checkoutReceipt = receipt);
+      }
+      if (totalCount < minPlayers || totalCount > maxPlayers) return;
+
       // فحص تكرار اللاعبين في فرق أخرى بالبطولة
       final duplicatePlayers = await TournamentRepository().checkDuplicatePlayersInChampionship(
         championshipId: widget.championship.id,
@@ -192,16 +224,9 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
         return;
       }
 
-      final entryFee = widget.championship.entryFee;
-
-      // إذا كان قد سدد بالفعل لكن حدث خطأ شبكة أثناء الانضمام، لا تطلب الدفع مرة أخرى
-      if (_hasPaid) {
-        await _executeJoinChampionship();
-        return;
-      }
-
+      if (!_isSameCaptain(captain)) return;
       if (entryFee > 0) {
-        final idempotencyKey = 'idem_champ_${widget.championship.id}_${widget.team.id}_${DateTime.now().millisecondsSinceEpoch}';
+        final idempotencyKey = _orderToken ??= const Uuid().v4();
         final order = await TournamentRepository().createTournamentOrder(
           championshipId: widget.championship.id,
           teamId: widget.team.id,
@@ -210,11 +235,13 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
           guestNames: _offlineGuestNames,
         );
 
+        if (!_isSameCaptain(captain)) return;
         final orderReference = order?['order_reference']?.toString();
         if (orderReference == null || orderReference.isEmpty) {
           throw Exception('تعذر إنشاء طلب الدفع الآمن للبطولة.');
         }
 
+        setState(() => _orderReference = orderReference);
         final draft = BookingDraft(
           stadiumId: '00000000-0000-0000-0000-000000000000',
           stadiumName: 'بطولة: ${widget.championship.name}',
@@ -237,7 +264,7 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
         );
 
         if (mounted) {
-          final paymentResult = await Navigator.push<bool>(
+          await Navigator.push<bool>(
             context,
             MaterialPageRoute(
               builder: (context) => PaymentGatewayScreen(
@@ -249,9 +276,8 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
             ),
           );
 
-          if (paymentResult == true && mounted) {
-            _hasPaid = true;
-            await _finalizePaidTournamentRoster(orderReference);
+          if (_isSameCaptain(captain)) {
+            await _refreshExistingOrder(captain!);
           }
           return;
         }
@@ -262,7 +288,9 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
         final isArabic = Localizations.localeOf(context).languageCode == 'ar';
         VSPFeedback.showError(
           context,
-          isArabic ? 'حدث خطأ أثناء الاشتراك: $e' : 'An error occurred while joining: $e',
+          isArabic
+              ? 'تعذّر التحقق من حالة التسجيل. راجع الحالة قبل الدفع مرة تانية.'
+              : 'Could not check registration status. Check again before attempting payment.',
         );
       }
     } finally {
@@ -270,46 +298,30 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
     }
   }
 
-  Future<void> _finalizePaidTournamentRoster(String orderReference) async {
-    Map<String, dynamic>? status;
-    for (int attempt = 0; attempt < 12; attempt++) {
-      status = await TournamentRepository().getTournamentPaymentOrderStatus(orderReference);
-
-      if (status['success'] == true && status['payment_status'] == 'paid') {
-        break;
+  Future<void> _refreshExistingOrder(String captain) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final receipt = await _readCheckout(captain);
+      if (!_isSameCaptain(captain)) return;
+      if (receipt.state != TournamentCheckoutState.awaitingPayment || attempt == 2) {
+        _displayCheckout(receipt);
+        return;
       }
-
-      if (status['success'] == true &&
-          status['payment_status'] == 'failed_over_capacity') {
-        throw Exception('اكتملت مقاعد البطولة قبل تأكيد الدفع. سيتم تنفيذ الاسترداد تلقائيًا.');
-      }
-
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return;
+      await Future<void>.delayed(const Duration(seconds: 1));
+      if (!_isSameCaptain(captain)) return;
     }
+  }
 
-    if (status?['success'] != true || status?['payment_status'] != 'paid') {
-      if (mounted) {
-        final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-        VSPFeedback.showInfo(
-          context,
-          isArabic
-              ? 'تم استلام عملية الدفع. جاري تأكيد الاشتراك، وسيظهر الفريق تلقائيًا بعد وصول التأكيد.'
-              : 'Payment received. Registration confirmation is still processing and will appear automatically.',
-        );
-        Navigator.pop(context, true);
-      }
-      return;
-    }
-
-    if (mounted) {
+  void _displayCheckout(TournamentCheckoutReceipt receipt) {
+    if (!mounted) return;
+    setState(() => _checkoutReceipt = receipt);
+    if (receipt.state == TournamentCheckoutState.registered) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => TournamentRegistrationSuccessScreen(
             tournamentType: 'championship',
             tournamentId: widget.championship.id,
-            orderReference: orderReference,
+            orderReference: receipt.orderReference ?? _orderReference,
             teamId: widget.team.id,
             teamName: widget.team.name,
             initialTournamentName: widget.championship.name,
@@ -318,6 +330,29 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       );
     }
   }
+
+  String _checkoutStatusMessage(bool ar) => switch (_checkoutReceipt?.state) {
+    TournamentCheckoutState.awaitingPayment => ar
+      ? 'في انتظار تأكيد الدفع. لسه الفريق ما اتسجّلش.'
+      : 'Waiting for payment confirmation. The team is not registered yet.',
+    TournamentCheckoutState.paidAwaitingRegistration => ar
+      ? 'تم دفع الرسم. تسجيل الفريق لسه في انتظار التأكيد.'
+      : 'The fee was paid. Team registration is awaiting confirmation.',
+    TournamentCheckoutState.registered => ar
+      ? 'تم تسجيل الفريق.' : 'The team is registered.',
+    TournamentCheckoutState.noSeat => ar
+      ? 'مفيش مقعد مؤكد للفريق. راجع حالة الدفع.'
+      : 'No place was confirmed for the team. Check payment status.',
+    TournamentCheckoutState.refundPending => ar
+      ? 'الاسترداد قيد المعالجة.' : 'The refund is being processed.',
+    TournamentCheckoutState.refunded => ar
+      ? 'تم تسجيل الاسترداد.' : 'The refund was recorded.',
+    TournamentCheckoutState.refundNeedsReview => ar
+      ? 'الاسترداد محتاج مراجعة. تواصل مع الدعم من حسابك.'
+      : 'The refund needs review. Contact support from your account.',
+    _ => ar ? 'راجع حالة الطلب قبل محاولة الدفع مرة تانية.'
+            : 'Check the order status before attempting another payment.',
+  };
 
   Future<void> _executeJoinChampionship() async {
     final success = await TournamentRepository().joinChampionship(
@@ -357,9 +392,9 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final auth = Provider.of<AuthProvider>(context, listen: false);
-    final captainId = widget.team.captainId.isNotEmpty
-        ? widget.team.captainId
-        : (auth.currentUser?.uid ?? '');
+    final captainId = widget.team.captainId;
+    final canManage = captainId.isNotEmpty && captainId == auth.currentUser?.uid;
+    final canEditSquad = canManage && !_checkingPaymentOnly && !_isSubmitting;
 
     final minPlayers = widget.championship.minPlayersPerTeam;
     final maxPlayers = widget.championship.maxPlayersPerTeam;
@@ -410,8 +445,12 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
               subtitle: isSelectionValid
                   ? (isArabic ? 'التشكيلة مكتملة' : 'Squad is complete')
                   : (isArabic
-                      ? 'أكمل العدد المطلوب قبل المتابعة'
-                      : 'Complete the required squad before continuing'),
+                      ? (totalCount < minPlayers
+                          ? 'اختار ${ArabicPluralUtils.formatPlayerCount(minPlayers - totalCount, isArabic: true)} إضافيين.'
+                          : 'قلّل العدد لحد ${ArabicPluralUtils.formatPlayerCount(maxPlayers, isArabic: true)}.')
+                      : (totalCount < minPlayers
+                          ? 'Select ${minPlayers - totalCount} more to continue.'
+                          : 'Reduce the squad to $maxPlayers players.')),
               margin: const EdgeInsets.only(
                 top: VSPSpacing.sm,
                 bottom: VSPSpacing.sm,
@@ -432,6 +471,11 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
               isLoading: _isLoadingMembers,
               captainId: captainId,
               onTogglePlayer: (memberId) {
+                if (!canEditSquad) return;
+                if (!_selectedPlayerIds.contains(memberId) &&
+                    totalCount >= maxPlayers) {
+                  return;
+                }
                 setState(() {
                   if (_selectedPlayerIds.contains(memberId)) {
                     _selectedPlayerIds.remove(memberId);
@@ -449,18 +493,24 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
               offlineGuestNames: _offlineGuestNames,
               minPlayers: minPlayers,
               totalCount: totalCount,
-              onAddGuest: _addGuestPlayer,
-              onPasteFromWhatsApp: _pasteFromWhatsApp,
-              onRemoveGuest: (name) => setState(() => _offlineGuestNames.remove(name)),
+              onAddGuest: () { if (canEditSquad) _addGuestPlayer(); },
+              onPasteFromWhatsApp: () async { if (canEditSquad) await _pasteFromWhatsApp(); },
+              onRemoveGuest: (name) { if (canEditSquad) setState(() => _offlineGuestNames.remove(name)); },
             ),
             const SizedBox(height: VSPSpacing.xl),
 
+            if (_checkingPaymentOnly)
+              VSPSectionHeader(
+                title: isArabic ? 'حالة التسجيل والدفع' : 'Registration and payment status',
+                subtitle: _checkoutStatusMessage(isArabic),
+                margin: const EdgeInsets.only(bottom: VSPSpacing.md),
+              ),
             // 5. Amount due
-            VSPSectionHeader(
+            if (!_checkingPaymentOnly) VSPSectionHeader(
               title: isArabic ? 'المبلغ المطلوب' : 'Amount due',
               margin: const EdgeInsets.only(bottom: VSPSpacing.sm),
             ),
-            CheckoutFinancialCard(
+            if (!_checkingPaymentOnly) CheckoutFinancialCard(
               entryFee: entryFee,
               serviceFee: serviceFee,
               totalCheckoutPrice: totalCheckoutPrice,
@@ -473,11 +523,14 @@ class _ChampionshipCheckoutScreenState extends State<ChampionshipCheckoutScreen>
       // Sticky primary action
       bottomNavigationBar: VSPBottomActionBar(
         child: PrimaryButton(
-          text: entryFee > 0
-              ? (isArabic ? 'الانتقال للدفع الآمن' : 'Proceed to Secure Payment')
-              : (isArabic ? 'تأكيد الاشتراك في البطولة' : 'Confirm Registration'),
-          isLoading: _isSubmitting,
-          onPressed: isSelectionValid ? _handleConfirmAndPay : null,
+          text: _checkingPaymentOnly
+              ? (isArabic ? 'راجع حالة التسجيل' : 'Check registration status')
+              : (entryFee > 0
+                  ? (isArabic ? 'الانتقال للدفع الآمن' : 'Proceed to Secure Payment')
+                  : (isArabic ? 'تأكيد الاشتراك في البطولة' : 'Confirm Registration')),
+          isLoading: _isSubmitting || _isCheckingExistingOrder,
+          onPressed: canManage && (_checkingPaymentOnly || isSelectionValid)
+              && !_isSubmitting && !_isCheckingExistingOrder ? _handleConfirmAndPay : null,
         ),
       ),
     );

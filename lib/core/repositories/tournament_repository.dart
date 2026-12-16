@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/models.dart';
+import 'tournament/tournament_checkout_receipt.dart';
 import 'tournament/tournament_fixture_coordinator.dart';
 import 'tournament/tournament_lifecycle_coordinator.dart';
 import 'tournament/tournament_match_coordinator.dart';
@@ -244,6 +245,34 @@ class TournamentRepository {
 
   Future<bool> leaveChampionship(String championshipId, String teamId) =>
       registrationCoord.leaveChampionship(championshipId, teamId);
+
+  Future<TournamentCheckoutReceipt> readTournamentCheckout({
+    required String championshipId,
+    required String teamId,
+    required String captainId,
+  }) async {
+    final client = _client ?? Supabase.instance.client;
+    if (client.auth.currentUser?.id != captainId) {
+      return const TournamentCheckoutReceipt(TournamentCheckoutState.unavailable);
+    }
+    final registration = await client.from('championship_registrations')
+        .select('registration_status,payment_status')
+        .eq('championship_id', championshipId).eq('team_id', teamId).maybeSingle();
+    final orders = await client.from('tournament_orders').select('order_reference,payment_status')
+        .eq('championship_id', championshipId).eq('team_id', teamId)
+        .eq('captain_user_id', captainId)
+        .inFilter('payment_status', [
+          'pending', 'paid', 'failed_over_capacity', 'refund_pending', 'refund_failed_manual_review',
+        ]).order('created_at', ascending: false).limit(24);
+    if (client.auth.currentUser?.id != captainId) {
+      return const TournamentCheckoutReceipt(TournamentCheckoutState.unavailable);
+    }
+    return TournamentCheckoutReceipt.resolve(
+      registrationStatus: registration?['registration_status'] as String?,
+      registrationPayment: registration?['payment_status'] as String?,
+      orders: orders,
+    );
+  }
 
   Future<Map<String, dynamic>> getTournamentPaymentOrderStatus(String orderReference) async {
     try {

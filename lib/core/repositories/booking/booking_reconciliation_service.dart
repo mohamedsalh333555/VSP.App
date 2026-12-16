@@ -5,6 +5,7 @@ import '../user_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../data/models.dart';
 import 'booking_domain_rules.dart';
+import 'challenge_result_receipt.dart';
 
 /// Handles match result submissions, ratings, and background reconciliation cron operations.
 class BookingReconciliationService {
@@ -29,6 +30,7 @@ class BookingReconciliationService {
 
   SupabaseClient get _supabase => _client ?? Supabase.instance.client;
 
+  ChallengeResultReceipt? lastChallengeResult;
   Map<String, dynamic>? _lastGamificationSummary;
   Map<String, dynamic>? get lastGamificationSummary => _lastGamificationSummary;
 
@@ -40,6 +42,7 @@ class BookingReconciliationService {
     double? rating,
     String? review,
   }) async {
+    lastChallengeResult = null;
     _lastGamificationSummary = null;
     try {
       if (BookingDomainRules.isResultSubmissionTimeLocked(booking.endTime, DateTime.now())) {
@@ -66,6 +69,25 @@ class BookingReconciliationService {
               'p_outcome': outcome.name,
             });
 
+      if (_supabase.auth.currentUser?.id != user.id) return false;
+      if (booking.bookingType == BookingType.challenge) {
+        final receipt = ChallengeResultReceipt.parse(
+          bookingId: booking.id, teamId: teamId, outcome: outcome, response: result,
+        );
+        if (receipt == null) return false;
+        // An optional review failure must not turn a recorded result into a failed submission.
+        if (rating != null && rating > 0) {
+          try {
+            await _submitRating(booking: booking, userId: user.id, rating: rating, review: review ?? '');
+          } catch (_) {
+            debugPrint('Optional challenge venue rating could not be saved.');
+          }
+        }
+        if (_supabase.auth.currentUser?.id != user.id) return false;
+        lastChallengeResult = receipt;
+        _lastGamificationSummary = receipt.summary;
+        return true;
+      }
       if (result is Map) {
         final rawSummary = result['gamification_summary'];
         if (rawSummary is Map) {

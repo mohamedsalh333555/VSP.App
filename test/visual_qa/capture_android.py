@@ -12,6 +12,8 @@ OUT = Path("android-visual-evidence")
 OUT.mkdir(exist_ok=True)
 results = []
 
+LAUNCHER_COMPONENT = None
+
 def adb(*args):
     return subprocess.check_output(["adb", *args], stderr=subprocess.STDOUT, timeout=40)
 
@@ -56,12 +58,49 @@ def capture(name, lang, width, expected):
     (OUT / (filename + ".xml")).write_bytes(ET.tostring(xml, encoding="utf-8"))
     results.append({"file": filename + ".png", "width_dp": width, "language": lang, "screen": name})
 
+def _dismiss_fixture_launcher_anr():
+    nodes = list(tree().iter("node"))
+    if not any(
+        node.get("package") == "android"
+        and node.get("text", "").startswith("Pixel Launcher isn")
+        and "responding" in node.get("text", "")
+        for node in nodes
+    ):
+        return False
+    close = next(
+        node for node in nodes
+        if node.get("package") == "android" and node.get("text") == "Close app"
+    )
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", close.get("bounds", "")))
+    shell("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    return True
+
+
 def start_welcome(lang):
-    # Independent launches avoid relying on previous route or system back state.
+    # Launch the APK directly rather than handing activity selection to Pixel Launcher.
+    global LAUNCHER_COMPONENT
+    if LAUNCHER_COMPONENT is None:
+        output = shell("cmd", "package", "resolve-activity", "--brief",
+                       "-a", "android.intent.action.MAIN",
+                       "-c", "android.intent.category.LAUNCHER", PACKAGE)
+        LAUNCHER_COMPONENT = next(
+            line.strip() for line in output.splitlines() if line.strip().startswith(PACKAGE + "/")
+        )
+    print(f"Launching fixture application for language {lang}", flush=True)
     shell("am", "force-stop", PACKAGE)
-    shell("pm", "clear", PACKAGE)
-    shell("monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1")
-    node_for(["Live the Pro Vibe"], timeout=75)
+    if shell("pm", "clear", PACKAGE) != "Success":
+        raise RuntimeError("Fixture data could not be reset")
+    command = ("am", "start", "-W", "-a", "android.intent.action.MAIN",
+               "-c", "android.intent.category.LAUNCHER", "-n", LAUNCHER_COMPONENT)
+    output = shell(*command)
+    if "Error" in output:
+        raise RuntimeError("Fixture activity failed to start: " + output)
+    try:
+        node_for(["Live the Pro Vibe"], timeout=30)
+    except RuntimeError:
+        if _dismiss_fixture_launcher_anr():
+            shell(*command)
+        node_for(["Live the Pro Vibe"], timeout=45)
     if lang == "ar":
         tap("Arabic", "العربية")
         node_for(["عِش أجواء الاحتراف"])
