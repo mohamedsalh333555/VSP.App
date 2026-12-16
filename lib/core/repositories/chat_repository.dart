@@ -23,28 +23,29 @@ class ChatRepository {
     });
   }
 
-  Future<Map<String, dynamic>> sendMessage(String conversationId, ChatMessage message) async {
-    final response = await _supabase.rpc('send_chat_message_atomic', params: {
+  Future<Map<String, dynamic>> sendMessage(
+    String conversationId,
+    ChatMessage message,
+  ) async {
+    if (message.id.isEmpty) throw const FormatException('MISSING_SEND_ATTEMPT');
+    final response = await _supabase.rpc('send_chat_message_idempotent', params: {
       'p_conversation_id': conversationId,
+      'p_request_id': message.id,
       'p_text': message.text,
     });
     if (response is Map) return Map<String, dynamic>.from(response);
-    throw Exception('MESSAGE_SEND_FAILED');
+    throw const FormatException('MESSAGE_SEND_NOT_CONFIRMED');
   }
 
   Future<bool> canWriteConversation(String conversationId) async {
-    try {
-      final uid = _supabase.auth.currentUser?.id;
-      if (uid == null) return false;
-      final result = await _supabase.rpc('vsp_chat_write_allowed', params: {
-        'p_conversation_id': conversationId,
-        'p_user_id': uid,
-      });
-      return result == true;
-    } catch (e) {
-      VSPLogger.w('Unable to determine chat write state: $e');
-      return false;
-    }
+    final uid = _supabase.auth.currentUser?.id;
+    if (uid == null) return false;
+    final result = await _supabase.rpc('vsp_chat_write_allowed', params: {
+      'p_conversation_id': conversationId,
+      'p_user_id': uid,
+    });
+    if (result is! bool) throw const FormatException('CHAT_POLICY_UNAVAILABLE');
+    return _supabase.auth.currentUser?.id == uid && result;
   }
 
   Future<void> editMessage(String messageId, String newText) async {

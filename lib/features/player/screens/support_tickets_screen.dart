@@ -25,12 +25,18 @@ class SupportTicketsScreen extends StatefulWidget {
 }
 
 class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
-  final ChatRepository _repo = ChatRepository();
+  late final ChatRepository _repo = context.read<ChatRepository?>() ?? ChatRepository();
 
   Future<void> _newTicket() async {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final subjectController = TextEditingController();
+    String draftSubject = '';
     String category = widget.initialCategory ?? 'general';
+    final scopedBooking = widget.contextBooking;
+    final auth = context.read<AuthProvider>();
+    final actor = auth.currentUser?.id;
+    if (actor == null) return;
+    bool includeBooking = false;
+    bool saving = false;
 
     final result = await showModalBottomSheet<String>(
       context: context,
@@ -57,7 +63,8 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
               ),
               const SizedBox(height: VSPSpacing.md),
               TextField(
-                controller: subjectController,
+                enabled: !saving,
+                onChanged: (text) => draftSubject = text,
                 decoration: InputDecoration(
                   labelText: isArabic ? 'عنوان المشكلة' : 'Issue subject',
                   hintText: isArabic ? 'مثال: مشكلة في الدفع' : 'Example: Payment issue',
@@ -80,15 +87,27 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
                 ],
                 onChanged: (v) => setSheetState(() => category = v ?? category),
               ),
+              if (scopedBooking != null)
+                CheckboxListTile(
+                  value: includeBooking,
+                  onChanged: saving ? null : (value) => setSheetState(() => includeBooking = value == true),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(isArabic ? 'اربط التذكرة بالحجز' : 'Link this ticket to the booking'),
+                  subtitle: Text(isArabic
+                      ? 'هيرتبط رقم الحجز بس. محتوى المحادثة مش بيتبعت.'
+                      : 'Only the booking reference is linked. Your conversation is not sent.'),
+                ),
               const SizedBox(height: VSPSpacing.lg),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () async {
-                    final subject = subjectController.text.trim();
-                    if (subject.isEmpty) return;
+                  key: const ValueKey('submit-support-ticket'),
+                  onPressed: saving ? null : () async {
+                    final subject = draftSubject.trim();
+                    if (subject.isEmpty || saving || auth.currentUser?.id != actor) return;
+                    setSheetState(() => saving = true);
                     try {
-                      final booking = widget.contextBooking;
+                      final booking = includeBooking ? scopedBooking : null;
                       final ticket = await _repo.createSupportTicket(
                         subject: subject,
                         category: category,
@@ -97,13 +116,24 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
                         bookingId: booking?.id,
                         priority: category == 'refund' || category == 'payment' ? 'high' : 'normal',
                       );
-                      if (ctx.mounted) Navigator.pop(ctx, ticket['id']?.toString());
+                      final id = ticket['id']?.toString();
+                      if (ctx.mounted && auth.currentUser?.id == actor) {
+                        if (id != null && id.isNotEmpty) {
+                          Navigator.pop(ctx, id);
+                        } else {
+                          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                            content: Text(isArabic ? 'تعذر تأكيد فتح التذكرة.' : 'Ticket creation could not be confirmed.'),
+                          ));
+                        }
+                      }
                     } catch (e) {
                       if (ctx.mounted) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           SnackBar(content: Text(isArabic ? 'تعذر فتح التذكرة.' : 'Could not create the ticket.')),
                         );
                       }
+                    } finally {
+                      if (ctx.mounted) setSheetState(() => saving = false);
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -120,15 +150,14 @@ class _SupportTicketsScreenState extends State<SupportTicketsScreen> {
       ),
     );
 
-    if (result != null && mounted) {
+    if (result != null && mounted && auth.currentUser?.id == actor) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => SupportTicketScreen(ticketId: result, title: subjectController.text.trim()),
+          builder: (_) => SupportTicketScreen(ticketId: result, title: draftSubject.trim()),
         ),
       );
     }
-    subjectController.dispose();
   }
 
   @override

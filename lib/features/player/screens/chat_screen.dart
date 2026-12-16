@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/models/chat_model.dart';
 import '../../../core/repositories/chat_repository.dart';
 import '../../../core/providers/auth_provider.dart';
@@ -8,6 +11,7 @@ import '../../../core/ui/vsp_ui.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/services/analytics_service.dart';
+import '../../../core/services/support_service.dart';
 import '../../../shared/widgets/vsp_back_button.dart';
 import '../../../data/models.dart';
 import '../widgets/chat/chat_message_bubble.dart';
@@ -66,16 +70,45 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _isSending = false;
   bool _canSend = false;
   bool _checkingPolicy = true;
+  bool _policyUnavailable = false;
+  bool _refreshingPolicy = false;
+  bool _sendUnconfirmed = false;
+  String? _ownerId;
+  late final String _openedConversation;
+  Timer? _policyTimer;
+  final _sendAttempts = <String, String>{};
+
 
   String get _conversationKey => widget.conversationId ?? widget.booking?.id ?? '';
 
+  bool _ownsConversation(String? userId) =>
+      userId != null && userId.isNotEmpty && userId == _ownerId &&
+      _conversationKey == _openedConversation && _conversationKey.isNotEmpty;
+
+  bool _stillOwnsConversation() =>
+      mounted && _ownsConversation(context.read<AuthProvider>().currentUser?.id);
+
   Future<void> _loadPolicy() async {
-    if (_conversationKey.isEmpty) {
-      if (mounted) setState(() { _checkingPolicy = false; _canSend = false; });
-      return;
+    if (_refreshingPolicy || !_stillOwnsConversation()) return;
+    _refreshingPolicy = true;
+    try {
+      final allowed = await _repository.canWriteConversation(_openedConversation);
+      if (!_stillOwnsConversation()) return;
+      setState(() {
+        _checkingPolicy = false;
+        _canSend = allowed;
+        _policyUnavailable = false;
+      });
+    } catch (_) {
+      if (!_stillOwnsConversation()) return;
+      setState(() {
+        _checkingPolicy = false;
+        _canSend = false;
+        _policyUnavailable = true;
+      });
+    } finally {
+      _refreshingPolicy = false;
     }
-    final allowed = await _repository.canWriteConversation(_conversationKey);
-    if (mounted) setState(() { _checkingPolicy = false; _canSend = allowed; });
   }
 
   Stream<List<ChatMessage>> _getMessagesStream(String currentUserId) {
@@ -98,14 +131,17 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _ownerId = context.read<AuthProvider>().currentUser?.id;
+    _openedConversation = _conversationKey;
     ChatScreen._activeBookingId = widget.booking?.id;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      final id = context.read<AuthProvider>().currentUser?.id;
-      if (id == null) return;
+      if (!_stillOwnsConversation()) return;
       await _loadPolicy();
-      if (!mounted) return;
-      await _repository.markMessagesAsRead(_conversationKey, id);
+      if (!_stillOwnsConversation()) return;
+      await _repository.markMessagesAsRead(_openedConversation, _ownerId!);
+    });
+    _policyTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!_isSending) unawaited(_loadPolicy());
     });
   }
 
@@ -114,34 +150,51 @@ class _ChatScreenState extends State<ChatScreen> {
     if (ChatScreen._activeBookingId == widget.booking?.id) {
       ChatScreen._activeBookingId = null;
     }
+    _policyTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   Future<void> _sendMessage() async {
-    if (_isSending || !_canSend) return;
+    if (_isSending || !_canSend || !_stillOwnsConversation()) return;
+    final auth = context.read<AuthProvider>();
+    final user = auth.userModel;
     final text = _messageController.text.trim();
-    if (text.isEmpty) return;
-    setState(() => _isSending = true);
+    if (user == null || user.uid != _ownerId || text.isEmpty) return;
+
+    // The same draft keeps the same attempt ID even if the response was lost.
+    final request = _sendAttempts.putIfAbsent(text, () => const Uuid().v4());
+    setState(() {
+      _isSending = true;
+      _sendUnconfirmed = false;
+    });
     try {
-      final user = context.read<AuthProvider>().userModel;
-      if (user == null) return;
-      final message = ChatMessage(
-        id: '',
-        senderId: user.uid,
-        senderName: user.name ?? 'VSP User',
-        text: text,
-        timestamp: DateTime.now(),
+      final result = await _repository.sendMessage(
+        _openedConversation,
+        ChatMessage(
+          id: request,
+          senderId: user.uid,
+          senderName: user.name ?? 'VSP User',
+          text: text,
+          timestamp: DateTime.now(),
+        ),
       );
-      await _repository.sendMessage(_conversationKey, message);
-      _messageController.clear();
-      AnalyticsService.logChatMessageSent(widget.booking?.bookingType.name ?? 'direct');
+      if (!_stillOwnsConversation()) return;
+      final confirmedId = result['message_id'];
+      if (result['success'] != true || confirmedId is! String || confirmedId.isEmpty) {
+        setState(() => _sendUnconfirmed = true);
+        await _loadPolicy();
+        return;
+      }
+      _sendAttempts.remove(text);
+      if (_messageController.text.trim() == text) _messageController.clear();
+      unawaited(AnalyticsService.logChatMessageSent(widget.booking?.bookingType.name ?? 'direct'));
       await _loadPolicy();
     } catch (_) {
-      if (mounted) {
-        final ar = Localizations.localeOf(context).languageCode == 'ar';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ar ? 'تعذر إرسال الرسالة أو انتهت فترة الكتابة.' : 'Could not send the message or the chat is now read-only.')));
+      if (_stillOwnsConversation()) {
+        setState(() => _sendUnconfirmed = true);
+        await _loadPolicy();
       }
     } finally {
       if (mounted) setState(() => _isSending = false);
@@ -153,6 +206,12 @@ class _ChatScreenState extends State<ChatScreen> {
     final auth = context.watch<AuthProvider>();
     final currentUserId = auth.currentUser?.id ?? '';
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    if (!_ownsConversation(currentUserId)) {
+      return VSPScaffold(
+        appBar: AppBar(leading: const VSPBackButton()),
+        body: Center(child: Text(ar ? 'المحادثة مش متاحة' : 'Conversation unavailable')),
+      );
+    }
     final targetUserId = _reportTarget(currentUserId);
     final hasBookingBanner = widget.booking != null;
 
@@ -182,7 +241,10 @@ class _ChatScreenState extends State<ChatScreen> {
               icon: const Icon(Iconsax.more_copy, color: VSPColors.textPrimary),
               color: VSPColors.surface,
               onSelected: (value) {
-                if (value == 'report') {
+                if (!_stillOwnsConversation()) return;
+                if (value == 'support') {
+                  unawaited(SupportService().openSupport(context, category: 'booking', booking: widget.booking));
+                } else if (value == 'report') {
                   ChatDialogs.showReportDialog(
                     context,
                     currentUserId: currentUserId,
@@ -206,6 +268,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 }
               },
               itemBuilder: (_) => [
+                if (widget.booking != null)
+                  PopupMenuItem(
+                    value: 'support',
+                    child: Text(ar ? 'مساعدة بخصوص الحجز' : 'Help with this booking'),
+                  ),
                 PopupMenuItem(
                   value: 'report',
                   child: Row(children: [
@@ -237,6 +304,7 @@ class _ChatScreenState extends State<ChatScreen> {
       body: Column(children: [
         if (_checkingPolicy) const LinearProgressIndicator(minHeight: 2, color: VSPColors.accent),
         Expanded(
+          key: ValueKey((currentUserId, _openedConversation)),
           child: StreamBuilder<List<ChatMessage>>(
             stream: _getMessagesStream(currentUserId),
             builder: (context, snapshot) {
@@ -262,13 +330,28 @@ class _ChatScreenState extends State<ChatScreen> {
             },
           ),
         ),
-        ChatInputBar(
-          booking: widget.booking,
-          canSend: !_checkingPolicy && _canSend,
-          messageController: _messageController,
-          isSending: _isSending,
-          onSendMessage: _sendMessage,
-        ),
+        if (_policyUnavailable)
+          TextButton(
+            onPressed: _loadPolicy,
+            child: Text(ar ? 'تعذّر التحقق من المحادثة. حاول تاني' : 'Could not check messaging. Try again'),
+          )
+        else if (!_checkingPolicy) ...[
+          if (_sendUnconfirmed && _canSend)
+            Semantics(
+              liveRegion: true,
+              child: TextButton(
+                onPressed: _isSending ? null : _sendMessage,
+                child: Text(ar ? 'الإرسال مش مؤكد. جرّب تاني' : 'Delivery not confirmed. Try again'),
+              ),
+            ),
+          ChatInputBar(
+            booking: widget.booking,
+            canSend: _canSend,
+            messageController: _messageController,
+            isSending: _isSending,
+            onSendMessage: _sendMessage,
+          ),
+        ],
       ]),
     );
   }
