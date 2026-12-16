@@ -134,7 +134,7 @@ jobs:
             'player': ({'Matches','المباريات'},{'Booked','حجوزاتي'},{'Profile','حسابي'}),
             'owner': ({'Chat','المحادثة'},{'Booked','المحجوزة'},{'Tournaments','البطولات'}),
           }
-          for role,pw in zip(('player','owner'),creds):
+          def verify_role(role,pw):
               sh('am','force-stop',p)
               assert sh('pm','clear',p).strip()=='Success'
               sh('input','keyevent','224')
@@ -165,18 +165,30 @@ jobs:
                   raise
               print(f'Authenticated {role} staging shell verified',flush=True)
               plans=[
-                ({'Booked','حجوزاتي'},{'My Bookings','حجوزاتي','Upcoming','القادمة'}),
-                ({'Profile','حسابي'},{'Settings','Edit Profile','الإعدادات','تعديل الملف الشخصي'}),
+                ({'Booked','حجوزاتي'},{'No Bookings Yet','جاهز لأول مباراة؟','Upcoming','القادمة'}),
+                ({'Profile','حسابي'},{'Position not set','المركز غير محدد','Edit Profile','تعديل الملف الشخصي'}),
               ] if role=='player' else [
-                ({'Chat','المحادثة'},{'Chat','Messages','Conversations','الرسائل','المحادثات'}),
-                ({'Booked','المحجوزة'},{'Bookings','Booking Management','الحجوزات','إدارة الحجوزات'}),
+                ({'Chat','المحادثة'},{'Chats','المحادثات','No active chats','لا توجد محادثات نشطة'}),
+                ({'Booked','المحجوزة'},{'Pitch Schedule','جدول الحجوزات'}),
               ]
               for nav,anchor in plans:
                   button(nav)
-                  wait(lambda ns:find(ns,anchor))
+                  try:
+                      wait(lambda ns:find(ns,anchor),35)
+                  except RuntimeError:
+                      print('Route check did not reach exact screen anchor: '+role+' '+sorted(nav)[0],flush=True)
+                      raise
                   print(f'Verified {role} route: {sorted(nav)[0]}',flush=True)
               sh('am','force-stop',p)
               assert sh('pm','clear',p).strip()=='Success'
+          errors=[]
+          for role,pw in zip(('player','owner'),creds):
+              try:
+                  verify_role(role,pw)
+              except RuntimeError as err:
+                  errors.append(role+': '+str(err))
+          if errors:
+              raise RuntimeError('; '.join(errors))
           print('Staging synthetic authenticated smoke passed. No payment, bookings, real messages or profile actions submitted.')
           PY
       - name: Run exact x64 package against staging with synthetic roles
