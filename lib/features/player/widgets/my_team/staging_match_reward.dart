@@ -4,10 +4,44 @@ import '../../../../core/ui/tokens/vsp_avatar_art_colors.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 /// Reveals a deterministic wardrobe unlock.
-Future<bool?> showStagingMatchReward(BuildContext context, {required int round, bool confirmedMatch = false}) => showDialog<bool>(
+Future<bool?> showStagingMatchReward(
+  BuildContext context, {
+  required int round,
+  bool confirmedMatch = false,
+  bool offerBeforeReveal = false,
+}) async {
+  if (confirmedMatch && offerBeforeReveal) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final open = await showDialog<bool>(
       context: context,
-      builder: (_) => StagingMatchReward(round: round, confirmedMatch: confirmedMatch),
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(ar ? 'مكافأة الماتش جاهزة' : 'Your match reward is ready'),
+        content: Text(ar
+            ? 'مكافأتك محفوظة في الدولاب. افتحها دلوقتي أو ارجع لها بعدين.'
+            : 'Your reward is saved in your wardrobe. Open it now or come back later.'),
+        actions: [
+          TextButton(
+            key: const ValueKey('staging-reward-later'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(ar ? 'شوفها لاحقًا' : 'See it later'),
+          ),
+          VSPPrimaryButton(
+            key: const ValueKey('staging-reward-open'),
+            width: VSPSpacing.lg * 5,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            text: ar ? 'افتح المكافأة' : 'Open reward',
+          ),
+        ],
+      ),
     );
+    if (!context.mounted || open != true) return false;
+  }
+  return showDialog<bool>(
+    context: context,
+    builder: (_) => StagingMatchReward(round: round, confirmedMatch: confirmedMatch),
+  );
+}
 
 class StagingMatchReward extends StatelessWidget {
   const StagingMatchReward({super.key, required this.round, this.confirmedMatch = false});
@@ -74,7 +108,7 @@ class StagingMatchReward extends StatelessWidget {
           key: const ValueKey('staging-reward-wardrobe'),
           width: VSPSpacing.lg * 4,
           onPressed: () => Navigator.of(context).pop(true),
-          text: ar ? 'موافق' : 'OK',
+          text: confirmedMatch ? (ar ? 'الدولاب' : 'Wardrobe') : (ar ? 'موافق' : 'OK'),
         ),
       ],
     );

@@ -85,7 +85,7 @@ class ChallengeResultActions extends StatelessWidget {
       final accepted = await receipts.present(round, () async {
         if (!context.mounted) return false;
         return showStagingMatchReward(
-          context, round: round, confirmedMatch: true,
+          context, round: round, confirmedMatch: true, offerBeforeReveal: true,
         );
       });
       if (accepted && context.mounted) {
