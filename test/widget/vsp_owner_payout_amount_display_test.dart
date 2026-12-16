@@ -132,6 +132,13 @@ void main() {
           ar ? 'تأكيد الإرسال' : 'Confirm Request',
         );
         expect(tester.widget<ElevatedButton>(confirm).onPressed, isNull);
+        await tester.enterText(field, ar ? '٩٥٫٢٥' : '95.25');
+        await tester.pumpAndSettle();
+        expect(controller.text, '95.25');
+        expect(tester.widget<ElevatedButton>(confirm).onPressed, isNotNull);
+        await tester.enterText(field, '95.259');
+        await tester.pumpAndSettle();
+        expect(controller.text, '95.25');
         await tester.ensureVisible(shortcut);
         await tester.tap(shortcut);
         await tester.pumpAndSettle();

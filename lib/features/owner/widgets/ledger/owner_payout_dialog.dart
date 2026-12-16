@@ -6,8 +6,8 @@ import '../../../../core/repositories/owner_repository.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
-import '../../../../core/utils/vsp_financial_formatter.dart';
 import '../../screens/owner_account_management_screen.dart';
+import 'owner_payout_amount.dart';
 
 /// Modal dialogs for requesting digital balance payouts and settlements.
 class OwnerPayoutDialog {
@@ -16,7 +16,7 @@ class OwnerPayoutDialog {
   /// Displays payout request modal with payment destination verification.
   static void show(BuildContext context, double digitalBalance, bool isAr) {
     HapticFeedback.mediumImpact();
-    if (digitalBalance <= 0) {
+    if (OwnerPayoutAmount.availablePiastres(digitalBalance) == 0) {
       VSPFeedback.showWarning(
         context,
         isAr ? 'لا يوجد رصيد إلكتروني متاح للسحب حالياً.' : 'No available digital balance for payout.',
@@ -162,11 +162,13 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
   late String _selectedMethodId;
   bool _isSubmitting = false;
   String? _amountError;
+  int get _availablePiastres => OwnerPayoutAmount.availablePiastres(widget.digitalBalance);
+  String get _availableText => OwnerPayoutAmount.formatPiastres(_availablePiastres);
 
   @override
   void initState() {
     super.initState();
-    _amountController = TextEditingController(text: widget.digitalBalance.toStringAsFixed(2));
+    _amountController = TextEditingController(text: _availableText);
     _selectedMethodId = widget.destinations.first['id']!;
   }
 
@@ -177,11 +179,11 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
   }
 
   void _validateAmount(String val) {
-    final parsed = double.tryParse(val.trim());
+    final parsed = OwnerPayoutAmount.tryParsePiastres(val);
     setState(() {
       if (parsed == null || parsed <= 0) {
         _amountError = widget.isAr ? 'يرجى إدخال مبلغ صحيح أكبر من صفر' : 'Enter a valid amount';
-      } else if (parsed > widget.digitalBalance) {
+      } else if (parsed > _availablePiastres) {
         _amountError = widget.isAr ? 'المبلغ المطلوب أكبر من رصيدك المتاح' : 'Amount exceeds available balance';
       } else {
         _amountError = null;
@@ -191,9 +193,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
 
   @override
   Widget build(BuildContext context) {
-    final formattedBalance = VSPFinancialFormatter.formatCurrency(
-      widget.digitalBalance, isArabic: widget.isAr, decimals: 2,
-    );
+    final formattedBalance = '$_availableText ${widget.isAr ? 'ج.م' : 'EGP'}';
     final selectedDest = widget.destinations.firstWhere(
       (d) => d['id'] == _selectedMethodId,
       orElse: () => widget.destinations.first,
@@ -236,7 +236,14 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
             TextField(
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d*'))],
+              inputFormatters: [
+                TextInputFormatter.withFunction((oldValue, newValue) {
+                  final text = OwnerPayoutAmount.normalizeDigits(newValue.text);
+                  return RegExp(r'^\d*(?:\.\d{0,2})?$').hasMatch(text)
+                      ? newValue.copyWith(text: text, composing: TextRange.empty)
+                      : oldValue;
+                }),
+              ],
               onChanged: _validateAmount,
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.title),
               decoration: InputDecoration(
@@ -255,7 +262,7 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
               alignment: widget.isAr ? Alignment.centerLeft : Alignment.centerRight,
               child: GestureDetector(
                 onTap: () {
-                  _amountController.text = widget.digitalBalance.toStringAsFixed(2);
+                  _amountController.text = _availableText;
                   _validateAmount(_amountController.text);
                 },
                 child: Text(
@@ -342,13 +349,14 @@ class _PayoutDialogContentState extends State<_PayoutDialogContent> {
           onPressed: (_isSubmitting || _amountError != null)
               ? null
               : () async {
-                  final parsed = double.tryParse(_amountController.text.trim()) ?? 0.0;
-                  if (parsed <= 0 || parsed > widget.digitalBalance) {
+                  if (_isSubmitting) return;
+                  final parsed = OwnerPayoutAmount.tryParsePiastres(_amountController.text);
+                  if (parsed == null || parsed <= 0 || parsed > _availablePiastres) {
                     _validateAmount(_amountController.text);
                     return;
                   }
                   setState(() => _isSubmitting = true);
-                  await widget.onSubmit(parsed, selectedDest['id']!, selectedDest['value']!);
+                  await widget.onSubmit(parsed / 100, selectedDest['id']!, selectedDest['value']!);
                 },
           style: ElevatedButton.styleFrom(
             backgroundColor: VSPColors.accent,
