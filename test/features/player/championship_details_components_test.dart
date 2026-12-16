@@ -157,7 +157,7 @@ void main() {
       expect(managed, isTrue);
     });
 
-    testWidgets('shows View Brackets when tournament is ongoing or full', (tester) async {
+    testWidgets('opens matches when the tournament is ongoing', (tester) async {
       final ongoingChamp = dummyChampionship.copyWith(status: 'ongoing');
       var viewed = false;
 
@@ -180,9 +180,9 @@ void main() {
         ),
       );
 
-      expect(find.text('View matches & standings'), findsOneWidget);
+      expect(find.text('View matches'), findsOneWidget);
 
-      await tester.tap(find.text('View matches & standings'));
+      await tester.tap(find.text('View matches'));
       await tester.pump();
       expect(viewed, isTrue);
     });
