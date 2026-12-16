@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vsp_application/core/models/user_model.dart';
 import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/repositories/stadium_repository.dart';
@@ -19,7 +20,7 @@ import 'vsp_journey_capture.dart';
 
 class _Account extends ChangeNotifier implements AuthProvider {
   @override
-  Null get currentUser => null;
+  User? get currentUser => null;
 
   @override
   bool get isOwner => false;
@@ -51,6 +52,37 @@ class _Account extends ChangeNotifier implements AuthProvider {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+class _WritableAccount extends _Account {
+  int saveCalls = 0;
+  @override
+  final currentUser = const User(
+    id: 'fixture-player',
+    aud: 'authenticated',
+    appMetadata: {},
+    userMetadata: {},
+    createdAt: '2000-01-01',
+  );
+  @override
+  Future<bool> updateProfile(Map<String, dynamic> data) async {
+    saveCalls++;
+    throw StateError('private fixture implementation exception');
+  }
+
+
+}
+
+Widget _profileHarness(AuthProvider auth, Locale locale, Widget screen) =>
+    ChangeNotifierProvider<AuthProvider>.value(
+      value: auth,
+      child: MaterialApp(
+        locale: locale,
+        theme: AppTheme.darkTheme,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: screen,
+      ),
+    );
 
 class _Stadiums extends Fake implements StadiumRepository {
   int reads = 0;
@@ -87,6 +119,43 @@ class _Stadiums extends Fake implements StadiumRepository {
 void main() {
   setUpAll(loadJourneyFonts);
   for (final locale in const [Locale('ar'), Locale('en')]) {
+    testWidgets(
+      'field errors are inline and save failure keeps details: $locale',
+      (tester) async {
+        final account = _WritableAccount();
+        addTearDown(account.dispose);
+        await tester.pumpWidget(
+          _profileHarness(account, locale, const EditProfileScreen()),
+        );
+        final labels = AppLocalizations.of(
+          tester.element(find.byType(EditProfileScreen)),
+        )!;
+        final name = find.byType(TextField).at(0);
+        final save = find.text(labels.saveChanges);
+        await tester.enterText(name, '');
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(find.text(labels.nameEmptyError), findsOneWidget);
+        expect(account.saveCalls, 0);
+        await tester.pump(const Duration(milliseconds: 1600));
+
+        await tester.ensureVisible(name);
+        await tester.enterText(name, 'Retry fixture');
+        tester.testTextInput.hide();
+        await tester.ensureVisible(save);
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(account.saveCalls, 1);
+        expect(find.text('Retry fixture'), findsOneWidget);
+        expect(find.text(labels.profileUpdateFailed), findsOneWidget);
+        expect(
+          find.textContaining('private fixture implementation exception'),
+          findsNothing,
+        );
+      },
+    );
+
     testWidgets(
       'Player account opens editor, help and saved stadiums: $locale',
       (tester) async {

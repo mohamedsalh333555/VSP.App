@@ -4,20 +4,20 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/vsp_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/ui/tokens/vsp_type_size.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/services/image_pick_service.dart';
 import '../../../../core/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/vsp_back_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../core/utils/phone_utils.dart';
-import 'package:go_router/go_router.dart';
 
 class EditProfileScreen extends StatefulWidget {
  const EditProfileScreen({super.key});
@@ -33,14 +33,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  String _selectedSport = 'Football';
  bool _isLoading = false;
  bool _isDeleting = false;
+ String? _nameError;
+ String? _phoneError;
+ String? _saveError;
+ late final String _startingPhone;
+ late final String? _startingUserId;
  XFile? _newProfileImage;
 
  @override
  void initState() {
  super.initState();
- final user = Provider.of<AuthProvider>(context, listen: false).userModel;
+ final auth = context.read<AuthProvider>();
+ final user = auth.userModel;
+ _startingUserId = auth.currentUser?.id;
  _nameController = TextEditingController(text: user?.name ?? '');
- _phoneController = TextEditingController(text: user?.phone ?? '');
+ _startingPhone = user?.phone ?? '';
+ _phoneController = TextEditingController(text: _startingPhone);
  _selectedSport = user?.favoriteSport ?? 'Football';
  _selectedPosition = user?.position;
  }
@@ -59,57 +67,63 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  );
  if (image != null && mounted) {
  final compressed = await StorageService().compressImage(image);
- setState(() => _newProfileImage = compressed ?? image);
+ if (mounted) setState(() => _newProfileImage = compressed ?? image);
  }
  }
 
  Future<void> _saveChanges() async {
- // Validation
  final name = _nameController.text.trim();
  final phone = _phoneController.text.trim();
+ final normalizedPhone = PhoneUtils.normalize(phone);
+ final labels = AppLocalizations.of(context)!;
+ final auth = context.read<AuthProvider>();
+ final actorId = auth.currentUser?.id;
+ if (_isLoading || actorId == null || actorId != _startingUserId) return;
 
- if (name.isEmpty) {
- VSPFeedback.showError(context, AppLocalizations.of(context)!.nameEmptyError);
- return;
- }
-
+ final digits = (normalizedPhone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+ final invalidPhone = phone != _startingPhone.trim() && phone.isNotEmpty &&
+     (digits.length < 7 || digits.length > 15 ||
+      !RegExp(r'^\+?[0-9٠-٩ ()-]+$').hasMatch(phone));
+ setState(() {
+   _nameError = name.isEmpty ? labels.nameEmptyError : null;
+   _phoneError = invalidPhone ? labels.invalidPhone : null;
+   _saveError = null;
+ });
+ if (_nameError != null || _phoneError != null) return;
  setState(() => _isLoading = true);
 
- final auth = Provider.of<AuthProvider>(context, listen: false);
-
  try {
- // 1. Upload compressed new image if selected
- if (_newProfileImage != null) {
- final compressed = await StorageService().compressImage(_newProfileImage!);
- await auth.updateProfilePhoto(compressed ?? _newProfileImage!);
- // AuthProvider already handles the Firestore update for the photo
- }
+   if (_newProfileImage != null) {
+     final original = _newProfileImage!;
+     final compressed = await StorageService().compressImage(original);
+     if (!mounted || auth.currentUser?.id != actorId) return;
+     await auth.updateProfilePhoto(compressed ?? original);
+     if (!mounted || auth.currentUser?.id != actorId) return;
+     if (auth.errorMessage != null) {
+       setState(() => _saveError = labels.profileUpdateFailed);
+       return;
+     }
+     setState(() => _newProfileImage = null);
+   }
 
- // 2. Update other profile data
- final Map<String, dynamic> updateData = {
- 'name': name,
- 'phone': PhoneUtils.normalize(phone),
- };
- if (auth.isPlayer && _selectedPosition != null) {
- updateData['position'] = _selectedPosition;
- }
-
- final success = await auth.updateProfile(updateData);
-
- if (mounted) {
- setState(() => _isLoading = false);
- if (success) {
- VSPFeedback.showSuccess(context, AppLocalizations.of(context)!.profileUpdatedSuccess);
- Navigator.pop(context); // Go back to profile screen
- } else {
- VSPFeedback.showError(context, AppLocalizations.of(context)!.profileUpdateFailed);
- }
- }
- } catch (e) {
- if (mounted) {
- setState(() => _isLoading = false);
- VSPFeedback.showError(context, AppLocalizations.of(context)!.errorOccurred(e.toString()));
- }
+   final success = await auth.updateProfile({
+     'name': name,
+     'phone': normalizedPhone,
+     if (auth.isPlayer && _selectedPosition != null) 'position': _selectedPosition,
+   });
+   if (!mounted || auth.currentUser?.id != actorId) return;
+   if (success) {
+     VSPFeedback.showSuccess(context, labels.profileUpdatedSuccess);
+     Navigator.pop(context);
+   } else {
+     setState(() => _saveError = labels.profileUpdateFailed);
+   }
+ } catch (_) {
+   if (mounted && auth.currentUser?.id == actorId) {
+     setState(() => _saveError = labels.profileUpdateFailed);
+   }
+ } finally {
+   if (mounted) setState(() => _isLoading = false);
  }
  }
 
@@ -197,6 +211,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  const SizedBox(height: VSPSpacing.xs),
  CustomTextField(
  controller: _nameController,
+ errorText: _nameError,
+ enabled: !_isLoading,
+ onChanged: (_) { if (_nameError != null) setState(() => _nameError = null); },
  hintText: AppLocalizations.of(context)!.enterName,
  prefixIcon: Iconsax.user_copy,
  ),
@@ -210,6 +227,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  const SizedBox(height: VSPSpacing.xs),
  CustomTextField(
  controller: _phoneController,
+ errorText: _phoneError,
+ enabled: !_isLoading,
+ onChanged: (_) { if (_phoneError != null) setState(() => _phoneError = null); },
  hintText: AppLocalizations.of(context)!.enterPhone,
  keyboardType: TextInputType.phone,
  prefixIcon: Iconsax.call_copy,
@@ -272,6 +292,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
  const SizedBox(height: VSPSpacing.xxl),
 
  // --- Save Button ---
+ if (_saveError != null) ...[
+   Semantics(
+     liveRegion: true,
+     child: Text(_saveError!, style: const TextStyle(color: VSPColors.error)),
+   ),
+   const SizedBox(height: VSPSpacing.sm),
+ ],
  PrimaryButton(
  text: AppLocalizations.of(context)!.saveChanges,
  isLoading: _isLoading,

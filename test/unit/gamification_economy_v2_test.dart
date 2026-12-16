@@ -134,7 +134,7 @@ void main() {
       expect(list.first.teamId, equals('b'));
     });
 
-    test('Team model enforces maxPlayers = 8 default & exposes Season XP/Shield fields', () {
+    test('Team model uses a 12-player default & exposes Season XP/Shield fields', () {
       final team = Team.fromFirestore({
         'name': 'نسور أسوان',
         'captainName': 'كابتن علي',
@@ -149,7 +149,7 @@ void main() {
         'highest_historical_shield': 'diamond',
       }, 't1');
 
-      expect(team.maxPlayers, equals(8));
+      expect(team.maxPlayers, equals(12));
       expect(team.currentSeasonXp, equals(3450.5));
       expect(team.lifetimeXp, equals(8200.0));
       expect(team.shieldTier, equals(TeamShieldTier.platinum));
