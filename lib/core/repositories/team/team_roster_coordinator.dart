@@ -67,6 +67,28 @@ class TeamRosterCoordinator {
     await sendJoinNotification(userId);
   }
 
+  Future<({String id, String name})> previewCaptainDeparture(String teamId) async {
+    final result = await _supabase.rpc(
+      'preview_team_captain_departure', params: {'p_team_id': teamId},
+    );
+    if (result is! Map || result['success'] != true) {
+      throw StateError(result is Map ? result['error']?.toString() ?? 'team_preview_unavailable' : 'team_preview_unavailable');
+    }
+    final id = result['successor_id']?.toString() ?? '';
+    final name = result['successor_name']?.toString().trim() ?? '';
+    if (id.isEmpty || name.isEmpty) throw StateError('team_preview_unavailable');
+    return (id: id, name: name);
+  }
+
+  Future<void> confirmCaptainDeparture(String teamId, String successorId) async {
+    final result = await _supabase.rpc('confirm_team_captain_departure', params: {
+      'p_team_id': teamId, 'p_expected_successor': successorId,
+    });
+    if (result is! Map || result['success'] != true) {
+      throw StateError(result is Map ? result['error']?.toString() ?? 'team_preview_unavailable' : 'team_preview_unavailable');
+    }
+  }
+
   Future<void> removeMemberFromTeam(String teamId, String userId, String imageUrl) async {
     final response = await _supabase.rpc('remove_team_member_atomic', params: {'p_team_id': teamId, 'p_user_id': userId});
     if (response is! Map || response['success'] != true) {
