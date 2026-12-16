@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 35
     env:
       VSP_TEST_RELEASE_APK: 'true'
+      VSP_DEMO_EMULATOR: 'true'
       VSP_DEMO_PACKAGE_SUFFIX: .designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +70,10 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
           "$aapt" dump badging "$apk" > candidate/PACKAGE.txt
           grep -Fq "package: name='app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}'" candidate/PACKAGE.txt
-          grep -Fq "'x86_64'" candidate/PACKAGE.txt
+          grep -Fq "'x86_64'" candidate/PACKAGE.txt || { grep -E '^package:|^native-code:' candidate/PACKAGE.txt; exit 1; }
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/vsp-x64-apk-files.txt"
+          grep -Fxq 'lib/x86_64/libapp.so' "$RUNNER_TEMP/vsp-x64-apk-files.txt"
+          grep -Fxq 'lib/x86_64/libflutter.so' "$RUNNER_TEMP/vsp-x64-apk-files.txt"
           if grep -Fq 'application-debuggable' candidate/PACKAGE.txt; then exit 1; fi
           "$(dirname "$aapt")/apksigner" verify --verbose --print-certs "$apk" > candidate/SIGNATURE.txt
           printf 'Runtime: 10a01e1176c41753eed8b1083ba0580ca3489711\nEnvironment: vsp-staging only\nSigning: temporary QA, not Play Store\n' > candidate/SOURCE.txt
