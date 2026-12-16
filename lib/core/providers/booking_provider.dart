@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../data/models.dart';
+import '../repositories/booking/booking_cancellation_preview.dart';
 import '../repositories/booking_repository.dart';
 import 'booking/booking_categorization_service.dart';
 import 'booking/booking_draft_storage.dart';
@@ -229,6 +230,17 @@ class BookingProvider with ChangeNotifier {
   }
 
   /// Cancel a booking
+  Future<BookingCancellationPreview> previewPlayerCancellation(
+    String bookingId,
+  ) async {
+    final repository = _repository;
+    if (repository is BookingCancellationPreviewSource) {
+      return (repository as BookingCancellationPreviewSource)
+          .previewPlayerCancellation(bookingId);
+    }
+    return BookingCancellationPreview.unavailable;
+  }
+
   Future<bool> cancelBooking(String bookingId) async {
     _cancellingIds.add(bookingId);
     _errorMessage = null;

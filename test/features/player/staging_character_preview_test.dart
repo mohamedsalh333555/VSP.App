@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vsp_application/features/player/widgets/my_team/staging_character_preview.dart';
+import 'package:vsp_application/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('Demo character changes kit and rotates on a narrow screen', (tester) async {
@@ -101,4 +102,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(saves, 1);
   });
+  for (final ar in [false, true]) {
+    testWidgets('unsubmitted wardrobe edits are protected: ar=$ar', (tester) async {
+      var writes = 0;
+      await tester.pumpWidget(MaterialApp(
+        locale: Locale(ar ? 'ar' : 'en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => Scaffold(
+                  appBar: AppBar(title: const Text('Wardrobe fixture')),
+                  body: SingleChildScrollView(
+                    child: StagingCharacterPreview(
+                      teamKit: 0,
+                      guardUnsavedChanges: true,
+                      onSave: (_) async { writes++; },
+                    ),
+                  ),
+                ),
+              )),
+              child: const Text('Open wardrobe fixture'),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('Open wardrobe fixture'));
+      await tester.pumpAndSettle();
+      final white = find.byKey(const ValueKey('character-option-boots-1'));
+      await tester.ensureVisible(white);
+      await tester.tap(white);
+      await tester.pumpAndSettle();
+      expect(find.text(ar ? 'تعديلاتك لسه ما اتحفظتش' : 'Your changes are not saved'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(ar ? 'عندك تعديلات لسه ما اتحفظتش' : 'Unsaved changes'), findsOneWidget);
+      await tester.tap(find.text(ar ? 'كمّل التعديل' : 'Keep editing'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(white).selected, isTrue);
+      expect(writes, 0);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ar ? 'اخرج من غير حفظ' : 'Leave without saving'));
+      await tester.pumpAndSettle();
+      expect(find.text('Wardrobe fixture'), findsNothing);
+      expect(writes, 0);
+      await tester.tap(find.text('Open wardrobe fixture'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ChoiceChip>(white).selected, isFalse);
+    });
+  }
+
 }

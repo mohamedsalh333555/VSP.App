@@ -39,6 +39,7 @@ class StagingCharacterPreview extends StatefulWidget {
     super.key,
     this.initialParts = const {},
     this.onSave,
+    this.guardUnsavedChanges = false,
     this.onChanged,
     this.teamKit,
     this.goalkeeper = false,
@@ -68,6 +69,7 @@ class StagingCharacterPreview extends StatefulWidget {
   final int earnedRound;
   final int highlightedRound;
   final PlayerCharacterSave? onSave;
+  final bool guardUnsavedChanges;
   final ValueChanged<Map<String, int>>? onChanged;
 
   @override
@@ -80,6 +82,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
   late Map<String, int> _saved;
   late Map<String, int> _parts;
   bool _saving = false;
+  bool _discardPromptOpen = false;
   Map<String, int>? _lockedPartPreview;
 
   int _requiredRound(_Part part, int choice) => switch ((part, choice)) {
@@ -169,12 +172,44 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
     }
   }
 
+  Future<void> _promptBeforeDiscard(bool ar) async {
+    if (_saving || _discardPromptOpen || !mounted) return;
+    _discardPromptOpen = true;
+    try {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          scrollable: true,
+          title: Text(ar ? 'عندك تعديلات لسه ما اتحفظتش' : 'Unsaved changes'),
+          content: Text(ar
+              ? 'لو خرجت، التعديلات دي هتضيع. شخصيتك المحفوظة مش هتتغيّر.'
+              : 'Leaving discards these edits. Your saved character stays the same.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(ar ? 'كمّل التعديل' : 'Keep editing'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(ar ? 'اخرج من غير حفظ' : 'Leave without saving'),
+            ),
+          ],
+        ),
+      );
+      if (discard == true && mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _discardPromptOpen = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final options = ar ? _part.arOptions : _part.enOptions;
     final dirty = !mapEquals(_parts, _saved);
-    return VSPCard(
+    final editor = VSPCard(
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -286,6 +321,11 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
               Text(ar ? 'المعاينة مش هتغيّر اللي لابسه.' : 'Preview does not change what you are wearing.'),
             if (widget.onSave != null) ...[
               const SizedBox(height: VSPSpacing.md),
+              if (widget.guardUnsavedChanges && dirty && !_saving)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(ar ? 'تعديلاتك لسه ما اتحفظتش' : 'Your changes are not saved'),
+                ),
               VSPPrimaryButton(
                 key: const ValueKey('character-save'),
                 onPressed: _saving || !dirty || _lockedPartPreview != null ? null : _save,
@@ -303,6 +343,14 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
             ],
           ],
       ),
+    );
+    if (!widget.guardUnsavedChanges || widget.onSave == null) return editor;
+    return PopScope<Object?>(
+      canPop: !_saving && !dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && dirty && !_saving) _promptBeforeDiscard(ar);
+      },
+      child: editor,
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:vsp_application/core/providers/booking_provider.dart';
+import 'package:vsp_application/core/repositories/booking/booking_cancellation_preview.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/player/widgets/user_bookings/pending_booking_card.dart';
 import 'package:vsp_application/features/player/widgets/user_bookings/player_booking_cancel_dialog.dart';
@@ -45,6 +46,12 @@ class FixtureProvider extends ChangeNotifier implements BookingProvider {
   bool? response;
   Booking? afterCancellation;
   int cancellationCalls = 0;
+  BookingCancellationPreview preview = BookingCancellationPreview.unavailable;
+
+  @override
+  Future<BookingCancellationPreview> previewPlayerCancellation(
+    String bookingId,
+  ) async => preview;
 
   @override
   Future<bool> cancelBooking(String bookingId) async {
@@ -132,6 +139,65 @@ void main() {
         expect(find.byType(AlertDialog), findsNothing);
       },
     );
+
+    testWidgets('cancellation preview quotes only eligible bookings: $locale', (
+      tester,
+    ) async {
+      final booking = fixture(status: BookingStatus.confirmed, isPaid: true);
+      final provider = FixtureProvider()
+        ..booking = booking
+        ..preview = BookingCancellationPreview(
+          CancellationEligibility.eligible,
+          cairoDeadline: DateTime.utc(2027, 1, 30, 7),
+          confirmedPaidMinor: 10475,
+          notRefundedMinor: 500,
+          refundKind: CancellationRefundKind.gatewayPrincipal,
+          estimatedRefundMinor: 9975,
+        );
+      addTearDown(provider.dispose);
+      await tester.pumpWidget(
+        harness(
+          provider,
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => PlayerBookingCancelDialog.show(context, booking),
+              child: const Text('Preview fixture'),
+            ),
+          ),
+          locale,
+        ),
+      );
+      await tester.tap(find.text('Preview fixture'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('99.75'), findsOneWidget);
+      expect(
+        find.textContaining(ar ? 'بتوقيت القاهرة' : 'Cairo time'),
+        findsOneWidget,
+      );
+      expect(provider.cancellationCalls, 0);
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      provider.preview = const BookingCancellationPreview(
+        CancellationEligibility.outsideWindow,
+      );
+      await tester.tap(find.text('Preview fixture'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          ar ? 'فترة إلغاء الحجز انتهت.' : 'The cancellation window has ended.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('99.75'), findsNothing);
+      expect(find.text(ar ? 'إلغاء' : 'Cancel'), findsNothing);
+      expect(provider.cancellationCalls, 0);
+      navigator.pop();
+      await tester.pumpAndSettle();
+    });
 
     for (final refund in ['refund_pending', 'refunded', 'unpaid', 'unknown']) {
       testWidgets(

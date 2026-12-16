@@ -5,6 +5,7 @@ import '../../data/models.dart';
 import '../services/logger_service.dart';
 import '../services/notification_handler.dart';
 import 'booking/booking_cancellation_coordinator.dart';
+import 'booking/booking_cancellation_preview.dart';
 import 'booking/booking_creation_coordinator.dart';
 import 'booking/booking_query_coordinator.dart';
 import 'booking/booking_reconciliation_service.dart';
@@ -80,7 +81,8 @@ abstract class BookingRepository {
 }
 
 /// Supabase implementation of BookingRepository
-class SupabaseBookingRepository implements BookingRepository {
+class SupabaseBookingRepository
+    implements BookingRepository, BookingCancellationPreviewSource {
   final SupabaseClient? _client;
   late final BookingCreationCoordinator _creationCoordinator;
   late final BookingCancellationCoordinator _cancellationCoordinator;
@@ -165,6 +167,27 @@ class SupabaseBookingRepository implements BookingRepository {
     } catch (e) {
       debugPrint('Error updating booking status: $e');
       return false;
+    }
+  }
+
+  @override
+  Future<BookingCancellationPreview> previewPlayerCancellation(
+    String bookingId,
+  ) async {
+    final client = _client ?? Supabase.instance.client;
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) return BookingCancellationPreview.unavailable;
+    try {
+      final payload = await client.rpc(
+        'preview_player_booking_cancellation',
+        params: {'p_booking_id': bookingId},
+      ).timeout(const Duration(seconds: 5));
+      if (client.auth.currentUser?.id != userId) {
+        return BookingCancellationPreview.unavailable;
+      }
+      return BookingCancellationPreview.fromPayload(payload);
+    } catch (_) {
+      return BookingCancellationPreview.unavailable;
     }
   }
 

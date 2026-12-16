@@ -225,6 +225,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
                 firstName: ar ? 'علي' : 'Ali',
                 number: 8,
                 onSave: _loadFailed ? null : _save,
+                guardUnsavedChanges: true,
                 showTitle: false,
                 showcaseLockedBoot: true,
                 newBootUnlocked: _unlockedRound >= 1,
@@ -307,7 +308,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
         if (_loadFailed)
           TextButton(
             onPressed: _loading ? null : _load,
-            child: Text(ar ? 'حاول تحميل شخصيتك تاني' : 'Retry loading your character'),
+            child: Text(ar ? 'إعادة تحميل شخصيتي' : 'Reload my character'),
           ),
         VSPPrimaryButton(
           key: const ValueKey('open-my-character'),
