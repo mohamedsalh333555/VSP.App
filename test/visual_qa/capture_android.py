@@ -125,13 +125,13 @@ try:
             tap("تخطي" if is_ar else "Skip")
             capture("welcome-3", lang, width, ["جاهز للبداية؟!" if is_ar else "Ready to Start?!"])
             tap("ابدأ كلاعب" if is_ar else "Start as a player")
-            capture("player-account", lang, width, ["مرحباً أيها اللاعب" if is_ar else "Hi Player"])
+            capture("player-account", lang, width, ["سجل كلاعب وشارك في أقوى التحديات" if is_ar else "Register as player and start your journey"])
             open_roles(lang)
             tap("أنا صاحب ملعب" if is_ar else "I own a venue")
-            capture("owner-account", lang, width, ["مرحباً بصاحب الملعب" if is_ar else "Hi Owner"])
+            capture("owner-account", lang, width, ["سجل كصاحب ملعب لتفعيل نظام حجوزاتك" if is_ar else "Register as owner and manage your pitch"])
             open_roles(lang)
             tap("تسجيل دخول" if is_ar else "Login")
-            node_for(["تسجيل دخول" if is_ar else "Login"])
+            node_for(["تسجيل الدخول بالبريد وكلمة المرور" if is_ar else "Credential Access"])
             fields = [node for node in tree().iter("node")
                       if node.get("package") == PACKAGE
                       and node.get("class") == "android.widget.EditText"
