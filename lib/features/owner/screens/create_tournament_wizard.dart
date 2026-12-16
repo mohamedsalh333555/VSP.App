@@ -13,6 +13,7 @@ import '../../../shared/widgets/vsp_back_button.dart';
 import '../widgets/tournament/wizard/tournament_basics_step.dart';
 import '../widgets/tournament/wizard/tournament_scheduling_step.dart';
 import '../widgets/tournament/wizard/tournament_step_indicator.dart';
+import '../widgets/tournament/wizard/tournament_submission_preview.dart';
 import '../widgets/tournament/wizard/tournament_system_step.dart';
 import '../widgets/tournament/wizard/tournament_wizard_bottom_bar.dart';
 import '../widgets/tournament/wizard/tournament_wizard_coordinator.dart';
@@ -315,6 +316,7 @@ class _CreateTournamentWizardState extends State<CreateTournamentWizard> {
   }
 
   Future<void> _handleSave() async {
+    if (_isLoading) return;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final error = TournamentWizardCoordinator.validateSubmission(
       name: _nameController.text,
@@ -359,6 +361,26 @@ class _CreateTournamentWizardState extends State<CreateTournamentWizard> {
       );
 
       final isEditing = widget.tournament != null;
+      if (currentUid.isEmpty) return;
+      final dates = MaterialLocalizations.of(context);
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (_) => TournamentSubmissionPreview(
+          tournamentName: champData['name'].toString(),
+          governorate: currentGov,
+          format: _selectedType,
+          teamCount: champData['maxTeams'].toString(),
+          entryFee: '${champData['entryFee']} ${isAr ? 'جنيه' : 'EGP'}',
+          prize: '${champData['grandPrize']} ${isAr ? 'جنيه' : 'EGP'}',
+          start: dates.formatMediumDate(_startDate!),
+          end: dates.formatMediumDate(_endDate!),
+          isEditing: isEditing,
+        ),
+      );
+      if (accepted != true || !mounted ||
+          (auth.currentUser?.id ?? auth.userModel?.uid) != currentUid) {
+        return;
+      }
       final result = await TournamentWizardCoordinator.submitTournament(
         payload: champData,
         isEditing: isEditing,
