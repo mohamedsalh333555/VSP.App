@@ -11,6 +11,7 @@ import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/repositories/gamification_repository.dart';
 import 'package:vsp_application/core/repositories/player_avatar_repository.dart';
 import 'package:vsp_application/core/repositories/team_repository.dart';
+import 'package:vsp_application/core/repositories/team/team_consent_workflow.dart';
 import 'package:vsp_application/core/repositories/user_repository.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
 import 'package:vsp_application/data/models.dart';
@@ -48,6 +49,9 @@ UserModel _profile(String id) => UserModel(
 );
 
 class _FixtureTeam extends TeamRepository {
+  @override
+  Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(String userId) async => const [];
+
   final team = Team(
     id: 'fictional-team',
     name: 'Aswan Fixture Five',

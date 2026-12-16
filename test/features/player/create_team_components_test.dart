@@ -7,66 +7,78 @@ import 'package:vsp_application/features/player/widgets/create_team_members_sect
 import 'package:vsp_application/l10n/app_localizations.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: child),
-    );
+  locale: const Locale('ar'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: child),
+);
 
 UserModel _fakeUser(String uid, String name) => UserModel(
-      uid: uid,
-      name: name,
-      email: '$uid@test.com',
-      role: 'player',
-      governorate: 'Cairo',
-    );
+  uid: uid,
+  name: name,
+  email: '$uid@test.com',
+  role: 'player',
+  governorate: 'Cairo',
+);
 
 void main() {
   group('CreateTeamMembersSection', () {
-    testWidgets('shows empty-state placeholder when members list is empty', (tester) async {
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: const [],
-          onAddMember: () {},
-          onPasteWhatsApp: () {},
-          onRemoveMember: (_) {},
+    testWidgets('shows empty-state placeholder when members list is empty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: const [],
+            onAddMember: () {},
+
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       // Empty state icon should be visible
       expect(find.byIcon(Iconsax.user_add_copy), findsOneWidget);
     });
 
-    testWidgets('shows member chips when members list is non-empty', (tester) async {
+    testWidgets('shows member chips when members list is non-empty', (
+      tester,
+    ) async {
       final members = [_fakeUser('u1', 'Ali'), _fakeUser('u2', 'Omar')];
 
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: members,
-          onAddMember: () {},
-          onPasteWhatsApp: () {},
-          onRemoveMember: (_) {},
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: members,
+            onAddMember: () {},
+
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       expect(find.text('Ali'), findsOneWidget);
       expect(find.text('Omar'), findsOneWidget);
     });
 
-    testWidgets('calls onRemoveMember when remove icon is tapped', (tester) async {
+    testWidgets('calls onRemoveMember when remove icon is tapped', (
+      tester,
+    ) async {
       UserModel? removed;
       final members = [_fakeUser('u1', 'Ali')];
 
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: members,
-          onAddMember: () {},
-          onPasteWhatsApp: () {},
-          onRemoveMember: (m) => removed = m,
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: members,
+            onAddMember: () {},
+
+            onRemoveMember: (m) => removed = m,
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       await tester.tap(find.byIcon(Iconsax.close_circle_copy).first);
@@ -78,14 +90,16 @@ void main() {
     testWidgets('calls onAddMember when add button is tapped', (tester) async {
       bool tapped = false;
 
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: const [],
-          onAddMember: () => tapped = true,
-          onPasteWhatsApp: () {},
-          onRemoveMember: (_) {},
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: const [],
+            onAddMember: () => tapped = true,
+
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       await tester.tap(find.byIcon(Iconsax.add_circle_copy));
@@ -94,53 +108,62 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('calls onPasteWhatsApp when paste button is tapped', (tester) async {
-      bool tapped = false;
-
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: const [],
-          onAddMember: () {},
-          onPasteWhatsApp: () => tapped = true,
-          onRemoveMember: (_) {},
+    testWidgets('does not import unconfirmed guest names into a roster', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: const [],
+            onAddMember: () {},
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
-      await tester.pump();
-
-      await tester.tap(find.byIcon(Iconsax.copy_copy));
-      await tester.pump();
-
-      expect(tapped, isTrue);
+      );
+      expect(find.byIcon(Iconsax.copy_copy), findsNothing);
+      expect(
+        find.text(
+          'الفريق بيبدأ بالكابتن. اللاعب بيتحسب عضو بعد ما يقبل الدعوة.',
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('member count in header reflects members.length + 1 (captain)', (tester) async {
+    testWidgets('header counts draft invitations separately from the captain', (
+      tester,
+    ) async {
       final members = [_fakeUser('u1', 'Ali'), _fakeUser('u2', 'Omar')];
 
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: members,
-          onAddMember: () {},
-          onPasteWhatsApp: () {},
-          onRemoveMember: (_) {},
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: members,
+            onAddMember: () {},
+
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
-      // Header should show 3 (2 members + 1 captain) out of 12
-      expect(find.textContaining('3'), findsWidgets);
+      expect(find.text('الدعوات المختارة: 2'), findsOneWidget);
     });
 
-    testWidgets('does not show empty-state when members is non-empty', (tester) async {
+    testWidgets('does not show empty-state when members is non-empty', (
+      tester,
+    ) async {
       final members = [_fakeUser('u1', 'Ali')];
 
-      await tester.pumpWidget(_wrap(
-        CreateTeamMembersSection(
-          members: members,
-          onAddMember: () {},
-          onPasteWhatsApp: () {},
-          onRemoveMember: (_) {},
+      await tester.pumpWidget(
+        _wrap(
+          CreateTeamMembersSection(
+            members: members,
+            onAddMember: () {},
+
+            onRemoveMember: (_) {},
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       // The empty-state placeholder icon should NOT appear
@@ -151,19 +174,23 @@ void main() {
   group('CreateTeamLogoPickerRow', () {
     testWidgets('shows upload icon when no logo selected', (tester) async {
       bool tapped = false;
-      await tester.pumpWidget(_wrap(
-        Builder(builder: (ctx) {
-          // We can only test CreateTeamLogoPickerRow via its public interface
-          // (no selectedLogo → image icon visible)
-          return GestureDetector(
-            onTap: () => tapped = true,
-            child: Container(
-              color: VSPColors.surface,
-              child: const Icon(Iconsax.image_copy),
-            ),
-          );
-        }),
-      ));
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (ctx) {
+              // We can only test CreateTeamLogoPickerRow via its public interface
+              // (no selectedLogo → image icon visible)
+              return GestureDetector(
+                onTap: () => tapped = true,
+                child: Container(
+                  color: VSPColors.surface,
+                  child: const Icon(Iconsax.image_copy),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.byIcon(Iconsax.image_copy), findsOneWidget);
     });

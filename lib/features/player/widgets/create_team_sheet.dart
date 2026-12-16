@@ -1,6 +1,5 @@
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
@@ -10,9 +9,9 @@ import '../../../core/services/image_pick_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/utils/phone_utils.dart';
-import '../../../core/utils/roster_parser_utils.dart';
 import '../../../core/utils/vsp_feedback.dart';
 import '../../../core/repositories/team_repository.dart';
+import '../../../data/models.dart';
 import '../../../shared/widgets/primary_button.dart';
 import 'add_player_sheet.dart';
 import 'create_team_logo_picker_row.dart';
@@ -52,6 +51,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
   }
 
   void _showAddPlayerSheet() {
+    if (_teamMembers.length >= Team.membershipCapacity - 1) return;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -60,6 +60,11 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
       builder: (context) => AddPlayerSheet(
         requiredGovernorate: context.read<AuthProvider>().userModel?.governorate?.trim(),
         onPlayerAdded: (user) {
+          if (!mounted ||
+              user.uid == this.context.read<AuthProvider>().currentUser?.uid ||
+              _teamMembers.length >= Team.membershipCapacity - 1) {
+            return;
+          }
           setState(() {
             if (!_teamMembers.any((m) => m.uid == user.uid)) {
               _teamMembers.add(user);
@@ -70,46 +75,8 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
     );
   }
 
-  Future<void> _pasteFromWhatsApp() async {
-    final parsedNames = await RosterParserUtils.showImportSquadDialog(context);
-    if (parsedNames.isEmpty) {
-      if (mounted) {
-        VSPFeedback.showError(context, 'لم يتم العثور على أسماء واضحة في النص الملصوق.');
-      }
-      return;
-    }
-
-    int addedCount = 0;
-    setState(() {
-      for (int i = 0; i < parsedNames.length; i++) {
-        if (_teamMembers.length + 1 >= 8) break;
-        final name = parsedNames[i];
-        if (!_teamMembers.any((m) => m.name == name)) {
-          _teamMembers.add(UserModel(
-            uid: 'guest_${DateTime.now().microsecondsSinceEpoch}_$i',
-            name: name,
-            email: 'guest_$i@vsp.app',
-            role: 'player',
-            governorate: 'Cairo',
-          ));
-          addedCount++;
-        }
-      }
-    });
-
-    if (addedCount > 0 && mounted) {
-      HapticFeedback.mediumImpact();
-      final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      VSPFeedback.showSuccess(
-        context,
-        isArabic
-            ? 'تمت إضافة $addedCount أعضاء من النص بنجاح.'
-            : 'Added $addedCount members from the pasted text.',
-      );
-    }
-  }
-
   Future<void> _handleCreateTeam() async {
+    if (_isSubmitting) return;
     final name = _nameController.text.trim();
     final l10n = AppLocalizations.of(context)!;
 
@@ -138,16 +105,6 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
 
       setState(() => _isSubmitting = true);
 
-      if (_teamMembers.isEmpty && mounted) {
-        final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-        VSPFeedback.showSuccess(
-          context,
-          isArabic
-              ? 'يمكن إنشاء الفريق بالكابتن فقط. يمكنك إضافة اللاعبين لاحقاً قبل التسجيل في البطولة.'
-              : 'The team can be created with the captain only. You can add players before tournament registration.',
-        );
-      }
-
       if (_selectedLogo != null) {
         _uploadedLogoUrl = await StorageService().uploadFile(
           file: _selectedLogo!,
@@ -163,8 +120,8 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         'captainPhone': PhoneUtils.normalize(auth.userModel?.phone ?? ''),
         'captainImageUrl': auth.userModel?.profileImageUrl ?? '',
         'logoUrl': _uploadedLogoUrl ?? '',
-        'playersCount': _teamMembers.length + 1,
-        'maxPlayers': 8,
+        'playersCount': 1,
+        'maxPlayers': Team.membershipCapacity,
         'memberUids': [uid, ..._teamMembers.map((m) => m.uid)],
         'playerImages': [
           auth.userModel?.profileImageUrl ?? '',
@@ -173,14 +130,24 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         'sportType': _selectedSport,
       };
 
-      final teamId = await TeamRepository().createTeam(teamData);
+      if (!mounted || auth.currentUser?.uid != uid) return;
+      final repository = context.read<TeamRepository?>() ?? TeamRepository();
+      final formation = await repository.createPlayerTeamWithInvitations(teamData);
 
-      if (teamId != null && mounted) {
+      if (mounted && auth.currentUser?.uid == uid) {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        final messenger = ScaffoldMessenger.of(context);
         Navigator.pop(context, true);
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
-              l10n.teamCreatedSuccess,
+              formation.unsentInvitations > 0
+                  ? (ar ? 'الفريق اتعمل، وفيه دعوات ما اتأكدش إرسالها. راجع فريقك.'
+                        : 'Team created. Some invitations could not be confirmed; check My Team.')
+                  : formation.pendingInvitations > 0
+                      ? (ar ? 'الفريق اتعمل والدعوات مستنية موافقة اللاعبين.'
+                            : 'Team created. Invitations are waiting for the players.')
+                      : l10n.teamCreatedSuccess,
               style: Theme.of(context)
                   .textTheme
                   .labelLarge
@@ -189,8 +156,6 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
             backgroundColor: VSPColors.accent,
           ),
         );
-      } else if (mounted) {
-        VSPFeedback.showError(context, 'فشل إنشاء الفريق، يرجى إعادة المحاولة.');
       }
     } catch (e) {
       if (mounted) {
@@ -359,7 +324,6 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
                   CreateTeamMembersSection(
                     members: _teamMembers,
                     onAddMember: _showAddPlayerSheet,
-                    onPasteWhatsApp: _pasteFromWhatsApp,
                     onRemoveMember: (member) => setState(() => _teamMembers.remove(member)),
                   ),
                   const SizedBox(height: VSPSpacing.xl),

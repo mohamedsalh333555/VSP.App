@@ -15,12 +15,14 @@ class AddPlayerSheet extends StatefulWidget {
  final Function(UserModel) onPlayerAdded;
  final List<String> existingMemberUids;
  final String? requiredGovernorate;
+ final bool invitationMode;
 
  const AddPlayerSheet({
  super.key,
  required this.onPlayerAdded,
  this.existingMemberUids = const [],
  this.requiredGovernorate,
+ this.invitationMode = false,
  });
 
  @override
@@ -112,7 +114,9 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  children: [
  Expanded(
    child: Text(
-     isArabic ? 'إضافة لاعب للفريق' : 'Add Team Member',
+     widget.invitationMode
+         ? (isArabic ? 'دعوة لاعب للفريق' : 'Invite Team Member')
+         : (isArabic ? 'إضافة لاعب للفريق' : 'Add Team Member'),
      style: Theme.of(context).textTheme.displaySmall,
    ),
  ),
@@ -252,7 +256,9 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
  width: 80,
  height: 40,
  child: PrimaryButton(
- text: isArabic ? 'إضافة' : 'Add',
+ text: widget.invitationMode
+     ? (isArabic ? 'دعوة' : 'Invite')
+     : (isArabic ? 'إضافة' : 'Add'),
  onPressed: () {
  widget.onPlayerAdded(_foundUser!);
  Navigator.pop(context);

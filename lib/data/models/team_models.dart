@@ -2,6 +2,8 @@ import '../../core/utils/elo_calculator.dart';
 import 'team_gamification_models.dart';
 
 class Team {
+ static const membershipCapacity = 12;
+ static const recommendedFormationSize = 5;
  final String id;
  final String name;
  final String captainId;
@@ -116,7 +118,7 @@ class Team {
  stadium: data['stadium'] ?? 'TBD',
  pricePerPerson: (data['pricePerPerson'] ?? data['price_per_person'] ?? 50).toDouble(),
  currentPlayers: data['playersCount'] ?? data['players_count'] ?? data['currentPlayers'] ?? data['current_players'] ?? 8,
- maxPlayers: data['maxPlayers'] ?? data['max_players'] ?? 8,
+ maxPlayers: data['maxPlayers'] ?? data['max_players'] ?? membershipCapacity,
  playerImages: List<String>.from(data['playerImages'] ?? data['player_images'] ?? data['members'] ?? []),
  points: data['points'] ?? 0,
  trend: data['trend'] ?? 'stable',

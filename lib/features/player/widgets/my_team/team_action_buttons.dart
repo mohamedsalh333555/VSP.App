@@ -58,7 +58,7 @@ class TeamActionButtons extends StatelessWidget {
           ),
           const SizedBox(height: VSPSpacing.sm),
         ],
-        if (isCaptain && team!.rosterCount < team!.maxPlayers)
+        if (isCaptain && team!.rosterCount < Team.membershipCapacity)
           OutlinedButton.icon(
             onPressed: () async {
               final message = 'انضم لتشكيلة فريقي (${team!.name}) على تطبيق VSP عشان نلعب دوريات ومباريات مع بعض! حمل التطبيق من هنا: https://vsp.app';

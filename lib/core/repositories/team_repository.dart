@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/models.dart';
 import '../constants/egypt_governorates.dart';
 import '../services/logger_service.dart';
+import 'team/team_consent_workflow.dart';
 import 'team/team_opponent_service.dart';
 import 'team/team_payload_builder.dart';
 import 'team/team_roster_coordinator.dart';
@@ -103,6 +104,84 @@ class TeamRepository {
   if (response is Map && response['success'] == true) return response['team_id']?.toString();
   throw Exception(response is Map ? response['error'] ?? 'فشل إنشاء الفريق' : 'فشل إنشاء الفريق');
  }
+  /// Player-created teams start with their captain; chosen players are invited.
+  Future<TeamFormationResult> createPlayerTeamWithInvitations(
+    Map<String, dynamic> data,
+  ) {
+    final captainId = _supabase.auth.currentUser?.id ?? '';
+    final suggested = (data['memberUids'] as List? ?? const [])
+        .map((value) => value.toString()).toList();
+    if (suggested.isEmpty || suggested.first != captainId) {
+      throw StateError('SESSION_CHANGED');
+    }
+    return TeamConsentWorkflow.create(
+      captainId: captainId,
+      requestedPlayers: suggested,
+      sameAccount: () => _supabase.auth.currentUser?.id == captainId,
+      createCaptainTeam: () async {
+        final response = await _supabase.rpc('create_team_with_consent', params: {
+          'p_data': TeamPayloadBuilder.buildCreatePayload(data),
+          'p_member_uids': [captainId],
+        });
+        final teamId = response is Map && response['success'] == true
+            ? response['team_id']?.toString() : null;
+        if (teamId == null || teamId.isEmpty) throw StateError('TEAM_NOT_CREATED');
+        return teamId;
+      },
+      invite: invitePlayerToTeam,
+    );
+  }
+
+  Future<void> invitePlayerToTeam(String teamId, String userId) async {
+    final response = await _supabase.rpc('invite_team_member', params: {
+      'p_team_id': teamId, 'p_user_id': userId,
+    });
+    if (response is! Map || response['success'] != true) {
+      throw StateError(response is Map
+          ? (response['error']?.toString() ?? 'INVITATION_NOT_CONFIRMED')
+          : 'INVITATION_NOT_CONFIRMED');
+    }
+  }
+
+  Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(String userId) async {
+    if (_supabase.auth.currentUser?.id != userId) return const [];
+    final rows = await _supabase
+        .from('team_membership_invitations')
+        .select('id, team_id, expires_at')
+        .eq('invited_user_id', userId)
+        .eq('status', 'pending')
+        .order('created_at', ascending: false);
+    if (rows.isEmpty || _supabase.auth.currentUser?.id != userId) return const [];
+    final teamIds = rows.map((row) => row['team_id'].toString()).toSet();
+    final teams = await _supabase
+        .from('teams_public')
+        .select('id, name')
+        .inFilter('id', teamIds.toList());
+    if (_supabase.auth.currentUser?.id != userId) return const [];
+    final names = {for (final team in teams) team['id'].toString() : team['name']?.toString() ?? ''};
+    final invitations = <TeamMembershipInvitation>[];
+    for (final row in rows) {
+      final id = row['id']?.toString() ?? '';
+      final expiry = DateTime.tryParse(row['expires_at']?.toString() ?? '');
+      if (id.isEmpty || expiry == null) continue;
+      invitations.add(TeamMembershipInvitation(
+        id: id, teamName: names[row['team_id'].toString()] ?? '', expiresAt: expiry,
+      ));
+    }
+    return invitations;
+  }
+
+  Future<void> answerTeamInvitation(String id, {required bool accept}) async {
+    final response = await _supabase.rpc('respond_team_membership_invitation', params: {
+      'p_invitation_id': id, 'p_accept': accept,
+    });
+    if (response is! Map || response['success'] != true) {
+      throw StateError(response is Map
+          ? (response['error']?.toString() ?? 'RESPONSE_NOT_CONFIRMED')
+          : 'RESPONSE_NOT_CONFIRMED');
+    }
+  }
+
   Future<Team?> getTeam(String id) async {
     try {
       final response = await _supabase

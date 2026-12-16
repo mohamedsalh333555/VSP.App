@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/models/user_model.dart';
@@ -7,8 +6,6 @@ import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/team_repository.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../../core/ui/tokens/vsp_type_size.dart';
-import '../../../../core/utils/vsp_feedback.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../player/widgets/add_player_sheet.dart';
@@ -34,9 +31,11 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => AddPlayerSheet(
+        invitationMode: currentTeam != null,
         requiredGovernorate: currentTeam?.governorate ?? auth.userModel?.governorate?.trim(),
         existingMemberUids: [
-          currentTeam?.memberUids.first ?? auth.currentUser?.uid ?? '',
+          if (auth.currentUser?.uid case final uid?) uid,
+          ...?currentTeam?.memberUids,
           ...teamMembers.map((m) => m.uid),
         ],
         onPlayerAdded: (UserModel user) => _onPlayerAdded(currentTeam, user),
@@ -46,56 +45,32 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
 
   Future<void> _onPlayerAdded(Team? currentTeam, UserModel user) async {
     if (currentTeam != null) {
-      // Capture messenger before the async gap
+      final auth = context.read<AuthProvider>();
+      final account = auth.currentUser?.uid;
+      if (!TeamManagementService.isConfirmedCaptain(currentTeam, account) ||
+          currentTeam.rosterCount >= Team.membershipCapacity) {
+        return;
+      }
       final messenger = ScaffoldMessenger.of(context);
+      final ar = Localizations.localeOf(context).languageCode == 'ar';
       try {
-        await TeamRepository().addMemberToTeam(
-          currentTeam.id,
-          user.uid,
-          user.profileImageUrl ?? '',
-        );
-        if (mounted) {
-          setState(() {
-            if (!teamMembers.any((m) => m.uid == user.uid)) {
-              teamMembers.add(user);
-            }
-          });
-        }
-      } catch (e) {
-        if (!mounted) return;
-        final errorMsg = e.toString().replaceAll('Exception:', '').trim();
-        messenger.showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Iconsax.warning_2_copy, color: VSPColors.error, size: 20),
-                const SizedBox(width: VSPSpacing.md),
-                Expanded(
-                  child: Text(
-                    errorMsg,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold, fontSize: VspTypeSize.bodySmall),
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: VSPColors.surface,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(VSPRadius.md),
-              side: const BorderSide(color: VSPColors.error, width: 1.5),
-            ),
-          ),
-        );
+        final repository = context.read<TeamRepository?>() ?? TeamRepository();
+        await repository.invitePlayerToTeam(currentTeam.id, user.uid);
+        if (!mounted || auth.currentUser?.uid != account) return;
+        messenger.showSnackBar(SnackBar(
+          content: Text(ar ? 'الدعوة مستنية موافقة اللاعب.' : 'Invitation is waiting for the player.'),
+          backgroundColor: VSPColors.surface,
+        ));
+      } catch (_) {
+        if (!mounted || auth.currentUser?.uid != account) return;
+        messenger.showSnackBar(SnackBar(
+          content: Text(ar ? 'مقدرناش نأكد إرسال الدعوة.' : 'Could not confirm the invitation.'),
+          backgroundColor: VSPColors.error,
+        ));
       }
-    } else {
-      if (mounted) {
-        setState(() {
-          if (!teamMembers.any((m) => m.uid == user.uid)) {
-            teamMembers.add(user);
-          }
-        });
-      }
+    } else if (mounted && teamMembers.length < Team.membershipCapacity - 1 &&
+        !teamMembers.any((m) => m.uid == user.uid)) {
+      setState(() => teamMembers.add(user));
     }
   }
 
@@ -153,16 +128,25 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
         members: teamMembers,
       );
 
-      final teamId = await TeamRepository().createTeam(payload);
-
-      if (teamId != null && mounted) {
-        await reloadTeam();
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.teamCreatedSuccess), backgroundColor: VSPColors.accent));
-        }
-      } else if (mounted) {
-        VSPFeedback.showError(context, 'فشل إنشاء الفريق. يرجى إعادة المحاولة.');
+      if (!mounted) return;
+      final auth = context.read<AuthProvider>();
+      if (auth.currentUser?.uid != user.uid) return;
+      final repository = context.read<TeamRepository?>() ?? TeamRepository();
+      final formation = await repository.createPlayerTeamWithInvitations(payload);
+      if (!mounted || auth.currentUser?.uid != user.uid) return;
+      await reloadTeam();
+      if (mounted && auth.currentUser?.uid == user.uid) {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        final message = formation.unsentInvitations > 0
+            ? (ar ? 'الفريق اتعمل، وفيه دعوات ما اتأكدش إرسالها.'
+                  : 'Team created. Some invitations could not be confirmed.')
+            : formation.pendingInvitations > 0
+                ? (ar ? 'الفريق اتعمل والدعوات مستنية الموافقة.'
+                      : 'Team created. Invitations are waiting for acceptance.')
+                : l10n.teamCreatedSuccess;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: VSPColors.accent),
+        );
       }
     } catch (e) {
       if (mounted) {

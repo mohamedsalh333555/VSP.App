@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vsp_application/core/models/user_model.dart';
 import 'package:vsp_application/core/providers/auth_provider.dart';
 import 'package:vsp_application/core/repositories/team_repository.dart';
+import 'package:vsp_application/core/repositories/team/team_consent_workflow.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/features/player/screens/profile_subscreens/my_team_screen.dart';
@@ -35,6 +36,9 @@ class _PlayerIdentity extends ChangeNotifier implements AuthProvider {
 }
 
 class _NoTeamRepository extends TeamRepository {
+  @override
+  Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(String userId) async => const [];
+
   @override
   Future<List<Team>> getUserTeams(String userId) async {
     expect(userId, 'player-fixture');

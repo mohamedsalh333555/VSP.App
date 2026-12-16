@@ -41,10 +41,10 @@ class TeamMembersSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(child: Text(
-              l10n.teamMembersHeader(totalCount, team?.maxPlayers ?? 8),
+              l10n.teamMembersHeader(totalCount, Team.membershipCapacity),
               style: Theme.of(context).textTheme.bodyMedium,
             )),
-            if (isCaptain && totalCount < (team?.maxPlayers ?? 8))
+            if (isCaptain && totalCount < (Team.membershipCapacity))
               TextButton.icon(
                 onPressed: onAddMember,
                 icon: const Icon(Iconsax.add_circle_copy, size: 16, color: VSPColors.textSecondary),

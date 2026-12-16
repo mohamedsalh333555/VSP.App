@@ -32,6 +32,7 @@ import '../../widgets/my_team/team_action_buttons.dart';
 import '../../widgets/my_team/team_dialogs.dart';
 import '../../widgets/my_team/team_members_section.dart';
 import '../../widgets/my_team/team_management_service.dart';
+import '../../widgets/my_team/team_invitation_inbox.dart';
 import '../../widgets/my_team/team_overview_card.dart';
 import '../../widgets/my_team/team_profile_form.dart';
 import '../../widgets/my_team/team_stats_header.dart';
@@ -89,8 +90,9 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
   StreamSubscription? _teamSubscription;
   StreamSubscription? _membershipSubscription;
   int _rosterRevision = 0;
+  late final _defaultTeamRepository = TeamRepository();
   TeamRepository get _teamRepository =>
-      context.read<TeamRepository?>() ?? TeamRepository();
+      context.read<TeamRepository?>() ?? _defaultTeamRepository;
   UserRepository get _userRepository =>
       context.read<UserRepository?>() ?? UserRepository();
   GamificationRepository get _gamificationRepository =>
@@ -357,6 +359,13 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (!_editing)
+          TeamInvitationInbox(
+            key: ValueKey('team-invitations-$uid'),
+            userId: uid,
+            repository: _teamRepository,
+            onAccepted: _initialLoad,
+          ),
         if (!_editing && _userTeams.length > 1) ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -458,7 +467,14 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         if (_editing) const SizedBox(height: VSPSpacing.md),
         if (!_editing) ...[
         const SizedBox(height: VSPSpacing.md),
-        if (team != null && isCaptain && team.rosterCount < team.maxPlayers)
+        if (team != null && team.rosterCount < Team.recommendedFormationSize)
+          Text(
+            isArabic
+                ? 'قيد التكوين. العدد الناقص للوصول لخمسة: ${Team.recommendedFormationSize - team.rosterCount}.'
+                : 'Forming team. Players needed to reach five: ${Team.recommendedFormationSize - team.rosterCount}.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        if (team != null && isCaptain && team.rosterCount < Team.membershipCapacity)
           VSPPrimaryButton(
             onPressed: () => showAddPlayerSheet(team),
             icon: Icons.person_add_alt_1_outlined,
@@ -467,7 +483,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
         const SizedBox(height: VSPSpacing.md),
         VspCompactSection(
           title: Text(isArabic ? 'أعضاء الفريق' : 'Team roster'),
-          subtitle: Text(team == null ? '' : '${team.rosterCount} / ${team.maxPlayers}', textDirection: TextDirection.ltr),
+          subtitle: Text(team == null ? '' : '${team.rosterCount} / ${Team.membershipCapacity}', textDirection: TextDirection.ltr),
           children: [
         TeamMembersSection(
           team: team,

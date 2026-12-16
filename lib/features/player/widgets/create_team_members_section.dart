@@ -2,81 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
-import '../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../core/widgets/shimmer_image.dart';
-import '../../../l10n/app_localizations.dart';
+import '../../../data/models.dart';
 
-/// Displays the team members section inside [CreateTeamSheet].
-///
-/// Shows:
-/// - A header with the current count and action buttons (paste / add).
-/// - A chip grid when [members] is non-empty, or a styled empty-state placeholder.
-///
-/// [onAddMember] opens the add-player flow;
-/// [onPasteWhatsApp] opens the roster-import dialog;
-/// [onRemoveMember] removes the given member from the list.
+/// A draft list of proposed invitees, not confirmed members.
 class CreateTeamMembersSection extends StatelessWidget {
   final List<UserModel> members;
   final VoidCallback onAddMember;
-  final VoidCallback onPasteWhatsApp;
   final ValueChanged<UserModel> onRemoveMember;
 
   const CreateTeamMembersSection({
     super.key,
     required this.members,
     required this.onAddMember,
-    required this.onPasteWhatsApp,
     required this.onRemoveMember,
   });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: VSPSpacing.md,
           children: [
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                l10n.teamMembersHeader(members.length + 1, 12),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: VSPColors.textSecondary,
-                    ),
-              ),
+            Text(
+              isArabic ? 'الدعوات المختارة: ${members.length}' : 'Selected invitations: ${members.length}',
+              style: Theme.of(context).textTheme.labelMedium,
             ),
-            Row(
-              children: [
-                TextButton.icon(
-                  onPressed: onPasteWhatsApp,
-                  icon: const Icon(Iconsax.copy_copy, size: 16, color: VSPColors.accent),
-                  label: Text(
-                    isArabic ? 'لصق' : 'Paste',
-                    style: const TextStyle(
-                      color: VSPColors.accent,
-                      fontWeight: FontWeight.bold,
-                      fontSize: VspTypeSize.label,
-                    ),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: onAddMember,
-                  icon: const Icon(Iconsax.add_circle_copy, size: 18, color: VSPColors.accent),
-                  label: Text(
-                    l10n.addMemberBtn,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(color: VSPColors.accent, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
+            TextButton.icon(
+              onPressed: members.length >= Team.membershipCapacity - 1 ? null : onAddMember,
+              icon: const Icon(Iconsax.add_circle_copy, size: 18),
+              label: Text(isArabic ? 'اختار لاعب' : 'Choose player'),
             ),
           ],
+        ),
+        Text(
+          isArabic ? 'الفريق بيبدأ بالكابتن. اللاعب بيتحسب عضو بعد ما يقبل الدعوة.'
+                   : 'The team starts with its captain. Players count toward the roster after accepting.',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: VSPColors.textSecondary),
         ),
         const SizedBox(height: VSPSpacing.sm),
         if (members.isEmpty)
@@ -97,7 +65,7 @@ class CreateTeamMembersSection extends StatelessWidget {
                 ),
                 const SizedBox(height: VSPSpacing.md),
                 Text(
-                  l10n.noMembersAddedYet,
+                  isArabic ? 'مفيش دعوات مختارة لسه' : 'No invitations selected yet',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: VSPColors.textSecondary.withValues(alpha: 0.3),
                       ),
@@ -132,9 +100,13 @@ class CreateTeamMembersSection extends StatelessWidget {
                         borderRadius: VSPRadius.full,
                       ),
                       const SizedBox(width: VSPSpacing.sm),
-                      Text(
-                        member.name ?? 'Player',
-                        style: Theme.of(context).textTheme.labelSmall,
+                      Flexible(
+                        child: Text(
+                          member.name ?? (isArabic ? 'لاعب' : 'Player'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ),
                       const SizedBox(width: VSPSpacing.xs),
                       GestureDetector(
