@@ -52,11 +52,18 @@ class BookingCreationCoordinator {
       // The server calculates payment fees from the authoritative payment transaction.
       const double platformFee = 0.0;
       final dynamic rpcResult;
-      if (draft.bookingType == BookingType.challenge &&
-          draft.challengeCode != null &&
-          draft.challengeCode!.trim().isNotEmpty) {
-        rpcResult = await _supabase.rpc('create_challenge_booking_atomic', params: {
-          'p_challenge_code': draft.challengeCode!.trim(),
+      if (draft.bookingType == BookingType.challenge) {
+        final challengeCode = draft.challengeCode?.trim() ?? '';
+        final playerTeamId = draft.playerTeamId?.trim() ?? '';
+        final opponentTeamId = draft.opponentTeamId?.trim() ?? '';
+        if (challengeCode.isEmpty || playerTeamId.isEmpty ||
+            opponentTeamId.isEmpty || playerTeamId == opponentTeamId) {
+          throw StateError('CHALLENGE_SELECTION_CHANGED');
+        }
+        rpcResult = await _supabase.rpc('create_bound_challenge_booking_atomic', params: {
+          'p_challenge_code': challengeCode,
+          'p_expected_player_team': playerTeamId,
+          'p_expected_opponent_team': opponentTeamId,
           'p_stadium_id': draft.stadiumId,
           'p_start_time': draft.startTime.toUtc().toIso8601String(),
           'p_end_time': draft.endTime.toUtc().toIso8601String(),
@@ -97,7 +104,9 @@ class BookingCreationCoordinator {
 
       if (rpcResult is Map && rpcResult['success'] == false) {
         final err = rpcResult['error']?.toString() ?? '';
-        if (err == 'CHALLENGE_CODE_INVALID_OR_USED') {
+        if (err == 'CHALLENGE_SELECTION_CHANGED') {
+          throw StateError('CHALLENGE_SELECTION_CHANGED');
+        } else if (err == 'CHALLENGE_CODE_INVALID_OR_USED') {
           throw Exception('كود التحدي غير صالح أو تم استخدامه من قبل.');
         } else if (err == 'CALLER_NOT_A_CAPTAIN') {
           throw Exception('يجب أن تكون كابتن فريق لتأكيد حجز التحدي.');
@@ -147,6 +156,9 @@ class BookingCreationCoordinator {
       VSPLogger.i('Atomic booking created: ${created.id}');
       return created;
     } on PostgrestException catch (e) {
+      if (draft.bookingType == BookingType.challenge && e.code == 'PGRST202') {
+        throw StateError('CHALLENGE_SELECTION_UNAVAILABLE');
+      }
       if (e.code == '23P11' || e.message.contains('overlapping') || e.message.contains('exclude') || e.code == '23505') {
         throw Exception('عذراً، هذا التوقيت محجوز بالفعل لمباراة أخرى.');
       }
