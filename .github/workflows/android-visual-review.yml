@@ -49,6 +49,20 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
       - name: Generate isolated staging build configuration
         run: |
+          # The review branch may intentionally hard-wire staging defaults.
+          # Supply a fixture-only Supabase origin before compiling, in addition
+          # to the emulator's independent IPv4 and IPv6 egress rules.
+          cat > lib/core/config/app_env.dart <<'DART'
+          class AppEnv {
+            static bool get isDemo => true;
+            static String get supabaseUrl => 'http://127.0.0.1:1';
+            static String get supabaseAnonKey => 'offline_visual_fixture_not_a_real_key';
+            static String get paymobPublicKey => 'offline_visual_fixture';
+            static String? get googleWebClientId => null;
+            static String? get googleIosClientId => null;
+            static String get oauthRedirectScheme => 'io.supabase.fluttervsp.staging';
+          }
+          DART
           mkdir -p android/app/src/staging
           cat > android/app/src/staging/google-services.json <<'EOF'
           {
