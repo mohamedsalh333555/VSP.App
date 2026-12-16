@@ -1,6 +1,9 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { paymentEnvironment, allowTestCallback } from "../_shared/paymob_stage.mjs";
+
+import { routeStrongestSignedCallback, strongestCardIntegration } from "../_shared/strongest_paid_paymob.ts";
 
 declare const Deno: any;
 
@@ -65,6 +68,9 @@ serve(async (req: Request) => {
   // 1. Initialize Supabase Client early for comprehensive audit logging
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const environment = paymentEnvironment((name: string) => Deno.env.get(name));
+  if (!environment || !supabaseKey) return new Response("Webhook environment unavailable", { status: 503 });
+  const test = environment.mode === "test";
   const supabase = createClient(supabaseUrl, supabaseKey);
 
   try {
@@ -99,7 +105,7 @@ serve(async (req: Request) => {
     const obj = payload.obj || payload;
     const transactionId = String(obj?.id || "");
     const orderId = String(obj?.order?.id ?? obj?.order ?? "");
-    const specialReference = String(obj?.special_reference || obj?.order?.merchant_order_id || "");
+    let specialReference = String(obj?.special_reference || obj?.order?.merchant_order_id || "");
 
     // Extract booking_id safely
     let bookingId: string | null = null;
@@ -134,7 +140,7 @@ serve(async (req: Request) => {
     }
 
     // 🔒 3. Verify HMAC Secret exists in Server Environment
-    const hmacSecret = Deno.env.get("PAYMOB_HMAC_SECRET") || Deno.env.get("PAYMOB_HMAC");
+    const hmacSecret = test ? environment.hmac : (Deno.env.get("PAYMOB_HMAC_SECRET") || Deno.env.get("PAYMOB_HMAC"));
     if (!hmacSecret) {
       console.error("🚨 CRITICAL: PAYMOB_HMAC_SECRET environment variable is missing on server!");
       try {
@@ -219,6 +225,10 @@ serve(async (req: Request) => {
       );
     }
 
+    if (test && !allowTestCallback(obj, bookingId, specialReference)) {
+      return new Response("Outside Paymob Test booking scope", { status: 403 });
+    }
+
     const amountCents = Number(obj?.amount_cents);
     if (
       !/^[0-9]+$/.test(transactionId) ||
@@ -253,6 +263,37 @@ serve(async (req: Request) => {
       });
     } catch (logErr) {
       console.warn("⚠️ Non-blocking warning: failed to write to webhook_logs", logErr);
+    }
+
+    const strongestDedicatedId = test ? null : strongestCardIntegration(
+      Deno.env.get("PAYMOB_INTEGRATION_ID_STRONGEST_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_CARD"),
+      Deno.env.get("PAYMOB_INTEGRATION_ID_WALLET"),
+    );
+    const dedicatedCallback = strongestDedicatedId !== null && String(obj.integration_id) === String(strongestDedicatedId);
+    if (dedicatedCallback || specialReference.startsWith("STRONGEST_")) {
+      const routed = await routeStrongestSignedCallback(supabase, {
+        transactionId, orderId, amountCents, referenceHint: specialReference, obj,
+        dedicatedCallback,
+      });
+      if (routed.handled) {
+        return new Response(JSON.stringify({ code: routed.code }), {
+          status: routed.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+      // No callback bearing the dedicated signed ID may reach an old payment
+      // branch, even if its unsigned reference was changed or omitted.
+      if (dedicatedCallback || typeof routed.legacyReference !== "string") {
+        return new Response(JSON.stringify({ code: "STRONGEST_PROVIDER_ORDER_UNVERIFIED" }), {
+          status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+      specialReference = routed.legacyReference; // from the server-mapped order
+      if (obj.currency !== "EGP" || obj.is_refunded !== false || obj.is_voided !== false) {
+        return new Response(JSON.stringify({ code: "LEGACY_STRONGEST_PAYMENT_REQUIRES_REVIEW" }), {
+          status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
     }
 
     // Strict gross-amount validation for all tournament orders.
@@ -447,8 +488,8 @@ serve(async (req: Request) => {
               .eq("id", 1)
               .maybeSingle();
             const principal = Number(tournResult?.amount || 0);
-            const vspRate = Number(feeConfig?.booking_vsp_rate ?? 0.05);
-            const gatewayRate = Number(feeConfig?.booking_paymob_local_rate ?? 0.024);
+            const vspRate = Number(feeConfig?.booking_vsp_rate ?? 0.02);
+            const gatewayRate = Number(feeConfig?.booking_paymob_local_rate ?? 0.0275);
             const gatewayFixed = Number(feeConfig?.booking_paymob_fixed_fee ?? 3);
             const vspFee = Math.round(principal * vspRate * 100) / 100;
             const gatewayFee = Math.round((principal * gatewayRate + gatewayFixed) * 100) / 100;
@@ -591,8 +632,8 @@ serve(async (req: Request) => {
               .eq("id", 1)
               .maybeSingle();
             const principal = Number(tournResult.amount || 0);
-            const vspRate = Number(feeConfig?.booking_vsp_rate ?? 0.05);
-            const gatewayRate = Number(feeConfig?.booking_paymob_local_rate ?? 0.024);
+            const vspRate = Number(feeConfig?.booking_vsp_rate ?? 0.02);
+            const gatewayRate = Number(feeConfig?.booking_paymob_local_rate ?? 0.0275);
             const gatewayFixed = Number(feeConfig?.booking_paymob_fixed_fee ?? 3);
             const vspFee = Math.round(principal * vspRate * 100) / 100;
             const gatewayFee = Math.round((principal * gatewayRate + gatewayFixed) * 100) / 100;
@@ -663,11 +704,20 @@ serve(async (req: Request) => {
       });
     }
 
-    if (existingBooking.paymob_order_id && String(existingBooking.paymob_order_id) !== String(orderId)) {
+    if ((test || existingBooking.paymob_order_id) && String(existingBooking.paymob_order_id) !== orderId) {
       console.error("Rejected booking webhook Paymob order correlation mismatch:", bookingId);
       return new Response(JSON.stringify({ error: "Invalid payment order correlation" }), {
         status: 400,
         headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // A parent refund notice reports the original rather than the refund leg.
+    // In Test the separately authenticated response records the refund through the
+    // claimed endpoint; an ambiguous result remains for manual reconciliation.
+    if (test && (obj.is_refunded === true || obj.has_parent_transaction === true)) {
+      return new Response(JSON.stringify({ status: "test_refund_notice_acknowledged" }), {
+        status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
       });
     }
 
@@ -731,95 +781,31 @@ serve(async (req: Request) => {
     // 4. Apply verified payment through the single financial SSOT RPC.
     if (isSuccess) {
       if (existingBooking.status === "cancelled" || existingBooking.status === "expired") {
-        const chargedAmountEgp = (obj.amount_cents || 0) / 100;
-        let refundSuccess = false;
-        let refundId = null;
-        let refundErrorMsg = null;
-
-        try {
-          const paymobApiKey = Deno.env.get("PAYMOB_API_KEY") || Deno.env.get("PAYMOB_SECRET_KEY") || "";
-          if (!paymobApiKey) throw new Error("Missing Paymob server API key");
-
-          const authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ api_key: paymobApiKey }),
+        // Closing a booking and a provider capture can cross in transit. This
+        // callback must never dispatch a refund: delivery may repeat after an
+        // unknown provider outcome. Persist one reconciliation case instead.
+        if (obj.success !== true || obj.pending !== false || obj.currency !== "EGP" ||
+            obj.is_voided === true || !Number.isSafeInteger(amountCents) || amountCents <= 0 ||
+            amountCents > 2147483647) {
+          return new Response(JSON.stringify({ error: "Late payment requires verification" }), {
+            status: 422, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
-          if (!authRes.ok) throw new Error("Paymob auth token request failed");
-
-          const authData = await authRes.json();
-          const refundRes = await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              auth_token: authData.token,
-              transaction_id: Number(transactionId),
-              amount_cents: Number(obj.amount_cents || 0),
-            }),
-          });
-          const refundData = await refundRes.json();
-
-          if (refundRes.ok && (refundData.success === true || refundData.is_refund === true || refundData.id)) {
-            refundSuccess = true;
-            refundId = String(refundData.id || refundData.transaction_id || transactionId);
-          } else {
-            refundErrorMsg = refundData.message || refundData.detail || JSON.stringify(refundData);
-          }
-        } catch (refundEx: any) {
-          refundErrorMsg = refundEx?.message || String(refundEx);
         }
-
-        if (refundSuccess) {
-          await supabase.rpc("record_booking_gateway_refund_atomic", {
-            p_booking_id: bookingId,
-            p_refund_amount: chargedAmountEgp,
-            p_refund_txn_id: refundId,
-            p_refund_payment_method: "card",
-            p_refund_gross_amount: chargedAmountEgp,
+        const { data: review, error: reviewError } = await supabase.rpc(
+          "record_late_booking_capture_for_review",
+          {
+            p_booking_id: bookingId, p_order_id: orderId, p_payment_id: transactionId,
+            p_gross_cents: amountCents, p_currency: obj.currency,
+          },
+        );
+        if (reviewError || review?.success !== true) {
+          return new Response(JSON.stringify({ error: "Late payment could not be reconciled safely" }), {
+            status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
           });
-        } else {
-          await supabase
-            .from("bookings")
-            .update({
-              payment_status: "refund_pending",
-              refund_amount: chargedAmountEgp,
-              cancellation_reason: "انتهت مهلة الدفع ولم يكتمل الحجز، والاسترداد يحتاج معالجة.",
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", bookingId)
-            .eq("status", "pending");
         }
-
-        await supabase.from("webhook_logs").insert({
-          provider: "paymob",
-          event_type: "auto_refund_expired_booking",
-          txn_id: transactionId,
-          booking_id: bookingId,
-          payload: { refundSuccess, refundId, refundErrorMsg, originalTxn: obj },
-          signature_verified: true,
-          status: refundSuccess ? "refunded" : "refund_pending",
-          error_message: refundErrorMsg,
+        return new Response(JSON.stringify({ status: review.status, booking_id: bookingId }), {
+          status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
         });
-
-        const playerUserId = existingBooking.created_by_user_id || existingBooking.user_id;
-        if (playerUserId) {
-          await supabase.from("notifications").insert({
-            user_id: playerUserId,
-            title: refundSuccess ? "استرداد تلقائي للمبلغ 💸" : "حالة استرداد الدفع",
-            body: refundSuccess
-              ? `تم استرداد مبلغ (${chargedAmountEgp.toFixed(2)} ج.م) تلقائياً لأن مهلة الحجز انتهت.`
-              : `تم تسجيل عملية الاسترداد للمراجعة بسبب انتهاء مهلة الحجز. رقم العملية: ${transactionId}`,
-            type: refundSuccess ? "refund_success" : "refund_pending",
-            booking_id: bookingId,
-            created_at: new Date().toISOString(),
-          });
-        }
-
-        return new Response(JSON.stringify({
-          status: refundSuccess ? "expired_auto_refunded" : "expired_refund_pending",
-          refund_success: refundSuccess,
-          booking_id: bookingId,
-        }), { status: 200, headers: { "Content-Type": "application/json" } });
       }
 
       const paidAmountEgp = (obj.amount_cents || 0) / 100;
@@ -852,25 +838,47 @@ serve(async (req: Request) => {
         Math.round((Number(existingBooking.total_price || 0) - collectedBefore) * 100) / 100
       );
 
-      const { data: attemptRow } = await supabase
-        .from("payment_attempts")
-        .select("base_price_piasters, approved_total_piasters")
-        .eq("booking_id", bookingId)
-        .eq("paymob_order_id", orderId)
-        .order("created_at", { ascending: false })
-        .limit(1)
+      const { data: feeConfigForBooking } = await supabase
+        .from("platform_fee_config")
+        .select("booking_vsp_rate, booking_paymob_rate, booking_paymob_local_rate, booking_paymob_wallet_rate, booking_paymob_fixed_fee")
+        .eq("id", 1)
         .maybeSingle();
 
-      const { data: bookingPricing } = attemptRow
-        ? { data: null }
-        : await supabase.rpc("calculate_booking_pricing_v2", {
-          p_base_price: remainingBefore,
-          p_channel: resolvedPaymentMethod === "wallet" ? "wallet" : "local_card",
-        });
+      const vspRateForBooking = Number(feeConfigForBooking?.booking_vsp_rate);
+      const cardRateForBooking = Number(
+        feeConfigForBooking?.booking_paymob_local_rate ?? feeConfigForBooking?.booking_paymob_rate
+      );
+      const walletRateForBooking = Number(
+        feeConfigForBooking?.booking_paymob_wallet_rate ?? cardRateForBooking
+      );
+      const gatewayRateForBooking =
+        resolvedPaymentMethod === "wallet" ? walletRateForBooking : cardRateForBooking;
+      const fixedFeeForBooking = Number(feeConfigForBooking?.booking_paymob_fixed_fee);
 
-      const principalAmount = attemptRow
-        ? Math.round(Number(attemptRow.base_price_piasters)) / 100
-        : remainingBefore;
+      const expectedGrossForPrincipal = (principal: number) => {
+        const vspFee = Math.round(principal * vspRateForBooking * 100) / 100;
+        const gatewayFee = Math.round((principal * gatewayRateForBooking + fixedFeeForBooking) * 100) / 100;
+        return Math.round((principal + vspFee + gatewayFee) * 100) / 100;
+      };
+
+      const principalCandidates: number[] = [];
+      if (remainingBefore > 0) principalCandidates.push(remainingBefore);
+      if (
+        collectedBefore <= 0.01 &&
+        Boolean(existingBooking.needs_deposit) &&
+        Number(existingBooking.deposit_amount || 0) > 0
+      ) {
+        principalCandidates.push(Math.min(
+          remainingBefore,
+          Math.round(Number(existingBooking.deposit_amount) * 100) / 100
+        ));
+      }
+
+      const uniqueCandidates = [...new Set(principalCandidates.map((n) => Math.round(n * 100) / 100))];
+      const principalAmount =
+        uniqueCandidates.find((candidate) =>
+          Math.abs(expectedGrossForPrincipal(candidate) - paidAmountEgp) <= 0.01
+        ) ?? remainingBefore;
 
       const isDepositOnly = principalAmount < remainingBefore - 0.01;
 

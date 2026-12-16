@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { paymentEnvironment, allowsTestBooking, sendStagingRefund, confirmsTestRefund } from "../_shared/paymob_stage.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,11 +22,14 @@ serve(async (req: Request) => {
   try {
     if (req.method !== "POST") return out({ success: false, message: "Method not allowed" }, 405);
 
-    const apiKey = Deno.env.get("PAYMOB_API_KEY") || "";
+    const environment = paymentEnvironment((name: string) => Deno.env.get(name));
+    if (!environment) return out({ success: false, message: "Payment environment unavailable" }, 503);
+    const test = environment.mode === "test";
+    const apiKey = test ? "" : (Deno.env.get("PAYMOB_API_KEY") || "");
     const url = Deno.env.get("SUPABASE_URL") || "";
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const missingConfig: string[] = [];
-    if (!apiKey) missingConfig.push("PAYMOB_API_KEY");
+    if (!test && !apiKey) missingConfig.push("PAYMOB_API_KEY");
     if (!url) missingConfig.push("SUPABASE_URL");
     if (!serviceKey) missingConfig.push("SUPABASE_SERVICE_ROLE_KEY");
     if (missingConfig.length > 0) {
@@ -45,6 +49,7 @@ serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const bookingId = String(body.booking_id || "").trim();
     const reason = String(body.reason || "Cancelled by user").trim();
+    if (test && !allowsTestBooking(bookingId)) return out({ success: false, message: "Invalid Test booking" }, 400);
     if (!bookingId) return out({ success: false, message: "Missing booking_id" }, 400);
 
     const { data: booking, error: bookingError } = await admin
@@ -135,12 +140,12 @@ serve(async (req: Request) => {
       return out({ success: true, already_refunded: true, message: "تم استرداد المبلغ بالفعل." });
     }
 
-    if (claim?.error === "refund_in_progress") {
+    if (claim?.error === "refund_in_progress" || claim?.error === "refund_provider_state_unknown") {
       return out(
         {
           success: false,
           refund_pending: true,
-          message: "طلب الاسترداد قيد المعالجة بالفعل. لن يتم إرسال طلب مكرر لبوابة الدفع.",
+          message: "طلب الاسترداد قيد المراجعة. لن يتم إرسال طلب مكرر قبل مطابقة الحالة مع Paymob.",
         },
         200
       );
@@ -194,108 +199,61 @@ serve(async (req: Request) => {
       return out({ success: false, message: "بيانات دفعة Paymob القابلة للاسترداد غير صالحة." }, 409);
     }
 
-    const authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ api_key: apiKey }),
-    });
-
-    if (!authRes.ok) {
-      const errorText = await authRes.text();
-      await admin
-        .from("transactions")
-        .update({
-          metadata: {
-            ...(claim || {}),
-            gateway_error: "Paymob authentication failed",
-            gateway_error_detail: errorText,
-            refund_lease_expires_at: new Date().toISOString(),
-          },
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", claim.refund_transaction_id);
-      return out(
-        {
-          success: false,
-          refund_pending: true,
-          message: "تم حفظ الاسترداد كقيد انتظار لأن بوابة الدفع لم تستجب بالمصادقة.",
-        },
-        200
-      );
-    }
-
-    const authData = await authRes.json();
-    if (!authData.token) {
-      return out({ success: false, refund_pending: true, message: "Paymob لم يرجع رمز مصادقة صالح." }, 200);
+    let providerAuth;
+    if (!test) {
+      let authRes: Response;
+      try {
+        authRes = await fetch("https://accept.paymob.com/api/auth/tokens", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ api_key: apiKey }),
+        });
+      } catch {
+        return out({ success: false, refund_pending: true, message: "تعذر التحقق من Paymob؛ الطلب للمراجعة." }, 200);
+      }
+  
+      if (!authRes.ok) {
+        return out({ success: false, refund_pending: true, message: "Paymob لم يؤكد الحالة؛ الطلب للمراجعة." }, 200);
+      }
+  
+      providerAuth = await authRes.json().catch(() => ({}));
+      if (!providerAuth.token) {
+        return out({ success: false, refund_pending: true, message: "Paymob لم يرجع رمز مصادقة صالح؛ الطلب للمراجعة." }, 200);
+      }
     }
 
     let refundResponse: any = {};
     let refundHttpOk = false;
     try {
-      const rr = await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
+      const rr = test
+        ? await sendStagingRefund(environment, String(claim.paymob_transaction_id ?? ""), Math.round(refundAmount * 100), fetch)
+        : await fetch("https://accept.paymob.com/api/acceptance/void_refund/refund", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          auth_token: authData.token,
+          auth_token: providerAuth.token,
           transaction_id: Number(paymobTxnId),
           amount_cents: Math.round(refundAmount * 100),
         }),
       });
       refundHttpOk = rr.ok;
       refundResponse = await rr.json().catch(() => ({}));
-    } catch (gatewayError: any) {
-      await admin
-        .from("transactions")
-        .update({
-          metadata: {
-            ...(claim || {}),
-            gateway_error: gatewayError?.message || String(gatewayError),
-            refund_lease_expires_at: new Date().toISOString(),
-          },
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", claim.refund_transaction_id);
-      return out(
-        {
-          success: false,
-          refund_pending: true,
-          message: "تعذر تأكيد نتيجة الاسترداد من Paymob، وتم الاحتفاظ بالطلب للمراجعة/إعادة المحاولة.",
-        },
-        200
-      );
+    } catch {
+      // The request may have reached Paymob. The permanent claim is retained
+      // until reconciliation; do not shorten its lease or retry.
+      return out({ success: false, refund_pending: true, message: "نتيجة الاسترداد غير مؤكدة؛ الطلب للمراجعة دون إعادة الإرسال." }, 200);
     }
 
-    const refundSuccess =
-      refundHttpOk &&
-      (refundResponse.success === true || refundResponse.is_refund === true || Boolean(refundResponse.id));
-
-    if (!refundSuccess) {
-      await admin
-        .from("transactions")
-        .update({
-          metadata: {
-            ...(claim || {}),
-            gateway_error: refundResponse?.message || refundResponse?.detail || "refund_failed",
-            refund_response: refundResponse,
-            refund_lease_expires_at: new Date().toISOString(),
-          },
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", claim.refund_transaction_id);
-
-      return out(
-        {
-          success: false,
-          refund_failed: true,
-          refund_pending: true,
-          refund_amount: refundAmount,
-          message: "تم حفظ طلب الاسترداد للمراجعة لأن Paymob لم يؤكده.",
-        },
-        200
-      );
+    const providerRefundId = String(refundResponse.id ?? refundResponse.transaction_id ?? "");
+    const refundConfirmed = refundHttpOk && refundResponse.success === true &&
+      refundResponse.pending === false && refundResponse.is_refund === true &&
+      /^[0-9]+$/.test(providerRefundId) && providerRefundId !== paymobTxnId &&
+      (!test || confirmsTestRefund(refundResponse, paymobTxnId, Math.round(refundAmount * 100)));
+    if (!refundConfirmed) {
+      return out({ success: false, refund_pending: true, message: "رد Paymob لا يؤكد إتمام الاسترداد؛ الطلب للمراجعة دون إعادة الإرسال." }, 200);
     }
 
-    const refundTxnId = String(refundResponse.id || refundResponse.transaction_id || paymobTxnId);
+    const refundTxnId = providerRefundId;
     const { data: recorded, error: recordError } = await admin.rpc("record_booking_gateway_refund_atomic", {
       p_booking_id: bookingId,
       p_refund_amount: refundAmount,
