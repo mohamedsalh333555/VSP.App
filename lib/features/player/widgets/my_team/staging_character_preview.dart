@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/ui/components/vsp_button.dart';
 import '../../../../core/ui/components/vsp_card.dart';
+import '../../../../core/ui/tokens/vsp_avatar_art_colors.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 typedef PlayerCharacterSave = Future<void> Function(Map<String, int> parts);
@@ -264,7 +265,7 @@ class _StagingCharacterPreviewState extends State<StagingCharacterPreview> {
                         CircleAvatar(
                           key: ValueKey('boot-color-$i'),
                           radius: 14,
-                          backgroundColor: const [Colors.black, Colors.white, Color(0xffe85a4f), VSPColors.accent][i],
+                          backgroundColor: const [Colors.black, Colors.white, VSPAvatarArtColors.accessoryRed, VSPColors.accent][i],
                           child: _parts[_part.wireName] == i
                               ? Icon(Icons.check, size: 16, color: i == 1 ? Colors.black : Colors.white)
                               : null,
@@ -438,19 +439,19 @@ class PlayerCharacterPainter extends CustomPainter {
     final bodyWidth = [1.0, 1.15, .88][choice('body')];
     final headWidth = [1.0, .91, 1.14][choice('face')];
     final headHeight = [1.0, 1.12, .93][choice('face')];
-    final skin = const [Color(0xffbc825c), Color(0xffdfb18d), Color(0xff87543e)][choice('skin')];
-    const hair = Color(0xff292022);
+    final skin = const [VSPAvatarArtColors.skinWarm, VSPAvatarArtColors.skinLight, VSPAvatarArtColors.skinDeep][choice('skin')];
+    const hair = VSPAvatarArtColors.hair;
     final kit = goalkeeper
-        ? const Color(0xff9959d5)
-        : const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][teamKit ?? choice('jersey')];
+        ? VSPAvatarArtColors.goalkeeperJersey
+        : const [VSPColors.accent, VSPAvatarArtColors.teamBlue, VSPAvatarArtColors.teamOrange][teamKit ?? choice('jersey')];
     final shorts = goalkeeper
-        ? const Color(0xff232033)
-        : const [Color(0xff263245), Color(0xff637181), Color(0xffe7edf3)][teamKit ?? choice('shorts')];
+        ? VSPAvatarArtColors.goalkeeperShorts
+        : const [VSPAvatarArtColors.navyShorts, VSPAvatarArtColors.slateShorts, VSPAvatarArtColors.whiteShorts][teamKit ?? choice('shorts')];
     final socks = goalkeeper
-        ? const Color(0xffc3aad9)
-        : const [Color(0xffdce5ef), Color(0xff202127), Color(0xffedb640)][teamKit ?? choice('socks')];
-    final boot = const [Color(0xff303743), Color(0xffedf0f0), Color(0xffbc392f), VSPColors.accent][choice('boots')];
-    const eye = Color(0xffe9eff5);
+        ? VSPAvatarArtColors.goalkeeperSocks
+        : const [VSPAvatarArtColors.whiteSocks, VSPAvatarArtColors.blackSocks, VSPAvatarArtColors.amberSocks][teamKit ?? choice('socks')];
+    final boot = const [VSPAvatarArtColors.darkBoot, VSPAvatarArtColors.lightBoot, VSPAvatarArtColors.redBoot, VSPColors.accent][choice('boots')];
+    const eye = VSPAvatarArtColors.eye;
     final accessory = choice('accessory');
 
     final sheet = art;
@@ -466,7 +467,7 @@ class PlayerCharacterPainter extends CustomPainter {
       canvas.translate(size.width / 2, (size.height - 512 * unit) / 2);
       canvas.scale(unit * (.76 + .24 * cs.abs()), unit);
       canvas.drawOval(const Rect.fromLTWH(-102, 488, 204, 20),
-          Paint()..color = const Color(0x55000000));
+          Paint()..color = VSPAvatarArtColors.bodyShadow);
       void slice(double top, double bottom, double stretch) {
         canvas.drawImageRect(sheet, Rect.fromLTRB(x-120,y+top,x+120,y+bottom),
           Rect.fromLTRB(-120*stretch,top,120*stretch,bottom),
@@ -496,9 +497,9 @@ class PlayerCharacterPainter extends CustomPainter {
             Offset(120,370),Offset(67,370),Offset(46,289)]) Offset(side*p.dx*width,p.dy)],true);
         }
         if (tone == 2) {
-          tint(skinArea, const Color(0xff936f61));
+          tint(skinArea, VSPAvatarArtColors.skinShade);
         } else {
-          tint(skinArea, const Color(0x30ffe6c5),mode: BlendMode.srcATop);
+          tint(skinArea, VSPAvatarArtColors.skinHighlight,mode: BlendMode.srcATop);
         }
       }
       canvas.scale(width,1);
@@ -542,7 +543,7 @@ class PlayerCharacterPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     final ground = screen((x: 0, y: 0.05, z: 0));
     canvas.drawOval(Rect.fromCenter(center: ground, width: scale * 1.6,
-        height: scale * 0.23), Paint()..color = const Color(0x66000000));
+        height: scale * 0.23), Paint()..color = VSPAvatarArtColors.groundShadow);
 
     for (final side in [-1.0, 1.0]) {
       solid(side * 0.23 * bodyWidth, 0.12, 0.15, 0.19, 0.12, 0.30, boot);
@@ -552,7 +553,7 @@ class PlayerCharacterPainter extends CustomPainter {
       solid(side * 0.61 * bodyWidth, 1.80, 0, 0.18, 0.24, 0.19, kit);
       solid(side * 0.70 * bodyWidth, 1.47, 0.035, 0.12, 0.25, 0.13, goalkeeper ? kit : skin);
       solid(side * 0.72 * bodyWidth, 1.19, 0.065, goalkeeper ? .15 : .13, 0.15, 0.14,
-          goalkeeper ? const Color(0xffe4f4ed) : skin);
+          goalkeeper ? VSPAvatarArtColors.goalkeeperGlove : skin);
       if (accessory == 2 || accessory == 3) {
         solid(side * .72 * bodyWidth, 1.28, .05, .14, .055, .15, eye);
       }
@@ -585,7 +586,7 @@ class PlayerCharacterPainter extends CustomPainter {
       solid(side * 0.18 * headWidth, 2.78, 0.455, 0.040, 0.051, 0.026, hair);
     }
     solid(0, 2.66, 0.45, 0.095, 0.14, 0.09, skin);
-    solid(0, 2.53, 0.412, 0.122, 0.031, 0.037, const Color(0xff8c4d42));
+    solid(0, 2.53, 0.412, 0.122, 0.031, 0.037, VSPAvatarArtColors.mouth);
 
     faces.sort((a, b) => a.depth.compareTo(b.depth));
     final fill = Paint();

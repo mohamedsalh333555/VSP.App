@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/config/app_env.dart';
 import '../../../../core/providers/booking_provider.dart';
+import '../../../../core/repositories/staging_match_reward_receipts.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../core/ui/tokens/vsp_type_size.dart';
 import '../../../../core/utils/vsp_feedback.dart';
@@ -13,7 +13,6 @@ import '../../../../shared/widgets/vsp_animated_button.dart';
 import '../../screens/player_home_screen.dart';
 import '../../screens/profile_subscreens/my_team_screen.dart';
 import '../my_team/staging_match_reward.dart';
-import '../my_team/staging_match_reward_receipts.dart';
 import '../challenge_result_breakdown_dialog.dart';
 import '../match_result_modal.dart';
 
@@ -78,10 +77,8 @@ class ChallengeResultActions extends StatelessWidget {
   Future<bool> _showNewWardrobeReward(BuildContext context) async {
     if (!AppEnv.isDemo) return false;
     try {
-      final client = Supabase.instance.client;
-      final uid = client.auth.currentUser?.id;
-      if (uid == null) return false;
-      final receipts = StagingMatchRewardReceipts(client, uid);
+      final receipts = StagingMatchRewardReceipts.forCurrentSession();
+      if (receipts == null) return false;
       final round = await receipts.nextRoundForBooking(booking.id);
       if (round == null || !context.mounted) return false;
       final accepted = await receipts.present(round, () async {

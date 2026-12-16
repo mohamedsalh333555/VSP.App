@@ -1,10 +1,45 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'staging_match_reward_receipts.dart';
+
 /// Reads and saves only the active account's private character preferences.
 class PlayerAvatarRepository {
   PlayerAvatarRepository(this._client);
 
+  factory PlayerAvatarRepository.forSession([SupabaseClient? client]) =>
+      PlayerAvatarRepository(client ?? Supabase.instance.client);
+
   final SupabaseClient _client;
+
+  void ensureOwner(String ownerId) => _ensureSameOwner(ownerId);
+
+  StagingMatchRewardReceipts rewardsFor(String ownerId) =>
+      StagingMatchRewardReceipts(_client, ownerId);
+
+  Future<int> loadTeamKit(String ownerId, String teamId) async {
+    ensureOwner(ownerId);
+    final result = await _client.rpc<int?>(
+      'get_team_avatar_kit',
+      params: {'p_team_id': teamId},
+    );
+    ensureOwner(ownerId);
+    if (result == null || result < 0 || result > 2) {
+      throw StateError('Team kit unavailable.');
+    }
+    return result;
+  }
+
+  Future<int> saveTeamKit(String ownerId, String teamId, int index) async {
+    ensureOwner(ownerId);
+    final result = await _client.rpc<int>('set_team_avatar_kit', params: {
+      'p_team_id': teamId,
+      'p_kit_index': index,
+    });
+    ensureOwner(ownerId);
+    if (result != index) throw StateError('Kit was not confirmed.');
+    return result;
+  }
+
   static const _table = 'player_avatar_configs';
   static const partKeys = [
     'body', 'face', 'hair', 'skin', 'jersey', 'shorts', 'socks', 'boots',

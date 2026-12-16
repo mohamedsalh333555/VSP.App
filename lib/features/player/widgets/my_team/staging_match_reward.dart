@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/ui/components/vsp_button.dart';
+import '../../../../core/ui/tokens/vsp_avatar_art_colors.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 
 /// Reveals a deterministic wardrobe unlock.
@@ -24,7 +25,7 @@ class StagingMatchReward extends StatelessWidget {
       children: [
         if (round == 1 || round == 3)
           SizedBox(width: 120, height: 76, child: CustomPaint(
-            painter: _RewardBootPainter(round == 3 ? VSPColors.accent : const Color(0xffcf3c46)),
+            painter: _RewardBootPainter(round == 3 ? VSPColors.accent : VSPAvatarArtColors.rewardBoot),
           ))
         else
           const Icon(Icons.sports_rounded, size: 64, color: VSPColors.accent),

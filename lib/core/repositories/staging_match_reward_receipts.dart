@@ -5,6 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class StagingMatchRewardReceipts {
   StagingMatchRewardReceipts(this._client, this.ownerId);
 
+  static StagingMatchRewardReceipts? forCurrentSession() {
+    final client = Supabase.instance.client;
+    final ownerId = client.auth.currentUser?.id;
+    return ownerId == null ? null : StagingMatchRewardReceipts(client, ownerId);
+  }
+
   final SupabaseClient _client;
   final String ownerId;
   final _prefs = SharedPreferencesAsync();

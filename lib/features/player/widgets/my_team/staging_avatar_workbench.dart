@@ -5,10 +5,10 @@ import '../../../../core/ui/vsp_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/repositories/player_avatar_repository.dart';
+import '../../../../core/ui/tokens/vsp_avatar_art_colors.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import 'staging_character_preview.dart';
 import 'staging_match_reward.dart';
-import 'staging_match_reward_receipts.dart';
 import 'staging_team_character_showcase.dart';
 
 /// A demo-only surface for the signed-in team member on My Team.
@@ -37,8 +37,9 @@ class StagingAvatarWorkbench extends StatefulWidget {
 }
 
 class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with WidgetsBindingObserver {
-  late final _client = context.read<SupabaseClient?>() ?? Supabase.instance.client;
-  late final _repository = PlayerAvatarRepository(_client);
+  late final _repository = PlayerAvatarRepository.forSession(
+    context.read<SupabaseClient?>(),
+  );
   Map<String, int> _initial = const {};
   bool _loading = true;
   bool _loadFailed = false;
@@ -51,7 +52,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   bool _rewardBusy = false;
   bool _rewardLoadFailed = false;
 
-  late final _receipts = StagingMatchRewardReceipts(_client, widget.ownerId);
+  late final _receipts = _repository.rewardsFor(widget.ownerId);
   bool _handoffOpened = false;
 
   @override
@@ -84,14 +85,9 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   Future<void> _loadKit() async {
     if (!_kitLoading) setState(() => _kitLoading = true);
     try {
-      _checkOwner();
-      final result = await _client.rpc<int?>('get_team_avatar_kit',
-          params: {'p_team_id': widget.teamId});
+      final result = await _repository.loadTeamKit(widget.ownerId, widget.teamId);
       if (!mounted) return;
       _checkOwner();
-      if (result == null || result < 0 || result > 2) {
-        throw StateError('Team kit unavailable.');
-      }
       setState(() {
         _teamKit = result;
         _savedKit = result;
@@ -116,14 +112,11 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
       _kitFailed = false;
     });
     try {
-      _checkOwner();
-      final result = await _client.rpc<int>('set_team_avatar_kit', params: {
-        'p_team_id': widget.teamId,
-        'p_kit_index': selected,
-      });
+      final result = await _repository.saveTeamKit(
+        widget.ownerId, widget.teamId, selected,
+      );
       if (!mounted) return;
       _checkOwner();
-      if (result != selected) throw StateError('Kit was not confirmed.');
       setState(() => _savedKit = result);
     } catch (_) {
       if (mounted) setState(() => _kitFailed = true);
@@ -133,11 +126,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
   }
 
 
-  void _checkOwner() {
-    if (_client.auth.currentUser?.id != widget.ownerId) {
-      throw StateError('The signed-in user changed.');
-    }
-  }
+  void _checkOwner() => _repository.ensureOwner(widget.ownerId);
 
   Future<void> _load() async {
     if (!_loading) setState(() => _loading = true);
@@ -276,7 +265,7 @@ class _StagingAvatarWorkbenchState extends State<StagingAvatarWorkbench> with Wi
               for (var index = 0; index < 3; index++)
                 ChoiceChip(
                   key: ValueKey('team-kit-preview-$index'),
-                  avatar: CircleAvatar(backgroundColor: const [VSPColors.accent, Color(0xff5ba8ff), Color(0xffe47b42)][index]),
+                  avatar: CircleAvatar(backgroundColor: const [VSPColors.accent, VSPAvatarArtColors.teamBlue, VSPAvatarArtColors.teamOrange][index]),
                   label: Text((ar ? ['أخضر', 'أزرق', 'برتقالي']
                       : ['Green', 'Blue', 'Orange'])[index]),
                   selected: _teamKit == index,
