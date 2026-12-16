@@ -4,26 +4,36 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../services/logger_service.dart';
 
-/// Manages auth state changes stream subscription and web safe timeout.
+/// Owns both the auth subscription and its startup timeout.
 class AuthSessionListener {
-  const AuthSessionListener._();
+  AuthSessionListener._(this._subscription, this._timeout);
 
-  /// Starts listening to auth state stream and arms 5-second safe timeout.
-  static StreamSubscription<User?> start({
+  final StreamSubscription<User?> _subscription;
+  final Timer _timeout;
+
+  static AuthSessionListener start({
     required AuthService authService,
     required bool Function() isInitializing,
     required VoidCallback onTimeout,
     required Future<void> Function(User?) onAuthStateChange,
   }) {
-    Future.delayed(const Duration(seconds: 5), () {
-      if (isInitializing()) {
-        onTimeout();
-        VSPLogger.w("Auth Safe-Timeout triggered: Supabase auth stream did not emit.");
-      }
-    });
+    return AuthSessionListener._(
+      authService.authStateChanges.listen((user) async {
+        await onAuthStateChange(user);
+      }),
+      Timer(const Duration(seconds: 5), () {
+        if (isInitializing()) {
+          onTimeout();
+          VSPLogger.w(
+            'Auth Safe-Timeout triggered: Supabase auth stream did not emit.',
+          );
+        }
+      }),
+    );
+  }
 
-    return authService.authStateChanges.listen((user) async {
-      await onAuthStateChange(user);
-    });
+  void dispose() {
+    _timeout.cancel();
+    unawaited(_subscription.cancel());
   }
 }

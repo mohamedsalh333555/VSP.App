@@ -14,7 +14,7 @@ class OwnerPayoutDialog {
   const OwnerPayoutDialog._();
 
   /// Displays payout request modal with payment destination verification.
-  static void show(BuildContext context, double digitalBalance, bool isAr) {
+  static Future<void> show(BuildContext context, double digitalBalance, bool isAr) async {
     HapticFeedback.mediumImpact();
     if (OwnerPayoutAmount.availablePiastres(digitalBalance) == 0) {
       VSPFeedback.showWarning(
@@ -32,7 +32,7 @@ class OwnerPayoutDialog {
         (user?.p2pBank?.isNotEmpty ?? false);
 
     if (!hasPayoutMethod) {
-      showDialog(
+      await showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: VSPColors.surface,
@@ -100,7 +100,7 @@ class OwnerPayoutDialog {
       });
     }
 
-    showDialog(
+    await showDialog(
       context: context,
       builder: (ctx) => _PayoutDialogContent(
         digitalBalance: digitalBalance,

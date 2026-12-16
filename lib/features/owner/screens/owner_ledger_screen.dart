@@ -17,6 +17,7 @@ import '../../../shared/widgets/vsp_back_button.dart';
 import '../widgets/ledger/owner_ledger_balance_cards.dart';
 import '../widgets/ledger/owner_ledger_transaction_item.dart';
 import '../widgets/ledger/owner_payout_dialog.dart';
+import '../widgets/ledger/owner_payout_status.dart';
 
 /// شاشة السجل المالي والتسويات للمالك (Monochrome + Emerald Clean Ledger)
 class OwnerLedgerScreen extends StatefulWidget {
@@ -30,6 +31,9 @@ class OwnerLedgerScreen extends StatefulWidget {
 
 class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
   Stream<List<Map<String, dynamic>>>? _transactionsStream;
+  Stream<List<Map<String, dynamic>>>? _payoutStream;
+  int _payoutRevision = 0;
+  bool _payoutDialogOpen = false;
   Map<String, dynamic>? _summary;
   String? _loadedOwnerUid;
   bool _loadedPayoutOnly = false;
@@ -61,9 +65,12 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
     final auth = context.watch<AuthProvider>();
     if (!_isAuthorizedOwner(auth)) {
       if (_transactionsStream != null ||
+          _payoutStream != null ||
           _summary != null ||
           _loadedOwnerUid != null) {
         _transactionsStream = null;
+        _payoutStream = null;
+        _payoutDialogOpen = false;
         _summary = null;
         _loadedOwnerUid = null;
       }
@@ -75,14 +82,15 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
 
     if (_loadedOwnerUid != uid ||
         _loadedPayoutOnly != widget.payoutOnly ||
-        _transactionsStream == null) {
+        _payoutStream == null) {
       _loadedOwnerUid = uid;
+      _payoutDialogOpen = false;
       _loadedPayoutOnly = widget.payoutOnly;
       _summary = null;
-      _transactionsStream = widget.payoutOnly
-          ? _repository.getPayoutSettlementsStream()
-          : _repository.getTransactionsStream();
-      _loadSummary(uid);
+      _payoutStream = _repository.getPayoutSettlementsStream();
+      _payoutRevision++;
+      _transactionsStream = widget.payoutOnly ? null : _repository.getTransactionsStream();
+      if (!widget.payoutOnly) _loadSummary(uid);
     }
   }
 
@@ -93,6 +101,68 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
       _summary = res;
     });
   }
+
+  Future<void> _refreshLedger() async {
+    final uid = _loadedOwnerUid;
+    if (uid == null || !_isAuthorizedOwner(context.read<AuthProvider>())) return;
+    setState(() {
+      _payoutStream = _repository.getPayoutSettlementsStream();
+      _payoutRevision++;
+      if (!widget.payoutOnly) _transactionsStream = _repository.getTransactionsStream();
+    });
+    if (!widget.payoutOnly) await _loadSummary(uid);
+  }
+
+  Future<void> _showPayoutRequest(double balance, bool isAr) async {
+    final uid = _loadedOwnerUid;
+    if (_payoutDialogOpen || uid == null) return;
+    setState(() => _payoutDialogOpen = true);
+    try {
+      await OwnerPayoutDialog.show(context, balance, isAr);
+    } finally {
+      if (mounted && _loadedOwnerUid == uid) {
+        setState(() => _payoutDialogOpen = false);
+        await _refreshLedger();
+      }
+    }
+  }
+
+  List<OwnerPayoutStatus> _payouts(List<Map<String, dynamic>> rows) =>
+      rows.map(OwnerPayoutStatus.fromRow).whereType<OwnerPayoutStatus>().toList();
+
+  Widget _payoutHistory(bool isAr) => StreamBuilder<List<Map<String, dynamic>>>(
+    key: ValueKey(('payouts', _loadedOwnerUid, _payoutRevision)),
+    stream: _payoutStream,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Center(
+          child: TextButton(
+            onPressed: _refreshLedger,
+            child: Text(isAr ? 'تعذّر تحميل الطلبات. حاول تاني.' : 'Could not load requests. Try again.'),
+          ),
+        );
+      }
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final payouts = _payouts(snapshot.data ?? const []);
+      if (payouts.isEmpty) {
+        return VSPStateView(
+          state: VSPUiState.empty,
+          icon: Iconsax.receipt_2_1_copy,
+          title: isAr ? 'مفيش طلبات سحب لسه' : 'No withdrawal requests yet',
+        );
+      }
+      return ListView.separated(
+        padding: const EdgeInsets.all(VSPSpacing.md),
+        itemCount: payouts.length,
+        separatorBuilder: (context, index) => const SizedBox(height: VSPSpacing.sm),
+        itemBuilder: (context, index) => OwnerPayoutStatusTile(
+          item: payouts[index], isAr: isAr,
+        ),
+      );
+    },
+  );
 
   Future<void> _exportLedgerCsv(BuildContext context, bool isAr) async {
     if (_loadedOwnerUid == null) return;
@@ -218,11 +288,9 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
           IconButton(
             icon: const Icon(Iconsax.refresh_copy, color: VSPColors.textSecondary),
             tooltip: isAr ? 'تحديث السجل' : 'Refresh Ledger',
-            onPressed: _loadedOwnerUid != null
-                ? () => _loadSummary(_loadedOwnerUid!)
-                : null,
+            onPressed: _loadedOwnerUid == null ? null : _refreshLedger,
           ),
-          IconButton(
+          if (!widget.payoutOnly) IconButton(
             icon: const Icon(Iconsax.export_3_copy, color: VSPColors.textSecondary),
             tooltip: isAr ? 'تصدير كشف الحساب' : 'Export Ledger',
             onPressed: () => _exportLedgerCsv(context, isAr),
@@ -240,92 +308,85 @@ class _OwnerLedgerScreenState extends State<OwnerLedgerScreen> {
         ),
         centerTitle: true,
       ),
-      body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _transactionsStream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return VSPStateView(
-              state: VSPUiState.loading,
-              title: isAr ? 'جاري التحميل' : 'Loading',
-            );
-          }
+      body: widget.payoutOnly ? _payoutHistory(isAr) :
+          StreamBuilder<List<Map<String, dynamic>>>(
+        key: ValueKey(('payout-context', _loadedOwnerUid, _payoutRevision)),
+        stream: _payoutStream,
+        builder: (context, payoutSnapshot) {
+          final verifiedPayouts = payoutSnapshot.hasData && !payoutSnapshot.hasError;
+          final rawPayouts = payoutSnapshot.data ?? const [];
+          final payoutRows = verifiedPayouts
+              ? _payouts(rawPayouts) : <OwnerPayoutStatus>[];
+          final openPayout = payoutRows.where((item) => item.isOpen).firstOrNull;
+          final requestStateKnown = verifiedPayouts &&
+              payoutRows.length == rawPayouts.length &&
+              !payoutRows.any((item) => item.state == OwnerPayoutState.unknown);
 
-          final rawRows = snapshot.data ?? [];
-          final transactions = widget.payoutOnly
-              ? rawRows.map((row) {
-                  final status = row['status']?.toString().toLowerCase();
-                  final type = status == 'completed'
-                      ? 'payout_disbursed'
-                      : status == 'rejected'
-                          ? 'payout_rejected'
-                          : 'payout_pending';
-                  return <String, dynamic>{
-                    'id': row['id'],
-                    'type': type,
-                    'amount': row['amount'],
-                    'payment_method': row['method'],
-                    'created_at': row['created_at'],
-                  };
-                }).toList()
-              : rawRows;
-
-          // الرصيد المالي لا يُستنتج من قائمة المعاملات؛ المصدر الوحيد هو ملخص الخادم.
           final summaryReady = _summary?['success'] == true;
-          final double availableDigital = summaryReady
-              ? ((_summary?['available_balance'] as num?)?.toDouble() ?? 0.0)
-              : 0.0;
-          final double totalPitchCash = summaryReady
-              ? ((_summary?['cash_revenue'] as num?)?.toDouble() ?? 0.0)
-              : 0.0;
-
-          if (transactions.isEmpty && (_summary == null || widget.payoutOnly)) {
-            return VSPStateView(
-              state: VSPUiState.empty,
-              icon: Iconsax.receipt_2_1_copy,
-              title: isAr ? 'لا توجد معاملات مالية بعد' : 'No financial transactions yet',
-            );
-          }
-
-          return Column(
-            children: [
-              // كارت الرصيد الإلكتروني المتاح للسحب
-              OwnerDigitalBalanceCard(
-                digitalBalance: availableDigital,
-                isAr: isAr,
-                onRequestPayout: () => OwnerPayoutDialog.show(context, availableDigital, isAr),
-                completedBookingsCount: (_summary?['completed_bookings_count'] as num?)?.toInt(),
-                totalWithdrawn: (_summary?['total_withdrawn'] as num?)?.toDouble(),
-                upcomingOnlineRevenue: (_summary?['upcoming_online_revenue'] as num?)?.toDouble(),
-              ),
-
-              // كارت التحصيل النقدي بالملعب (يظهر فقط عند وجود تحصيل نقدي)
-              if (totalPitchCash > 0)
-                OwnerPitchCashCard(
-                  pitchCash: totalPitchCash,
-                  isAr: isAr,
-                ),
-
-                  // قائمة المعاملات
-              Expanded(
-                child: ListView.separated(
-                  padding: EdgeInsets.only(
-                    left: 16,
-                    right: 16,
-                    top: 4,
-                    bottom: MediaQuery.of(context).padding.bottom + 20,
+          final availableDigital = (_summary?['available_balance'] as num?)?.toDouble();
+          final totalPitchCash = (_summary?['cash_revenue'] as num?)?.toDouble();
+          return StreamBuilder<List<Map<String, dynamic>>>(
+            key: ValueKey(('ledger', _loadedOwnerUid, _payoutRevision)),
+            stream: _transactionsStream,
+            builder: (context, ledgerSnapshot) {
+              final entries = ledgerSnapshot.data ?? const [];
+              return CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: summaryReady && availableDigital != null
+                        ? OwnerDigitalBalanceCard(
+                            digitalBalance: availableDigital,
+                            isAr: isAr,
+                            canRequestPayout: requestStateKnown && !_payoutDialogOpen,
+                            onTrackPayout: openPayout == null
+                                ? null : () => openPayout.showDetails(context, isAr),
+                            payoutReadHint: requestStateKnown || _payoutDialogOpen
+                                ? null
+                                : (isAr
+                                    ? 'مش قادرين نأكد حالة طلبات السحب دلوقتي.'
+                                    : 'Withdrawal request status is not confirmed yet.'),
+                            onRequestPayout: () => _showPayoutRequest(availableDigital, isAr),
+                            completedBookingsCount: (_summary?['completed_bookings_count'] as num?)?.toInt(),
+                            totalWithdrawn: (_summary?['total_withdrawn'] as num?)?.toDouble(),
+                            upcomingOnlineRevenue: (_summary?['upcoming_online_revenue'] as num?)?.toDouble(),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(VSPSpacing.md),
+                            child: openPayout != null
+                                ? OwnerPayoutStatusTile(item: openPayout, isAr: isAr)
+                                : Text(isAr ? 'الرصيد مش متاح دلوقتي.' : 'Balance is not available right now.'),
+                          ),
                   ),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: transactions.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: VSPSpacing.sm),
-                  itemBuilder: (context, index) {
-                    return OwnerLedgerTransactionItem(
-                      transaction: transactions[index],
-                      isAr: isAr,
-                    );
-                  },
-                ),
-              ),
-            ],
+                  if (summaryReady && totalPitchCash != null && totalPitchCash > 0)
+                    SliverToBoxAdapter(
+                      child: OwnerPitchCashCard(pitchCash: totalPitchCash, isAr: isAr),
+                    ),
+                  if (ledgerSnapshot.connectionState == ConnectionState.waiting)
+                    const SliverToBoxAdapter(child: Center(child: CircularProgressIndicator()))
+                  else if (ledgerSnapshot.hasError)
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: TextButton(
+                          onPressed: _refreshLedger,
+                          child: Text(isAr ? 'تعذّر تحميل السجل. حاول تاني.' : 'Could not load the ledger. Try again.'),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(16, 4, 16, MediaQuery.paddingOf(context).bottom + 20),
+                      sliver: SliverList.separated(
+                        itemCount: entries.length,
+                        separatorBuilder: (context, index) => const SizedBox(height: VSPSpacing.sm),
+                        itemBuilder: (context, index) => OwnerLedgerTransactionItem(
+                          transaction: entries[index], isAr: isAr,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           );
         },
       ),

@@ -8,6 +8,9 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
   final double digitalBalance;
   final bool isAr;
   final VoidCallback onRequestPayout;
+  final bool canRequestPayout;
+  final VoidCallback? onTrackPayout;
+  final String? payoutReadHint;
 
   /// عدد الحجوزات المكتملة (اختياري — يُعرض كشرح للرصيد)
   final int? completedBookingsCount;
@@ -27,6 +30,9 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
     required this.digitalBalance,
     required this.isAr,
     required this.onRequestPayout,
+    this.canRequestPayout = true,
+    this.onTrackPayout,
+    this.payoutReadHint,
     this.completedBookingsCount,
     this.totalWithdrawn,
     this.upcomingOnlineRevenue,
@@ -148,32 +154,34 @@ class OwnerDigitalBalanceCard extends StatelessWidget {
               ),
             ),
           ],
-          if (digitalBalance > 0) ...[
+          if (onTrackPayout != null || (digitalBalance > 0 && canRequestPayout)) ...[
             const SizedBox(height: VSPSpacing.md),
-            GestureDetector(
-              onTap: onRequestPayout,
-              child: Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: VSPSize.buttonHeight),
-                padding: const EdgeInsets.symmetric(horizontal: VSPSpacing.md, vertical: VSPSpacing.md),
-                decoration: BoxDecoration(
-                  color: VSPColors.accent,
-                  borderRadius: BorderRadius.circular(VSPRadius.button),
-                ),
-                child: Center(
-                  child: Text(
-                    isAr
-                        ? 'طلب تسوية وسحب الرصيد'
-                        : 'Request Payout Settlement',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: VspTypeSize.bodySmall,
-                    ),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: onTrackPayout ?? onRequestPayout,
+                style: FilledButton.styleFrom(
+                  backgroundColor: VSPColors.accent,
+                  foregroundColor: VSPColors.background,
+                  minimumSize: const Size(0, VSPSize.buttonHeight),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(VSPRadius.button),
                   ),
                 ),
+                child: Text(
+                  onTrackPayout != null
+                      ? (isAr ? 'تابع طلبك' : 'Track your request')
+                      : (isAr ? 'طلب تسوية وسحب الرصيد' : 'Request Payout Settlement'),
+                  textAlign: TextAlign.center,
+                ),
               ),
+            ),
+          ] else if (payoutReadHint != null) ...[
+            const SizedBox(height: VSPSpacing.sm),
+            Text(
+              payoutReadHint!,
+              style: const TextStyle(color: VSPColors.textSecondary),
+              textAlign: TextAlign.center,
             ),
           ],
         ],

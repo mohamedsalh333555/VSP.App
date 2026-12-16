@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,7 +23,8 @@ export '../extensions/supabase_user_extension.dart';
 class AuthProvider with ChangeNotifier {
   final AuthService _authService;
   final AuthCoordinators _c;
-  StreamSubscription<User?>? _authSubscription;
+  AuthSessionListener? _sessionListener;
+  bool _disposed = false;
 
   // Supabase user state
   User? _supabaseUser;
@@ -100,7 +100,7 @@ class AuthProvider with ChangeNotifier {
     _supabaseUser = _authService.currentUser;
     if (_supabaseUser != null) _fetchUserData(_supabaseUser!);
 
-    _authSubscription = AuthSessionListener.start(
+    _sessionListener = AuthSessionListener.start(
       authService: _authService,
       isInitializing: () => _isInitializing,
       onTimeout: () {
@@ -112,6 +112,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> _handleAuthStateChange(User? user) async {
+    if (_disposed) return;
     if (user?.id == _supabaseUser?.id && _userModel != null) {
       _isInitializing = false;
       notifyListeners();
@@ -138,7 +139,9 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<void> _initOnboarding() async {
-    _hasCompletedOnboarding = await AuthOnboardingCoordinator.loadStatus();
+    final status = await AuthOnboardingCoordinator.loadStatus();
+    if (_disposed) return;
+    _hasCompletedOnboarding = status;
     notifyListeners();
   }
 
@@ -542,7 +545,8 @@ class AuthProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    _authSubscription?.cancel();
+    _disposed = true;
+    _sessionListener?.dispose();
     _c.realtime.dispose();
     super.dispose();
   }

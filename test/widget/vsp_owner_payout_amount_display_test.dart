@@ -51,6 +51,9 @@ class _FixtureLedger extends OwnerRepository {
   ]);
 
   @override
+  Stream<List<Map<String, dynamic>>> getPayoutSettlementsStream() => Stream.value(const []);
+
+  @override
   Future<Map<String, dynamic>> getOwnerFinancialSummary(String ownerId) async {
     expect(ownerId, 'fixture-owner');
     return {'success': true, 'available_balance': balance};

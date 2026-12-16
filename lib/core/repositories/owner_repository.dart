@@ -155,12 +155,11 @@ class OwnerRepository {
         .eq('owner_id', uid)
         .map((rows) {
           final sorted = List<Map<String, dynamic>>.from(rows);
-          sorted.sort((a, b) => DateTime.parse(b['created_at'].toString())
-              .compareTo(DateTime.parse(a['created_at'].toString())));
+          int order(Map<String, dynamic> row) =>
+              DateTime.tryParse(row['created_at']?.toString() ?? '')
+                  ?.millisecondsSinceEpoch ?? -1;
+          sorted.sort((a, b) => order(b).compareTo(order(a)));
           return sorted;
-        })
-        .handleError((e) {
-          VSPLogger.w('Handled realtime error in getPayoutSettlementsStream: $e');
         });
   }
 
