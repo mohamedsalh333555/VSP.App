@@ -3,26 +3,56 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../core/ui/tokens/vsp_tokens.dart';
 import '../l10n/app_localizations.dart';
-import '../models/refund_info.dart';
+import '../data/models/booking_models.dart';
 
 class RefundBadgeWidget extends StatelessWidget {
-  final RefundInfo refundInfo;
+  final RefundChannel? channel;
+  final String? refundReference;
 
-  const RefundBadgeWidget({super.key, required this.refundInfo});
+  const RefundBadgeWidget._({
+    required this.channel,
+    required this.refundReference,
+  });
+
+  factory RefundBadgeWidget.fromBooking(Booking booking) {
+    // A payment reference is not a refund reference. Do not guess the channel
+    // from the original payment method or show an unsupported timing promise.
+    final reference = booking.refundTransactionId?.trim();
+    return RefundBadgeWidget._(
+      channel: switch (booking.refundChannel?.trim().toLowerCase()) {
+        'wallet' => RefundChannel.wallet,
+        'card' => RefundChannel.card,
+        'cash' => RefundChannel.cash,
+        _ => null,
+      },
+      refundReference: reference == null || reference.isEmpty
+          ? null
+          : reference,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isArabic = l10n == null || Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic =
+        l10n == null || Localizations.localeOf(context).languageCode == 'ar';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final badgeText = l10n != null ? refundInfo.localizedBadgeText(l10n) : refundInfo.badgeText;
-    final etaText = l10n != null ? refundInfo.localizedEtaText(l10n) : refundInfo.etaText;
+    final badgeText = switch (channel) {
+      RefundChannel.wallet => l10n?.refundChannelWalletBadge ?? 'مسترد للمحفظة',
+      RefundChannel.card => l10n?.refundChannelCardBadge ?? 'مسترد بنكياً',
+      RefundChannel.cash => l10n?.refundChannelCashBadge ?? 'مسترد نقداً',
+      null => isArabic ? 'تم الاسترداد' : 'Refunded',
+    };
     final copyToastText = l10n?.refIdCopied ?? 'تم نسخ رقم الإيصال';
-    final Color channelColor = _channelColor(refundInfo.channel);
+    final Color channelColor = _channelColor(channel);
 
-    final Color refTextColor = isDark ? VSPColors.textPrimary : VSPColors.textSecondary;
-    final Color hintTextColor = isDark ? VSPColors.textSecondary : VSPColors.textMuted;
+    final Color refTextColor = isDark
+        ? VSPColors.textPrimary
+        : VSPColors.textSecondary;
+    final Color hintTextColor = isDark
+        ? VSPColors.textSecondary
+        : VSPColors.textMuted;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,9 +63,7 @@ class RefundBadgeWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: channelColor.withValues(alpha: isDark ? 0.15 : 0.1),
             borderRadius: BorderRadius.circular(VSPRadius.full),
-            border: Border.all(
-              color: channelColor.withValues(alpha: 0.45),
-            ),
+            border: Border.all(color: channelColor.withValues(alpha: 0.45)),
           ),
           child: Text(
             badgeText,
@@ -48,18 +76,20 @@ class RefundBadgeWidget extends StatelessWidget {
         ),
 
         // رقم الإيصال (لو موجود)
-        if (refundInfo.hasReference) ...[
+        if (refundReference != null) ...[
           const SizedBox(height: 6),
           GestureDetector(
             onTap: () {
-              Clipboard.setData(
-                ClipboardData(text: refundInfo.refundTransactionId!),
-              );
+              Clipboard.setData(ClipboardData(text: refundReference!));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Row(
                     children: [
-                      const Icon(Iconsax.tick_circle_copy, color: Colors.white, size: 16),
+                      const Icon(
+                        Iconsax.tick_circle_copy,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Text(copyToastText),
                     ],
@@ -72,14 +102,10 @@ class RefundBadgeWidget extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Iconsax.receipt_item_copy,
-                  size: 13,
-                  color: hintTextColor,
-                ),
+                Icon(Iconsax.receipt_item_copy, size: 13, color: hintTextColor),
                 const SizedBox(width: 4),
                 Text(
-                  'Ref: #${refundInfo.refundTransactionId}',
+                  'Ref: #$refundReference',
                   style: VSPTypography.numericStyle.copyWith(
                     fontSize: 11,
                     color: refTextColor,
@@ -97,26 +123,14 @@ class RefundBadgeWidget extends StatelessWidget {
             ),
           ),
         ],
-
-        // الوقت المتوقع (لبطاقات البنك فقط)
-        if (refundInfo.channel == RefundChannel.card) ...[
-          const SizedBox(height: 4),
-          Text(
-            '$etaText ${isArabic ? 'للظهور في بنكك' : 'to reflect in your bank'}',
-            style: TextStyle(
-              fontSize: 11,
-              color: hintTextColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
       ],
     );
   }
 
-  Color _channelColor(RefundChannel channel) => switch (channel) {
+  Color _channelColor(RefundChannel? channel) => switch (channel) {
     RefundChannel.wallet => VSPColors.success,
-    RefundChannel.card   => VSPColors.info,
-    RefundChannel.cash   => VSPColors.warning,
+    RefundChannel.card => VSPColors.info,
+    RefundChannel.cash => VSPColors.warning,
+    null => VSPColors.success,
   };
 }

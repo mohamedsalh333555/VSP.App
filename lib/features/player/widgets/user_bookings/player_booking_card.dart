@@ -395,23 +395,7 @@ class PlayerBookingCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: VSPSpacing.sm),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: RefundBadgeWidget(
-                    refundInfo: RefundInfo.fromBookingRow({
-                      'refund_channel': booking.refundChannel,
-                      'refund_eta': booking.refundEta,
-                      'display_refund_ref': booking.displayRefundRef ??
-                          booking.refundTransactionId ??
-                          booking.paymentTransactionId,
-                      'refunded_at': booking.refundedAt?.toIso8601String(),
-                      'refund_payment_method':
-                          booking.refundPaymentMethod ?? booking.paymentMethod,
-                      'payment_method': booking.paymentMethod,
-                      'refund_amount': booking.refundAmount ??
-                          (booking.depositPaid > 0
-                              ? booking.depositPaid
-                              : booking.totalPrice),
-                    }),
-                  ),
+                  child: RefundBadgeWidget.fromBooking(booking),
                 ),
               );
             } else if (isRefundPending) {
