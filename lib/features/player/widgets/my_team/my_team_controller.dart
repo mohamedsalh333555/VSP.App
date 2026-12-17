@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/models/user_model.dart';
 import '../../../../core/providers/auth_provider.dart';
 import '../../../../core/repositories/team_repository.dart';
-import '../../../../core/services/storage_service.dart';
+import '../../../../core/services/team_logo_upload.dart';
 import '../../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../../data/models.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -74,37 +74,6 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
     }
   }
 
-  // ── Remove member ─────────────────────────────────────────────────────────
-  Future<void> handleRemoveMember(UserModel member) async {
-    final team = localTeam;
-    if (team != null) {
-      try {
-        await TeamRepository()
-            .removeMemberFromTeam(team.id, member.uid, member.profileImageUrl ?? '');
-        if (!mounted) return;
-        setState(() => teamMembers.removeWhere((m) => m.uid == member.uid));
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.memberRemovedSuccess),
-            backgroundColor: VSPColors.accent,
-          ),
-        );
-      } catch (e) {
-        if (mounted) {
-          final isAr = Localizations.localeOf(context).languageCode == 'ar';
-          final displayMsg =
-              TeamManagementService.formatTeamErrorMessage(e, isArabic: isAr);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(displayMsg), backgroundColor: VSPColors.error),
-          );
-        }
-      }
-    } else {
-      setState(() => teamMembers.removeWhere((m) => m.uid == member.uid));
-    }
-  }
-
   // ── Create team ───────────────────────────────────────────────────────────
   Future<void> handleCreateTeam(UserModel? user) async {
     final l10n = AppLocalizations.of(context)!;
@@ -145,7 +114,7 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
                       : 'Team created. Invitations are waiting for acceptance.')
                 : l10n.teamCreatedSuccess;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message), backgroundColor: VSPColors.accent),
+          SnackBar(content: Text(message, style: const TextStyle(color: Colors.black)), backgroundColor: VSPColors.accent),
         );
       }
     } catch (e) {
@@ -183,16 +152,28 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
         logoUrl: logoUrl,
       );
 
-      final saved = await TeamRepository().updateTeam(team.id, payload);
+      final repository = context.read<TeamRepository?>() ?? TeamRepository();
+      final saved = await repository.updateTeam(team.id, payload);
       if (!saved) throw StateError('Team update was not accepted');
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.teamUpdatedSuccess), backgroundColor: VSPColors.accent));
-        clearSelectedLogo();
-        await reloadTeam();
-        if (mounted) setState(() {});
+      if (!mounted || auth.currentUser?.uid != userId) return;
+      await reloadTeam();
+      if (!mounted || auth.currentUser?.uid != userId) return;
+      if (logoUrl != null &&
+          (localTeam?.id != team.id || localTeam?.logoUrl != logoUrl)) {
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(ar
+              ? 'ما قدرناش نتأكد إن اللوجو الجديد ظهر. حدّث بيانات الفريق.'
+              : 'Could not confirm the new logo is visible. Refresh your team.'),
+        ));
+        return;
       }
+      clearSelectedLogo();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.teamUpdatedSuccess, style: const TextStyle(color: Colors.black)),
+        backgroundColor: VSPColors.accent,
+      ));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -216,10 +197,6 @@ mixin MyTeamController<T extends StatefulWidget> on State<T> {
   // ── Private helpers ───────────────────────────────────────────────────────
   Future<String?> _uploadLogoIfSelected(String userId) async {
     if (selectedLogo == null) return null;
-    return StorageService().uploadFile(
-      file: selectedLogo!,
-      bucket: 'profile-pictures',
-      path: 'teams/$userId/logo/logo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
+    return TeamLogoUpload.upload(selectedLogo!, actorId: userId);
   }
 }

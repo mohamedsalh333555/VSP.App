@@ -1,0 +1,105 @@
+name: VSP My Team Android demo preview
+on:
+  push:
+    branches: ['dot/my-team-corrections-demo-20261217']
+    paths: ['.github/workflows/my-team-corrections-demo.yml']
+permissions:
+  contents: read
+concurrency:
+  group: my-team-corrections-demo
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      VSP_TEST_RELEASE_APK: 'true'
+      VSP_DEMO_PACKAGE_SUFFIX: .designreview.r${{ github.run_id }}.a${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact staging-only source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = b4f4cb32cef88b980ca9a2dc4c1fb1730178db17
+          cat > "$RUNNER_TEMP/approved-paths" <<'PATHS'
+          lib/core/services/team_logo_upload.dart
+          lib/features/player/screens/profile_subscreens/my_team_screen.dart
+          lib/features/player/widgets/create_team_sheet.dart
+          lib/features/player/widgets/my_team/my_team_controller.dart
+          lib/features/player/widgets/my_team/team_members_section.dart
+          test/unit/team_logo_upload_receipt_test.dart
+          test/widget/vsp_my_team_wardrobe_journey_test.dart
+          .github/workflows/my-team-corrections-demo.yml
+          PATHS
+          git diff --name-only b4f4cb32cef88b980ca9a2dc4c1fb1730178db17 HEAD | LC_ALL=C sort > "$RUNNER_TEMP/changed-paths"
+          LC_ALL=C sort "$RUNNER_TEMP/approved-paths" | diff - "$RUNNER_TEMP/changed-paths"
+          sha256sum --check <<'BLOBS'
+          1a826d8f121d2156bf7185280ac6650ee4ac5db62b850cfae415050f83cae2ce  lib/core/services/team_logo_upload.dart
+          4c931fb0cbd06c7865f1c681443e40a9c526e7f72ee7987f6b195ae4f215ef93  lib/features/player/screens/profile_subscreens/my_team_screen.dart
+          1a7fc90aaa44350259b4e4b92dc8426fcbd9cbe35c046163ae3151d16170a777  lib/features/player/widgets/create_team_sheet.dart
+          c043c2eca38d8cf688720ff73136bbea3ab9e4e20b6674b3e043e30f768a4fba  lib/features/player/widgets/my_team/my_team_controller.dart
+          afb95767a5f4cc8d208c843376e42049a09911e390672339fa127fd3459c5736  lib/features/player/widgets/my_team/team_members_section.dart
+          20f11e4280e60695cbfea8ed5be5ac999ffc79ed2b75adb42300b56358023fbc  test/unit/team_logo_upload_receipt_test.dart
+          97c0ffcb39f91f055a1a7e118150c4f9c2cda0a741f58dae9b57d2afb8522bdc  test/widget/vsp_my_team_wardrobe_journey_test.dart
+          BLOBS
+          grep -Fq "https://vtwgqyxglevcsxwdmhop.supabase.co" lib/core/config/app_env.dart
+          grep -Fq 'static bool get isDemo => true' lib/core/config/app_env.dart
+          grep -Fq 'demo_payments_disabled' lib/core/config/app_env.dart
+          if grep -Fq 'mktqkddbcddrxjxabdua' lib/core/config/app_env.dart; then exit 1; fi
+          node scripts/check_mobile_design_contract.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          channel: stable
+          cache: true
+      - name: Set build-only Firebase stub
+        run: |
+          mkdir -p android/app/src/staging
+          cat > android/app/src/staging/google-services.json <<EOF
+          {"project_info":{"project_number":"123456789012","project_id":"vsp-demo-build-only","storage_bucket":"vsp-demo-build-only.invalid"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0000000000000000000000","android_client_info":{"package_name":"app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}"}},"api_key":[{"current_key":"demo_build_only_not_a_real_key"}]}],"configuration_version":"1"}
+          EOF
+          cat > android/app/src/staging/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+            <application>
+              <provider android:name="com.google.firebase.provider.FirebaseInitProvider" tools:node="remove" />
+              <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
+              <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+              <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+            </application>
+          </manifest>
+          EOF
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Verify welcome, signup and team visual anchors
+        run: flutter test --no-pub test/widget/vsp_welcome_first_actions_test.dart test/widget/vsp_single_signup_flow_test.dart test/widget/vsp_my_team_wardrobe_journey_test.dart test/widget/vsp_my_team_empty_journey_test.dart test/widget/team_invitation_inbox_test.dart test/widget/vsp_compact_section_test.dart test/unit/team_management_service_test.dart test/unit/team_logo_upload_receipt_test.dart
+      - name: Build Android ARM64 only, without publishing
+        run: flutter build apk --release --flavor staging --target-platform android-arm64
+      - name: Check package, exact runtime and signature
+        run: |
+          set -euo pipefail
+          apk=build/app/outputs/flutter-apk/app-staging-release.apk
+          test -s "$apk"
+          mkdir candidate
+          cp "$apk" candidate/VSP-Demo-ARM64.apk
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" > candidate/PACKAGE.txt
+          grep -Fq "package: name='app.vsp.sports${VSP_DEMO_PACKAGE_SUFFIX}'" candidate/PACKAGE.txt
+          grep -Fq "'arm64-v8a'" candidate/PACKAGE.txt
+          if grep -Fq 'application-debuggable' candidate/PACKAGE.txt; then exit 1; fi
+          "$(dirname "$aapt")/apksigner" verify --verbose --print-certs "$apk" > candidate/SIGNATURE.txt
+          printf 'Runtime: %s\nEnvironment: vsp-staging only\nSigning: temporary QA, not Play Store\n' "$GITHUB_SHA" > candidate/SOURCE.txt
+          (cd candidate; sha256sum VSP-Demo-ARM64.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VSP-My-Team-Demo-ARM64-candidate
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 2

@@ -434,7 +434,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           ),
         if (_editing && team != null && isCaptain) ...[
           Text(isArabic ? 'هوية الفريق' : 'Team identity',
-              style: Theme.of(context).textTheme.titleLarge),
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: VSPSpacing.sm),
         ],
         if (team == null || (_editing && isCaptain))
@@ -491,10 +491,7 @@ class _MyTeamScreenState extends State<MyTeamScreen> with MyTeamController<MyTea
           captainUser: team == null || isCaptain ? auth.userModel : null,
           teamMembers: teamMembers,
           isLoadingMembers: _isLoadingMembers,
-          isCaptain: isCaptain,
           isArabic: isArabic,
-          onAddMember: () => showAddPlayerSheet(team),
-          onRemoveMember: handleRemoveMember,
         ),
           ],
         ),

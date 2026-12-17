@@ -6,7 +6,7 @@ import 'package:vsp_application/l10n/app_localizations.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/services/image_pick_service.dart';
-import '../../../core/services/storage_service.dart';
+import '../../../core/services/team_logo_upload.dart';
 import '../../../core/ui/tokens/vsp_tokens.dart';
 import '../../../core/utils/phone_utils.dart';
 import '../../../core/utils/vsp_feedback.dart';
@@ -31,7 +31,6 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
   final List<UserModel> _teamMembers = [];
   bool _isSubmitting = false;
   XFile? _selectedLogo;
-  String? _uploadedLogoUrl;
 
   @override
   void dispose() {
@@ -105,13 +104,11 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
 
       setState(() => _isSubmitting = true);
 
-      if (_selectedLogo != null) {
-        _uploadedLogoUrl = await StorageService().uploadFile(
-          file: _selectedLogo!,
-          bucket: 'profile-pictures',
-          path: 'teams/$uid/logos/team_logo_${DateTime.now().millisecondsSinceEpoch}.jpg',
-        );
-      }
+      final selectedLogo = _selectedLogo;
+      final uploadedLogoUrl = selectedLogo == null
+          ? null
+          : await TeamLogoUpload.upload(selectedLogo, actorId: uid);
+      if (!mounted || auth.currentUser?.uid != uid) return;
 
       final teamData = {
         'name': name,
@@ -119,7 +116,7 @@ class _CreateTeamSheetState extends State<CreateTeamSheet> {
         'captainName': auth.userModel?.name ?? 'Captain',
         'captainPhone': PhoneUtils.normalize(auth.userModel?.phone ?? ''),
         'captainImageUrl': auth.userModel?.profileImageUrl ?? '',
-        'logoUrl': _uploadedLogoUrl ?? '',
+        'logoUrl': uploadedLogoUrl ?? '',
         'playersCount': 1,
         'maxPlayers': Team.membershipCapacity,
         'memberUids': [uid, ..._teamMembers.map((m) => m.uid)],

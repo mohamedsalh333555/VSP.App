@@ -15,11 +15,13 @@ import 'package:vsp_application/core/repositories/team_repository.dart';
 import 'package:vsp_application/core/repositories/team/team_consent_workflow.dart';
 import 'package:vsp_application/core/repositories/user_repository.dart';
 import 'package:vsp_application/core/theme/app_theme.dart';
+import 'package:vsp_application/core/ui/tokens/vsp_tokens.dart';
 import 'package:vsp_application/data/models.dart';
 import 'package:vsp_application/data/models/team_gamification_models.dart';
 import 'package:vsp_application/features/player/screens/profile_subscreens/my_team_screen.dart';
 import 'package:vsp_application/features/player/widgets/my_team/staging_character_preview.dart';
 import 'package:vsp_application/l10n/app_localizations.dart';
+import 'package:vsp_application/shared/widgets/vsp_compact_section.dart';
 
 import 'vsp_journey_capture.dart';
 
@@ -51,6 +53,14 @@ UserModel _profile(String id) => UserModel(
 
 class _FixtureTeam extends TeamRepository {
   final invitations = Completer<List<TeamMembershipInvitation>>();
+  final updates = <Map<String, dynamic>>[];
+
+  @override
+  Future<bool> updateTeam(String teamId, Map<String, dynamic> data) async {
+    expect(teamId, team.id);
+    updates.add(Map.of(data));
+    return true;
+  }
 
   @override
   Future<List<TeamMembershipInvitation>> getPendingTeamInvitations(
@@ -287,6 +297,39 @@ void main() {
         nav.pop();
         await tester.pumpAndSettle();
         final ar = locale.languageCode == 'ar';
+        final rosterLabel = find.text(ar ? 'أعضاء الفريق' : 'Team roster');
+        await tester.ensureVisible(rosterLabel);
+        await tester.pumpAndSettle();
+        expect(rosterLabel, findsOneWidget);
+        final roster = find.ancestor(
+          of: rosterLabel,
+          matching: find.byType(VspCompactSection),
+        );
+        expect(
+          find.descendant(of: roster, matching: find.text('5 / 12')),
+          findsOneWidget,
+        );
+        if (find.text('Fixture mate-2').evaluate().isEmpty) {
+          await tester.tap(rosterLabel);
+          await tester.pumpAndSettle();
+        }
+        final memberName = find.text('Fixture mate-2');
+        expect(memberName, findsOneWidget);
+        final nameStyle = tester.widget<Text>(memberName).style;
+        final captainBadge = tester
+            .widget<Text>(find.text(ar ? 'كابتن الفريق' : 'Captain'))
+            .style;
+        expect(nameStyle?.fontSize, greaterThan(captainBadge!.fontSize!));
+        expect(find.byIcon(Icons.remove_circle_outline), findsNothing);
+        expect(
+          find.byTooltip(ar ? 'إزالة اللاعب' : 'Remove player'),
+          findsNothing,
+        );
+        expect(find.text(ar ? 'إضافة عضو' : 'Add Member'), findsNothing);
+        expect(
+          find.text(ar ? 'دعوة لاعبين' : 'Invite players'),
+          isCaptain ? findsOneWidget : findsNothing,
+        );
         final edit = find.text(
           isCaptain
               ? (ar ? 'إدارة الفريق' : 'Manage team')
@@ -321,6 +364,37 @@ void main() {
           captureKey,
           'team-role-controls-$locale-captain-$isCaptain',
         );
+        if (isCaptain) {
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(MyTeamScreen)),
+          )!;
+          final teamNameField = find.byWidgetPredicate(
+            (widget) =>
+                widget is TextField &&
+                widget.controller?.text == 'Aswan Fixture Five',
+          );
+          await tester.ensureVisible(teamNameField);
+          await tester.enterText(teamNameField, 'Aswan Fixture Updated');
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          final save = find.text(l10n.saveChanges);
+          await tester.ensureVisible(save);
+          await tester.pumpAndSettle();
+          await tester.tap(save);
+          await tester.pumpAndSettle();
+          expect(teamFixture.updates, hasLength(1));
+          final message = find.text(l10n.teamUpdatedSuccess);
+          final snack = find.ancestor(
+            of: message,
+            matching: find.byType(SnackBar),
+          );
+          expect(snack, findsOneWidget);
+          expect(
+            tester.widget<SnackBar>(snack).backgroundColor,
+            VSPColors.accent,
+          );
+          expect(tester.widget<Text>(message).style?.color, Colors.black);
+        }
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
